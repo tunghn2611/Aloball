@@ -2,6 +2,9 @@
     var section = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
     var sectionName = section switch { "Teams" => "Đội bóng", "Matches" => "Thi đấu", "Attendance" => "Sinh hoạt", "FireKeeping" => "Giữ Lửa", "Matchmaking" => "Kết nối", "LoanMarket" => "Mượn cầu thủ", "Concierge" => "Thi đấu trọn gói", "Leaderboard" => "Bảng xếp hạng", "Tournaments" => "Giải đấu", "PartnerPortal" => "Đối tác B2B", "Account" => "Tài khoản", "Admin" => "Quản trị", "Sheets" => "Dữ liệu đội", "Contact" => "Liên hệ", _ => "Khám phá" };
+    var isClubGroup = section is "Home" or "Teams" or "Attendance" or "Matches" or "FireKeeping" or "Sheets";
+    var isPlayGroup = section is "Matchmaking" or "LoanMarket" or "Tournaments" or "Leaderboard";
+    var isServiceGroup = section is "Concierge" or "Contact" or "PartnerPortal";
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -37,17 +40,97 @@
         </a>
         <button class="sidebar-close" type="button" aria-label="Đóng menu"><i class="bi bi-x-lg"></i></button>
         <div class="sidebar-label">SÂN CHƠI CỦA BẠN</div>
-        <nav class="primary-nav" aria-label="Menu ứng dụng">
-            <a class="@(section == "Home" ? "active" : "")" asp-controller="Home" asp-action="Explore"><i class="bi bi-compass"></i><span>Khám phá</span><span class="nav-index">01</span></a>
-            <a class="@(section == "Teams" || section == "Attendance" || section == "Matches" || section == "FireKeeping" || section == "Sheets" ? "active" : "")" asp-controller="Teams" asp-action="Index"><i class="bi bi-shield-check"></i><span>Đội của tôi</span><span class="nav-index">02</span></a>
-            <a class="@(section == "Matchmaking" ? "active" : "")" asp-controller="Matchmaking" asp-action="Index"><i class="bi bi-lightning-charge"></i><span>Tìm đối giao lưu</span><span class="nav-index">03</span></a>
-            <a class="@(section == "LoanMarket" ? "active" : "")" asp-controller="LoanMarket" asp-action="Index"><i class="bi bi-person-plus"></i><span>Mượn cầu thủ</span><span class="nav-index">04</span></a>
-            <a class="@(section == "Concierge" ? "active" : "")" asp-controller="Concierge" asp-action="Index"><i class="bi bi-stars"></i><span>Thi đấu trọn gói</span><span class="nav-index">05</span></a>
-            <a class="@(section == "Leaderboard" ? "active" : "")" asp-controller="Leaderboard" asp-action="Index"><i class="bi bi-trophy"></i><span>Bảng xếp hạng</span><span class="nav-index">06</span></a>
-            <a class="@(section == "Tournaments" ? "active" : "")" asp-controller="Tournaments" asp-action="Index"><i class="bi bi-diagram-3"></i><span>Giải đấu</span><span class="nav-index">07</span></a>
-            <a class="@(section == "PartnerPortal" ? "active" : "")" asp-controller="PartnerPortal" asp-action="Index"><i class="bi bi-lightning-charge"></i><span>Đối tác B2B</span><span class="nav-index">08</span></a>
-            <a class="@(section == "Contact" ? "active" : "")" asp-controller="Contact" asp-action="Index"><i class="bi bi-geo-alt"></i><span>Đặt sân &amp; Trọng tài</span><span class="nav-index">09</span></a>
-            <a href="/kham-pha#lich-dau-ket-qua"><i class="bi bi-calendar2-event"></i><span>Lịch đấu &amp; kết quả</span><span class="nav-index">10</span></a>
+        <nav class="primary-nav primary-nav--tiered" aria-label="Menu ứng dụng">
+            <div class="nav-group @(isClubGroup ? "has-active" : "")" data-nav-group="club">
+                <button class="nav-group-trigger" type="button" aria-expanded="false" aria-controls="navPanelClub">
+                    <span class="nav-group-icon"><i class="bi bi-compass"></i></span>
+                    <span class="nav-group-copy">
+                        <strong>CLB &amp; Sân chơi</strong>
+                        <small>Khám phá · Đội bóng · Lịch đấu</small>
+                    </span>
+                    <span class="nav-index">01</span>
+                    <i class="bi bi-chevron-right nav-chevron"></i>
+                </button>
+                <div class="nav-group-panel" id="navPanelClub" role="region" aria-label="CLB và Sân chơi">
+                    <div class="nav-group-card">
+                        <div class="nav-panel-head"><span>01 · CLB &amp; Sân chơi</span><small>3 tính năng</small></div>
+                        <a class="nav-sublink @(section == "Home" ? "active" : "")" asp-controller="Home" asp-action="Explore">
+                            <i class="bi bi-compass"></i>
+                            <span class="nav-subcopy"><strong>Khám phá sân chơi</strong><small>CLB nổi bật, kèo mới &amp; tin sân cỏ</small></span>
+                        </a>
+                        <a class="nav-sublink @(section is "Teams" or "Attendance" or "Matches" or "FireKeeping" or "Sheets" ? "active" : "")" asp-controller="Teams" asp-action="Index">
+                            <i class="bi bi-shield-check"></i>
+                            <span class="nav-subcopy"><strong>Đội của tôi</strong><small>Quản lý CLB, điểm danh, đội hình &amp; quỹ</small></span>
+                        </a>
+                        <a class="nav-sublink" href="/kham-pha#lich-dau-ket-qua">
+                            <i class="bi bi-calendar2-event"></i>
+                            <span class="nav-subcopy"><strong>Lịch đấu &amp; kết quả</strong><small>Trận sắp đá &amp; tỉ số toàn hệ thống</small></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-group @(isPlayGroup ? "has-active" : "")" data-nav-group="play">
+                <button class="nav-group-trigger" type="button" aria-expanded="false" aria-controls="navPanelPlay">
+                    <span class="nav-group-icon"><i class="bi bi-lightning-charge"></i></span>
+                    <span class="nav-group-copy">
+                        <strong>Cáp kèo &amp; Thi đấu</strong>
+                        <small>Tìm đối · Mượn quân · Giải · BXH</small>
+                    </span>
+                    <span class="nav-index">02</span>
+                    <i class="bi bi-chevron-right nav-chevron"></i>
+                </button>
+                <div class="nav-group-panel" id="navPanelPlay" role="region" aria-label="Cáp kèo và Thi đấu">
+                    <div class="nav-group-card">
+                        <div class="nav-panel-head"><span>02 · Cáp kèo &amp; Thi đấu</span><small>4 tính năng</small></div>
+                        <a class="nav-sublink @(section == "Matchmaking" ? "active" : "")" asp-controller="Matchmaking" asp-action="Index">
+                            <i class="bi bi-lightning-charge"></i>
+                            <span class="nav-subcopy"><strong>Tìm đối giao lưu</strong><small>Sàn bắt đối cân trình &amp; cảnh báo gu đá</small></span>
+                        </a>
+                        <a class="nav-sublink @(section == "LoanMarket" ? "active" : "")" asp-controller="LoanMarket" asp-action="Index">
+                            <i class="bi bi-person-plus"></i>
+                            <span class="nav-subcopy"><strong>Mượn cầu thủ</strong><small>Tìm người đá bù &amp; nhận đá lẻ khẩn cấp</small></span>
+                        </a>
+                        <a class="nav-sublink @(section == "Tournaments" ? "active" : "")" asp-controller="Tournaments" asp-action="Index">
+                            <i class="bi bi-diagram-3"></i>
+                            <span class="nav-subcopy"><strong>Giải đấu Phủi Mini</strong><small>Tạo giải League/Cup, BXH &amp; Vua phá lưới</small></span>
+                        </a>
+                        <a class="nav-sublink @(section == "Leaderboard" ? "active" : "")" asp-controller="Leaderboard" asp-action="Index">
+                            <i class="bi bi-trophy"></i>
+                            <span class="nav-subcopy"><strong>Bảng xếp hạng Sao</strong><small>Aloball Stars 3/1/0 &amp; đối đầu trực tiếp</small></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-group @(isServiceGroup ? "has-active" : "")" data-nav-group="service">
+                <button class="nav-group-trigger" type="button" aria-expanded="false" aria-controls="navPanelService">
+                    <span class="nav-group-icon"><i class="bi bi-stars"></i></span>
+                    <span class="nav-group-copy">
+                        <strong>Sân &amp; Dịch vụ</strong>
+                        <small>Trọn gói · Đặt sân · Đối tác B2B</small>
+                    </span>
+                    <span class="nav-index">03</span>
+                    <i class="bi bi-chevron-right nav-chevron"></i>
+                </button>
+                <div class="nav-group-panel" id="navPanelService" role="region" aria-label="Sân và Dịch vụ">
+                    <div class="nav-group-card">
+                        <div class="nav-panel-head"><span>03 · Sân &amp; Dịch vụ</span><small>3 tính năng</small></div>
+                        <a class="nav-sublink @(section == "Concierge" ? "active" : "")" asp-controller="Concierge" asp-action="Index">
+                            <i class="bi bi-stars"></i>
+                            <span class="nav-subcopy"><strong>Thi đấu trọn gói</strong><small>Ghép đối + đặt sân + trọng tài A–Z</small></span>
+                        </a>
+                        <a class="nav-sublink @(section == "Contact" ? "active" : "")" asp-controller="Contact" asp-action="Index">
+                            <i class="bi bi-geo-alt"></i>
+                            <span class="nav-subcopy"><strong>Đặt sân &amp; Trọng tài</strong><small>Danh bạ sân bóng &amp; điều phối trọng tài</small></span>
+                        </a>
+                        <a class="nav-sublink @(section == "PartnerPortal" ? "active" : "")" asp-controller="PartnerPortal" asp-action="Index">
+                            <i class="bi bi-shop"></i>
+                            <span class="nav-subcopy"><strong>Đối tác B2B &amp; Flash Deals</strong><small>Cổng chủ sân, trọng tài &amp; săn sân giờ chót</small></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </nav>
         <div class="sidebar-callout">
             <span class="eyebrow">⚡ MỘT ĐỘI. MỘT ĐAM MÊ.</span>

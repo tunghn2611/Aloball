@@ -2,6 +2,39 @@
     const trigger = document.querySelector('.menu-trigger');
     const sidebar = document.querySelector('.arena-sidebar');
     const mobileMenu = window.matchMedia('(max-width: 991px)');
+    const navGroups = [...document.querySelectorAll('.primary-nav .nav-group')];
+
+    function setGroupOpen(target, open) {
+        navGroups.forEach(group => {
+            const shouldOpen = group === target ? open : false;
+            group.classList.toggle('is-open', shouldOpen);
+            group.querySelector('.nav-group-trigger')?.setAttribute('aria-expanded', String(shouldOpen));
+        });
+    }
+
+    navGroups.forEach(group => {
+        const groupBtn = group.querySelector('.nav-group-trigger');
+        groupBtn?.addEventListener('click', () => {
+            const nextOpen = !group.classList.contains('is-open');
+            setGroupOpen(group, nextOpen);
+            if (!nextOpen) groupBtn.blur();
+        });
+        group.addEventListener('mouseenter', () => {
+            if (mobileMenu.matches) return;
+            navGroups.forEach(other => {
+                if (other !== group && other.classList.contains('is-open')) {
+                    other.classList.remove('is-open');
+                    other.querySelector('.nav-group-trigger')?.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+    });
+
+    document.addEventListener('click', event => {
+        if (!sidebar || sidebar.contains(event.target)) return;
+        setGroupOpen(null, false);
+    });
+
     function syncSidebar() {
         const hidden = mobileMenu.matches && !document.body.classList.contains('menu-open');
         if (sidebar) sidebar.inert = hidden;
@@ -10,15 +43,23 @@
     function setMenu(open) {
         document.body.classList.toggle('menu-open', open);
         trigger?.setAttribute('aria-expanded', String(open));
+        if (open && mobileMenu.matches && !navGroups.some(g => g.classList.contains('is-open'))) {
+            const preferred = navGroups.find(g => g.classList.contains('has-active')) || navGroups[0];
+            if (preferred) setGroupOpen(preferred, true);
+        }
         syncSidebar();
-        if (open) sidebar?.querySelector('a')?.focus();
+        if (open) sidebar?.querySelector('a,button')?.focus();
         else trigger?.focus();
     }
     trigger?.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
     document.querySelectorAll('.sidebar-close,.sidebar-scrim').forEach(button => button.addEventListener('click', () => setMenu(false)));
     document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            if (document.body.classList.contains('menu-open')) setMenu(false);
+            else setGroupOpen(null, false);
+            return;
+        }
         if (!document.body.classList.contains('menu-open')) return;
-        if (event.key === 'Escape') setMenu(false);
         if (event.key === 'Tab') {
             const items = [...sidebar.querySelectorAll('a,button')].filter(el => el.offsetParent !== null);
             const first = items[0], last = items[items.length - 1];
@@ -27,11 +68,13 @@
         }
     });
     sidebar?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+        setGroupOpen(null, false);
         document.body.classList.remove('menu-open');
         trigger?.setAttribute('aria-expanded', 'false');
         syncSidebar();
     }));
     mobileMenu.addEventListener('change', () => {
+        setGroupOpen(null, false);
         document.body.classList.remove('menu-open');
         trigger?.setAttribute('aria-expanded', 'false');
         syncSidebar();
