@@ -7,42 +7,61 @@
 <section class="lp-hero" aria-labelledby="heroTitle">
     <div class="lp-stage" aria-hidden="true">
         <video class="lp-stage__video is-ready" src="/video.mp4" data-src="/video.mp4" autoplay muted loop playsinline preload="metadata" tabindex="-1"></video>
+        <span class="lp-aurora lp-aurora--a"></span><span class="lp-aurora lp-aurora--b"></span>
         <span class="lp-beam lp-beam--l"></span><span class="lp-beam lp-beam--r"></span>
         <canvas class="lp-dust" id="lpDust"></canvas>
         <div class="lp-pitchgrid"></div>
+        <div class="lp-noise"></div>
     </div>
-    <div class="lp-ticker" role="region" aria-label="Bản tin Matchday">
-        <span class="lp-live"><i></i>LIVE MATCHDAY</span>
-        <div class="lp-ticker__track">
-            <p>⚽ Kèo 19:00 Sân Mỹ Đình đã đủ 14/14 quân <b>•</b> 💸 VietQR chia sân 61k/người <b>•</b> 🏆 Nguyễn Minh vừa nhận thẻ MOTM 88 OVR <b>•</b> </p>
-            <p aria-hidden="true">⚽ Kèo 19:00 Sân Mỹ Đình đã đủ 14/14 quân <b>•</b> 💸 VietQR chia sân 61k/người <b>•</b> 🏆 Nguyễn Minh vừa nhận thẻ MOTM 88 OVR <b>•</b> </p>
-        </div>
-    </div>
+
     <div class="lp-container lp-hero__grid">
         <div class="lp-hero__copy">
-            <span class="lp-badge">⚡ Nền tảng quản lý đội bóng tiện lợi</span>
-            <h1 id="heroTitle">
-                <span class="lp-grad">Quản lý đội bóng gọn trong một chạm.</span>
+            <a class="lp-badge" href="#tinh-nang" data-reveal>
+                <span class="lp-badge__dot"></span>Mùa giải 2026 · Miễn phí cho mọi CLB phủi
+                <span class="lp-badge__arrow" aria-hidden="true">→</span>
+            </a>
+            <h1 id="heroTitle" class="lp-display">
+                <span class="lp-line" data-reveal><span>Đá phủi.</span></span>
+                <span class="lp-line" data-reveal style="--d:.08s"><span class="lp-outline">Quản lý</span></span>
+                <span class="lp-line" data-reveal style="--d:.16s"><span class="lp-grad">như Pro.</span></span>
             </h1>
-            <p class="lp-hero__summary">
-                AloBall là trang web quản lý hàng đầu dành cho các câu lạc bộ nghiệp dư — tập trung mọi thứ mà một câu lạc bộ cần, từ quản lý hành chính đến hoạt động thi đấu, tại một nơi duy nhất cho tất cả thành viên.
+            <p class="lp-lead" data-reveal style="--d:.24s">
+                Điểm danh qua Zalo, chia tiền sân bằng VietQR, cáp kèo cân trình và thẻ chỉ số FIFA cho từng cầu thủ — <strong>gọn trong một chạm</strong>, không bắt cả đội cài app.
             </p>
-            <h2 id="features" class="lp-hero__features">Đăng ký · Thanh toán · Lịch thi đấu · Nhắn tin · Đặt sân · Trọng tài</h2>
-            <p class="lp-lead">Tự động điểm danh qua Zalo, chia tiền sân bằng VietQR, ghép cặp trận đấu cân bằng, hệ thống hóa lối chơi của cầu thủ.</p>
-            <div class="lp-actions">
-                <a class="lp-btn lp-btn--primary" href="/Account/Register">Tạo đội bóng miễn phí</a>
-                <a class="lp-btn lp-btn--secondary" href="#trai-nghiem">Xem thử sa bàn &amp; thẻ FIFA</a>
+            <div class="lp-actions" data-reveal style="--d:.32s">
+                <a class="lp-btn lp-btn--primary lp-btn--lg" href="/Account/Register" data-magnetic>
+                    <span>Tạo đội bóng miễn phí</span>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a class="lp-btn lp-btn--secondary lp-btn--lg" href="#trai-nghiem">
+                    <span class="lp-play" aria-hidden="true">▶</span> Xem demo 60 giây
+                </a>
             </div>
-            <ul class="lp-trust">
-                <li>✓ Miễn phí cho CLB</li>
-                <li>✓ Không bắt cả đội cài app</li>
-                <li>✓ Tìm cầu thủ ngoại binh, đặt sân, thuê người, tham gia trận đấu tùy chọn</li>
-            </ul>
+            <div class="lp-proof" data-reveal style="--d:.4s">
+                <div class="lp-avatars" aria-hidden="true"><i>MH</i><i>QH</i><i>ĐA</i><i>VL</i><i>+</i></div>
+                <p><span class="lp-stars" aria-hidden="true">★★★★★</span><br /><b>Anh em phủi</b> khắp Hà Nội &amp; Sài Gòn đang dùng mỗi tuần</p>
+            </div>
         </div>
 
-        <div class="lp-hero__visual" aria-label="Minh họa giao diện AloBall">
+        <div class="lp-hero__visual" aria-label="Minh họa giao diện AloBall" data-parallax>
+            <div class="lp-orbit" aria-hidden="true"><span></span><span></span></div>
+
+            <article class="lp-float lp-float--card" aria-label="Thẻ cầu thủ mẫu">
+                <div class="lp-fut">
+                    <div class="lp-fut__top"><b>86</b><span>ST</span></div>
+                    <svg class="lp-fut__avatar" viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><circle cx="32" cy="24" r="12" fill="#2A1A02" opacity=".85"/><path d="M8 62c2-16 14-22 24-22s22 6 24 22z" fill="#2A1A02" opacity=".85"/></svg>
+                    <strong>Minh Hải</strong>
+                    <div class="lp-fut__stats" aria-hidden="true">
+                        <span><b>88</b>PAC</span><span><b>85</b>SHO</span><span><b>74</b>PAS</span>
+                        <span><b>81</b>DRI</span><span><b>42</b>DEF</span><span><b>77</b>PHY</span>
+                    </div>
+                    <small>PlayStyle+ · Sát thủ vòng cấm</small>
+                    <em>AB Coin +15</em>
+                </div>
+            </article>
+
             <article class="lp-float lp-float--att" data-attendance>
-                <header><span class="lp-tag">Kèo tối nay</span><strong>19:00 · Sân Mỹ Đình</strong></header>
+                <header><span class="lp-tag"><i class="lp-pulse"></i>Kèo tối nay</span><strong>19:00 · Sân Mỹ Đình</strong></header>
                 <div class="lp-toggle" role="group" aria-label="Điểm danh">
                     <button type="button" class="is-on" data-state="in">Có mặt (<b data-count="in">14</b>)</button>
                     <button type="button" data-state="out">Xin nghỉ (<b data-count="out">2</b>)</button>
@@ -53,133 +72,216 @@
 
             <article class="lp-float lp-float--bill">
                 <header><span class="lp-tag lp-tag--gold">Chia tiền sân VietQR</span></header>
-                <p class="lp-bill">850.000đ ÷ 14 người = <strong>61.000đ/người</strong></p>
+                <p class="lp-bill">850.000đ ÷ 14 = <strong>61.000đ</strong><small>/người</small></p>
                 <button type="button" class="lp-status" data-collect aria-live="polite">● Đã thu <b>12</b>/14</button>
             </article>
+        </div>
+    </div>
 
-            <article class="lp-float lp-float--card" aria-label="Thẻ cầu thủ mẫu">
-                <div class="lp-fut">
-                    <div class="lp-fut__top"><b>86</b><span>ST</span></div>
-                    <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="24" r="12" fill="#0F172A" opacity=".85"/><path d="M8 62c2-16 14-22 24-22s22 6 24 22z" fill="#0F172A" opacity=".85"/></svg>
-                    <strong>Minh Hải</strong>
-                    <small>PlayStyle+: Sát thủ vòng cấm</small>
-                    <em>AB Coin +15</em>
-                </div>
-            </article>
+    <div class="lp-ticker" role="region" aria-label="Bản tin Matchday">
+        <span class="lp-live"><i></i>LIVE</span>
+        <div class="lp-ticker__track">
+            <p>⚽ Kèo 19:00 Sân Mỹ Đình đã đủ 14/14 quân <b>/</b> 💸 VietQR chia sân 61k/người <b>/</b> 🏆 Nguyễn Minh vừa nhận thẻ MOTM 88 OVR <b>/</b> 🔥 FC Cầu Giấy tìm đối thứ 7 <b>/</b> 🧤 Cần gấp 1 thủ môn sân Thủ Đức 20:30 <b>/</b> </p>
+            <p aria-hidden="true">⚽ Kèo 19:00 Sân Mỹ Đình đã đủ 14/14 quân <b>/</b> 💸 VietQR chia sân 61k/người <b>/</b> 🏆 Nguyễn Minh vừa nhận thẻ MOTM 88 OVR <b>/</b> 🔥 FC Cầu Giấy tìm đối thứ 7 <b>/</b> 🧤 Cần gấp 1 thủ môn sân Thủ Đức 20:30 <b>/</b> </p>
         </div>
     </div>
 </section>
 
 <section class="lp-tunnel" aria-label="Con số nổi bật">
     <div class="lp-container lp-tunnel__grid">
-        <div class="lp-stat"><b><span data-count-to="30" data-from="90">30</span></b><small>giây tạo kèo Zalo</small></div>
-        <div class="lp-stat"><b><span data-count-to="0" data-from="100">0</span>đ</b><small>Chia quỹ, quản trị ngân sách đội bóng</small></div>
-        <div class="lp-stat"><b><span data-count-to="37" data-from="0">37</span></b><small>Thông số đổi mới, hiện đại</small></div>
+        <div class="lp-stat" data-reveal><b><span data-count-to="30" data-from="90">30</span><sup>s</sup></b><small>để mở kèo &amp; gửi Zalo</small></div>
+        <div class="lp-stat" data-reveal style="--d:.1s"><b><span data-count-to="0" data-from="100">0</span><sup>đ</sup></b><small>phí cho CLB — mãi mãi</small></div>
+        <div class="lp-stat" data-reveal style="--d:.2s"><b><span data-count-to="37" data-from="0">37</span></b><small>PlayStyles chuẩn FIFA</small></div>
     </div>
 </section>
 
-<section class="lp-section" id="tinh-nang">
+<section class="lp-section" id="tinh-nang" data-word="FEATURES">
     <div class="lp-container">
-        <header class="lp-head">
+        <header class="lp-head" data-reveal>
             <span class="lp-eyebrow">Tính năng</span>
-            <h2>Mọi thứ về 1 đội bóng cần — Thúc đẩy vận động thể thao lành mạnh</h2>
+            <h2>Mọi thứ một đội bóng cần.<br /><span class="lp-muted">Không thừa một cú chạm.</span></h2>
         </header>
-        <div class="lp-bento" id="he-sinh-thai">
-            <article class="lp-card lp-card--wide">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
-                <h3>Điểm danh &amp; Copy Zalo 1 chạm</h3>
-                <p>Mở kèo trong 30 giây, tạo sẵn danh sách đánh số gửi thẳng nhóm chat đội.</p>
+        <div class="lp-bento" id="he-sinh-thai" data-spotlight>
+            <article class="lp-card lp-card--wide lp-card--hero" data-reveal>
+                <div class="lp-card__body">
+                    <span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
+                    <h3>Điểm danh &amp; Copy Zalo 1 chạm</h3>
+                    <p>Mở kèo trong 30 giây, tạo sẵn danh sách đánh số gửi thẳng nhóm chat đội.</p>
+                </div>
+                <div class="lp-mock-chat" aria-hidden="true">
+                    <div class="lp-bubble">📣 <b>KÈO T5 · 19:00 Mỹ Đình</b><br />1. Quang Huy ✅<br />2. Đức Anh ✅<br />3. Văn Long ✅<br />4. Minh Hải ✅<br /><span>…còn 2 slot</span></div>
+                    <div class="lp-bubble lp-bubble--me">+1 em vào 🔥</div>
+                </div>
             </article>
-            <article class="lp-card">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3h-3z"/></svg>
+            <article class="lp-card" data-reveal style="--d:.08s">
+                <span class="lp-ico lp-ico--gold"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3h-3z"/></svg></span>
                 <h3>Chia tiền sân &amp; Quỹ đội VietQR</h3>
-                <p>Tự động tính tiền theo danh sách đá thực tế, tách riêng kèo <em>Tăng 2</em>, nhắc nợ tinh tế.</p>
+                <p>Tự tính theo danh sách đá thực tế, tách riêng kèo <em>Tăng 2</em>, nhắc nợ tinh tế.</p>
             </article>
-            <article class="lp-card lp-card--dark">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.400 9.200 8 11 4.600-1.800 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>
-                <h3>Thẻ chỉ số FIFA &amp; 37 PlayStyles</h3>
-                <p>Quy đổi bàn thắng, kiến tạo, chuyên cần thành thẻ chỉ số cá nhân &amp; Poster tỉ số chia sẻ 1 chạm.</p>
+            <article class="lp-card lp-card--gold" data-reveal>
+                <span class="lp-ico lp-ico--gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.400 9.200 8 11 4.600-1.800 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <h3>Thẻ FIFA &amp; 37 PlayStyles</h3>
+                <p>Bàn thắng, kiến tạo, chuyên cần → thẻ chỉ số cá nhân &amp; Poster tỉ số chia sẻ 1 chạm.</p>
+                <span class="lp-card__big" aria-hidden="true">86</span>
             </article>
-            <article class="lp-card lp-card--wide">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
-                <h3>Cáp kèo chuẩn gu &amp; Cảnh báo "Đá rát"</h3>
-                <p>Phân loại rõ <em>Đá dưỡng sinh</em> vs. <em>Đá rát – quyết liệt</em>, ký quỹ <strong>AB Coin</strong> — không hủy trận đột ngột.</p>
+            <article class="lp-card lp-card--wide" data-reveal style="--d:.08s">
+                <div class="lp-card__body">
+                    <span class="lp-ico lp-ico--lime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+                    <h3>Cáp kèo chuẩn gu &amp; Cảnh báo “Đá rát”</h3>
+                    <p>Phân loại <em>Đá dưỡng sinh</em> vs. <em>Đá rát – quyết liệt</em>, ký quỹ <strong>AB Coin</strong> — không hủy trận đột ngột.</p>
+                </div>
+                <div class="lp-vs" aria-hidden="true">
+                    <span class="lp-vs__team">FC<br />Cầu Giấy<small>OVR 78</small></span>
+                    <span class="lp-vs__mid">VS<small>Cân trình 96%</small></span>
+                    <span class="lp-vs__team">Old<br />Boys<small>OVR 77</small></span>
+                </div>
             </article>
-            <article class="lp-card">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.100 7-11a7 7 0 0 0-14 0c0 4.900 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>
-                <h3>Đặt sân &amp; Điều phối trọng tài</h3>
-                <p>Tìm sân trống theo khu vực, đặt trọng tài bắt chính minh bạch ngay trên lịch đấu.</p>
+            <article class="lp-card" data-reveal>
+                <span class="lp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.100 7-11a7 7 0 0 0-14 0c0 4.900 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></span>
+                <h3>Đặt sân &amp; Trọng tài</h3>
+                <p>Tìm sân trống theo khu vực, đặt trọng tài minh bạch ngay trên lịch đấu.</p>
             </article>
-            <article class="lp-card">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>
+            <article class="lp-card" data-reveal style="--d:.08s">
+                <span class="lp-ico lp-ico--red"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></span>
                 <h3>Sàn đá bù khẩn cấp</h3>
-                <p>Thiếu thủ môn hay hậu vệ sát giờ bóng lăn? Đăng tin tìm người đá lẻ cùng quận ngay lập tức.</p>
+                <p>Thiếu thủ môn sát giờ bóng lăn? Đăng tin tìm người đá lẻ cùng quận ngay lập tức.</p>
             </article>
         </div>
     </div>
 </section>
+
+<div class="lp-band" aria-hidden="true">
+    <div class="lp-band__track">
+        <span>Điểm danh</span><i>✦</i><span>VietQR</span><i>✦</i><span>Cáp kèo</span><i>✦</i><span>Thẻ FIFA</span><i>✦</i><span>Đặt sân</span><i>✦</i><span>Trọng tài</span><i>✦</i>
+        <span>Điểm danh</span><i>✦</i><span>VietQR</span><i>✦</i><span>Cáp kèo</span><i>✦</i><span>Thẻ FIFA</span><i>✦</i><span>Đặt sân</span><i>✦</i><span>Trọng tài</span><i>✦</i>
+    </div>
+</div>
 
 <section class="lp-section lp-section--tint" id="trai-nghiem">
     <div class="lp-container">
-        <header class="lp-head">
-            <span class="lp-eyebrow">Demo</span>
-            <h2>Trải nghiệm thực tế trên điện thoại</h2>
-        </header>
         <div class="lp-showcase" data-tabs>
-            <div class="lp-tabs" role="tablist" aria-label="Giai đoạn của một trận đấu">
-                <button role="tab" type="button" class="is-active" aria-selected="true" aria-controls="tab-pre" id="t-pre">1. Trước trận: Điểm danh &amp; Chia đội</button>
-                <button role="tab" type="button" aria-selected="false" aria-controls="tab-live" id="t-live" tabindex="-1">2. Trong trận: Matchday Center</button>
-                <button role="tab" type="button" aria-selected="false" aria-controls="tab-post" id="t-post" tabindex="-1">3. Sau trận: Chia tiền &amp; Thẻ FIFA</button>
+            <div>
+                <header class="lp-head lp-head--left" data-reveal>
+                    <span class="lp-eyebrow">Demo</span>
+                    <h2>Một trận đấu.<br /><span class="lp-muted">Ba khoảnh khắc. Một app.</span></h2>
+                </header>
+                <div class="lp-tabs" role="tablist" aria-label="Giai đoạn của một trận đấu" data-reveal>
+                    <button role="tab" type="button" class="is-active" aria-selected="true" aria-controls="tab-pre" id="t-pre"><b>01</b><span>Trước trận<small>Điểm danh &amp; chia đội cân bằng</small></span></button>
+                    <button role="tab" type="button" aria-selected="false" aria-controls="tab-live" id="t-live" tabindex="-1"><b>02</b><span>Trong trận<small>Matchday Center ghi bàn real-time</small></span></button>
+                    <button role="tab" type="button" aria-selected="false" aria-controls="tab-post" id="t-post" tabindex="-1"><b>03</b><span>Sau trận<small>Chia tiền &amp; phát thẻ FIFA</small></span></button>
+                </div>
             </div>
-            <div class="lp-phone">
-                <div class="lp-phone__notch" aria-hidden="true"></div>
-                <section role="tabpanel" id="tab-pre" aria-labelledby="t-pre" class="lp-screen is-active">
-                    <h3>Kèo thứ Năm · Sân Mỹ Đình</h3>
-                    <ul class="lp-list">
-                        <li><span>1</span>Quang Huy <em class="ok">Có mặt</em></li>
-                        <li><span>2</span>Đức Anh <em class="ok">Có mặt</em></li>
-                        <li><span>3</span>Tuấn Kiệt <em class="no">Xin nghỉ</em></li>
-                        <li><span>4</span>Văn Long <em class="ok">Có mặt</em></li>
-                    </ul>
-                    <div class="lp-split"><div><b>Đội A</b><small>Cân bằng 82 OVR</small></div><div><b>Đội B</b><small>Cân bằng 81 OVR</small></div></div>
-                </section>
-                <section role="tabpanel" id="tab-live" aria-labelledby="t-live" class="lp-screen" hidden>
-                    <h3>Matchday Center</h3>
-                    <div class="lp-score"><b>3</b><span>:</span><b>2</b></div>
-                    <ul class="lp-list">
-                        <li><span>⚽</span>Minh Hải <em>Phút 12</em></li>
-                        <li><span>🅰️</span>Quang Huy <em>Phút 12</em></li>
-                        <li><span>⚽</span>Đức Anh <em>Phút 27</em></li>
-                    </ul>
-                </section>
-                <section role="tabpanel" id="tab-post" aria-labelledby="t-post" class="lp-screen" hidden>
-                    <h3>Chốt kèo &amp; phát thẻ</h3>
-                    <p class="lp-bill">Sân 850.000đ ÷ 14 = <strong>61.000đ</strong></p>
-                    <div class="lp-fut lp-fut--sm"><div class="lp-fut__top"><b>86</b><span>ST</span></div><strong>Minh Hải</strong><small>2 bàn · 1 kiến tạo · MVP</small></div>
-                    <span class="lp-chip">📤 Chia sẻ Poster lên Zalo</span>
-                </section>
+            <div class="lp-phone-wrap" data-reveal>
+                <div class="lp-phone">
+                    <div class="lp-phone__notch" aria-hidden="true"></div>
+                    <section role="tabpanel" id="tab-pre" aria-labelledby="t-pre" class="lp-screen is-active">
+                        <h3>Kèo thứ Năm · Sân Mỹ Đình</h3>
+                        <ul class="lp-list">
+                            <li><span>1</span>Quang Huy <em class="ok">Có mặt</em></li>
+                            <li><span>2</span>Đức Anh <em class="ok">Có mặt</em></li>
+                            <li><span>3</span>Tuấn Kiệt <em class="no">Xin nghỉ</em></li>
+                            <li><span>4</span>Văn Long <em class="ok">Có mặt</em></li>
+                        </ul>
+                        <div class="lp-split"><div><b>Đội A</b><small>82 OVR</small></div><div><b>Đội B</b><small>81 OVR</small></div></div>
+                    </section>
+                    <section role="tabpanel" id="tab-live" aria-labelledby="t-live" class="lp-screen" hidden>
+                        <h3>Matchday Center</h3>
+                        <div class="lp-score"><b>3</b><span>:</span><b>2</b></div>
+                        <ul class="lp-list">
+                            <li><span>⚽</span>Minh Hải <em>Phút 12</em></li>
+                            <li><span>🅰️</span>Quang Huy <em>Phút 12</em></li>
+                            <li><span>⚽</span>Đức Anh <em>Phút 27</em></li>
+                        </ul>
+                    </section>
+                    <section role="tabpanel" id="tab-post" aria-labelledby="t-post" class="lp-screen" hidden>
+                        <h3>Chốt kèo &amp; phát thẻ</h3>
+                        <p class="lp-bill">Sân 850.000đ ÷ 14 = <strong>61.000đ</strong></p>
+                        <div class="lp-fut lp-fut--sm"><div class="lp-fut__top"><b>86</b><span>ST</span></div><strong>Minh Hải</strong><small>2 bàn · 1 kiến tạo · MVP</small></div>
+                        <span class="lp-chip">📤 Chia sẻ Poster lên Zalo</span>
+                    </section>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="lp-section" id="cach-hoat-dong">
+<section class="lp-section" id="sa-ban" data-word="TACTICS">
     <div class="lp-container">
-        <header class="lp-head">
+        <div class="lp-tactics">
+            <div data-reveal>
+                <span class="lp-eyebrow">Sa bàn chiến thuật</span>
+                <h2>Chia đội AI<br /><span class="lp-muted">cân bằng đến từng vị trí.</span></h2>
+                <p class="lp-lead">AloBall phân tích 37 PlayStyles, chỉ số OVR và vị trí sở trường để chia 2 đội cân nhau nhất — không còn cảnh "bên nặng bên nhẹ".</p>
+                <ul class="lp-points">
+                    <li data-reveal style="--d:.1s"><b>①</b><span><strong>Auto-balance OVR</strong> — chênh lệch tối đa 1–2 điểm giữa 2 đội.</span></li>
+                    <li data-reveal style="--d:.15s"><b>②</b><span><strong>Tối ưu vị trí</strong> — đảm bảo mỗi bên có GK, DEF, MID, FWD.</span></li>
+                    <li data-reveal style="--d:.2s"><b>③</b><span><strong>PlayStyle matchup</strong> — ghép người kiến tạo với sát thủ vòng cấm.</span></li>
+                </ul>
+            </div>
+            <div class="lp-pitch" data-reveal style="--d:.1s">
+                <svg class="lines" viewBox="0 0 320 210"><rect x="8" y="8" width="304" height="194" rx="2"/><line x1="160" y1="8" x2="160" y2="202"/><circle cx="160" cy="105" r="30"/><rect x="8" y="62" width="44" height="86"/><rect x="268" y="62" width="44" height="86"/><rect x="8" y="84" width="18" height="42"/><rect x="294" y="84" width="18" height="42"/></svg>
+                <div class="lp-pitch__hud"><span>ĐỘI A <b>82 OVR</b></span><span><b>81 OVR</b> ĐỘI B</span></div>
+                <span class="lp-dot" style="left:8%;top:50%;--d:0s">GK</span>
+                <span class="lp-dot" style="left:22%;top:28%;--d:.1s">CB</span>
+                <span class="lp-dot" style="left:22%;top:72%;--d:.15s">CB</span>
+                <span class="lp-dot" style="left:38%;top:35%;--d:.2s">CM</span>
+                <span class="lp-dot" style="left:38%;top:65%;--d:.25s">CM</span>
+                <span class="lp-dot" style="left:46%;top:40%;--d:.3s">ST</span>
+                <span class="lp-dot lp-dot--b" style="left:92%;top:50%;--d:.05s">GK</span>
+                <span class="lp-dot lp-dot--b" style="left:78%;top:28%;--d:.12s">CB</span>
+                <span class="lp-dot lp-dot--b" style="left:78%;top:72%;--d:.18s">CB</span>
+                <span class="lp-dot lp-dot--b" style="left:62%;top:35%;--d:.22s">CM</span>
+                <span class="lp-dot lp-dot--b" style="left:62%;top:65%;--d:.28s">CM</span>
+                <span class="lp-dot lp-dot--b" style="left:54%;top:60%;--d:.32s">ST</span>
+                <span class="lp-ball"></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-section" id="cach-hoat-dong" data-word="START">
+    <div class="lp-container">
+        <header class="lp-head" data-reveal>
             <span class="lp-eyebrow">Cách hoạt động</span>
-            <h2>Bắt đầu cùng cả đội chỉ mất 60 giây</h2>
+            <h2>Ra sân cùng cả đội<br /><span class="lp-muted">chỉ trong 60 giây.</span></h2>
         </header>
         <ol class="lp-steps">
-            <li><b>1</b><h3>Tạo CLB</h3><p>Nhập nhanh danh sách tên anh em, không cần chờ cả đội đăng ký.</p></li>
-            <li><b>2</b><h3>Gửi link vào Zalo</h3><p>Gửi link trận đấu vào nhóm Zalo để anh em chấm điểm danh.</p></li>
-            <li><b>3</b><h3>Chốt tỉ số</h3><p>Chốt tỉ số trên Matchday Center — tự động chia tiền sân &amp; phát thẻ chỉ số.</p></li>
+            <li data-reveal><b>01</b><h3>Tạo CLB</h3><p>Nhập nhanh danh sách tên anh em, không cần chờ cả đội đăng ký.</p></li>
+            <li data-reveal style="--d:.1s"><b>02</b><h3>Gửi link vào Zalo</h3><p>Thả link trận vào nhóm Zalo để anh em tự chấm điểm danh.</p></li>
+            <li data-reveal style="--d:.2s"><b>03</b><h3>Chốt tỉ số</h3><p>Chốt trên Matchday Center — tự chia tiền sân &amp; phát thẻ chỉ số.</p></li>
         </ol>
     </div>
 </section>
 
-<section class="lp-cta">
+<section class="lp-section lp-section--tint" id="cam-nhan">
     <div class="lp-container">
-        <h2>Sẵn sàng nâng tầm đội bóng của bạn tuần này?</h2>
-        <a class="lp-btn lp-btn--gold lp-btn--lg" href="/Account/Register">Bắt đầu miễn phí ngay</a>
+        <header class="lp-head" data-reveal>
+            <span class="lp-eyebrow">Từ sân cỏ</span>
+            <h2>Anh em nói gì<br /><span class="lp-muted">về AloBall?</span></h2>
+        </header>
+        <div class="lp-quotes" data-reveal>
+            <blockquote class="lp-quote">
+                <p>"Trước phải nhắn từng đứa hỏi đi không, giờ quăng link Zalo là xong. Tiết kiệm cả tiếng mỗi tuần."</p>
+                <footer><i>QH</i><span><b>Quang Huy</b>Đội trưởng FC Cầu Giấy</span></footer>
+            </blockquote>
+            <blockquote class="lp-quote">
+                <p>"Thẻ FIFA mà mình tự có số liệu thực, share lên story cả đội thích mê. Cảm giác pro thật sự."</p>
+                <footer><i>MH</i><span><b>Minh Hải</b>Tiền đạo · 86 OVR</span></footer>
+            </blockquote>
+            <blockquote class="lp-quote">
+                <p>"Chia tiền sân lúc nào cũng drama — giờ AloBall tự tính, quét QR, không ai phải đòi nợ ai."</p>
+                <footer><i>VL</i><span><b>Văn Long</b>Thủ quỹ Old Boys FC</span></footer>
+            </blockquote>
+        </div>
+    </div>
+</section>
+
+<section class="lp-cta">
+    <div class="lp-cta__glow" aria-hidden="true"></div>
+    <div class="lp-container" data-reveal>
+        <span class="lp-eyebrow">Tuần này</span>
+        <h2>Sẵn sàng biến đội phủi<br />thành <span class="lp-grad">đội bóng trong mơ?</span></h2>
+        <a class="lp-btn lp-btn--gold lp-btn--xl" href="/Account/Register" data-magnetic>Bắt đầu miễn phí ngay →</a>
+        <p class="lp-cta__note">Không cần thẻ · Thiết lập 60 giây · Hủy bất cứ lúc nào</p>
     </div>
 </section>

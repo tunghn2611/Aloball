@@ -79,6 +79,41 @@
         card.addEventListener('pointerleave', () => { card.style.removeProperty('--rx'); card.style.removeProperty('--ry'); });
     });
 
+    // Scroll reveal
+    const rv = $$('[data-reveal]');
+    if (still || !('IntersectionObserver' in window)) rv.forEach(el => el.classList.add('is-in'));
+    else {
+        const rio = new IntersectionObserver(es => es.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('is-in'); rio.unobserve(e.target); }
+        }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+        rv.forEach(el => rio.observe(el));
+    }
+
+    const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    // Spotlight border on bento cards
+    $$('[data-spotlight] .lp-card').forEach(c => c.addEventListener('pointermove', e => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', e.clientX - r.left + 'px');
+        c.style.setProperty('--my', e.clientY - r.top + 'px');
+    }));
+
+    if (fine && !still) {
+        // Magnetic CTAs
+        $$('[data-magnetic]').forEach(b => {
+            b.addEventListener('pointermove', e => {
+                const r = b.getBoundingClientRect();
+                b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`;
+            });
+            b.addEventListener('pointerleave', () => b.style.transform = '');
+        });
+        // Hero visual parallax
+        const px = $('[data-parallax]');
+        if (px && hero) hero.addEventListener('pointermove', e => {
+            px.style.setProperty('--px', (e.clientX / innerWidth - .5) * -24 + 'px');
+            px.style.setProperty('--py', (e.clientY / innerHeight - .5) * -18 + 'px');
+        });
+    }
+
     // VietQR collect: each tap marks one more payer as paid, loops after 14/14
     const collect = $('[data-collect]');
     if (collect) {

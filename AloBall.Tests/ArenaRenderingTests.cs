@@ -89,7 +89,8 @@ public class ArenaRenderingTests
 
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("ALOBALL", html);
-        Assert.Contains("Quản lý đội bóng gọn trong một chạm", html);
+        Assert.Contains("Đá phủi.", html);
+        Assert.Contains("như Pro.", html);
         Assert.Contains("/css/landing.css", html);
         Assert.Contains("/js/landing.js", html);
         Assert.Contains("id=\"main-content\"", html);

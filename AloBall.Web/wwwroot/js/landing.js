@@ -60,7 +60,12 @@
 
     // Sticky nav elevation + PWA service worker
     const nav = $('#lpNav');
-    const onScroll = () => nav.style.boxShadow = scrollY > 8 ? '0 4px 20px rgba(15,23,42,.08)' : 'none';
+    const bar = $('.lp-progressbar');
+    const onScroll = () => {
+        nav.classList.toggle('is-scrolled', scrollY > 24);
+        const max = document.documentElement.scrollHeight - innerHeight;
+        bar?.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+    };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
     if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
