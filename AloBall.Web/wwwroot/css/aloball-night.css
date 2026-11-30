@@ -117,7 +117,7 @@
 [data-theme="dark"] .arena-app .card,[data-theme="dark"] .arena-app .arena-card,[data-theme="dark"] .arena-app .bg-white,[data-theme="dark"] .arena-app .bg-light,[data-theme="dark"] .arena-app .bg-body,
 [data-theme="dark"] .arena-app .list-group-item,[data-theme="dark"] .arena-app .accordion-item,[data-theme="dark"] .arena-app .accordion-button,[data-theme="dark"] .arena-app .modal-content,
 [data-theme="dark"] .arena-app .offcanvas,[data-theme="dark"] .arena-app .popover,[data-theme="dark"] .arena-app .toast,[data-theme="dark"] .arena-app .session-overview,[data-theme="dark"] .arena-app .division-studio,
-[data-theme="dark"] .arena-app [class*="-panel"]:not(.nav-group-panel):not(.tab-pane),[data-theme="dark"] .arena-app [class*="-card"]:not(.fc27-card):not([class*="fc27"]):not(.lp-fut):not(.nav-group-card):not(.sidebar-quick-tile)
+[data-theme="dark"] .arena-app [class*="-panel"]:not(.nav-group-panel):not(.tab-pane),[data-theme="dark"] .arena-app [class*="-card"]:not(.fc27-card):not([class*="fc27"]):not(.aloball-fut-card):not(.lp-fut):not(.nav-group-card):not(.sidebar-quick-tile)
 {background-color:var(--n-glass)!important;color:var(--n-text);border-color:var(--n-line)!important}
 [data-theme="dark"] .arena-app .card,[data-theme="dark"] .arena-app .arena-card,[data-theme="dark"] .arena-app .session-overview,[data-theme="dark"] .arena-app .modal-content,[data-theme="dark"] .arena-app .accordion-item{
   background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important;border:1px solid var(--n-line)!important;border-radius:20px!important;
@@ -390,13 +390,14 @@
 [data-theme="dark"] .arena-app .sidebar-label--sub{color:var(--n-dim)!important}
 
 /* ---------- FC27 player cards ---------- */
-[data-theme="dark"] .arena-app .aloball-fut-card.tier-silver{background:linear-gradient(145deg,#1A2332 0%,#2D3B4D 30%,#3D4F63 60%,#1E2D3D 85%,#2A3A4C 100%)!important;color:var(--n-text)!important}
-[data-theme="dark"] .arena-app .aloball-fut-card.tier-silver .fc-inner-plate{background:radial-gradient(circle at 50% 25%,rgba(255,255,255,.12) 0%,rgba(148,163,184,.08) 70%,transparent 100%)!important}
-[data-theme="dark"] .arena-app .fc-label,[data-theme="dark"] .arena-app .fc-stat-label{color:var(--n-muted)!important}
-[data-theme="dark"] .arena-app .fc-stat-value{color:var(--n-text)!important}
-[data-theme="dark"] .arena-app .fc-name{color:var(--n-text)!important}
-[data-theme="dark"] .arena-app .fc-position{color:var(--n-lime)!important}
-[data-theme="dark"] .arena-app .fc-rating{color:var(--n-text)!important}
+/* Preserve every tier's native metallic contrast (Gold, Silver, Bronze, MOTM) */
+[data-theme="dark"] .arena-app .aloball-fut-card.tier-gold{color:#1C1202!important}
+[data-theme="dark"] .arena-app .aloball-fut-card.tier-silver{color:#0F172A!important}
+[data-theme="dark"] .arena-app .aloball-fut-card.tier-bronze{color:#261105!important}
+[data-theme="dark"] .arena-app .aloball-fut-card.tier-motm{color:#FEF08A!important}
+[data-theme="dark"] .arena-app .aloball-fut-card h2,
+[data-theme="dark"] .arena-app .aloball-fut-card h3,
+[data-theme="dark"] .arena-app .aloball-fut-card .fc-name{color:inherit!important}
 
 /* ---------- Playstyle / Vibe overrides ---------- */
 [data-theme="dark"] .arena-app .fc27-vibe-checkbox-label{background:var(--n-glass-2)!important;border-color:var(--n-line-2)!important;color:var(--n-text-2)!important}
@@ -760,3 +761,271 @@
 .roster-details-table .table tbody tr:nth-child(-n+2) .fc27-ps-cluster .fc27-ps-item:hover .fc27-ps-hover-tooltip{
   transform:translateX(-50%) translateY(0);
 }
+
+/* ===== Comprehensive High-Contrast Button & Badge System (Dark Mode — placed LAST to beat .text-dark overrides) ===== */
+[data-theme="dark"] .arena-app .btn-primary,
+[data-theme="dark"] .arena-app .btn-primary.text-dark,
+[data-theme="dark"] .arena-app .btn-arena-primary,
+[data-theme="dark"] .arena-app .btn-ab-primary,
+[data-theme="dark"] .arena-app .btn-lime,
+[data-theme="dark"] .arena-app .topbar-create{
+  background:linear-gradient(135deg,#D4FF5E 0%,#B4F722 100%)!important;
+  border:1.5px solid #C6FF3D!important;
+  color:#071204!important;
+  box-shadow:0 8px 24px -10px rgba(198,255,61,.65)!important;
+}
+[data-theme="dark"] .arena-app .btn-primary:hover,
+[data-theme="dark"] .arena-app .btn-arena-primary:hover,
+[data-theme="dark"] .arena-app .btn-ab-primary:hover,
+[data-theme="dark"] .arena-app .btn-lime:hover,
+[data-theme="dark"] .arena-app .topbar-create:hover{
+  background:linear-gradient(135deg,#E2FF8A 0%,#C6FF3D 100%)!important;
+  color:#050D03!important;
+}
+[data-theme="dark"] .arena-app .btn-primary i,
+[data-theme="dark"] .arena-app .btn-arena-primary i,
+[data-theme="dark"] .arena-app .btn-ab-primary i,
+[data-theme="dark"] .arena-app .topbar-create i{
+  color:#071204!important;
+}
+
+[data-theme="dark"] .arena-app .btn-success,
+[data-theme="dark"] .arena-app .btn-success.text-dark{
+  background:linear-gradient(135deg,#34D399 0%,#10B981 100%)!important;
+  border:1.5px solid #34D399!important;
+  color:#03180F!important;
+  box-shadow:0 8px 24px -10px rgba(16,185,129,.6)!important;
+}
+[data-theme="dark"] .arena-app .btn-success:hover{
+  background:linear-gradient(135deg,#6EE7B7 0%,#10B981 100%)!important;
+  color:#02120B!important;
+}
+[data-theme="dark"] .arena-app .btn-success i{color:#03180F!important}
+
+[data-theme="dark"] .arena-app .btn-warning,
+[data-theme="dark"] .arena-app .btn-warning.text-dark{
+  background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%)!important;
+  border:1.5px solid #FBBF24!important;
+  color:#1A1002!important;
+  box-shadow:0 8px 22px -10px rgba(245,158,11,.55)!important;
+}
+[data-theme="dark"] .arena-app .btn-warning:hover,
+[data-theme="dark"] .arena-app .btn-warning.text-dark:hover{
+  background:linear-gradient(135deg,#FEF08A 0%,#F59E0B 100%)!important;
+  color:#120A01!important;
+}
+[data-theme="dark"] .arena-app .btn-warning i,
+[data-theme="dark"] .arena-app .btn-warning.text-dark i,
+[data-theme="dark"] .arena-app .btn-warning span:not(.badge){
+  color:#1A1002!important;
+}
+
+[data-theme="dark"] .arena-app .btn-info,
+[data-theme="dark"] .arena-app .btn-info.text-dark{
+  background:linear-gradient(135deg,#7DD3FC 0%,#38BDF8 100%)!important;
+  border:1.5px solid #7DD3FC!important;
+  color:#041524!important;
+  box-shadow:0 8px 22px -10px rgba(56,189,248,.55)!important;
+}
+[data-theme="dark"] .arena-app .btn-info:hover,
+[data-theme="dark"] .arena-app .btn-info.text-dark:hover{
+  background:linear-gradient(135deg,#BAE6FD 0%,#38BDF8 100%)!important;
+  color:#020D18!important;
+}
+[data-theme="dark"] .arena-app .btn-info i,
+[data-theme="dark"] .arena-app .btn-info.text-dark i{
+  color:#041524!important;
+}
+
+[data-theme="dark"] .arena-app .btn-danger{
+  background:linear-gradient(135deg,#EF4444 0%,#DC2626 100%)!important;
+  border:1.5px solid #F87171!important;
+  color:#FFFFFF!important;
+}
+[data-theme="dark"] .arena-app .btn-danger:hover{
+  background:linear-gradient(135deg,#F87171 0%,#DC2626 100%)!important;
+  color:#FFFFFF!important;
+}
+[data-theme="dark"] .arena-app .btn-danger i{color:#FFFFFF!important}
+
+[data-theme="dark"] .arena-app .btn-dark{
+  background:#EEF3F0!important;
+  border:1.5px solid #EEF3F0!important;
+  color:#05080B!important;
+}
+[data-theme="dark"] .arena-app .btn-dark:hover{
+  background:#FFFFFF!important;
+  color:#05080B!important;
+}
+[data-theme="dark"] .arena-app .btn-dark i{color:#05080B!important}
+
+[data-theme="dark"] .arena-app .btn-arena-dark{
+  background:#152530!important;
+  border:1.5px solid rgba(255,255,255,.26)!important;
+  color:#F1F5F9!important;
+}
+[data-theme="dark"] .arena-app .btn-arena-dark:hover{
+  background:#1E3645!important;
+  border-color:var(--n-lime)!important;
+  color:var(--n-lime)!important;
+}
+
+[data-theme="dark"] .arena-app .btn-secondary,
+[data-theme="dark"] .arena-app .btn-light,
+[data-theme="dark"] .arena-app .btn-white,
+[data-theme="dark"] .arena-app .btn-arena-outline,
+[data-theme="dark"] .arena-app .btn-ab-outline,
+[data-theme="dark"] .arena-app .btn-outline-secondary,
+[data-theme="dark"] .arena-app .btn-outline-dark,
+[data-theme="dark"] .arena-app .btn-outline-light{
+  background:rgba(255,255,255,.09)!important;
+  border:1.5px solid rgba(255,255,255,.24)!important;
+  color:#F1F5F9!important;
+}
+[data-theme="dark"] .arena-app .btn-secondary:hover,
+[data-theme="dark"] .arena-app .btn-light:hover,
+[data-theme="dark"] .arena-app .btn-white:hover,
+[data-theme="dark"] .arena-app .btn-arena-outline:hover,
+[data-theme="dark"] .arena-app .btn-ab-outline:hover,
+[data-theme="dark"] .arena-app .btn-outline-secondary:hover,
+[data-theme="dark"] .arena-app .btn-outline-dark:hover,
+[data-theme="dark"] .arena-app .btn-outline-light:hover{
+  background:rgba(255,255,255,.17)!important;
+  border-color:rgba(255,255,255,.45)!important;
+  color:#FFFFFF!important;
+}
+
+[data-theme="dark"] .arena-app .btn-outline-primary,
+[data-theme="dark"] .arena-app .btn-outline-success{
+  background:rgba(16,185,129,.14)!important;
+  border:1.5px solid rgba(52,211,153,.6)!important;
+  color:#6EE7B7!important;
+}
+[data-theme="dark"] .arena-app .btn-outline-primary i,
+[data-theme="dark"] .arena-app .btn-outline-success i{color:#6EE7B7!important}
+[data-theme="dark"] .arena-app .btn-outline-primary:hover,
+[data-theme="dark"] .arena-app .btn-outline-success:hover,
+[data-theme="dark"] .arena-app .btn-check:checked+.btn-outline-primary,
+[data-theme="dark"] .arena-app .btn-check:checked+.btn-outline-success{
+  background:#10B981!important;
+  border-color:#34D399!important;
+  color:#03180F!important;
+}
+[data-theme="dark"] .arena-app .btn-outline-primary:hover i,
+[data-theme="dark"] .arena-app .btn-outline-success:hover i{color:#03180F!important}
+
+[data-theme="dark"] .arena-app .btn-outline-info,
+[data-theme="dark"] .arena-app .fc27-btn-assign-ps{
+  background:rgba(56,189,248,.14)!important;
+  border:1.5px solid rgba(125,211,252,.55)!important;
+  color:#BAE6FD!important;
+}
+[data-theme="dark"] .arena-app .btn-outline-info i,
+[data-theme="dark"] .arena-app .fc27-btn-assign-ps i{color:#BAE6FD!important}
+[data-theme="dark"] .arena-app .btn-outline-info:hover,
+[data-theme="dark"] .arena-app .fc27-btn-assign-ps:hover{
+  background:#38BDF8!important;
+  border-color:#7DD3FC!important;
+  color:#041524!important;
+}
+[data-theme="dark"] .arena-app .btn-outline-info:hover i,
+[data-theme="dark"] .arena-app .fc27-btn-assign-ps:hover i{color:#041524!important}
+
+[data-theme="dark"] .arena-app .btn-outline-warning,
+[data-theme="dark"] .arena-app .btn-outline-warning.text-dark{
+  background:rgba(245,184,61,.14)!important;
+  border:1.5px solid rgba(251,191,36,.6)!important;
+  color:#FEF08A!important;
+}
+[data-theme="dark"] .arena-app .btn-outline-warning:hover,
+[data-theme="dark"] .arena-app .btn-outline-warning.text-dark:hover{
+  background:#F59E0B!important;
+  border-color:#FBBF24!important;
+  color:#1A1002!important;
+}
+[data-theme="dark"] .arena-app .btn-outline-warning:hover i{color:#1A1002!important}
+
+[data-theme="dark"] .arena-app .btn-outline-danger{
+  background:rgba(239,68,68,.14)!important;
+  border:1.5px solid rgba(248,113,113,.6)!important;
+  color:#FECACA!important;
+}
+[data-theme="dark"] .arena-app .btn-outline-danger:hover{
+  background:#EF4444!important;
+  border-color:#F87171!important;
+  color:#FFFFFF!important;
+}
+
+/* Badges with bright backgrounds in dark mode */
+[data-theme="dark"] .arena-app .badge.bg-warning,
+[data-theme="dark"] .arena-app .badge.bg-warning.text-dark{
+  background:#F59E0B!important;
+  color:#1A1002!important;
+  border:1px solid #FCD34D!important;
+}
+[data-theme="dark"] .arena-app .badge.bg-warning.bg-opacity-25{
+  background:rgba(245,184,61,.18)!important;
+  color:#FDE68A!important;
+  border:1px solid rgba(251,191,36,.4)!important;
+}
+[data-theme="dark"] .arena-app .badge.bg-success{
+  background:rgba(16,185,129,.22)!important;
+  color:#6EE7B7!important;
+  border:1px solid rgba(52,211,153,.4)!important;
+}
+[data-theme="dark"] .arena-app .badge.bg-danger{
+  background:#DC2626!important;
+  color:#FFFFFF!important;
+  border:1px solid #F87171!important;
+}
+[data-theme="dark"] .arena-app .badge.bg-info,
+[data-theme="dark"] .arena-app .badge.bg-info.text-dark{
+  background:#38BDF8!important;
+  color:#041524!important;
+}
+
+/* Buttons inside Tactical Board (always dark emerald canvas, even in Light Mode) */
+.tactical-board-wrapper .btn-outline-info{
+  background:rgba(56,189,248,.14)!important;
+  border:1.5px solid rgba(125,211,252,.55)!important;
+  color:#BAE6FD!important;
+}
+.tactical-board-wrapper .btn-outline-info:hover{
+  background:#38BDF8!important;
+  color:#041524!important;
+}
+.tactical-board-wrapper .btn-outline-secondary{
+  background:rgba(255,255,255,.12)!important;
+  border:1.5px solid rgba(255,255,255,.3)!important;
+  color:#F8FAFC!important;
+}
+.tactical-board-wrapper .btn-outline-secondary:hover{
+  background:rgba(255,255,255,.22)!important;
+  color:#FFFFFF!important;
+}
+.tactical-board-wrapper .btn-info,
+.tactical-board-wrapper .btn-info.text-dark{
+  background:linear-gradient(135deg,#7DD3FC 0%,#38BDF8 100%)!important;
+  border:1.5px solid #7DD3FC!important;
+  color:#041524!important;
+}
+.tactical-board-wrapper .btn-info i{color:#041524!important}
+.tactical-board-wrapper .btn-success{
+  background:linear-gradient(135deg,#34D399 0%,#10B981 100%)!important;
+  border:1.5px solid #34D399!important;
+  color:#03180F!important;
+}
+.tactical-board-wrapper .btn-success i{color:#03180F!important}
+.tactical-board-wrapper .btn-warning,
+.tactical-board-wrapper .btn-warning.text-dark{
+  background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%)!important;
+  border:1.5px solid #FBBF24!important;
+  color:#1A1002!important;
+}
+.tactical-board-wrapper .btn-warning i{color:#1A1002!important}
+
+/* FIFA Share Card showcase modal dark studio stage */
+[data-theme="dark"] .arena-app .aloball-share-modal .modal-content{background:radial-gradient(circle at 50% 25%,#162236 0%,#0b111d 100%)!important;border-color:rgba(255,255,255,.16)!important}
+[data-theme="dark"] .arena-app .aloball-share-modal .modal-header,
+[data-theme="dark"] .arena-app .aloball-share-modal .modal-body{background:transparent!important}
+[data-theme="dark"] .arena-app .aloball-share-modal .modal-footer{background:rgba(5,8,14,.68)!important}

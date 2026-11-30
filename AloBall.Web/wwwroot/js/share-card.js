@@ -84,7 +84,7 @@
             document.body.insertAdjacentHTML('beforeend', html);
             modalEl = document.getElementById('aloballShareModal');
         }
-        return new bootstrap.Modal(modalEl);
+        return bootstrap.Modal.getOrCreateInstance(modalEl);
     }
 
     async function ensureCatalogLoaded() {

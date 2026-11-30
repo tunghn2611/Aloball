@@ -11,19 +11,20 @@
 }
 
 /* --------------------------------------------------------------------------
-   1. EA FC 27 Ultimate Team Player Card (360x520px)
+   1. EA FC 27 Ultimate Team Player Card (360x530px — Continuous Beveled Shield, Zero Clipped Corners)
    -------------------------------------------------------------------------- */
 .aloball-fut-card-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 12px;
-  overflow-x: auto;
+  padding: 20px 16px;
+  overflow: visible;
 }
 
 .aloball-fut-card {
   width: 360px;
-  height: 520px;
+  max-width: 100%;
+  min-height: 528px;
   position: relative;
   font-family: var(--fc-font-condensed);
   color: #111827;
@@ -31,31 +32,33 @@
   box-sizing: border-box;
   overflow: hidden;
   flex-shrink: 0;
-  clip-path: polygon(14% 0%, 86% 0%, 100% 12%, 100% 74%, 50% 100%, 0% 74%, 0% 12%);
+  border-radius: 26px 26px 40px 40px;
+  border: 3px solid rgba(255, 255, 255, 0.5);
   display: flex;
   flex-direction: column;
-  transition: transform 0.25s ease, filter 0.25s ease;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(0, 0, 0, 0.35);
 }
 
-/* Beveled border frame */
+/* Continuous engraved inner double-frame (matches outer corners cleanly) */
 .aloball-fut-card::before {
   content: "";
   position: absolute;
-  inset: 4px;
-  clip-path: polygon(14% 0%, 86% 0%, 100% 12%, 100% 74%, 50% 100%, 0% 74%, 0% 12%);
+  inset: 7px;
+  border-radius: 20px 20px 33px 33px;
   z-index: 1;
   pointer-events: none;
-  background: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
-/* Subtle diagonal metallic sheen */
+/* Subtle diagonal metallic holographic sheen */
 .aloball-fut-card::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.22) 40%, rgba(255, 255, 255, 0.42) 45%, transparent 60%);
+  border-radius: inherit;
+  background: linear-gradient(120deg, transparent 18%, rgba(255, 255, 255, 0.24) 40%, rgba(255, 255, 255, 0.42) 45%, transparent 62%);
   pointer-events: none;
   z-index: 15;
   mix-blend-mode: overlay;
@@ -63,39 +66,49 @@
 
 /* Tier: Gold (80-89+) */
 .aloball-fut-card.tier-gold {
-  background: linear-gradient(145deg, #f6e07a 0%, #d4af37 25%, #926f1a 50%, #fbf3aa 75%, #caa12c 100%);
-  color: #1c1503;
+  background: linear-gradient(155deg, #fff3b0 0%, #e7c14f 26%, #b88c1e 56%, #f8e48a 82%, #c99a24 100%);
+  border-color: #fef08a;
+  color: #1c1202;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.65), 0 0 38px rgba(245, 184, 61, 0.34);
 }
 .aloball-fut-card.tier-gold .fc-inner-plate {
-  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.45) 0%, rgba(212, 175, 55, 0.15) 70%, transparent 100%);
+  background: radial-gradient(circle at 55% 24%, rgba(255, 255, 255, 0.5) 0%, rgba(212, 175, 55, 0.14) 68%, rgba(84, 56, 4, 0.12) 100%);
 }
 
 /* Tier: Silver (70-79) */
 .aloball-fut-card.tier-silver {
-  background: linear-gradient(145deg, #ffffff 0%, #cbd5e1 30%, #64748b 60%, #e2e8f0 85%, #94a3b8 100%);
+  background: linear-gradient(155deg, #f8fafc 0%, #cbd5e1 32%, #8fa0b5 62%, #e2e8f0 86%, #94a3b8 100%);
+  border-color: #f1f5f9;
   color: #0f172a;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.62), 0 0 34px rgba(148, 163, 184, 0.28);
 }
 .aloball-fut-card.tier-silver .fc-inner-plate {
-  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.5) 0%, rgba(148, 163, 184, 0.15) 70%, transparent 100%);
+  background: radial-gradient(circle at 55% 24%, rgba(255, 255, 255, 0.55) 0%, rgba(148, 163, 184, 0.14) 68%, rgba(15, 23, 42, 0.1) 100%);
 }
 
 /* Tier: Bronze (<70) */
 .aloball-fut-card.tier-bronze {
-  background: linear-gradient(145deg, #e3a373 0%, #b86e3e 30%, #633316 65%, #c48358 85%, #8f471d 100%);
-  color: #261105;
+  background: linear-gradient(155deg, #ebb084 0%, #c47a47 32%, #7c421e 66%, #d59365 86%, #964e23 100%);
+  border-color: #f3c49d;
+  color: #241004;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.62), 0 0 34px rgba(196, 122, 71, 0.28);
 }
 .aloball-fut-card.tier-bronze .fc-inner-plate {
-  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.35) 0%, rgba(184, 110, 62, 0.15) 70%, transparent 100%);
+  background: radial-gradient(circle at 55% 24%, rgba(255, 255, 255, 0.36) 0%, rgba(184, 110, 62, 0.15) 68%, rgba(36, 16, 4, 0.14) 100%);
 }
 
 /* Tier: MOTM Black-Gold Holographic */
 .aloball-fut-card.tier-motm {
-  background: linear-gradient(145deg, #09090b 0%, #27272a 20%, #eab308 45%, #18181b 70%, #ca8a04 90%, #000000 100%);
-  color: #fef08a;
+  background: linear-gradient(155deg, #0b0d12 0%, #1f2430 24%, #a16207 48%, #141821 74%, #ca8a04 92%, #090b10 100%);
   border-color: #facc15;
+  color: #fef08a;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.78), 0 0 42px rgba(250, 204, 21, 0.42);
+}
+.aloball-fut-card.tier-motm::before {
+  border-color: rgba(250, 204, 21, 0.55);
 }
 .aloball-fut-card.tier-motm .fc-inner-plate {
-  background: radial-gradient(circle at 50% 30%, rgba(234, 179, 8, 0.25) 0%, rgba(0, 0, 0, 0.72) 80%);
+  background: radial-gradient(circle at 55% 28%, rgba(250, 204, 21, 0.24) 0%, rgba(9, 11, 16, 0.78) 78%);
 }
 .aloball-fut-card.tier-motm .fc-stat-label,
 .aloball-fut-card.tier-motm .fc-strip {
@@ -106,8 +119,8 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 100%;
-  padding: 22px 22px 18px;
+  flex: 1;
+  padding: 24px 24px 20px;
   display: flex;
   flex-direction: column;
 }
@@ -117,7 +130,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  height: 238px;
+  height: 232px;
   position: relative;
 }
 
@@ -126,7 +139,7 @@
   flex-direction: column;
   align-items: center;
   z-index: 5;
-  width: 66px;
+  width: 72px;
 }
 
 .fc-badge {
@@ -138,33 +151,33 @@
 
 .fc-ovr {
   font-family: var(--fc-font-condensed);
-  font-size: 50px;
+  font-size: 52px;
   line-height: 0.92;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: -1.5px;
 }
 
 .fc-pos {
   font-size: 19px;
   font-weight: 800;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
 }
 
 .fc-crest {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   margin-top: 4px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.28));
 }
 
 .fc-crest-placeholder {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   margin-top: 4px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(0, 0, 0, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -182,8 +195,8 @@
 }
 
 .fc-left-playstyles .fc27-ps-diamond {
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
 }
 
 .fc-left-playstyles .fc27-ps-diamond .fc27-ps-icon {
@@ -204,10 +217,10 @@
 
 .fc-portrait-box {
   position: absolute;
-  right: -6px;
+  right: 2px;
   top: 4px;
-  width: 222px;
-  height: 226px;
+  width: 214px;
+  height: 224px;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -215,43 +228,44 @@
 }
 
 .fc-portrait {
-  max-width: 214px;
-  max-height: 226px;
+  max-width: 208px;
+  max-height: 220px;
   object-fit: cover;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+  border-radius: 16px;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.38));
 }
 
 .fc-portrait-avatar {
-  width: 146px;
-  height: 146px;
+  width: 152px;
+  height: 152px;
   margin-bottom: 18px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  border: 3px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.24);
+  border: 3.5px solid rgba(255, 255, 255, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 72px;
+  font-size: 74px;
   color: inherit;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
 }
 
 /* Middle: Player Name */
 .fc-name-bar {
   text-align: center;
   margin-top: 4px;
-  padding-bottom: 6px;
-  border-bottom: 2px solid rgba(0, 0, 0, 0.15);
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.16);
   position: relative;
   z-index: 4;
 }
 
 .tier-motm .fc-name-bar {
-  border-bottom: 2px solid rgba(234, 179, 8, 0.45);
+  border-bottom: 2px solid rgba(250, 204, 21, 0.48);
 }
 
 .fc-name {
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 1.4px;
@@ -259,41 +273,58 @@
   overflow: hidden;
   text-overflow: ellipsis;
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.12;
+  color: inherit;
 }
 
 .fc-club-name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.8px;
-  opacity: 0.85;
+  letter-spacing: 0.9px;
+  opacity: 0.86;
   text-transform: uppercase;
+  margin-top: 2px;
 }
 
 /* Lower: 2-Column 6-Stat Grid */
 .fc-stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px 18px;
-  padding: 10px 10px 8px;
+  gap: 4px 22px;
+  padding: 12px 12px 10px;
   position: relative;
   z-index: 4;
+}
+
+.fc-stats-grid::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 12px;
+  left: 50%;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+}
+
+.tier-motm .fc-stats-grid::before {
+  background: rgba(250, 204, 21, 0.35);
 }
 
 .fc-stat-item {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  padding: 3px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+  padding: 4px 2px;
 }
 
 .tier-motm .fc-stat-item {
-  border-bottom: 1px solid rgba(234, 179, 8, 0.25);
+  border-bottom: 1px solid rgba(250, 204, 21, 0.24);
 }
 
 .fc-stat-val {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 900;
   letter-spacing: -0.5px;
   min-width: 32px;
@@ -302,23 +333,29 @@
 .fc-stat-label {
   font-size: 16px;
   font-weight: 800;
-  letter-spacing: 0.5px;
-  opacity: 0.9;
+  letter-spacing: 0.6px;
+  opacity: 0.88;
 }
 
-/* Bottom Strip */
+/* Bottom Strip — Fully Visible Edge to Edge */
 .fc-strip {
   margin-top: auto;
-  padding-top: 6px;
+  padding: 10px 6px 2px;
+  border-top: 1.5px solid rgba(0, 0, 0, 0.14);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  opacity: 0.88;
+  letter-spacing: 0.4px;
+  opacity: 0.92;
   position: relative;
   z-index: 4;
+}
+
+.tier-motm .fc-strip {
+  border-top-color: rgba(250, 204, 21, 0.38);
 }
 
 .fc-logo-badge {
@@ -326,7 +363,36 @@
   align-items: center;
   gap: 4px;
   font-weight: 900;
-  letter-spacing: 1px;
+  letter-spacing: 1.2px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.tier-motm .fc-logo-badge {
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+
+@media (max-width: 420px) {
+  .aloball-fut-card-wrapper {
+    padding: 12px 6px;
+  }
+  .aloball-fut-card {
+    width: 328px;
+    min-height: 492px;
+  }
+  .fc-inner-plate {
+    padding: 20px 18px 16px;
+  }
+  .fc-ovr {
+    font-size: 46px;
+  }
+  .fc-portrait-avatar {
+    width: 132px;
+    height: 132px;
+    font-size: 64px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -597,20 +663,46 @@
    3. Modal & Accessible Controls (>= 44px touch targets)
    -------------------------------------------------------------------------- */
 .aloball-share-modal .modal-content {
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 16px;
+  background: radial-gradient(circle at 50% 25%, #162236 0%, #0b111d 100%) !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 22px !important;
+  overflow: hidden;
+}
+
+.aloball-share-modal .modal-header {
+  background: transparent !important;
+  color: #f8fafc !important;
+}
+
+.aloball-share-modal .modal-body {
+  background: transparent !important;
+}
+
+.aloball-share-modal .modal-footer {
+  background: rgba(5, 8, 14, 0.65) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
 .aloball-share-modal .btn-close {
-  filter: invert(1);
+  filter: invert(1) grayscale(1) brightness(1.8);
   min-width: 44px;
   min-height: 44px;
 }
 
 .aloball-share-modal .modal-footer .btn {
   min-height: 44px;
+}
+
+.aloball-share-modal .modal-footer .btn-secondary {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+  color: #f8fafc !important;
+}
+
+.aloball-share-modal .modal-footer .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
 }
 
 .aloball-aspect-toggle {
