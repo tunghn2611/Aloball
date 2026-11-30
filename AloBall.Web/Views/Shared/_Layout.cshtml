@@ -7,7 +7,11 @@
     var isServiceGroup = section is "Concierge" or "Contact" or "PartnerPortal";
 }
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
+<script>
+/* Instant theme restore — runs before paint */
+(function(){var t=localStorage.getItem('aloball-theme');if(!t)t='dark';document.documentElement.setAttribute('data-theme',t)})();
+</script>
 <head>
     <meta charset="utf-8" />
     <meta name="google-site-verification" content="-Wpun908RRJZ5yIvDFFUUW2pOR_T7dLRAJB-jdr0MnM" />
@@ -172,6 +176,10 @@
             <div class="topbar-path">
                 <button class="menu-trigger" type="button" aria-controls="arenaSidebar" aria-expanded="false" aria-label="Mở menu Thêm"><i class="bi bi-list"></i><span class="mobile-more-label">Thêm</span></button>
                 <span class="topbar-wordmark">ALOBALL<span>®</span></span>
+                <button class="ab-theme-toggle" type="button" aria-label="Chuyển giao diện sáng/tối" title="Sáng / Tối">
+                    <i class="bi bi-sun-fill ab-theme-icon--light"></i>
+                    <i class="bi bi-moon-stars-fill ab-theme-icon--dark"></i>
+                </button>
                 <span class="path-divider">/</span>
                 <span class="topbar-SectionPill">@sectionName</span>
             </div>

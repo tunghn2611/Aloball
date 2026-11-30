@@ -1128,3 +1128,112 @@ h1, h2, h3, h4, h5, h6 {
         background: rgba(16, 185, 129, 0.16);
     }
 }
+
+
+/* ===== Global text overflow & contrast fixes (both themes) ===== */
+
+/* Prevent text overflow in all labels, badges, pills, and buttons */
+.arena-app .badge,
+.arena-app .topbar-SectionPill,
+.arena-app .ab-coin-pill,
+.arena-app .account-name,
+.arena-app .dropdown-item,
+.arena-app .nav-sublink strong,
+.arena-app .nav-subcopy strong,
+.arena-app .nav-subcopy small,
+.arena-app .nav-group-copy strong,
+.arena-app .nav-group-copy small,
+.arena-app .sidebar-quick-tile span,
+.arena-app .btn,
+.arena-app .topbar-create,
+.arena-app th,
+.arena-app td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Ensure single-line elements don't wrap */
+.arena-app .badge,
+.arena-app .topbar-SectionPill,
+.arena-app .ab-coin-pill,
+.arena-app .account-name {
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+/* Topbar path: prevent text from pushing layout */
+.arena-app .topbar-path {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Topbar wordmark stays on one line */
+.arena-app .topbar-wordmark {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Account name truncation */
+.arena-app .account-name {
+    max-width: 120px;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* Table cells: prevent long text from breaking layout */
+.arena-app .table td,
+.arena-app .table th {
+    word-break: break-word;
+    max-width: 300px;
+}
+
+/* Card titles */
+.arena-app .card-title,
+.arena-app .arena-card h3,
+.arena-app .arena-card h4 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+/* Select elements: fix double arrow */
+.arena-app .form-select,
+.arena-app select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+/* Fix contrast: ensure dark text on light surfaces and vice versa */
+.arena-app .dropdown-menu .dropdown-item {
+    color: inherit;
+}
+
+/* Fix: sidebar quick tile text fit */
+.arena-app .sidebar-quick-tile {
+    min-width: 0;
+    text-align: center;
+}
+.arena-app .sidebar-quick-tile span {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+}
+
+/* Fix: mobile bottom nav text truncation */
+@media (max-width: 991px) {
+    .ab-mobile-tab {
+        min-width: 0;
+    }
+    .ab-mobile-tab span {
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 64px;
+    }
+}

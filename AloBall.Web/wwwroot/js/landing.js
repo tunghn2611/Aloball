@@ -99,4 +99,16 @@
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
     if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
+    // Theme toggle
+    $$('.ab-theme-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const html = document.documentElement;
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('aloball-theme', next);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.content = next === 'dark' ? '#05080B' : '#F8FAFC';
+        });
+    });
 })();

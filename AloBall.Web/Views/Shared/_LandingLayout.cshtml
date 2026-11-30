@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
+<script>(function(){var t=localStorage.getItem('aloball-theme');if(!t)t='dark';document.documentElement.setAttribute('data-theme',t)})()</script>
 <head>
     <meta charset="utf-8" />
     <meta name="google-site-verification" content="-Wpun908RRJZ5yIvDFFUUW2pOR_T7dLRAJB-jdr0MnM" />
@@ -42,6 +43,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
 </head>
 <body class="lp">
@@ -54,6 +56,10 @@
                 <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M16 2 4 6.5V15c0 7.2 5 12.2 12 15 7-2.800 12-7.800 12-15V6.500z" fill="#064E3B"/><circle cx="16" cy="15.500" r="7" fill="#fff"/><path d="m16 11.500 3.300 2.400-1.300 3.900h-4l-1.300-3.900z" fill="#064E3B"/><path d="M16 11.500V8.800M19.300 13.900l2.600-.9M18 17.800l1.600 2.300M14 17.800l-1.600 2.300M12.700 13.900l-2.600-.9" stroke="#064E3B" stroke-width="1.200" stroke-linecap="round"/></svg>
                 <span>ALOBALL</span>
             </a>
+            <button class="ab-theme-toggle" type="button" aria-label="Chuyển giao diện sáng/tối" title="Sáng / Tối">
+                <i class="bi bi-sun-fill ab-theme-icon--light"></i>
+                <i class="bi bi-moon-stars-fill ab-theme-icon--dark"></i>
+            </button>
             <nav class="lp-nav__links" aria-label="Điều hướng chính">
                 <a href="#tinh-nang">Tính năng</a>
                 <a href="#he-sinh-thai">Hệ sinh thái phủi</a>

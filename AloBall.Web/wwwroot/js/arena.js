@@ -83,4 +83,17 @@
     document.querySelectorAll('i.bi').forEach(icon => icon.setAttribute('aria-hidden', 'true'));
     document.querySelectorAll('.btn-close:not([aria-label])').forEach(button => button.setAttribute('aria-label', 'Đóng'));
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
+    /* ---- Theme toggle ---- */
+    document.querySelectorAll('.ab-theme-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const html = document.documentElement;
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('aloball-theme', next);
+            /* Update meta theme-color */
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.content = next === 'dark' ? '#05080B' : '#F8FAFC';
+        });
+    });
 })();
