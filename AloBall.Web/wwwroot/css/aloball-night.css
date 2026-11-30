@@ -502,3 +502,126 @@
 [data-theme="dark"] .ab-theme-icon--light{opacity:0;transform:rotate(90deg) scale(.5)}
 [data-theme="dark"] .ab-theme-toggle{color:var(--n-muted);border-color:var(--n-line-2)}
 [data-theme="dark"] .ab-theme-toggle:hover{background:var(--n-glass-2);border-color:rgba(198,255,61,.4);color:var(--n-lime)}
+
+/* ===== Bug-fix: Score/coin-rules cards (FireKeeping / Giữ Lửa) ===== */
+[data-theme="dark"] .arena-app .coin-rules>div{
+  background:var(--n-glass)!important;
+  border-color:var(--n-line)!important;
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app .coin-rules i{color:var(--n-mint)!important}
+[data-theme="dark"] .arena-app .coin-rules span{color:var(--n-muted)!important}
+[data-theme="dark"] .arena-app .coin-rules strong{color:var(--n-text)!important}
+
+/* ===== Bug-fix: Modal "Cài đặt quân số" backdrop + inner elements ===== */
+[data-theme="dark"] .arena-app #participantSettingsModal .modal-content{
+  background:#0C1318!important;
+  color:var(--n-text)!important;
+  border:1px solid var(--n-line-2)!important;
+}
+[data-theme="dark"] .arena-app #participantSettingsModal .table-light th,
+[data-theme="dark"] .arena-app #participantSettingsModal .table-light td{
+  background:rgba(255,255,255,.035)!important;
+  color:var(--n-muted)!important;
+}
+[data-theme="dark"] .arena-app #participantSettingsModal .badge.bg-light{
+  background:var(--n-glass-3)!important;
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app #participantSettingsModal .form-select{
+  background-color:rgba(255,255,255,.04)!important;
+  color:var(--n-text)!important;
+  border-color:var(--n-line-2)!important;
+  min-height:34px;
+  border-radius:8px!important;
+}
+[data-theme="dark"] .arena-app #participantSettingsModal .btn-info{
+  background:rgba(92,200,255,.15)!important;
+  border:1px solid rgba(92,200,255,.4)!important;
+  color:var(--n-sky)!important;
+}
+[data-theme="dark"] .arena-app #participantSettingsModal .modal-footer .small{
+  color:var(--n-text-2)!important;
+}
+[data-theme="dark"] .arena-app .modal-backdrop{
+  background:#000!important;
+}
+
+/* ===== Bug-fix: Nav pills bg-white in dark mode (FireKeeping tabs) ===== */
+[data-theme="dark"] .arena-app .nav.bg-white,
+[data-theme="dark"] .arena-app .nav-pills.bg-white,
+[data-theme="dark"] .arena-app .nav-tabs.bg-white{
+  background:var(--n-glass)!important;
+  border-color:var(--n-line)!important;
+}
+
+/* ===== Bug-fix: Formation dropdown options in dark mode ===== */
+[data-theme="dark"] .arena-app #tacticalFormationSelect{
+  background-color:rgba(255,255,255,.06)!important;
+  color:var(--n-text)!important;
+  border:1px solid var(--n-line-2)!important;
+}
+[data-theme="dark"] .arena-app #tacticalFormationSelect option{
+  background:#0E151A;
+  color:var(--n-text);
+}
+[data-theme="dark"] .arena-app #tacticalFormationSelect option:checked,
+[data-theme="dark"] .arena-app #tacticalFormationSelect option:hover{
+  background:rgba(16,185,129,.25);
+  color:var(--n-text);
+}
+
+/* ===== Bug-fix: Tactical format buttons active state ===== */
+[data-theme="dark"] .arena-app .tactical-format-btn.active{
+  background:var(--n-lime)!important;
+  color:#071006!important;
+  border-color:var(--n-lime)!important;
+}
+
+/* ===== Bug-fix: Light-mode player roster table contrast ===== */
+[data-theme="light"] .arena-app .table td,
+[data-theme="light"] .arena-app .table th{
+  color:#1e293b;
+}
+[data-theme="light"] .arena-app .roster-filterable .badge.bg-secondary-subtle{
+  background:#e2e8f0!important;
+  color:#334155!important;
+}
+[data-theme="light"] .arena-app .roster-filterable .badge.bg-light{
+  background:#f1f5f9!important;
+  color:#334155!important;
+  border-color:#cbd5e1!important;
+}
+[data-theme="light"] .arena-app .roster-filterable .badge.bg-success-subtle{
+  background:#d1fae5!important;
+  color:#065f46!important;
+}
+[data-theme="light"] .arena-app .btn-warning.btn-sm{
+  background:#f59e0b!important;
+  color:#1a1203!important;
+  border-color:#f59e0b!important;
+}
+
+/* ===== Bug-fix: Light-mode session/invitation cards contrast ===== */
+[data-theme="light"] .arena-app .session-item,
+[data-theme="light"] .arena-app .invitation-card{
+  background:#fff!important;
+  color:#1e293b!important;
+  border-color:#e2e8f0!important;
+}
+[data-theme="light"] .arena-app .session-item h2,
+[data-theme="light"] .arena-app .invitation-card h2{
+  color:#0f172a!important;
+}
+[data-theme="light"] .arena-app .session-date strong{
+  color:#0f172a!important;
+}
+
+/* ===== Bug-fix: Light-mode coin-rules cards ===== */
+[data-theme="light"] .arena-app .coin-rules>div{
+  background:#fff!important;
+  color:#1e293b!important;
+  border-color:#e2e8f0!important;
+}
+[data-theme="light"] .arena-app .coin-rules i{color:#059669!important}
+[data-theme="light"] .arena-app .coin-rules strong{color:#0f172a!important}
