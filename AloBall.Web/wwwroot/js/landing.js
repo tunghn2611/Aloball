@@ -14,10 +14,27 @@
     drawer?.addEventListener('click', e => { if (e.target.closest('a')) setDrawer(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
 
-    // Interactive showcase tabs (with arrow-key support)
+    // Interactive showcase tabs (with arrow-key support) + real screen-recording videos
     $$('[data-tabs]').forEach(root => {
         const tabs = $$('[role=tab]', root), panels = $$('[role=tabpanel]', root);
-        const select = i => {
+        const vids = panels.map(p => $('video', p));
+        const bar = $('.lp-phone__bar i', root);
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let inView = false, cur = 0;
+        const load = v => {
+            if (!v || v.dataset.loaded) return;
+            $$('source', v).forEach(s => { s.src = s.dataset.src; });
+            v.dataset.loaded = '1'; v.load();
+        };
+        const play = () => {
+            vids.forEach((v, n) => { if (v && n !== cur) v.pause(); });
+            const v = vids[cur];
+            if (!v || !inView || calm) return;
+            load(v); v.play().catch(() => {});
+            load(vids[(cur + 1) % vids.length]); // prefetch next clip
+        };
+        const select = (i, restart) => {
+            cur = i;
             tabs.forEach((t, n) => {
                 const on = n === i;
                 t.classList.toggle('is-active', on);
@@ -26,15 +43,29 @@
                 panels[n].hidden = !on;
                 panels[n].classList.toggle('is-active', on);
             });
+            if (restart && vids[i] && vids[i].readyState >= 1) { try { vids[i].currentTime = 0; } catch (_) {} }
+            if (bar) bar.style.transform = 'scaleX(0)';
+            play();
         };
+        vids.forEach((v, n) => {
+            if (!v) return;
+            v.loop = false;
+            v.addEventListener('ended', () => select((n + 1) % vids.length, true));
+            v.addEventListener('timeupdate', () => { if (bar && n === cur && v.duration) bar.style.transform = `scaleX(${v.currentTime / v.duration})`; });
+            v.addEventListener('click', () => { v.paused ? (load(v), v.play().catch(() => {})) : v.pause(); });
+        });
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(es => { inView = es[0].isIntersecting; inView ? play() : vids.forEach(v => v && v.pause()); }, { threshold: .35 }).observe(root);
+        } else { inView = true; play(); }
+        document.addEventListener('visibilitychange', () => { if (document.hidden) vids.forEach(v => v && v.pause()); else play(); });
         tabs.forEach((t, i) => {
-            t.addEventListener('click', () => select(i));
+            t.addEventListener('click', () => select(i, true));
             t.addEventListener('keydown', e => {
                 const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
                 if (!d) return;
                 e.preventDefault();
                 const n = (i + d + tabs.length) % tabs.length;
-                select(n);
+                select(n, true);
                 tabs[n].focus();
             });
         });
