@@ -44,7 +44,7 @@
         <div class="col-12 col-md-4">
             <div class="input-group">
                 <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                <input type="text" id="memberSearch" class="form-control border-start-0" placeholder="Tìm kiếm theo tên, số áo, vị trí..." onkeyup="filterMembers()" />
+                <input type="text" id="memberSearch" class="form-control border-start-0" placeholder="Tìm theo tên cầu thủ, tên in áo, số áo..." onkeyup="filterMembers()" />
             </div>
         </div>
         <div class="col-6 col-md-2">
@@ -87,7 +87,7 @@
 <!-- Container 7 Chế độ xem Roster -->
 <div id="rosterViewContainer" class="roster-view-container mode-details">
     <!-- View Mode: Details (Bảng chi tiết Table) -->
-    <div class="roster-details-table arena-card overflow-hidden">
+    <div class="roster-details-table arena-card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-light">
@@ -105,7 +105,7 @@
                 <tbody id="memberTableBody">
                     @foreach (var p in Model)
                     {
-                        <tr class="roster-filterable member-row" data-name="@p.FullName.ToLower()" data-number="@(p.KitNumber?.ToString() ?? "")" data-pos="@(p.Position?.ToLower() ?? "")" data-active="@(p.IsActive ? "active" : "inactive")">
+                        <tr class="roster-filterable member-row" data-name="@p.FullName.ToLower()" data-shirt="@(p.ShirtName?.ToLower() ?? "")" data-number="@(p.KitNumber?.ToString() ?? "")" data-pos="@(p.Position?.ToLower() ?? "")" data-active="@(p.IsActive ? "active" : "inactive")">
                             <td class="ps-3">
                                 <span class="badge bg-secondary-subtle text-secondary border px-2 py-1 fw-bold fs-6">
                                     @(p.KitNumber?.ToString() ?? "-")
@@ -176,7 +176,7 @@
     <div class="roster-grid" id="rosterGridContainer">
         @foreach (var p in Model)
         {
-            <div class="roster-filterable roster-item-card" data-name="@p.FullName.ToLower()" data-number="@(p.KitNumber?.ToString() ?? "")" data-pos="@(p.Position?.ToLower() ?? "")" data-active="@(p.IsActive ? "active" : "inactive")">
+            <div class="roster-filterable roster-item-card" data-name="@p.FullName.ToLower()" data-shirt="@(p.ShirtName?.ToLower() ?? "")" data-number="@(p.KitNumber?.ToString() ?? "")" data-pos="@(p.Position?.ToLower() ?? "")" data-active="@(p.IsActive ? "active" : "inactive")">
                 <!-- Avatar & Kit Number Badge -->
                 <a href="/cau-thu/@p.Id" class="card-avatar-wrap bg-light border d-flex align-items-center justify-content-center text-primary position-relative flex-shrink-0 text-decoration-none" title="Xem hồ sơ @p.FullName">
                     @if (p.KitNumber.HasValue)
@@ -408,6 +408,11 @@
         return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
+    const explicitPositionKeywords = [
+        'hau ve', 'trung ve', 'tien ve', 'tien dao', 'thu mon', 'ho cong', 'canh trai', 'canh phai',
+        'gk', 'cb', 'lb', 'rb', 'lwb', 'rwb', 'df', 'cdm', 'cm', 'cam', 'lm', 'rm', 'mf', 'lw', 'rw', 'st', 'cf', 'fw'
+    ];
+
     function filterMembers() {
         const searchInput = document.getElementById('memberSearch');
         const statusSelect = document.getElementById('statusFilter');
@@ -417,16 +422,19 @@
         const query = removeVietnameseTones(rawQuery);
         const statusFilter = statusSelect ? statusSelect.value : 'all';
         const posFilter = posSelect ? posSelect.value.toLowerCase() : 'all';
+        const isExplicitPosQuery = query.length > 0 && explicitPositionKeywords.some(k => query === k || (k.includes(' ') && query.includes(k)));
 
         document.querySelectorAll('.roster-filterable').forEach(item => {
             const rawName = item.getAttribute('data-name') || '';
             const name = removeVietnameseTones(rawName);
+            const rawShirt = item.getAttribute('data-shirt') || '';
+            const shirt = removeVietnameseTones(rawShirt);
             const num = item.getAttribute('data-number') || '';
             const rawPos = item.getAttribute('data-pos') || '';
             const pos = removeVietnameseTones(rawPos);
             const active = item.getAttribute('data-active') || '';
 
-            const matchQuery = !query || name.includes(query) || num.includes(query) || pos.includes(query);
+            const matchQuery = !query || name.includes(query) || shirt.includes(query) || num.includes(query) || (isExplicitPosQuery && pos.includes(query));
             const matchStatus = (statusFilter === 'all') || (statusFilter === active);
             const matchPos = (posFilter === 'all') || rawPos.includes(posFilter) || pos.includes(removeVietnameseTones(posFilter));
 

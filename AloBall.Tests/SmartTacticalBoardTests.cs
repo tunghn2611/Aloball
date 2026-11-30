@@ -434,6 +434,61 @@ public class SmartTacticalBoardTests
         });
     }
 
+    [Fact]
+    public async Task ConfirmDivision_CustomDraggedPositions_SavesCoordinatesAndCustomFormation()
+    {
+        using var app = new RequirementsWebFactory();
+        await app.Seed();
+
+        var friendlyMatch = Guid.NewGuid();
+        var tomorrow = DateTime.Today.AddDays(1);
+
+        await app.WithDb(async db =>
+        {
+            db.Matches.Add(new MatchGame
+            {
+                Id = friendlyMatch,
+                TeamAId = app.TeamA,
+                TeamBId = app.TeamB,
+                Category = MatchCategory.Friendly,
+                Status = MatchStatus.Scheduled,
+                PitchType = "7 người",
+                PitchName = "Sân bóng PVV",
+                MatchDateTime = tomorrow,
+                LineupRevision = 0
+            });
+            await db.SaveChangesAsync();
+        });
+
+        using var client = app.Client("owner");
+        var payload = new MatchesController.ConfirmDivisionRequestDto
+        {
+            MatchId = friendlyMatch,
+            FormationCode = "7_222",
+            ExpectedRevision = 0,
+            AllowCustomPositions = true,
+            Assignments = new List<MatchesController.ConfirmSlotAssignmentDto>
+            {
+                new() { PlayerId = app.PlayerA, TeamSide = "A", SlotCode = "ST_R", XPercent = 67.5, YPercent = 21.4 }
+            },
+            Substitutes = new List<MatchesController.ConfirmSubstituteDto>()
+        };
+
+        var response = await PostJsonAsync(app, client, "/Matches/ConfirmInternalDivision", payload);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        await app.WithDb(async db =>
+        {
+            var match = await db.Matches.FirstAsync(m => m.Id == friendlyMatch);
+            Assert.Equal("7_222", match.FormationCode);
+
+            var lineup = await db.MatchPlayerLineups.FirstOrDefaultAsync(l => l.MatchId == friendlyMatch && l.PlayerId == app.PlayerA);
+            Assert.NotNull(lineup);
+            Assert.Equal("ST_R", lineup.AssignedSlotCode);
+            Assert.Equal("ST_R|67.5,21.4", lineup.AssignedPosition);
+        });
+    }
+
     private static async Task<HttpResponseMessage> PostJsonAsync<T>(RequirementsWebFactory app, HttpClient client, string path, T payload)
     {
         var html = await client.GetStringAsync("/Teams");

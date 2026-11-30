@@ -84,6 +84,18 @@
     document.querySelectorAll('.btn-close:not([aria-label])').forEach(button => button.setAttribute('aria-label', 'Đóng'));
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 
+    /* ---- Hoist Bootstrap modals to document.body to escape backdrop-filter stacking contexts ---- */
+    function hoistModalToBody(modalEl) {
+        if (!modalEl || modalEl.parentElement === document.body) return;
+        // Don't detach a modal if it sits inside an outer <form>
+        if (modalEl.closest('form')) return;
+        document.body.appendChild(modalEl);
+    }
+    document.querySelectorAll('.modal').forEach(hoistModalToBody);
+    document.addEventListener('show.bs.modal', (event) => {
+        hoistModalToBody(event.target);
+    }, true);
+
     /* ---- Theme toggle ---- */
     document.querySelectorAll('.ab-theme-toggle').forEach(btn => {
         btn.addEventListener('click', () => {

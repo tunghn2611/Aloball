@@ -124,14 +124,16 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 50px -30px rgba(0,0,0,.9)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:border-color .3s,transform .4s var(--n-ease)}
 [data-theme="dark"] .arena-app .arena-card:hover,[data-theme="dark"] .arena-app .card:hover{border-color:var(--n-line-2)!important}
 [data-theme="dark"] .arena-app .card-header,[data-theme="dark"] .arena-app .card-footer{background:rgba(255,255,255,.025)!important;border-color:var(--n-line)!important;color:var(--n-text)!important}
-[data-theme="dark"] .arena-app .modal-content{background:#0C1318!important}
-[data-theme="dark"] .arena-app .modal-header,[data-theme="dark"] .arena-app .modal-footer{border-color:var(--n-line)!important}
-[data-theme="dark"] .arena-app .modal-backdrop.show{opacity:.7}
+[data-theme="dark"] .arena-app .modal-content{background:#0C1318!important;color:var(--n-text)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-theme="dark"] .arena-app .modal-header{background:rgba(255,255,255,.03)!important;border-color:var(--n-line)!important;color:var(--n-text)!important}
+[data-theme="dark"] .arena-app .modal-body{background:#0C1318!important;color:var(--n-text)!important}
+[data-theme="dark"] .arena-app .modal-footer{background:#080E12!important;border-color:var(--n-line)!important;color:var(--n-text-2)!important}
+[data-theme="dark"] .arena-app .modal-backdrop.show{opacity:.72}
 [data-theme="dark"] .arena-app .btn-close{filter:invert(1) grayscale(1) brightness(1.6)}
 [data-theme="dark"] .arena-app .border,[data-theme="dark"] .arena-app .border-top,[data-theme="dark"] .arena-app .border-bottom,[data-theme="dark"] .arena-app .border-start,[data-theme="dark"] .arena-app .border-end,[data-theme="dark"] .arena-app hr{border-color:var(--n-line)!important}
 [data-theme="dark"] .arena-app hr{opacity:1}
 [data-theme="dark"] .arena-app .shadow,[data-theme="dark"] .arena-app .shadow-sm,[data-theme="dark"] .arena-app .shadow-lg{box-shadow:0 24px 50px -30px rgba(0,0,0,.9)!important}
-[data-theme="dark"] .arena-app .bg-dark{background:#020406!important}
+[data-theme="dark"] .arena-app .bg-dark{background-color:#020406!important}
 [data-theme="dark"] .arena-app .bg-success{background:var(--n-emerald)!important}
 [data-theme="dark"] .arena-app .bg-warning{background:var(--n-gold)!important;color:#1A1203!important}
 [data-theme="dark"] .arena-app .bg-primary{background:var(--n-emerald)!important}
@@ -159,7 +161,7 @@
   background-color:rgba(255,255,255,.04)!important;color:var(--n-text)!important;border:1px solid var(--n-line-2)!important;border-radius:12px!important;min-height:46px;transition:border-color .2s,box-shadow .2s,background .2s}
 [data-theme="dark"] .arena-app .form-control::placeholder{color:var(--n-dim)!important}
 [data-theme="dark"] .arena-app .form-control:focus,[data-theme="dark"] .arena-app .form-select:focus,[data-theme="dark"] .arena-app textarea:focus{background-color:rgba(255,255,255,.06)!important;border-color:rgba(198,255,61,.6)!important;box-shadow:0 0 0 4px rgba(198,255,61,.12)!important}
-[data-theme="dark"] .arena-app .form-select{background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2393A39C' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e")!important}
+[data-theme="dark"] .arena-app .form-select,[data-theme="dark"] .arena-app .form-select:focus{background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2393A39C' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e")!important;background-repeat:no-repeat!important;background-position:right .75rem center!important;background-size:16px 12px!important;padding-right:2.25rem!important}
 [data-theme="dark"] .arena-app select option{background:#0E151A;color:var(--n-text)}
 [data-theme="dark"] .arena-app .form-label,[data-theme="dark"] .arena-app label{color:var(--n-text-2);font-weight:600;font-size:.86rem;letter-spacing:.01em}
 [data-theme="dark"] .arena-app .input-group-text{background:rgba(255,255,255,.06)!important;border-color:var(--n-line-2)!important;color:var(--n-muted)!important}
@@ -625,3 +627,136 @@
 }
 [data-theme="light"] .arena-app .coin-rules i{color:#059669!important}
 [data-theme="light"] .arena-app .coin-rules strong{color:#0f172a!important}
+
+/* ===== Bug-fix: Comprehensive dark-mode overrides for remaining white surfaces & hover states ===== */
+/* 1. Table row hover in dark mode (overrides aloball-theme.css --bs-table-hover-bg: #ECFDF5) */
+[data-theme="dark"] .arena-app .table tbody tr:hover,
+[data-theme="dark"] .arena-app .table-hover>tbody>tr:hover>*,
+[data-theme="dark"] .arena-app .table-finance tbody tr:hover{
+  --bs-table-hover-bg:rgba(198,255,61,.06)!important;
+  --bs-table-accent-bg:rgba(198,255,61,.06)!important;
+  --bs-table-hover-color:var(--n-text)!important;
+  background-color:rgba(198,255,61,.06)!important;
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app .page-firekeeping .table tbody tr:first-child{
+  background:rgba(245,184,61,.08)!important;
+}
+[data-theme="dark"] .arena-app .page-firekeeping .table tbody tr:first-child:hover{
+  background:rgba(245,184,61,.14)!important;
+}
+
+/* 2. .btn-arena-outline dark mode + hover (overrides aloball-theme.css #F1F5F9) */
+[data-theme="dark"] .arena-app .btn-arena-outline{
+  background:var(--n-glass-2)!important;
+  border:1px solid var(--n-line-2)!important;
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app .btn-arena-outline:hover{
+  background:var(--n-glass-3)!important;
+  border-color:rgba(198,255,61,.45)!important;
+  color:var(--n-lime)!important;
+}
+
+/* 3. Attendance Sessions (.session-item) & Match Invitations (.invitation-card) in dark mode */
+[data-theme="dark"] .arena-app .session-item,
+[data-theme="dark"] .arena-app .invitation-card{
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important;
+  border:1px solid var(--n-line)!important;
+  border-radius:16px!important;
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app .session-item:hover,
+[data-theme="dark"] .arena-app .invitation-card:hover{
+  border-color:var(--n-line-2)!important;
+}
+[data-theme="dark"] .arena-app .session-date,
+[data-theme="dark"] .arena-app .invitation-date{
+  border-color:var(--n-line)!important;
+}
+[data-theme="dark"] .arena-app .session-date strong,
+[data-theme="dark"] .arena-app .invitation-date strong,
+[data-theme="dark"] .arena-app .session-item h2,
+[data-theme="dark"] .arena-app .invitation-main h2,
+[data-theme="dark"] .arena-app .session-progress strong{
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app .session-date small,
+[data-theme="dark"] .arena-app .invitation-date span,
+[data-theme="dark"] .arena-app .session-info,
+[data-theme="dark"] .arena-app .invitation-meta,
+[data-theme="dark"] .arena-app .session-progress small{
+  color:var(--n-muted)!important;
+}
+[data-theme="dark"] .arena-app .session-item .badge.bg-warning-subtle{
+  background:rgba(245,184,61,.16)!important;
+  color:var(--n-gold-l)!important;
+  border:1px solid rgba(245,184,61,.35)!important;
+}
+
+/* 4. FireKeeping coin-rules small text */
+[data-theme="dark"] .arena-app .coin-rules strong small{color:var(--n-muted)!important}
+
+/* 5. Club/Player Passports, Team Passes, Roster View Modes, Penalty Buttons, Role Badges */
+[data-theme="dark"] .arena-app .public-passport,
+[data-theme="dark"] .arena-app .passport-body,
+[data-theme="dark"] .arena-app .passport-body.has-cover,
+[data-theme="dark"] .arena-app .team-pass{
+  background:#0C1318!important;
+  border-color:var(--n-line)!important;
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app .mode-content .roster-item-card,
+[data-theme="dark"] .arena-app .mode-list .roster-item-card,
+[data-theme="dark"] .arena-app .mode-tiles .roster-item-card,
+[data-theme="dark"] .arena-app .mode-large-icons .roster-item-card,
+[data-theme="dark"] .arena-app .mode-medium-icons .roster-item-card,
+[data-theme="dark"] .arena-app .mode-small-icons .roster-item-card{
+  background:var(--n-glass)!important;
+  border-color:var(--n-line)!important;
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app .mode-content .roster-item-card:hover,
+[data-theme="dark"] .arena-app .mode-list .roster-item-card:hover,
+[data-theme="dark"] .arena-app .mode-tiles .roster-item-card:hover,
+[data-theme="dark"] .arena-app .mode-large-icons .roster-item-card:hover,
+[data-theme="dark"] .arena-app .mode-medium-icons .roster-item-card:hover,
+[data-theme="dark"] .arena-app .mode-small-icons .roster-item-card:hover{
+  background:var(--n-glass-2)!important;
+  border-color:var(--n-line-2)!important;
+}
+[data-theme="dark"] .arena-app .penalty-lounge .shoot-btn{
+  background:var(--n-glass-2)!important;
+  border-color:var(--n-line-2)!important;
+  color:var(--n-text)!important;
+}
+[data-theme="dark"] .arena-app .penalty-lounge .shoot-btn:hover{
+  background:var(--n-emerald)!important;
+  border-color:var(--n-emerald)!important;
+  color:#071006!important;
+}
+[data-theme="dark"] .arena-app .arena-badge-manager{background:rgba(92,200,255,.15)!important;color:var(--n-sky)!important}
+[data-theme="dark"] .arena-app .arena-badge-role{background:var(--n-glass-2)!important;color:var(--n-text-2)!important}
+[data-theme="dark"] .arena-app .pw-toggle:hover{background:var(--n-glass-2)!important;color:var(--n-text)!important}
+[data-theme="dark"] .arena-app .text-warning-emphasis{color:var(--n-gold-l)!important}
+
+/* 6. PlayStyle tooltip clipping fix in roster details table */
+@media (min-width: 992px){
+  .roster-details-table,
+  .roster-details-table .table-responsive{
+    overflow:visible!important;
+  }
+}
+.roster-details-table .table tbody tr:nth-child(-n+2) .fc27-ps-cluster .fc27-ps-hover-tooltip{
+  bottom:auto;
+  top:calc(100% + 7px);
+  transform:translateX(-50%) translateY(-4px);
+}
+.roster-details-table .table tbody tr:nth-child(-n+2) .fc27-ps-cluster .fc27-ps-hover-tooltip::after{
+  top:auto;
+  bottom:100%;
+  border-color:transparent transparent #a3e635 transparent;
+}
+.roster-details-table .table tbody tr:nth-child(-n+2) .fc27-ps-cluster .fc27-ps-item:hover .fc27-ps-hover-tooltip{
+  transform:translateX(-50%) translateY(0);
+}

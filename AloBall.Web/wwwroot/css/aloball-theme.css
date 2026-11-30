@@ -1198,12 +1198,19 @@ h1, h2, h3, h4, h5, h6 {
     -webkit-box-orient: vertical;
 }
 
-/* Select elements: fix double arrow */
+/* Select elements: fix double arrow & preserve single non-repeating chevron */
 .arena-app .form-select,
 .arena-app select {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
+}
+.arena-app .form-select,
+.arena-app .form-select:focus {
+    background-repeat: no-repeat !important;
+    background-position: right .75rem center !important;
+    background-size: 16px 12px !important;
+    padding-right: 2.25rem !important;
 }
 
 /* Fix contrast: ensure dark text on light surfaces and vice versa */

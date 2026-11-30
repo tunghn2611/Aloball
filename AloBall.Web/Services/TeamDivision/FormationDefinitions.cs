@@ -305,6 +305,11 @@ public static class FormationRegistry
         {
             var found = AllFormations.FirstOrDefault(f => f.Code.Equals(code, StringComparison.OrdinalIgnoreCase));
             if (found != null) return found;
+
+            // Sơ đồ tùy chỉnh kéo thả theo thể thức sân (VD: "5_112", "7_222", "11_343")
+            if (code.StartsWith("5_", StringComparison.OrdinalIgnoreCase)) return S5_121;
+            if (code.StartsWith("11_", StringComparison.OrdinalIgnoreCase)) return S11_433;
+            if (code.StartsWith("7_", StringComparison.OrdinalIgnoreCase)) return S7_231;
         }
 
         if (defaultPitchType?.Contains("5") == true)

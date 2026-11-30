@@ -508,6 +508,7 @@ public partial class MatchesController : Controller
         public string? FormationCode { get; set; }
         public int ExpectedRevision { get; set; }
         public string? SubmissionToken { get; set; }
+        public bool AllowCustomPositions { get; set; } = false;
         public List<ConfirmSlotAssignmentDto> Assignments { get; set; } = new();
         public List<ConfirmSubstituteDto> Substitutes { get; set; } = new();
     }
@@ -517,6 +518,8 @@ public partial class MatchesController : Controller
         public Guid PlayerId { get; set; }
         public string TeamSide { get; set; } = "A"; // "A" hoặc "B"
         public string SlotCode { get; set; } = string.Empty;
+        public double? XPercent { get; set; }
+        public double? YPercent { get; set; }
     }
 
     public class ConfirmSubstituteDto
@@ -782,7 +785,27 @@ public partial class MatchesController : Controller
                 return Conflict(new { success = false, message = "Đội hình đã được cập nhật bởi người khác (xung đột phiên bản). Vui lòng tải lại trang." });
             }
 
+            static string NormalizeSlotCode(string? code)
+            {
+                var c = string.IsNullOrWhiteSpace(code) ? "SLOT" : code.Trim();
+                return c.Length > 20 ? c[..20] : c;
+            }
+
+            static string FormatAssignedPosition(string? slotCode, double? x, double? y)
+            {
+                var c = NormalizeSlotCode(slotCode);
+                if (x.HasValue && y.HasValue)
+                {
+                    var cx = Math.Clamp(Math.Round(x.Value, 1), 5, 95);
+                    var cy = Math.Clamp(Math.Round(y.Value, 1), 5, 95);
+                    return $"{c}|{cx.ToString(System.Globalization.CultureInfo.InvariantCulture)},{cy.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                }
+                return c;
+            }
+
             var formation = AloBall.Web.Services.TeamDivision.FormationRegistry.GetByCode(req.FormationCode, match.PitchType);
+            var savedFormationCode = !string.IsNullOrWhiteSpace(req.FormationCode) ? req.FormationCode.Trim() : formation.Code;
+            if (savedFormationCode.Length > 20) savedFormationCode = savedFormationCode[..20];
 
             if (match.Category == MatchCategory.Internal)
             {
@@ -818,32 +841,35 @@ public partial class MatchesController : Controller
                     return BadRequest(new { success = false, message = "Một số cầu thủ không hợp lệ hoặc không thuộc đội bóng." });
                 }
 
-                // Kiểm tra tính tương thích vị trí từng người theo PositionCompatibilityMatrix
-                foreach (var a in req.Assignments)
+                // Kiểm tra tính tương thích vị trí (chỉ áp dụng khi không bật chế độ kéo thả tự do của Đội trưởng)
+                if (!req.AllowCustomPositions)
                 {
-                    var p = validPlayers[a.PlayerId];
-                    var pExceptions = match.PositionExceptions
-                        .Where(e => e.PlayerId == p.Id)
-                        .Select(e => e.AllowedSlotCode)
-                        .ToList();
-
-                    List<string> secondaries = new();
-                    if (!string.IsNullOrEmpty(p.AllowedSecondaryPositionsJson))
+                    foreach (var a in req.Assignments)
                     {
-                        try { secondaries = System.Text.Json.JsonSerializer.Deserialize<List<string>>(p.AllowedSecondaryPositionsJson) ?? new(); }
-                        catch { }
-                    }
+                        var p = validPlayers[a.PlayerId];
+                        var pExceptions = match.PositionExceptions
+                            .Where(e => e.PlayerId == p.Id)
+                            .Select(e => e.AllowedSlotCode)
+                            .ToList();
 
-                    string stdPrimary = p.StandardPrimaryPosition ?? AloBall.Web.Services.TeamDivision.PositionCompatibilityMatrix.NormalizePositionString(p.Position);
-                    bool canPlay = AloBall.Web.Services.TeamDivision.PositionCompatibilityMatrix.CanPlaySlot(
-                        stdPrimary,
-                        secondaries,
-                        a.SlotCode,
-                        pExceptions);
+                        List<string> secondaries = new();
+                        if (!string.IsNullOrEmpty(p.AllowedSecondaryPositionsJson))
+                        {
+                            try { secondaries = System.Text.Json.JsonSerializer.Deserialize<List<string>>(p.AllowedSecondaryPositionsJson) ?? new(); }
+                            catch { }
+                        }
 
-                    if (!canPlay)
-                    {
-                        return BadRequest(new { success = false, message = $"Cầu thủ {p.FullName} không tương thích với vị trí {a.SlotCode} và chưa được cấp ngoại lệ vị trí trận." });
+                        string stdPrimary = p.StandardPrimaryPosition ?? AloBall.Web.Services.TeamDivision.PositionCompatibilityMatrix.NormalizePositionString(p.Position);
+                        bool canPlay = AloBall.Web.Services.TeamDivision.PositionCompatibilityMatrix.CanPlaySlot(
+                            stdPrimary,
+                            secondaries,
+                            a.SlotCode,
+                            pExceptions);
+
+                        if (!canPlay)
+                        {
+                            return BadRequest(new { success = false, message = $"Cầu thủ {p.FullName} không tương thích với vị trí {a.SlotCode} và chưa được cấp ngoại lệ vị trí trận." });
+                        }
                     }
                 }
 
@@ -862,8 +888,8 @@ public partial class MatchesController : Controller
                         PlayerId = a.PlayerId,
                         TeamSide = a.TeamSide,
                         IsStarting = true,
-                        AssignedSlotCode = a.SlotCode,
-                        AssignedPosition = a.SlotCode,
+                        AssignedSlotCode = NormalizeSlotCode(a.SlotCode),
+                        AssignedPosition = FormatAssignedPosition(a.SlotCode, a.XPercent, a.YPercent),
                         AssignedKitNumber = p.KitNumber,
                         HasActuallyPlayed = false
                     });
@@ -888,7 +914,7 @@ public partial class MatchesController : Controller
                 }
 
                 // Cập nhật thông tin sơ đồ và tăng Revision
-                match.FormationCode = formation.Code;
+                match.FormationCode = savedFormationCode;
                 match.LineupRevision += 1;
             }
             else
@@ -920,8 +946,8 @@ public partial class MatchesController : Controller
                                 PlayerId = a.PlayerId,
                                 TeamSide = "A",
                                 IsStarting = true,
-                                AssignedSlotCode = a.SlotCode,
-                                AssignedPosition = a.SlotCode,
+                                AssignedSlotCode = NormalizeSlotCode(a.SlotCode),
+                                AssignedPosition = FormatAssignedPosition(a.SlotCode, a.XPercent, a.YPercent),
                                 AssignedKitNumber = p.KitNumber,
                                 HasActuallyPlayed = false
                             });
@@ -974,8 +1000,8 @@ public partial class MatchesController : Controller
                                 PlayerId = b.PlayerId,
                                 TeamSide = "B",
                                 IsStarting = true,
-                                AssignedSlotCode = b.SlotCode,
-                                AssignedPosition = b.SlotCode,
+                                AssignedSlotCode = NormalizeSlotCode(b.SlotCode),
+                                AssignedPosition = FormatAssignedPosition(b.SlotCode, b.XPercent, b.YPercent),
                                 AssignedKitNumber = p.KitNumber,
                                 HasActuallyPlayed = false
                             });
@@ -1002,7 +1028,7 @@ public partial class MatchesController : Controller
                     }
                 }
 
-                match.FormationCode = req.FormationCode;
+                match.FormationCode = savedFormationCode;
                 match.LineupRevision += 1;
             }
 
