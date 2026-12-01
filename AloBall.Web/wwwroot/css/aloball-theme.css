@@ -1423,11 +1423,22 @@ h1, h2, h3, h4, h5, h6 {
     vertical-align: middle;
 }
 
-/* Table cells: prevent long text from breaking layout */
+/* Table cells: prevent long text from breaking layout without ever breaking buttons mid-word */
 .arena-app .table td,
 .arena-app .table th {
-    word-break: break-word;
-    max-width: 300px;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+.arena-app .table td.text-end,
+.arena-app .table th.text-end {
+    white-space: nowrap;
+}
+.arena-app .table .btn,
+.arena-app .btn-sm {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    flex-shrink: 0;
 }
 
 /* Card titles */
