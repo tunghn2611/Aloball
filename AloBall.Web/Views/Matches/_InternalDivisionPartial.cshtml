@@ -1953,10 +1953,23 @@
                     const meta = typeof fc27CatalogMap !== 'undefined' ? fc27CatalogMap[code] : null;
                     const nameVi = meta ? (meta.nameVi || meta.NameVi || code) : code;
                     const nameEn = meta ? (meta.nameEn || meta.NameEn || '') : '';
+                    const cat = meta ? (meta.category || meta.Category || '') : '';
+                    const desc = meta ? (meta.descriptionVi || meta.DescriptionVi || '') : '';
+                    const plusDesc = meta ? (meta.plusDescriptionVi || meta.PlusDescriptionVi || '') : '';
+                    const source = meta ? (meta.sourceGames || meta.SourceGames || 'EA FC 27 · FC Online · FC Mobile') : 'EA FC 27 · FC Online · FC Mobile';
                     const fullTitle = `${nameVi}${nameEn ? ' (' + nameEn + ')' : ''}${isPlus ? ' ★ PlayStyle+' : ''}`;
                     if (iconPath) {
                         psBadgesHtml += `
-                            <div class="fc27-ps-item" title="${escapeHtml(fullTitle)}">
+                            <div class="fc27-ps-item"
+                                 data-ps-code="${escapeHtml(code)}"
+                                 data-ps-name-vi="${escapeHtml(nameVi)}"
+                                 data-ps-name-en="${escapeHtml(nameEn)}"
+                                 data-ps-cat="${escapeHtml(cat)}"
+                                 data-ps-desc="${escapeHtml(desc)}"
+                                 data-ps-plus-desc="${escapeHtml(plusDesc)}"
+                                 data-ps-source="${escapeHtml(source)}"
+                                 data-ps-plus="${isPlus ? '1' : '0'}"
+                                 title="${escapeHtml(fullTitle)}">
                                 <span class="fc27-ps-diamond ${isPlus ? 'fc27-ps-gold' : 'fc27-ps-cyan'}">
                                     <svg viewBox="0 0 24 24" class="fc27-ps-icon" aria-hidden="true"><path d="${iconPath}" fill="currentColor"/></svg>
                                 </span>

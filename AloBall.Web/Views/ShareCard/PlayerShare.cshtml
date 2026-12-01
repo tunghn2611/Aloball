@@ -64,7 +64,16 @@
                                 @foreach (var ps in card.PlayStyleItems.OrderByDescending(x => x.IsPlus).Take(4))
                                 {
                                     var label = $"{ps.NameVi} ({ps.NameEn}){(ps.IsPlus ? " ★ PlayStyle+" : "")}";
-                                    <span class="fc27-ps-item" title="@label">
+                                    <span class="fc27-ps-item"
+                                          data-ps-code="@ps.Code"
+                                          data-ps-name-vi="@ps.NameVi"
+                                          data-ps-name-en="@ps.NameEn"
+                                          data-ps-cat="@ps.Category"
+                                          data-ps-desc="@ps.DescriptionVi"
+                                          data-ps-plus-desc="@ps.PlusDescriptionVi"
+                                          data-ps-source="@ps.SourceGames"
+                                          data-ps-plus="@(ps.IsPlus ? "1" : "0")"
+                                          title="@label">
                                         <span class="fc27-ps-diamond @(ps.IsPlus ? "fc27-ps-gold" : "fc27-ps-cyan")">
                                             <svg viewBox="0 0 24 24" class="fc27-ps-icon" aria-hidden="true"><path d="@ps.SvgPath" fill="currentColor" /></svg>
                                         </span>

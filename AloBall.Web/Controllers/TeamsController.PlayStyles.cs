@@ -74,7 +74,10 @@ public partial class TeamsController
                 nameEn = a.Definition.NameEn,
                 category = a.Definition.Category,
                 isPlus = a.IsPlus,
-                svgPath = a.Definition.SvgPath
+                svgPath = a.Definition.SvgPath,
+                descriptionVi = a.Definition.DescriptionVi,
+                plusDescriptionVi = a.Definition.PlusDescriptionVi,
+                sourceGames = a.Definition.SourceGames
             })
         });
     }
@@ -94,7 +97,10 @@ public partial class TeamsController
                     nameVi = s.NameVi,
                     nameEn = s.NameEn,
                     category = s.Category,
-                    svgPath = s.SvgPath
+                    svgPath = s.SvgPath,
+                    descriptionVi = s.DescriptionVi,
+                    plusDescriptionVi = s.PlusDescriptionVi,
+                    sourceGames = s.SourceGames
                 })
             });
 

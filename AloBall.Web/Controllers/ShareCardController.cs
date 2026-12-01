@@ -435,6 +435,10 @@ public class ShareCardController : Controller
             Code = ps.Definition.Code,
             NameVi = ps.Definition.NameVi,
             NameEn = ps.Definition.NameEn,
+            Category = ps.Definition.Category,
+            DescriptionVi = ps.Definition.DescriptionVi,
+            PlusDescriptionVi = ps.Definition.PlusDescriptionVi,
+            SourceGames = ps.Definition.SourceGames,
             SvgPath = ps.Definition.SvgPath,
             IsPlus = ps.IsPlus
         }).ToList();

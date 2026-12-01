@@ -138,7 +138,16 @@
             const label = `${s.nameVi || s.code}${s.nameEn ? ' (' + s.nameEn + ')' : ''}${s.isPlus ? ' ★ PlayStyle+' : ''}`;
             const safeLabel = escapeHtml(label);
             html += `
-                <span class="fc27-ps-item" title="${safeLabel}">
+                <span class="fc27-ps-item"
+                      data-ps-code="${escapeHtml(s.code || '')}"
+                      data-ps-name-vi="${escapeHtml(s.nameVi || s.code || '')}"
+                      data-ps-name-en="${escapeHtml(s.nameEn || '')}"
+                      data-ps-cat="${escapeHtml(s.category || '')}"
+                      data-ps-desc="${escapeHtml(s.descriptionVi || '')}"
+                      data-ps-plus-desc="${escapeHtml(s.plusDescriptionVi || '')}"
+                      data-ps-source="${escapeHtml(s.sourceGames || 'EA FC 27 · FC Online · FC Mobile')}"
+                      data-ps-plus="${s.isPlus ? '1' : '0'}"
+                      title="${safeLabel}">
                     <span class="fc27-ps-diamond ${s.isPlus ? 'fc27-ps-gold' : 'fc27-ps-cyan'}">
                         <svg viewBox="0 0 24 24" class="fc27-ps-icon"><path d="${escapeHtml(s.svgPath)}" fill="currentColor"/></svg>
                     </span>

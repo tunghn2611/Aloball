@@ -168,6 +168,15 @@
             badgeHtml = '<span class="fc27-ps-badge-pill fc27-badge-reg">PLAYSTYLE</span>';
         }
 
+        card.dataset.psCode = skill.code || '';
+        card.dataset.psNameVi = skill.nameVi || '';
+        card.dataset.psNameEn = skill.nameEn || '';
+        card.dataset.psCat = skill.category || '';
+        card.dataset.psDesc = skill.descriptionVi || '';
+        card.dataset.psPlusDesc = skill.plusDescriptionVi || '';
+        card.dataset.psSource = skill.sourceGames || 'EA FC 27 · FC Online · FC Mobile';
+        card.dataset.psPlus = state === 'plus' ? '1' : '0';
+
         card.innerHTML = `
             ${badgeHtml}
             <div class="card-diamond">
@@ -327,12 +336,22 @@
 
             const diamondClass = isPlus ? 'fc27-ps-gold' : 'fc27-ps-cyan';
             const title = `${def.nameVi} (${def.nameEn})${isPlus ? ' ★ PlayStyle+' : ''}`;
+            const escAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             html += `
-                <span class="fc27-ps-item" title="${title}">
+                <span class="fc27-ps-item"
+                      data-ps-code="${escAttr(def.code)}"
+                      data-ps-name-vi="${escAttr(def.nameVi)}"
+                      data-ps-name-en="${escAttr(def.nameEn)}"
+                      data-ps-cat="${escAttr(def.category)}"
+                      data-ps-desc="${escAttr(def.descriptionVi)}"
+                      data-ps-plus-desc="${escAttr(def.plusDescriptionVi)}"
+                      data-ps-source="${escAttr(def.sourceGames || 'EA FC 27 · FC Online · FC Mobile')}"
+                      data-ps-plus="${isPlus ? '1' : '0'}"
+                      title="${escAttr(title)}">
                     <span class="fc27-ps-diamond ${diamondClass}">
                         <svg viewBox="0 0 24 24" class="fc27-ps-icon"><path d="${def.svgPath}" fill="currentColor" /></svg>
                     </span>
-                    <span class="fc27-ps-hover-tooltip">${title}</span>
+                    <span class="fc27-ps-hover-tooltip">${escAttr(title)}</span>
                 </span>
             `;
         });
@@ -357,16 +376,50 @@
     }
 
     // =========================================================================
-    // UNCLIPPABLE FIXED-POSITION PORTAL TOOLTIP FOR ALL PLAYSTYLE BADGES
+    // UNCLIPPABLE FIXED-POSITION PORTAL TOOLTIP FOR ALL PLAYSTYLE CARDS & BADGES
     // =========================================================================
     (function initPortalTooltip() {
         let portal = null;
         let activeItem = null;
+        let catalogLookup = null;
+        let catalogFetchStarted = false;
 
         if (document.body) {
             document.body.classList.add('fc27-portal-tt-active');
         } else {
             document.addEventListener('DOMContentLoaded', () => document.body.classList.add('fc27-portal-tt-active'));
+        }
+
+        function escHtml(v) {
+            return String(v || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function buildLookupFromCatalog(cat) {
+            if (!cat || !Array.isArray(cat.categories)) return;
+            catalogLookup = {};
+            cat.categories.forEach(g => {
+                (g.skills || []).forEach(s => {
+                    if (s.code) catalogLookup[s.code.toUpperCase()] = s;
+                });
+            });
+        }
+
+        function ensureCatalogLookup() {
+            if (cachedCatalog && !catalogLookup) {
+                buildLookupFromCatalog(cachedCatalog);
+            }
+            if (catalogLookup || catalogFetchStarted) return;
+            catalogFetchStarted = true;
+            fetchCatalog().then(cat => {
+                if (cat) {
+                    buildLookupFromCatalog(cat);
+                    if (activeItem) showFor(activeItem);
+                }
+            }).catch(() => { });
         }
 
         function ensurePortal() {
@@ -379,17 +432,45 @@
             return portal;
         }
 
-        function getTipText(item) {
-            if (!item) return '';
-            if (item.dataset.psTip) return item.dataset.psTip;
-            const inlineTip = item.querySelector('.fc27-ps-hover-tooltip');
-            const text = (inlineTip ? inlineTip.textContent : '') || item.getAttribute('title') || '';
-            const clean = text.trim();
-            if (clean) {
-                item.dataset.psTip = clean;
-                if (item.hasAttribute('title')) item.removeAttribute('title');
+        function extractInfo(item) {
+            if (!item) return null;
+            if (item.hasAttribute('title')) {
+                if (!item.dataset.psTip) item.dataset.psTip = item.getAttribute('title') || '';
+                item.removeAttribute('title');
             }
-            return clean;
+
+            let nameVi = item.dataset.psNameVi || '';
+            let nameEn = item.dataset.psNameEn || '';
+            let cat = item.dataset.psCat || '';
+            let desc = item.dataset.psDesc || '';
+            let plusDesc = item.dataset.psPlusDesc || '';
+            let source = item.dataset.psSource || 'EA FC 27 · FC Online · FC Mobile';
+            let isPlus = item.dataset.psPlus === '1' || item.classList.contains('ps-selected-plus');
+
+            const code = (item.dataset.psCode || '').toUpperCase();
+            if ((!desc || !plusDesc) && code) {
+                if (cachedCatalog && !catalogLookup) buildLookupFromCatalog(cachedCatalog);
+                const meta = catalogLookup ? catalogLookup[code] : null;
+                if (meta) {
+                    nameVi = nameVi || meta.nameVi || code;
+                    nameEn = nameEn || meta.nameEn || '';
+                    cat = cat || meta.category || '';
+                    desc = desc || meta.descriptionVi || '';
+                    plusDesc = plusDesc || meta.plusDescriptionVi || '';
+                    source = meta.sourceGames || source;
+                } else {
+                    ensureCatalogLookup();
+                }
+            }
+
+            if (desc) {
+                return { rich: true, nameVi, nameEn, cat, desc, plusDesc, source, isPlus, isCard: item.classList.contains('fc27-ps-card') };
+            }
+
+            const inlineTip = item.querySelector('.fc27-ps-hover-tooltip');
+            const fallback = (inlineTip ? inlineTip.textContent : '') || item.dataset.psTip || '';
+            const clean = fallback.trim();
+            return clean ? { rich: false, text: clean, isPlus } : null;
         }
 
         function positionPortal(item) {
@@ -398,6 +479,7 @@
             const ttRect = portal.getBoundingClientRect();
             const gap = 10;
             const vw = window.innerWidth;
+            const vh = window.innerHeight;
 
             const badgeCenterX = rect.left + rect.width / 2;
             let left = badgeCenterX - ttRect.width / 2;
@@ -406,11 +488,16 @@
             let top = rect.top - ttRect.height - gap;
             let placeBottom = false;
             if (top < 12) {
-                top = rect.bottom + gap;
-                placeBottom = true;
+                const belowTop = rect.bottom + gap;
+                if (belowTop + ttRect.height <= vh - 10 || belowTop < vh * 0.72) {
+                    top = belowTop;
+                    placeBottom = true;
+                } else {
+                    top = Math.max(12, top);
+                }
             }
 
-            const arrowX = Math.max(14, Math.min(ttRect.width - 14, badgeCenterX - left));
+            const arrowX = Math.max(16, Math.min(ttRect.width - 16, badgeCenterX - left));
             portal.style.left = Math.round(left) + 'px';
             portal.style.top = Math.round(top) + 'px';
             portal.style.setProperty('--tt-arrow-left', Math.round(arrowX) + 'px');
@@ -419,11 +506,38 @@
         }
 
         function showFor(item) {
-            const text = getTipText(item);
-            if (!text) return;
+            const info = extractInfo(item);
+            if (!info) return;
             const el = ensurePortal();
             activeItem = item;
-            el.textContent = text;
+
+            el.classList.toggle('is-rich', !!info.rich);
+            el.classList.toggle('is-gold', !!info.isPlus);
+
+            if (info.rich) {
+                const tierHtml = info.isPlus
+                    ? '<span class="fc27-tt-tier tier-gold">★ PlayStyle+</span>'
+                    : '<span class="fc27-tt-tier tier-cyan">PlayStyle</span>';
+                const subText = [info.nameEn, info.cat].filter(Boolean).join(' · ');
+                const plusBlock = info.plusDesc
+                    ? `<div class="fc27-tt-plus"><strong>★ PlayStyle+ (Gold):</strong> ${escHtml(info.plusDesc)}</div>`
+                    : '';
+                el.innerHTML = `
+                    <div class="fc27-tt-head">
+                        <div>
+                            <div class="fc27-tt-title">${escHtml(info.nameVi)}</div>
+                            ${subText ? `<div class="fc27-tt-sub">${escHtml(subText)}</div>` : ''}
+                        </div>
+                        ${tierHtml}
+                    </div>
+                    <div class="fc27-tt-desc">${escHtml(info.desc)}</div>
+                    ${plusBlock}
+                    <div class="fc27-tt-source"><i class="bi bi-controller"></i><span>Nguồn: ${escHtml(info.source)}</span></div>
+                `;
+            } else {
+                el.textContent = info.text;
+            }
+
             el.classList.remove('is-visible');
             positionPortal(item);
             requestAnimationFrame(() => {
@@ -439,8 +553,10 @@
             if (portal) portal.classList.remove('is-visible');
         }
 
+        const TARGET_SELECTOR = '.fc27-ps-card, .fc27-ps-item';
+
         document.addEventListener('mouseover', function (e) {
-            const item = e.target && e.target.closest ? e.target.closest('.fc27-ps-item') : null;
+            const item = e.target && e.target.closest ? e.target.closest(TARGET_SELECTOR) : null;
             if (item && item !== activeItem) {
                 showFor(item);
             } else if (!item && activeItem) {
@@ -450,14 +566,14 @@
 
         document.addEventListener('mouseout', function (e) {
             if (!activeItem) return;
-            const related = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.fc27-ps-item') : null;
+            const related = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(TARGET_SELECTOR) : null;
             if (related !== activeItem) {
                 hide();
             }
         });
 
         document.addEventListener('focusin', function (e) {
-            const item = e.target && e.target.closest ? e.target.closest('.fc27-ps-item') : null;
+            const item = e.target && e.target.closest ? e.target.closest(TARGET_SELECTOR) : null;
             if (item) showFor(item);
         });
 

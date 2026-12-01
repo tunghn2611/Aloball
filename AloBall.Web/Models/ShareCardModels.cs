@@ -16,6 +16,10 @@ public class PlayerCardPlayStyleDto
     public string Code { get; set; } = string.Empty;
     public string NameVi { get; set; } = string.Empty;
     public string NameEn { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public string DescriptionVi { get; set; } = string.Empty;
+    public string PlusDescriptionVi { get; set; } = string.Empty;
+    public string SourceGames { get; set; } = string.Empty;
     public string SvgPath { get; set; } = string.Empty;
     public bool IsPlus { get; set; }
 }
