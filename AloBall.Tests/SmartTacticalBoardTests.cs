@@ -375,10 +375,10 @@ public class SmartTacticalBoardTests
         using var client = app.Client("owner");
         var html = await client.GetStringAsync($"/Matches/Detail/{friendlyMatch}");
 
-        // Sa bàn FIFA luôn hiển thị trên trang chi tiết trận đấu giao hữu
+        // Xây dựng đội hình luôn hiển thị trên trang chi tiết trận đấu giao hữu
         Assert.Contains("id=\"smartTacticalBoard\"", html);
-        // Có nút sắp xếp đội hình nổi bật cạnh nhắc nhở
-        Assert.Contains("Sắp xếp đội hình (Sa bàn FIFA)", html);
+        // Có nút xây dựng đội hình nổi bật cạnh nhắc nhở
+        Assert.Contains("Xây dựng đội hình", html);
         Assert.Contains("href=\"#smartTacticalBoard\"", html);
     }
 

@@ -66,7 +66,7 @@
                 <div class="modal-dialog modal-dialog-centered modal-lg">
                     <div class="modal-content">
                         <div class="modal-header border-0 pb-0">
-                            <h5 class="modal-title fw-bold" id="aloballShareModalTitle">EA FC 27 Ultimate Card</h5>
+                            <h5 class="modal-title fw-bold" id="aloballShareModalTitle">Miniface Cầu Thủ</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body text-center p-3" id="aloballShareModalBody">
@@ -75,7 +75,7 @@
                         <div class="modal-footer border-0 pt-0 d-flex flex-wrap justify-content-center gap-2">
                             <button type="button" class="btn btn-secondary px-4 fw-bold" style="min-height:44px;" data-bs-dismiss="modal">Đóng</button>
                             <button type="button" class="btn btn-warning text-dark px-3 fw-bold d-none align-items-center gap-2 shadow-sm" style="min-height:44px;" id="aloballEditMiniFaceBtn">
-                                <i class="bi bi-stars"></i> Đổi ảnh Mini Face AI
+                                <i class="bi bi-stars"></i> Đổi ảnh Miniface AI
                             </button>
                             <button type="button" class="btn btn-success px-4 fw-bold d-flex align-items-center gap-2 shadow" style="min-height:44px;" id="aloballShareBtn">
                                 <i class="bi bi-share-fill"></i> Chia sẻ 1-Chạm (Zalo / FB)
@@ -170,8 +170,8 @@
             editMiniFaceBtn.classList.remove('d-flex');
         }
 
-        titleEl.textContent = 'Thẻ Chỉ Số EA FC 27';
-        bodyEl.innerHTML = '<div class="py-5"><div class="spinner-border text-warning" role="status"></div><div class="mt-2 text-muted small">Đang tính toán chỉ số EA FC 27...</div></div>';
+        titleEl.textContent = 'Miniface Cầu Thủ';
+        bodyEl.innerHTML = '<div class="py-5"><div class="spinner-border text-warning" role="status"></div><div class="mt-2 text-muted small">Đang tải Miniface cầu thủ...</div></div>';
         modal.show();
 
         try {

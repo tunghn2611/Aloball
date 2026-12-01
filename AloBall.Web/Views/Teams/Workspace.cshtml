@@ -180,7 +180,7 @@
                 @if (next.MatchId.HasValue)
                 {
                     <a asp-controller="Matches" asp-action="Detail" asp-route-id="@next.MatchId.Value" class="btn btn-arena-outline">
-                        <i class="bi bi-diagram-3"></i> Sa bàn &amp; VietQR
+                        <i class="bi bi-diagram-3"></i> Xây dựng đội hình &amp; VietQR
                     </a>
                 }
                 else
@@ -213,12 +213,12 @@
     <nav class="quick-actions quick-actions-6" aria-label="Thao tác nhanh">
         <a class="quick-action" asp-action="Players" asp-route-teamId="@Model.Id">
             <i class="bi bi-person-vcard"></i>
-            <div><h3>Cầu thủ &amp; áo đấu</h3><p>Danh sách @activePlayersCount người, thẻ FIFA &amp; PlayStyles.</p></div>
+            <div><h3>Cầu thủ &amp; áo đấu</h3><p>Danh sách @activePlayersCount người, Miniface &amp; PlayStyles.</p></div>
             <i class="bi bi-arrow-up-right"></i>
         </a>
         <a class="quick-action" asp-controller="Matches" asp-action="Index" asp-route-teamId="@Model.Id">
             <i class="bi bi-trophy"></i>
-            <div><h3>Trận đấu &amp; Sa bàn</h3><p>Xếp đội hình, tỉ số &amp; thành tích CLB.</p></div>
+            <div><h3>Trận đấu &amp; Xây dựng đội hình</h3><p>Xếp đội hình, tỉ số &amp; thành tích CLB.</p></div>
             <i class="bi bi-arrow-up-right"></i>
         </a>
         <a class="quick-action" asp-controller="Finance" asp-action="TeamReport" asp-route-teamId="@Model.Id">

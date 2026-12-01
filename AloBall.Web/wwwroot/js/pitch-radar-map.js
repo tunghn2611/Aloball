@@ -184,6 +184,7 @@
         var userLayer = L.layerGroup().addTo(map);
         var routeLayer = L.layerGroup().addTo(map);
         var markersLayer = L.layerGroup().addTo(map);
+        var searchPinLayer = L.layerGroup().addTo(map);
         var partnerMarkersById = {};
 
         // DOM references
@@ -841,6 +842,311 @@
             });
             ro.observe(mapEl);
         }
+
+        // =========================================================================
+        // GOOGLE-MAPS-STYLE ADDRESS / HOUSE NUMBER / STREET SEARCH BAR
+        // =========================================================================
+        var searchInput = document.getElementById('radarAddressSearch');
+        var searchClearBtn = document.getElementById('btnRadarSearchClear');
+        var searchSubmitBtn = document.getElementById('btnRadarSearchSubmit');
+        var searchResultsEl = document.getElementById('radarSearchResults');
+        var searchBoxEl = document.getElementById('radarSearchBox');
+        var searchDebounceTimer = null;
+        var searchAbortController = null;
+        var lastSearchItems = [];
+
+        function normalizeVi(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd');
+        }
+
+        function createSearchedAddressIcon() {
+            var svg =
+                '<svg width="30" height="38" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M16 1C7.716 1 1 7.716 1 16C1 26.8 16 39 16 39C16 39 31 26.8 31 16C31 7.716 24.284 1 16 1Z" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.2"/>' +
+                '<circle cx="16" cy="15.5" r="5.5" fill="#FFFFFF"/>' +
+                '</svg>';
+            return L.divIcon({
+                className: 'aloball-search-pin-wrap',
+                html: '<div class="aloball-pitch-pin">' + svg + '</div>',
+                iconSize: [30, 38],
+                iconAnchor: [15, 37],
+                popupAnchor: [0, -34]
+            });
+        }
+
+        function hideSearchDropdown() {
+            if (searchResultsEl) searchResultsEl.classList.add('d-none');
+        }
+
+        function findLocalMatches(query) {
+            var qNorm = normalizeVi(query).trim();
+            if (!qNorm) return [];
+            var hits = [];
+
+            partnerVenues.forEach(function (v) {
+                var hay = normalizeVi(v.name + ' ' + v.fullAddress + ' ' + v.district + ' ' + v.city);
+                if (hay.indexOf(qNorm) !== -1) {
+                    hits.push({
+                        kind: 'partner',
+                        id: v.id,
+                        title: v.name,
+                        subtitle: v.fullAddress + ' · Đối tác AloBall',
+                        lat: v.lat,
+                        lng: v.lng
+                    });
+                }
+            });
+
+            osmPitches.forEach(function (p) {
+                if (hits.length >= 6) return;
+                var hay = normalizeVi(p.name + ' ' + (p.address || ''));
+                if (hay.indexOf(qNorm) !== -1) {
+                    hits.push({
+                        kind: 'osm',
+                        id: p.id,
+                        title: p.name,
+                        subtitle: (p.address || 'Sân bóng khu vực') + ' · Sân gần đây',
+                        lat: p.lat,
+                        lng: p.lng
+                    });
+                }
+            });
+
+            return hits.slice(0, 4);
+        }
+
+        function formatNominatimItem(item) {
+            var addr = item.address || {};
+            var houseRoad = [addr.house_number, addr.road || addr.pedestrian || addr.residential || addr.footway].filter(Boolean).join(' ');
+            var primary = item.name && item.name !== addr.road ? item.name : (houseRoad || (item.display_name || '').split(',')[0]);
+            var subParts = [
+                houseRoad && houseRoad !== primary ? houseRoad : '',
+                addr.suburb || addr.quarter || addr.neighbourhood || addr.village || '',
+                addr.city_district || addr.district || addr.county || addr.town || '',
+                addr.city || addr.state || ''
+            ].filter(Boolean);
+            var subtitle = subParts.length ? subParts.join(', ') : (item.display_name || '');
+            return {
+                kind: 'address',
+                title: primary || 'Địa điểm đã tìm',
+                subtitle: subtitle,
+                lat: parseFloat(item.lat),
+                lng: parseFloat(item.lon)
+            };
+        }
+
+        function formatPhotonItem(feat) {
+            var props = feat.properties || {};
+            var coords = feat.geometry && feat.geometry.coordinates ? feat.geometry.coordinates : [0, 0];
+            var houseRoad = [props.housenumber, props.street].filter(Boolean).join(' ');
+            var primary = props.name || houseRoad || props.district || props.city || 'Địa điểm đã tìm';
+            var subParts = [
+                houseRoad && houseRoad !== primary ? houseRoad : '',
+                props.district || props.locality || '',
+                props.city || props.state || '',
+                props.country || ''
+            ].filter(Boolean);
+            return {
+                kind: 'address',
+                title: primary,
+                subtitle: subParts.join(', '),
+                lat: coords[1],
+                lng: coords[0]
+            };
+        }
+
+        function selectSearchItem(item) {
+            if (!item || isNaN(item.lat) || isNaN(item.lng)) return;
+            hideSearchDropdown();
+            if (searchInput) searchInput.value = item.title;
+            if (searchClearBtn) searchClearBtn.classList.remove('d-none');
+
+            searchPinLayer.clearLayers();
+
+            if (item.kind === 'partner' || item.kind === 'osm') {
+                // Focus venue directly & draw road route from user's location
+                var d = haversineKm(state.userLat, state.userLng, item.lat, item.lng);
+                if (state.radiusKm > 0 && d > state.radiusKm) {
+                    selectRadius(d <= 15 ? 15 : d <= 30 ? 30 : 0, false);
+                }
+                map.flyTo([item.lat, item.lng], 16, { duration: 0.7 });
+                var marker = item.id ? partnerMarkersById[item.id] : null;
+                if (marker) {
+                    setTimeout(function () { marker.openPopup(); }, 350);
+                }
+                drawRouteTo(item.lat, item.lng, item.title);
+                return;
+            }
+
+            // Specific house number / street / address: move scan center there & drop red pin
+            setOrigin(item.lat, item.lng, null, false, item.title);
+            var pin = L.marker([item.lat, item.lng], {
+                icon: createSearchedAddressIcon(),
+                zIndexOffset: 900
+            }).addTo(searchPinLayer);
+
+            pin.bindPopup(
+                '<div class="map-popup-card"><div class="map-popup-body">' +
+                '<span class="badge bg-danger-subtle text-danger border border-danger-subtle mb-1">Địa chỉ vừa tìm kiếm</span>' +
+                '<div class="map-popup-title">' + escapeHtml(item.title) + '</div>' +
+                '<div class="map-popup-meta">' + escapeHtml(item.subtitle) + '</div>' +
+                '<div class="small text-success fw-semibold"><i class="bi bi-broadcast me-1"></i>Đang quét toàn bộ sân bóng theo bán kính từ địa chỉ này.</div>' +
+                '</div></div>',
+                { className: 'aloball-map-popup', maxWidth: 290 }
+            ).openPopup();
+
+            map.flyTo([item.lat, item.lng], state.radiusKm === 5 ? 14 : 13, { duration: 0.75 });
+        }
+
+        function renderSearchDropdown(items, loadingRemote) {
+            if (!searchResultsEl) return;
+            lastSearchItems = items;
+            searchResultsEl.classList.remove('d-none');
+
+            if (!items.length && loadingRemote) {
+                searchResultsEl.innerHTML = '<div class="radar-search-empty"><span class="spinner-border spinner-border-sm text-primary me-2"></span>Đang tìm số nhà, tên đường trên bản đồ...</div>';
+                return;
+            }
+            if (!items.length) {
+                searchResultsEl.innerHTML = '<div class="radar-search-empty">Không tìm thấy địa chỉ phù hợp. Hãy thử thêm tên đường hoặc quận/thành phố (VD: <em>72 Trần Thái Tông, Cầu Giấy</em>).</div>';
+                return;
+            }
+
+            searchResultsEl.innerHTML = items.map(function (it, idx) {
+                var icoClass = it.kind === 'partner' ? 'is-partner' : it.kind === 'osm' ? 'is-osm' : '';
+                var icoHtml = it.kind === 'partner' ? '<i class="bi bi-star-fill"></i>' : it.kind === 'osm' ? '<i class="bi bi-dribbble"></i>' : '<i class="bi bi-geo-alt-fill"></i>';
+                return '<button type="button" class="radar-search-item" role="option" data-idx="' + idx + '">' +
+                    '<span class="radar-search-item-ico ' + icoClass + '">' + icoHtml + '</span>' +
+                    '<span class="min-w-0 flex-grow-1">' +
+                    '<span class="radar-search-item-title d-block">' + escapeHtml(it.title) + '</span>' +
+                    '<span class="radar-search-item-sub">' + escapeHtml(it.subtitle) + '</span>' +
+                    '</span></button>';
+            }).join('') + (loadingRemote ? '<div class="radar-search-empty py-1"><span class="spinner-border spinner-border-sm text-primary me-1"></span>Đang tìm thêm địa chỉ chính xác...</div>' : '');
+
+            searchResultsEl.querySelectorAll('.radar-search-item').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var idx = parseInt(btn.getAttribute('data-idx') || '-1', 10);
+                    if (idx >= 0 && lastSearchItems[idx]) selectSearchItem(lastSearchItems[idx]);
+                });
+            });
+        }
+
+        function runAddressSearch(rawQuery, autoPickFirst) {
+            var q = (rawQuery || '').trim();
+            if (!q) {
+                hideSearchDropdown();
+                return;
+            }
+
+            var localHits = findLocalMatches(q);
+            renderSearchDropdown(localHits, true);
+
+            if (searchAbortController) {
+                try { searchAbortController.abort(); } catch (e) { }
+            }
+            searchAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+            var nomUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=vi&countrycodes=vn&limit=6&q=' + encodeURIComponent(q);
+            var photonUrl = 'https://photon.komoot.io/api/?limit=6&q=' + encodeURIComponent(q + ', Vietnam');
+
+            fetch(nomUrl, {
+                headers: { 'Accept': 'application/json' },
+                signal: searchAbortController ? searchAbortController.signal : undefined
+            })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('Nominatim ' + r.status);
+                    return r.json();
+                })
+                .then(function (rows) {
+                    var remoteHits = Array.isArray(rows) ? rows.map(formatNominatimItem).filter(function (x) { return !isNaN(x.lat) && !isNaN(x.lng); }) : [];
+                    if (remoteHits.length === 0) {
+                        return fetch(photonUrl, { signal: searchAbortController ? searchAbortController.signal : undefined })
+                            .then(function (pr) { return pr.ok ? pr.json() : { features: [] }; })
+                            .then(function (pjson) {
+                                return (pjson && Array.isArray(pjson.features))
+                                    ? pjson.features.map(formatPhotonItem).filter(function (x) { return !isNaN(x.lat) && !isNaN(x.lng); })
+                                    : [];
+                            });
+                    }
+                    return remoteHits;
+                })
+                .catch(function (err) {
+                    if (err && err.name === 'AbortError') return null;
+                    return fetch(photonUrl, { signal: searchAbortController ? searchAbortController.signal : undefined })
+                        .then(function (pr) { return pr.ok ? pr.json() : { features: [] }; })
+                        .then(function (pjson) {
+                            return (pjson && Array.isArray(pjson.features))
+                                ? pjson.features.map(formatPhotonItem).filter(function (x) { return !isNaN(x.lat) && !isNaN(x.lng); })
+                                : [];
+                        })
+                        .catch(function () { return []; });
+                })
+                .then(function (remoteHits) {
+                    if (remoteHits === null) return; // aborted
+                    var combined = localHits.concat(remoteHits || []).slice(0, 8);
+                    renderSearchDropdown(combined, false);
+                    if (autoPickFirst && combined.length > 0) {
+                        selectSearchItem(combined[0]);
+                    }
+                });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                var val = searchInput.value || '';
+                if (searchClearBtn) searchClearBtn.classList.toggle('d-none', !val.trim());
+                if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+                if (!val.trim()) {
+                    hideSearchDropdown();
+                    return;
+                }
+                if (val.trim().length < 2) {
+                    var fastLocal = findLocalMatches(val);
+                    if (fastLocal.length) renderSearchDropdown(fastLocal, false);
+                    return;
+                }
+                searchDebounceTimer = setTimeout(function () {
+                    runAddressSearch(val, false);
+                }, 320);
+            });
+
+            searchInput.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter') {
+                    ev.preventDefault();
+                    if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+                    runAddressSearch(searchInput.value, true);
+                } else if (ev.key === 'Escape') {
+                    hideSearchDropdown();
+                }
+            });
+        }
+
+        if (searchSubmitBtn && searchInput) {
+            searchSubmitBtn.addEventListener('click', function () {
+                if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+                runAddressSearch(searchInput.value, true);
+            });
+        }
+
+        if (searchClearBtn && searchInput) {
+            searchClearBtn.addEventListener('click', function () {
+                searchInput.value = '';
+                searchClearBtn.classList.add('d-none');
+                searchPinLayer.clearLayers();
+                hideSearchDropdown();
+                searchInput.focus();
+            });
+        }
+
+        document.addEventListener('click', function (ev) {
+            if (searchBoxEl && !searchBoxEl.contains(ev.target)) {
+                hideSearchDropdown();
+            }
+        });
 
         var closeRouteBtn = document.getElementById('btnRadarCloseRoute');
         if (closeRouteBtn) {

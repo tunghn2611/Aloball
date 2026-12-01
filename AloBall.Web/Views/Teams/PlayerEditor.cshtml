@@ -7,7 +7,7 @@
     {
         <div class="d-flex gap-2">
             <button type="button" class="btn btn-warning btn-sm fw-bold shadow-sm text-dark d-inline-flex align-items-center gap-1" onclick="openPlayerCardModal('@Model.Id.Value')">
-                <i class="bi bi-person-badge-fill"></i> Thẻ FIFA 27
+                <i class="bi bi-person-badge-fill"></i> Miniface
             </button>
             <a href="/cau-thu/@Model.Id.Value" class="btn btn-arena-outline btn-sm d-inline-flex align-items-center gap-1">
                 <i class="bi bi-eye"></i> Xem Hồ sơ công khai
@@ -21,8 +21,8 @@
     @if (Model.Id.HasValue)
     {
         <section class="editor-section">
-            <h2>00. Ảnh đại diện FIFA Mini Face AI</h2>
-            <p class="small text-muted mb-3">Tải ảnh có khuôn mặt thật của cầu thủ — AI sẽ kiểm tra mặt thật, tách nền &amp; dựng thành Mini Face chuẩn thẻ EA FC 27.</p>
+            <h2>00. Ảnh đại diện Miniface AI</h2>
+            <p class="small text-muted mb-3">Tải ảnh có khuôn mặt thật của cầu thủ — AI sẽ kiểm tra mặt thật, tách nền &amp; dựng thành Miniface sắc nét.</p>
             <div class="d-flex flex-wrap align-items-center gap-3 p-3 rounded-4 border" style="background: rgba(16,185,129,0.06);">
                 <div class="d-flex align-items-end justify-content-center rounded-4 overflow-hidden"
                      style="width: 104px; height: 104px; background: linear-gradient(145deg, #FEF08A 0%, #EAB308 60%, #A16207 100%); border: 2px solid #FDE68A; flex-shrink: 0;">
@@ -38,7 +38,7 @@
                     </div>
                 </div>
                 <div class="flex-grow-1" style="min-width: 220px;">
-                    <div class="fw-bold mb-1">Mini Face trên Thẻ FIFA &amp; Sa bàn</div>
+                    <div class="fw-bold mb-1">Ảnh Miniface &amp; Xây dựng đội hình</div>
                     <div class="small text-muted mb-2" id="playerEditorMiniFaceStatus">
                         @(string.IsNullOrEmpty(Model.PhotoUrl) ? "Chưa có ảnh đại diện cho cầu thủ này." : "Đã lưu FIFA Mini Face.")
                     </div>
@@ -75,7 +75,7 @@
             @if (Model.Id.HasValue)
             {
                 <button type="button" class="btn btn-warning btn-sm fw-bold text-dark me-2" onclick="openPlayerCardModal('@Model.Id.Value')">
-                    <i class="bi bi-person-badge-fill me-1"></i>Xem Thẻ FIFA
+                    <i class="bi bi-person-badge-fill me-1"></i>Xem Miniface
                 </button>
                 <a href="/cau-thu/@Model.Id.Value" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-eye me-1"></i>Hồ sơ

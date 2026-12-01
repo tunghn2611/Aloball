@@ -14,8 +14,8 @@
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
     <section class="editor-section">
-        <h2>00. Ảnh đại diện &amp; FIFA Mini Face AI</h2>
-        <p class="small text-muted mb-3">Tải lên ảnh chân dung có khuôn mặt thật — AI sẽ xác thực mặt thật, tách nền &amp; dựng Mini Face chuẩn thẻ EA FC 27 và tự đồng bộ sang tất cả thẻ cầu thủ của bạn.</p>
+        <h2>00. Ảnh đại diện &amp; Miniface AI</h2>
+        <p class="small text-muted mb-3">Tải lên ảnh chân dung có khuôn mặt thật — AI sẽ xác thực mặt thật, tách nền &amp; dựng Miniface sắc nét và tự đồng bộ sang tất cả hồ sơ cầu thủ của bạn.</p>
         <div class="d-flex flex-wrap align-items-center gap-3 p-3 rounded-4 border" style="background: rgba(16,185,129,0.06);">
             <div class="d-flex align-items-end justify-content-center rounded-4 overflow-hidden position-relative"
                  style="width: 112px; height: 112px; background: linear-gradient(145deg, #FEF08A 0%, #EAB308 60%, #A16207 100%); border: 2px solid #FDE68A; box-shadow: 0 10px 24px -8px rgba(234,179,8,0.5); flex-shrink: 0;">
@@ -31,14 +31,14 @@
                 </div>
             </div>
             <div class="flex-grow-1" style="min-width: 220px;">
-                <div class="fw-bold mb-1">Mini Face chuẩn Thẻ FIFA 27</div>
+                <div class="fw-bold mb-1">Miniface Cầu Thủ AI</div>
                 <div class="small text-muted mb-2" id="profileMiniFaceStatus">
                     @(string.IsNullOrEmpty(Model.AvatarUrl)
                         ? "Chưa có ảnh đại diện. Hãy tải ảnh chân dung có khuôn mặt thật để AI tạo Mini Face."
                         : "Đã có ảnh đại diện FIFA Mini Face. Bạn có thể tạo lại bất cứ lúc nào.")
                 </div>
                 <button type="button" class="btn btn-warning text-dark fw-bold btn-sm px-3 shadow-sm" id="btnOpenProfileMiniFace" style="min-height: 42px;">
-                    <i class="bi bi-stars me-1"></i>Tải ảnh &amp; Tạo FIFA Mini Face AI
+                    <i class="bi bi-stars me-1"></i>Tải ảnh &amp; Tạo Miniface AI
                 </button>
             </div>
         </div>

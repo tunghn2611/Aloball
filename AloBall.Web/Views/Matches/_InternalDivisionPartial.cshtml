@@ -497,14 +497,14 @@
         <div>
             <div class="d-flex align-items-center gap-2 mb-1">
                 <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1">
-                    <i class="bi bi-diagram-3-fill me-1"></i> SA BÀN CHIẾN THUẬT FIFA
+                    <i class="bi bi-diagram-3-fill me-1"></i> XÂY DỰNG ĐỘI HÌNH
                 </span>
                 <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50" id="badgeRoleIndicator">
                     <i class="bi bi-pencil-fill me-1"></i> @(canEdit ? $"Quyền Đội trưởng ({myTeamName})" : $"Thành viên (Chế độ xem - {myTeamName})")
                 </span>
             </div>
             <h5 class="fw-bold mb-0 text-white">
-                @(isInternal ? "Phân Đội Hình & 2 Sa Bàn Thi Đấu Nội Bộ" : $"Sơ Đồ Thi Đấu Chiến Thuật · {myTeamName}")
+                @(isInternal ? "Xây dựng đội hình & Phân 2 đội nội bộ" : $"Xây dựng đội hình · {myTeamName}")
             </h5>
         </div>
 
@@ -595,7 +595,7 @@
         <div class="small">
             <i class="bi bi-arrow-left-right me-1 text-primary"></i>
             Đang chọn: <strong id="swapPlayerName">--</strong> (<span id="swapPlayerSide">--</span>).
-            <span class="ms-1">Chạm vào một thẻ khác ở bất kỳ Sa bàn nào hoặc Băng ghế dự bị để hoán đổi vị trí!</span>
+            <span class="ms-1">Chạm vào cầu thủ khác trên sơ đồ đội hình hoặc Băng ghế dự bị để hoán đổi vị trí!</span>
         </div>
         <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="cancelSwapSelection()">Hủy</button>
     </div>
@@ -605,7 +605,7 @@
     {
         <div class="d-none d-xxl-flex justify-content-end mb-2">
             <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-3" id="btnTogglePitchLayout" onclick="toggleExpandedPitches()">
-                <i class="bi bi-arrows-angle-expand me-1"></i> Phóng to từng sa bàn (1 cột)
+                <i class="bi bi-arrows-angle-expand me-1"></i> Phóng to từng sơ đồ (1 cột)
             </button>
         </div>
         <!-- CHẾ ĐỘ NỘI BỘ: HIỂN THỊ ĐỒNG THỜI 2 SA BÀN (SA BÀN ĐỘI A VÀ SA BÀN ĐỘI B) -->
@@ -1778,8 +1778,8 @@
         const expanded = wrapper.classList.toggle('expanded-pitches');
         if (btn) {
             btn.innerHTML = expanded
-                ? '<i class="bi bi-arrows-angle-contract me-1"></i> Xếp song song 2 sa bàn'
-                : '<i class="bi bi-arrows-angle-expand me-1"></i> Phóng to từng sa bàn (1 cột)';
+                ? '<i class="bi bi-arrows-angle-contract me-1"></i> Xếp song song 2 đội hình'
+                : '<i class="bi bi-arrows-angle-expand me-1"></i> Phóng to từng sơ đồ (1 cột)';
         }
     }
 

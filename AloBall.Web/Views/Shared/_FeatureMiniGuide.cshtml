@@ -5,8 +5,8 @@
     (string Key, string Icon, string Title, string[] Steps)? guide = (ctrl, act) switch
     {
         ("teams", "players") => (
-            "teams-players", "bi-person-vcard-fill", "Đội hình & Thẻ FIFA",
-            new[] { "Chạm thẻ cầu thủ xem chỉ số FIFA", "Gửi link để anh em tự nhận thẻ", "Lọc nhanh theo tên hoặc vị trí" }
+            "teams-players", "bi-person-vcard-fill", "Đội hình & Miniface",
+            new[] { "Chạm nút Miniface để xem thẻ chỉ số cầu thủ", "Gửi link để anh em tự nhận hồ sơ", "Lọc nhanh theo tên hoặc vị trí" }
         ),
         ("teams", "finance") or ("finance", _) => (
             "finance", "bi-qr-code-scan", "Quỹ đội & Chia tiền VietQR",
@@ -25,8 +25,8 @@
             new[] { "Tạo buổi đá mới", "Copy link gửi nhóm Zalo để đội tự báo Có mặt/Nghỉ", "Chốt điểm danh để tự cộng AB Coin" }
         ),
         ("matches", _) => (
-            "matches-tactics", "bi-diagram-3-fill", "Trận đấu & Sa bàn chiến thuật",
-            new[] { "Bấm Chia đội cân trình tự động", "Kéo thả cầu thủ trực tiếp trên sa bàn đổi vị trí/sơ đồ", "Nhập tỉ số & chia tiền sân VietQR" }
+            "matches-tactics", "bi-diagram-3-fill", "Trận đấu & Xây dựng đội hình",
+            new[] { "Bấm Chia đội cân trình tự động", "Kéo thả cầu thủ trong Xây dựng đội hình để đổi vị trí/sơ đồ", "Nhập tỉ số & chia tiền sân VietQR" }
         ),
         ("firekeeping", _) => (
             "firekeeping", "bi-fire", "Giữ Lửa & AB Coin",

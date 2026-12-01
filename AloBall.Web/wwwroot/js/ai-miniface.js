@@ -708,9 +708,9 @@
                     <div class="modal-header border-bottom">
                         <div>
                             <h5 class="modal-title fw-bold mb-0" id="mfModalLabel">
-                                <i class="bi bi-stars text-warning me-2"></i>Tạo Ảnh Đại Diện FIFA Mini Face AI
+                                <i class="bi bi-stars text-warning me-2"></i>Tạo Ảnh Đại Diện Miniface AI
                             </h5>
-                            <small class="text-muted">AI tự nhận diện khuôn mặt thật, tách nền &amp; dựng chân dung chuẩn thẻ EA FC 27</small>
+                            <small class="text-muted">AI tự nhận diện khuôn mặt thật, tách nền &amp; dựng chân dung Miniface sắc nét</small>
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
@@ -798,7 +798,7 @@
                                             <img id="mfCutoutThumb" style="width: 100%; height: 100%; object-fit: contain;" alt="Cutout PNG" />
                                         </div>
                                         <div class="small text-muted" style="font-size: 11.5px;">
-                                            File tách nền trong suốt chuẩn FIFA Mini Face, tự đồng bộ lên Thẻ FIFA, Sa bàn chiến thuật &amp; Hồ sơ cá nhân.
+                                            File tách nền trong suốt chuẩn Miniface, tự đồng bộ lên Miniface, Xây dựng đội hình &amp; Hồ sơ cá nhân.
                                         </div>
                                     </div>
                                 </div>
