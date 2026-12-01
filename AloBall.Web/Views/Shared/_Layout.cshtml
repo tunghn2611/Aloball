@@ -1,7 +1,7 @@
 @{
     var section = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
-    var sectionName = section switch { "Teams" => "Đội bóng", "Matches" => "Thi đấu", "Attendance" => "Sinh hoạt", "FireKeeping" => "Giữ Lửa", "Matchmaking" => "Kết nối", "LoanMarket" => "Mượn cầu thủ", "Concierge" => "Thi đấu trọn gói", "Leaderboard" => "Bảng xếp hạng", "Tournaments" => "Giải đấu", "PartnerPortal" => "Đối tác B2B", "Account" => "Tài khoản", "Admin" => "Quản trị", "Sheets" => "Dữ liệu đội", "Contact" => "Liên hệ", _ => "Khám phá" };
+    var sectionName = section switch { "Teams" => "Đội bóng", "Matches" => "Thi đấu", "Attendance" => "Sinh hoạt", "FireKeeping" => "Giữ Lửa", "Matchmaking" => "Kết nối", "LoanMarket" => "Mượn cầu thủ", "Concierge" => "Thi đấu trọn gói", "Leaderboard" => "Bảng xếp hạng", "Tournaments" => "Giải đấu", "PartnerPortal" => "Đối tác B2B", "Account" => "Tài khoản", "Admin" => "Quản trị", "Sheets" => "Dữ liệu đội", "Contact" => "Đặt sân & Trọng tài", _ => "Khám phá" };
     var isClubGroup = section is "Home" or "Teams" or "Attendance" or "Matches" or "FireKeeping" or "Sheets";
     var isPlayGroup = section is "Matchmaking" or "LoanMarket" or "Tournaments" or "Leaderboard";
     var isServiceGroup = section is "Concierge" or "Contact" or "PartnerPortal";
@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="~/css/playstyles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/aloball-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/aloball-night.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="arena-app page-@(section.ToLowerInvariant()) view-@(action.ToLowerInvariant())">
     <a class="skip-link" href="#main-content">Đến nội dung chính</a>

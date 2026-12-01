@@ -89,7 +89,9 @@ public class ContactController : Controller
         ViewBag.PublicReferees = publicReferees;
 
         // Pitch Discovery & Pitch Bookings
-        ViewBag.Venues = await _pitchService.GetActiveVenuesAsync(search, city, district, format, surface, maxPrice);
+        var activeVenues = await _pitchService.GetActiveVenuesAsync(search, city, district, format, surface, maxPrice);
+        ViewBag.Venues = activeVenues;
+        ViewBag.VenueMapItems = activeVenues.Select(v => PitchGeoResolver.ToMapMarker(v)).ToList();
         ViewBag.AvailableCities = await _pitchService.GetAvailableCitiesAsync();
         ViewBag.AvailableDistricts = await _pitchService.GetAvailableDistrictsAsync(city);
         ViewBag.PitchBookingRequests = await _pitchService.GetUserManageableRequestsAsync(user.Id);
@@ -341,6 +343,37 @@ public class ContactController : Controller
     // ==========================================
     // 3. PITCH DISCOVERY & BOOKING (ĐẶT SÂN BÓNG)
     // ==========================================
+
+    [HttpGet]
+    public async Task<IActionResult> NearbyVenuesApi(
+        double lat,
+        double lng,
+        double radiusKm = 15,
+        string? format = null,
+        string? surface = null,
+        decimal? maxPrice = null)
+    {
+        if (lat is < -90 or > 90 || lng is < -180 or > 180)
+            return BadRequest(new { message = "Tọa độ GPS không hợp lệ." });
+
+        double clampedRadius = radiusKm <= 0 ? 5000 : Math.Clamp(radiusKm, 1, 5000);
+        var venues = await _pitchService.GetActiveVenuesAsync(null, null, null, format, surface, maxPrice);
+
+        var items = venues
+            .Select(v => PitchGeoResolver.ToMapMarker(v, lat, lng))
+            .Where(m => !m.DistanceKm.HasValue || m.DistanceKm.Value <= clampedRadius)
+            .OrderBy(m => m.DistanceKm ?? double.MaxValue)
+            .ToList();
+
+        return Json(new
+        {
+            originLat = lat,
+            originLng = lng,
+            radiusKm = clampedRadius,
+            total = items.Count,
+            venues = items
+        });
+    }
 
     [HttpGet]
     public async Task<IActionResult> PitchVenueDetails(Guid id)

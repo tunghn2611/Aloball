@@ -1,5 +1,8 @@
 @model IEnumerable<AloBall.Web.Data.Entities.RefereeRequest>
+@using System.Globalization
+@using System.Text.Json
 @using AloBall.Web.Models
+@using AloBall.Web.Services
 @{
     ViewData["Title"] = "Đặt sân & Điều phối trọng tài";
     var currentTab = ViewBag.CurrentTab as string ?? "stadium";
@@ -7,10 +10,13 @@
     var managedTeams = (ViewBag.ManagedTeams as IEnumerable<AloBall.Web.Data.Entities.Team> ?? Enumerable.Empty<AloBall.Web.Data.Entities.Team>()).ToList();
 
     var venues = (ViewBag.Venues as IEnumerable<AloBall.Web.Data.Entities.PitchVenue> ?? Enumerable.Empty<AloBall.Web.Data.Entities.PitchVenue>()).ToList();
+    var venueMapItems = (ViewBag.VenueMapItems as IEnumerable<PitchMapMarkerDto> ?? venues.Select(v => PitchGeoResolver.ToMapMarker(v))).ToList();
+    var venueMapById = venueMapItems.ToDictionary(m => m.Id, m => m);
     var publicReferees = (ViewBag.PublicReferees as IEnumerable<PublicRefereeCardDto> ?? Enumerable.Empty<PublicRefereeCardDto>()).ToList();
     var cities = ViewBag.AvailableCities as IEnumerable<string> ?? Enumerable.Empty<string>();
     var districts = ViewBag.AvailableDistricts as IEnumerable<string> ?? Enumerable.Empty<string>();
     var pitchBookings = (ViewBag.PitchBookingRequests as IEnumerable<AloBall.Web.Data.Entities.PitchBookingRequest> ?? Enumerable.Empty<AloBall.Web.Data.Entities.PitchBookingRequest>()).ToList();
+    var tomorrowIso = CompetitionRules.LocalNow.Date.AddDays(1).ToString("yyyy-MM-dd");
 
     string selectedFormat = ViewBag.SelectedFormat as string ?? "";
     string selectedSurface = ViewBag.SelectedSurface as string ?? "";
@@ -22,6 +28,24 @@
         (string.IsNullOrWhiteSpace(selectedFormat) ? 0 : 1) +
         (string.IsNullOrWhiteSpace(selectedSurface) ? 0 : 1) +
         (selectedMaxPrice.HasValue ? 1 : 0);
+
+    var mapPayloadJson = JsonSerializer.Serialize(new
+    {
+        venues = venueMapItems,
+        canBook = managedTeams.Any(),
+        bookingBaseUrl = Url.Action("CreatePitchBookingRequest", "Contact") ?? "/Contact/CreatePitchBookingRequest",
+        detailsBaseUrl = Url.Action("PitchVenueDetails", "Contact") ?? "/Contact/PitchVenueDetails",
+        tomorrowDate = tomorrowIso
+    }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })
+    .Replace("</", "<\\/");
+}
+
+@section Styles {
+    @if (currentTab == "stadium")
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+        <link rel="stylesheet" href="~/css/pitch-radar-map.css" asp-append-version="true" />
+    }
 }
 
 <header class="page-heading editorial-heading">
@@ -84,8 +108,117 @@
 
 @if (currentTab == "stadium")
 {
-    <!-- TAB SÂN BÓNG (PLAYTOMIC 3-TAP DISCOVERY & BOOKING) -->
+    <!-- TAB SÂN BÓNG (GOOGLE MAPS HD RADAR + PLAYTOMIC 3-TAP BOOKING) -->
     @await Component.InvokeAsync("FlashDealsBanner")
+
+    <!-- INTERACTIVE SCIENTIFIC GOOGLE MAPS RADAR (0-5km / 0-15km / 0-30km) -->
+    <section class="pitch-radar-shell" id="pitchRadarShell" aria-label="Bản đồ Google Maps tìm sân bóng theo bán kính">
+        <div class="pitch-radar-header">
+            <div class="pitch-radar-title-group">
+                <div class="pitch-radar-emblem" aria-hidden="true">
+                    <i class="bi bi-broadcast"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2>Bản đồ Sân Bóng Trực Tiếp · Quét Bán Kính GPS</h2>
+                    <div class="pitch-radar-gps-status">
+                        <span class="gps-pulse-dot is-loading" id="radarGpsDot"></span>
+                        <span id="radarGpsStatusText">Đang yêu cầu quyền truy cập vị trí GPS của bạn...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="pitch-radar-actions">
+                <button type="button" id="btnRadarLocateMe" class="radar-btn-gps">
+                    <i class="bi bi-crosshair2"></i> Định vị vị trí của tôi
+                </button>
+                <button type="button" id="btnRadarPickPoint" class="radar-btn-ghost" title="Chạm lên bản đồ để chọn điểm xuất phát bất kỳ">
+                    <i class="bi bi-pin-map"></i> Chọn điểm trên bản đồ
+                </button>
+                <button type="button" id="btnRadarFullscreen" class="radar-btn-ghost">
+                    <i class="bi bi-arrows-fullscreen"></i> Toàn màn hình
+                </button>
+            </div>
+        </div>
+
+        <div class="pitch-radar-toolbar">
+            <!-- Radius Selector (0-5km, 0-15km, 0-30km, Toàn quốc) -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="radar-segment-group" role="group" aria-label="Chọn bán kính quét sân">
+                    <button type="button" class="radar-seg-btn js-radar-radius" data-radius="5">
+                        <i class="bi bi-record-circle"></i> 0 – 5 km <span class="radar-seg-count" id="radarCount5">0</span>
+                    </button>
+                    <button type="button" class="radar-seg-btn js-radar-radius active" data-radius="15">
+                        <i class="bi bi-bullseye"></i> 0 – 15 km <span class="radar-seg-count" id="radarCount15">0</span>
+                    </button>
+                    <button type="button" class="radar-seg-btn js-radar-radius" data-radius="30">
+                        <i class="bi bi-globe-asia-australia"></i> 0 – 30 km <span class="radar-seg-count" id="radarCount30">0</span>
+                    </button>
+                    <button type="button" class="radar-seg-btn js-radar-radius" data-radius="0">
+                        Tất cả <span class="radar-seg-count" id="radarCountAll">@venueMapItems.Count</span>
+                    </button>
+                </div>
+
+                <!-- Source Filter -->
+                <div class="radar-segment-group" role="group" aria-label="Lọc nguồn sân trên bản đồ">
+                    <button type="button" class="radar-seg-btn js-radar-source active" data-source="all">Tất cả sân</button>
+                    <button type="button" class="radar-seg-btn js-radar-source" data-source="partner">⭐ Đối tác AloBall</button>
+                    <button type="button" class="radar-seg-btn js-radar-source" data-source="osm">⚽ Sân gần đây</button>
+                </div>
+            </div>
+
+            <!-- City Quick Presets -->
+            <div class="radar-preset-bar">
+                <span class="text-muted fw-semibold">Chuyển nhanh:</span>
+                <button type="button" class="radar-preset-chip js-radar-city-preset" data-lat="21.0245" data-lng="105.8018" data-label="Cầu Giấy, Hà Nội">Hà Nội</button>
+                <button type="button" class="radar-preset-chip js-radar-city-preset" data-lat="10.7769" data-lng="106.7009" data-label="Quận 1, TP.HCM">TP.HCM</button>
+                <button type="button" class="radar-preset-chip js-radar-city-preset" data-lat="16.0544" data-lng="108.2022" data-label="Hải Châu, Đà Nẵng">Đà Nẵng</button>
+            </div>
+        </div>
+
+        <div class="pitch-radar-stage">
+            <!-- Google Maps Layer Switcher -->
+            <div class="radar-layer-switcher" role="group" aria-label="Chế độ hiển thị bản đồ">
+                <button type="button" class="radar-layer-btn js-radar-layer active" data-layer="roadmap">Đường phố</button>
+                <button type="button" class="radar-layer-btn js-radar-layer" data-layer="hybrid">Vệ tinh</button>
+                <button type="button" class="radar-layer-btn js-radar-layer" data-layer="terrain">Địa hình</button>
+                <button type="button" class="radar-layer-btn js-radar-layer" data-layer="dark">Ban đêm</button>
+            </div>
+
+            <!-- Interactive Map Canvas -->
+            <div id="aloballPitchRadarMap"></div>
+
+            <!-- Floating Real Road Routing Telemetry Card -->
+            <div id="radarRouteCard" class="radar-route-card d-none" role="status">
+                <div class="d-flex align-items-start justify-content-between gap-2">
+                    <div class="min-w-0">
+                        <div class="small text-primary fw-bold text-uppercase" style="font-size: 0.7rem;">
+                            <i class="bi bi-sign-turn-right-fill me-1"></i>Cung đường di chuyển thực tế
+                        </div>
+                        <div class="fw-bold text-truncate" id="radarRouteDest">—</div>
+                    </div>
+                    <button type="button" id="btnRadarCloseRoute" class="btn-close btn-sm" aria-label="Đóng chỉ đường"></button>
+                </div>
+                <div class="radar-route-metrics">
+                    <span class="radar-route-metric-pill"><i class="bi bi-signpost-split"></i> <span id="radarRouteDist">—</span></span>
+                    <span class="radar-route-metric-pill"><i class="bi bi-clock"></i> <span id="radarRouteTime">—</span></span>
+                </div>
+                <div class="small text-muted mb-2" id="radarRouteNote"></div>
+                <a id="radarRouteGmaps" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary w-100 fw-bold">
+                    <i class="bi bi-google me-1"></i> Mở dẫn đường từng ngã rẽ trên Google Maps
+                </a>
+            </div>
+        </div>
+
+        <div class="pitch-radar-footer">
+            <div class="radar-legend">
+                <span class="radar-legend-item"><span class="legend-dot dot-user"></span> Vị trí của bạn (kéo để dời)</span>
+                <span class="radar-legend-item"><span class="legend-dot dot-partner"></span> Đối tác AloBall (đặt sân trực tiếp)</span>
+                <span class="radar-legend-item"><span class="legend-dot dot-osm"></span> Toàn bộ sân bóng thực tế quanh bạn</span>
+            </div>
+            <div class="fw-semibold" id="radarTelemetryText">Đang khởi tạo tọa độ chuẩn WGS-84...</div>
+        </div>
+    </section>
+
+    <script id="aloballVenueMapData" type="application/json">@Html.Raw(mapPayloadJson)</script>
 
     @if (pitchBookings.Any())
     {
@@ -274,7 +407,7 @@
         <!-- DANH SÁCH SÂN BÓNG -->
         <section>
             <div class="section-heading mb-3">
-                <h2>Cụm sân bóng đối tác (@venues.Count)</h2>
+                <h2>Cụm sân bóng đối tác (<span id="partnerVisibleCount">@venues.Count</span>)</h2>
                 @if (managedTeams.Any())
                 {
                     <a asp-action="CreatePitchBookingRequest" class="btn btn-sm btn-arena-primary">
@@ -282,6 +415,8 @@
                     </a>
                 }
             </div>
+
+            <div id="venueRadiusNotice" class="alert alert-info py-2 px-3 rounded-3 d-none mb-3"></div>
 
             @if (!venues.Any())
             {
@@ -293,17 +428,20 @@
             }
             else
             {
-                <div class="row g-4">
+                <div class="row g-4" id="partnerVenueGrid">
                     @foreach (var v in venues)
                     {
+                        var markerInfo = venueMapById.GetValueOrDefault(v.Id) ?? PitchGeoResolver.ToMapMarker(v);
+                        var latInvariant = markerInfo.Lat.ToString("F6", CultureInfo.InvariantCulture);
+                        var lngInvariant = markerInfo.Lng.ToString("F6", CultureInfo.InvariantCulture);
                         var mapsQuery = Uri.EscapeDataString($"{v.Name} {v.FullAddress} {v.District} {v.City}");
                         var mapsUrl = $"https://www.google.com/maps/search/?api=1&query={mapsQuery}";
                         var facilityChips = string.IsNullOrWhiteSpace(v.Facilities)
                             ? Array.Empty<string>()
                             : v.Facilities.Split(new[] { ',', ';', '·', '|' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(4).ToArray();
-                        var tomorrowDateStr = AloBall.Web.Services.CompetitionRules.LocalNow.Date.AddDays(1).ToString("yyyy-MM-dd");
+                        var tomorrowDateStr = tomorrowIso;
 
-                        <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-6 js-venue-card-col" data-venue-id="@v.Id" data-lat="@latInvariant" data-lng="@lngInvariant">
                             <div class="arena-card h-100 p-0 overflow-hidden d-flex flex-column border shadow-sm venue-card-pro">
                                 @if (!string.IsNullOrWhiteSpace(v.ImageUrl))
                                 {
@@ -331,10 +469,24 @@
 
                                 <div class="p-3 d-flex flex-column flex-grow-1">
                                     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                        <h5 class="fw-bold mb-0">@v.Name</h5>
-                                        <a href="@mapsUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-0 px-2 flex-shrink-0" title="Chỉ đường Google Maps">
-                                            <i class="bi bi-map"></i> Bản đồ
-                                        </a>
+                                        <div>
+                                            <h5 class="fw-bold mb-1">@v.Name</h5>
+                                            <span class="venue-distance-badge d-none js-venue-dist-badge"></span>
+                                        </div>
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary py-0 px-2 js-focus-venue-map"
+                                                    data-venue-id="@v.Id"
+                                                    data-lat="@latInvariant"
+                                                    data-lng="@lngInvariant"
+                                                    data-venue-name="@v.Name"
+                                                    title="Định vị trên bản đồ & vẽ cung đường thực tế">
+                                                <i class="bi bi-sign-turn-right-fill"></i> Đường đi
+                                            </button>
+                                            <a href="@mapsUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Mở trên Google Maps">
+                                                <i class="bi bi-map"></i>
+                                            </a>
+                                        </div>
                                     </div>
                                     <small class="text-muted mb-2"><i class="bi bi-pin-map me-1 text-danger"></i>@v.FullAddress</small>
 
@@ -604,4 +756,12 @@ else
             </div>
         }
     </section>
+}
+
+@section Scripts {
+    @if (currentTab == "stadium")
+    {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+        <script src="~/js/pitch-radar-map.js" asp-append-version="true"></script>
+    }
 }

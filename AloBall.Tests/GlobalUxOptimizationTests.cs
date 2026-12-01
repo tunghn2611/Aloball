@@ -341,4 +341,54 @@ public class GlobalUxOptimizationTests
         Assert.Equal(1, await db.RefereeRequests.CountAsync());
         Assert.Equal(1, await db.AttendanceSessions.CountAsync());
     }
+
+    [Fact]
+    public async Task PitchRadar_GeodesicHaversine_AndNearbyVenuesApi_FilterAccuratelyBy5_15_30Km()
+    {
+        // 1. Verify coordinate extraction from Google Maps URLs
+        Assert.True(PitchGeoResolver.TryExtractCoordsFromUrl("https://www.google.com/maps/@21.02045,105.76390,17z", out double lat1, out double lng1));
+        Assert.Equal(21.02045, lat1, 5);
+        Assert.Equal(105.76390, lng1, 5);
+
+        // 2. Verify scientific Haversine accuracy (Cầu Giấy center -> Thành Phát ~2.1km, -> Đông Anh ~14km)
+        double userLat = 21.0245, userLng = 105.8018;
+        double distThanhPhat = PitchGeoResolver.ComputeHaversineKm(userLat, userLng, 21.00592, 105.79895);
+        Assert.InRange(distThanhPhat, 1.8, 2.5);
+
+        using var db = CreateDb();
+        var userManager = CreateUserManager(db);
+        var auth = new TeamAuthorizationService(db);
+        var refService = new RefereeCoordinationService(db, auth);
+        var pitchService = new PitchBookingService(db, auth);
+
+        var user = new ApplicationUser { Id = "u-gps", UserName = "gps@aloball.vn", FullName = "GPS User" };
+        await userManager.CreateAsync(user);
+
+        // 3 venues at ~2.1km (<=5), ~10.3km (<=15), ~14.0km (<=15), ~22km (<=30), ~1140km (outside 30)
+        db.PitchVenues.AddRange(
+            new PitchVenue { Name = "Sân bóng Thành Phát", City = "Hà Nội", District = "Cầu Giấy", FullAddress = "Hoàng Minh Giám", ContactPhone = "0901", SupportedFormats = "7 người", SurfaceType = "Cỏ nhân tạo", IsActive = true },
+            new PitchVenue { Name = "Sân bóng Long Biên - Cổ Linh", City = "Hà Nội", District = "Long Biên", FullAddress = "Cổ Linh", ContactPhone = "0902", SupportedFormats = "7 người", SurfaceType = "Cỏ nhân tạo", MapLink = "https://www.google.com/maps/@21.02780,105.90120,17z", IsActive = true },
+            new PitchVenue { Name = "Sân Sóc Sơn Ngoại Thành", City = "Hà Nội", District = "Sóc Sơn", FullAddress = "Sóc Sơn", ContactPhone = "0903", SupportedFormats = "7 người", SurfaceType = "Cỏ nhân tạo", MapLink = "https://www.google.com/maps/@21.22000,105.84000,17z", IsActive = true },
+            new PitchVenue { Name = "Sân bóng Phú Mỹ Hưng - Quận 7", City = "TP.HCM", District = "Quận 7", FullAddress = "Tân Phú", ContactPhone = "0904", SupportedFormats = "7 người", SurfaceType = "Cỏ nhân tạo", IsActive = true }
+        );
+        await db.SaveChangesAsync();
+
+        var controller = new ContactController(db, userManager, auth, refService, pitchService);
+        AttachUser(controller, user);
+
+        // 0 - 5 km: only Thành Phát (~2.1 km)
+        var res5 = Assert.IsType<JsonResult>(await controller.NearbyVenuesApi(userLat, userLng, 5));
+        using var doc5 = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(res5.Value));
+        Assert.Equal(1, doc5.RootElement.GetProperty("total").GetInt32());
+
+        // 0 - 15 km: Thành Phát + Long Biên (~10.3 km)
+        var res15 = Assert.IsType<JsonResult>(await controller.NearbyVenuesApi(userLat, userLng, 15));
+        using var doc15 = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(res15.Value));
+        Assert.Equal(2, doc15.RootElement.GetProperty("total").GetInt32());
+
+        // 0 - 30 km: Thành Phát + Long Biên + Sóc Sơn (~22.1 km), excluding TP.HCM (~1140 km)
+        var res30 = Assert.IsType<JsonResult>(await controller.NearbyVenuesApi(userLat, userLng, 30));
+        using var doc30 = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(res30.Value));
+        Assert.Equal(3, doc30.RootElement.GetProperty("total").GetInt32());
+    }
 }
