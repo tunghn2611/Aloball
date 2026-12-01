@@ -283,7 +283,50 @@
         </a>
     </div>
 
-    <!-- Smart Filter Bar -->
+    <!-- 1-Tap Quick-Filter Chips (Zero-Typing, Footy Addicts / Plab style) -->
+    @{
+        var qf = Model.QuickFilter ?? "";
+        int activeFilterCount = (string.IsNullOrEmpty(Model.Region) ? 0 : 1)
+            + (Model.PlayDate.HasValue ? 1 : 0)
+            + (string.IsNullOrEmpty(Model.Position) ? 0 : 1)
+            + (Model.FeeFilter != "all" ? 1 : 0);
+    }
+    <div class="quick-filter-bar mb-3" role="group" aria-label="Bộ lọc nhanh 1 chạm">
+        <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab"
+           class="qf-chip @(string.IsNullOrEmpty(qf) && activeFilterCount == 0 ? "active" : "")">
+            <i class="bi bi-grid-fill"></i> Tất cả
+        </a>
+        <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="urgent"
+           class="qf-chip qf-chip-sos @(qf == "urgent" ? "active" : "")">
+            <i class="bi bi-lightning-charge-fill"></i> 🔥 SOS Cần gấp hôm nay
+        </a>
+        <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="tomorrow"
+           class="qf-chip @(qf == "tomorrow" ? "active" : "")">
+            <i class="bi bi-calendar-event"></i> Ngày mai
+        </a>
+        <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="gk"
+           class="qf-chip @(qf == "gk" || Model.Position == "GK" ? "active" : "")">
+            🧤 Cần Thủ môn (GK)
+        </a>
+        <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="free"
+           class="qf-chip @(qf == "free" || Model.FeeFilter == "split" ? "active" : "")">
+            <i class="bi bi-people-fill"></i> Share tiền sân (0đ)
+        </a>
+        <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="paid"
+           class="qf-chip @(qf == "paid" || Model.FeeFilter == "paid" ? "active" : "")">
+            <i class="bi bi-cash-coin"></i> Có phí tăng cường
+        </a>
+        <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="toprep"
+           class="qf-chip @(qf == "toprep" ? "active" : "")">
+            <i class="bi bi-star-fill text-warning"></i> Uy tín ≥ 4.8★
+        </a>
+        <button type="button" class="qf-chip d-md-none ms-auto" data-bs-toggle="collapse" data-bs-target="#loanFilterCollapse" aria-expanded="@(activeFilterCount > 0 ? "true" : "false")">
+            <i class="bi bi-sliders"></i> Bộ lọc @(activeFilterCount > 0 ? $"({activeFilterCount})" : "")
+        </button>
+    </div>
+
+    <!-- Smart Filter Bar (collapsible on mobile so cards appear immediately) -->
+    <div class="collapse d-md-block @(activeFilterCount > 0 ? "show" : "")" id="loanFilterCollapse">
     <form method="get" asp-controller="LoanMarket" asp-action="Index" class="loan-filter-bar">
         <input type="hidden" name="tab" value="@Model.ActiveTab" />
         <div class="row g-2 align-items-end">
@@ -323,6 +366,7 @@
             </div>
         </div>
     </form>
+    </div>
 
     <!-- TAB 1: ĐỘI ĐANG TÌM NGƯỜI (TeamRecruiting) -->
     @if (!isPlayersTab)
@@ -377,7 +421,13 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div>
+                                    <div class="d-flex flex-column align-items-end gap-1">
+                                        @if (item.IsUrgentSos && !string.IsNullOrEmpty(item.SosCountdownLabel))
+                                        {
+                                            <span class="sos-countdown-badge">
+                                                <i class="bi bi-lightning-charge-fill"></i> @item.SosCountdownLabel
+                                            </span>
+                                        }
                                         @if (item.Status == LoanListingStatus.Open)
                                         {
                                             <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Đang tuyển người</span>
@@ -461,6 +511,7 @@
                                                 <div class="scout-meta-pills">
                                                     <span class="scout-meta-pill"><i class="bi bi-universal-access"></i>Chân @sc.PreferredFoot</span>
                                                     <span class="scout-meta-pill rep-pill"><i class="bi bi-star-fill"></i>Uy tín @sc.ReputationStars.ToString("0.0")★ (@sc.RepStat REP)</span>
+                                                    <span class="scout-meta-pill reliability-pill"><i class="bi bi-patch-check-fill"></i>Đúng hẹn @sc.ReliabilityPct% · @sc.CompletedLoansCount trận · @sc.CancelledLoansCount bùng</span>
                                                     <span class="scout-meta-pill"><i class="bi bi-award"></i>@sc.Experience</span>
                                                 </div>
                                             </div>
@@ -501,6 +552,7 @@
                                                             <div class="scout-meta-pills">
                                                                 <span class="scout-meta-pill">Chân @sc.PreferredFoot</span>
                                                                 <span class="scout-meta-pill rep-pill"><i class="bi bi-star-fill"></i>@sc.ReputationStars.ToString("0.0")★ (@sc.RepStat REP)</span>
+                                                                <span class="scout-meta-pill reliability-pill"><i class="bi bi-patch-check-fill"></i>Đúng hẹn @sc.ReliabilityPct% · @sc.CancelledLoansCount bùng</span>
                                                                 @if (sc.PlayStyles.Any())
                                                                 {
                                                                     @foreach (var ps in sc.PlayStyles)
@@ -574,6 +626,32 @@
                                         <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm loan-action-btn px-3">
                                             <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để ứng tuyển
                                         </a>
+                                    }
+
+                                    @if (item.Status == LoanListingStatus.Matched && item.WaitlistApplications.Any())
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning d-inline-flex align-items-center px-2" style="min-height: 44px;">
+                                            <i class="bi bi-clock-history me-1"></i>Dự bị chờ: @item.WaitlistApplications.Count
+                                        </span>
+                                    }
+
+                                    @if (item.Status == LoanListingStatus.Matched && isAuth && !item.CanManage && !item.HasApplied && !item.IsOnWaitlist)
+                                    {
+                                        <form method="post" asp-controller="LoanMarket" asp-action="JoinWaitlist" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="listingId" value="@item.Id" />
+                                            <input type="hidden" name="position" value="@(item.PositionBadges.FirstOrDefault() ?? "MID")" />
+                                            <input type="hidden" name="returnTab" value="teams" />
+                                            <button type="submit" class="btn btn-outline-warning btn-sm loan-action-btn px-3">
+                                                <i class="bi bi-hourglass-split"></i> Vào danh sách chờ
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (item.IsOnWaitlist)
+                                    {
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle d-inline-flex align-items-center px-3" style="min-height: 44px;">
+                                            <i class="bi bi-check2-circle me-1"></i>Đang trong danh sách chờ
+                                        </span>
                                     }
 
                                     @if (item.CanManage && item.Status == LoanListingStatus.Matched)
@@ -652,12 +730,19 @@
                                             <div class="scout-meta-pills">
                                                 <span class="scout-meta-pill"><i class="bi bi-universal-access"></i>Chân @sc.PreferredFoot</span>
                                                 <span class="scout-meta-pill rep-pill"><i class="bi bi-star-fill"></i>Uy tín @sc.ReputationStars.ToString("0.0")★ (@sc.RepStat REP)</span>
+                                                <span class="scout-meta-pill reliability-pill"><i class="bi bi-patch-check-fill"></i>Đúng hẹn @sc.ReliabilityPct% · @sc.CompletedLoansCount trận · @sc.CancelledLoansCount bùng</span>
                                                 <span class="scout-meta-pill"><i class="bi bi-lightning-fill text-warning"></i>@sc.Experience</span>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="d-flex flex-column align-items-end gap-1">
+                                        @if (item.IsUrgentSos && !string.IsNullOrEmpty(item.SosCountdownLabel))
+                                        {
+                                            <span class="sos-countdown-badge">
+                                                <i class="bi bi-lightning-charge-fill"></i> @item.SosCountdownLabel
+                                            </span>
+                                        }
                                         @if (item.Status == LoanListingStatus.Open)
                                         {
                                             <span class="badge bg-success">Sẵn sàng ra sân</span>
@@ -873,7 +958,7 @@
                                 <select name="TeamId" class="form-select" required>
                                     @foreach (var t in Model.ManagedTeams)
                                     {
-                                        <option value="@t.Id">@t.Name (@(t.ActivityArea ?? "Hà Nội"))</option>
+                                        <option value="@t.Id" selected="@(Model.PrefillTeamId.HasValue && Model.PrefillTeamId.Value == t.Id)">@t.Name (@(t.ActivityArea ?? "Hà Nội"))</option>
                                     }
                                 </select>
                             </div>
@@ -883,25 +968,25 @@
                                     <option value="">-- Không gắn trận hoặc tạo riêng --</option>
                                     @foreach (var m in Model.UpcomingManagedMatches)
                                     {
-                                        <option value="@m.Id">@m.PitchName · @m.MatchDateTime.ToString("HH:mm dd/MM/yyyy")</option>
+                                        <option value="@m.Id" selected="@(Model.PrefillMatchId.HasValue && Model.PrefillMatchId.Value == m.Id)">@m.PitchName · @m.MatchDateTime.ToString("HH:mm dd/MM/yyyy")</option>
                                     }
                                 </select>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold small">Khu vực / Quận</label>
-                                <input type="text" name="Region" class="form-control" placeholder="VD: Cầu Giấy, Nam Từ Liêm..." value="@(Model.ManagedTeams.FirstOrDefault()?.ActivityArea ?? "Cầu Giấy")" required />
+                                <input type="text" name="Region" class="form-control" placeholder="VD: Cầu Giấy, Nam Từ Liêm..." value="@(!string.IsNullOrWhiteSpace(Model.PrefillRegion) ? Model.PrefillRegion : (Model.ManagedTeams.FirstOrDefault()?.ActivityArea ?? "Cầu Giấy"))" required />
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold small">Sân thi đấu</label>
-                                <input type="text" name="PitchName" class="form-control" placeholder="VD: Sân bóng Thành Phát" value="@(Model.ManagedTeams.FirstOrDefault()?.HomePitch)" />
+                                <input type="text" name="PitchName" class="form-control" placeholder="VD: Sân bóng Thành Phát" value="@(!string.IsNullOrWhiteSpace(Model.PrefillPitchName) ? Model.PrefillPitchName : Model.ManagedTeams.FirstOrDefault()?.HomePitch)" />
                             </div>
                             <div class="col-6 col-md-4">
                                 <label class="form-label fw-bold small">Ngày thi đấu</label>
-                                <input type="date" name="PlayDate" class="form-control" value="@AloBall.Web.Services.CompetitionRules.LocalNow.Date.AddDays(1).ToString("yyyy-MM-dd")" required />
+                                <input type="date" name="PlayDate" class="form-control" value="@((Model.PrefillPlayDate ?? AloBall.Web.Services.CompetitionRules.LocalNow.Date.AddDays(1)).ToString("yyyy-MM-dd"))" required />
                             </div>
                             <div class="col-6 col-md-4">
                                 <label class="form-label fw-bold small">Khung giờ (Giờ VN)</label>
-                                <input type="text" name="TimeSlot" class="form-control" value="19:00 - 20:30" required />
+                                <input type="text" name="TimeSlot" class="form-control" value="@(!string.IsNullOrWhiteSpace(Model.PrefillTimeSlot) ? Model.PrefillTimeSlot : "19:00 - 20:30")" required />
                             </div>
                             <div class="col-12 col-md-4">
                                 <label class="form-label fw-bold small">Vị trí cần tuyển</label>
@@ -1055,6 +1140,16 @@
                     }
                 });
             });
+
+            @if (Model.OpenRecruitModal && isAuth && Model.ManagedTeams.Any())
+            {
+                <text>
+                var recruitModalEl = document.getElementById('postTeamRecruitModal');
+                if (recruitModalEl && window.bootstrap && bootstrap.Modal) {
+                    bootstrap.Modal.getOrCreateInstance(recruitModalEl).show();
+                }
+                </text>
+            }
         });
     </script>
 }

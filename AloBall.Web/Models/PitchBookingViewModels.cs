@@ -35,6 +35,26 @@ public class CreatePitchBookingRequestViewModel
 
     [MaxLength(1000, ErrorMessage = "Ghi chú không vượt quá 1000 ký tự.")]
     public string? Notes { get; set; }
+
+    /// <summary>Combo 1 chạm: Tự tạo kèm yêu cầu điều phối trọng tài cùng ngày/giờ/sân.</summary>
+    public bool IncludeReferee { get; set; } = false;
+
+    /// <summary>Combo 1 chạm: Tự tạo buổi điểm danh trong mục Sinh hoạt của Đội.</summary>
+    public bool AutoCreateAttendanceSession { get; set; } = false;
+}
+
+/// <summary>
+/// Hồ sơ trọng tài công khai cho Danh bạ Trọng tài (tuyệt đối KHÔNG chứa ContactInfo / SĐT / Email cá nhân).
+/// </summary>
+public class PublicRefereeCardDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string ExperienceSummary { get; set; } = string.Empty;
+    public string SupportedFormats { get; set; } = "7 người";
+    public string? ServiceNotes { get; set; }
+    public decimal? DefaultPriceVND { get; set; }
+    public bool IsAvailable { get; set; } = true;
 }
 
 public class SubmitPitchBookingOfferViewModel

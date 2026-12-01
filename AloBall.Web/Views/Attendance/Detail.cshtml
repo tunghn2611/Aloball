@@ -70,6 +70,23 @@
                                 <i class="bi bi-diagram-3-fill me-1"></i> @(Model.MatchId.HasValue ? "Vào trận & Chia đội" : "Tạo trận & Chia đội")
                             </button>
                         </form>
+
+                        <!-- 1-Tap SOS Gọi ngoại binh khi thiếu quân -->
+                        var sosTimeSlot = $"{Model.SessionDateTime:HH:mm} - {Model.SessionDateTime.AddMinutes(90):HH:mm}";
+                        var sosPitch = !string.IsNullOrWhiteSpace(Model.PitchName) ? Model.PitchName : (Model.Team?.HomePitch ?? "");
+                        <a asp-controller="LoanMarket"
+                           asp-action="Index"
+                           asp-route-tab="teams"
+                           asp-route-openRecruit="1"
+                           asp-route-teamId="@Model.TeamId"
+                           asp-route-matchId="@Model.MatchId"
+                           asp-route-region="@(Model.Team?.ActivityArea ?? "")"
+                           asp-route-pitch="@sosPitch"
+                           asp-route-playDate="@Model.SessionDateTime.ToString("yyyy-MM-dd")"
+                           asp-route-timeSlot="@sosTimeSlot"
+                           class="btn btn-sos-quick btn-sm w-100 mt-1 fw-bold shadow-sm">
+                            <i class="bi bi-lightning-charge-fill me-1"></i> Thiếu quân? Gọi ngoại binh SOS
+                        </a>
                     }
                 </div>
             </div>

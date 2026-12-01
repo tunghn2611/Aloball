@@ -21,6 +21,17 @@
 
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
+                @if (ViewBag.SelectedRefereeName is string chosenRefName && !string.IsNullOrWhiteSpace(chosenRefName))
+                {
+                    <div class="alert alert-info border-0 mb-4 d-flex align-items-center gap-2">
+                        <i class="bi bi-person-badge-fill fs-4"></i>
+                        <div>
+                            <strong>Đề xuất đích danh trọng tài: @chosenRefName</strong>
+                            <div class="small">Thông tin liên hệ cá nhân của trọng tài sẽ được mở khóa bảo mật ngay sau khi đội xác nhận báo giá.</div>
+                        </div>
+                    </div>
+                }
+
                 @if (Model.MatchId.HasValue)
                 {
                     <div class="alert alert-success-subtle border-0 mb-4 d-flex align-items-center gap-2">

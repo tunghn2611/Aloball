@@ -30,9 +30,25 @@ public class MatchmakingController : Controller
     // 1. Sàn bắt đối công khai (ai cũng xem được)
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> Index(string? area, DateTime? date, string? pitchType)
+    public async Task<IActionResult> Index(
+        string? area = null,
+        DateTime? date = null,
+        string? pitchType = null,
+        string? level = null,
+        string? arrangement = null,
+        bool hideHardTackle = false,
+        string? quick = null)
     {
+        var cleanQuick = string.IsNullOrWhiteSpace(quick) ? null : quick.Trim().ToLowerInvariant();
+        if (cleanQuick == "tonight" && !date.HasValue)
+            date = CompetitionRules.LocalNow.Date;
+        if (cleanQuick == "home" && string.IsNullOrWhiteSpace(arrangement))
+            arrangement = "home";
+        if (cleanQuick == "casual")
+            hideHardTackle = true;
+
         var query = _db.MatchmakingPosts
+            .AsNoTracking()
             .Include(p => p.Team)
             .Where(p => p.PostType == MatchmakingPostType.Public && p.Status == MatchmakingStatus.Open && !p.Team.IsRestrictedFromMatchmaking);
 
@@ -54,42 +70,162 @@ public class MatchmakingController : Controller
             query = query.Where(p => p.PitchType.Contains(pitchTypeTrim));
         }
 
+        if (!string.IsNullOrWhiteSpace(level))
+        {
+            var levelTrim = level.Trim();
+            query = query.Where(p => p.DesiredLevel.Contains(levelTrim));
+        }
+
+        if (!string.IsNullOrWhiteSpace(arrangement))
+        {
+            var arrNorm = arrangement.Trim().ToLowerInvariant();
+            if (arrNorm == "home") query = query.Where(p => p.PitchArrangement == PitchArrangement.HomePitch);
+            else if (arrNorm == "away") query = query.Where(p => p.PitchArrangement == PitchArrangement.AwayPitch);
+            else if (arrNorm == "flexible") query = query.Where(p => p.PitchArrangement == PitchArrangement.Flexible);
+        }
+
+        if (cleanQuick == "split50")
+        {
+            query = query.Where(p => p.CostSharing.Contains("50"));
+        }
+
         var rawPosts = await query
             .OrderBy(p => p.MatchDate)
             .ToListAsync();
+
+        if (cleanQuick == "weekend")
+        {
+            rawPosts = rawPosts
+                .Where(p => p.MatchDate.DayOfWeek == DayOfWeek.Saturday || p.MatchDate.DayOfWeek == DayOfWeek.Sunday)
+                .ToList();
+        }
+
+        var user = User != null ? await _userManager.GetUserAsync(User) : null;
+        List<Team> managedTeams = new();
+        if (user != null)
+        {
+            var teamIds = await _db.TeamMembers
+                .AsNoTracking()
+                .Where(m => m.UserId == user.Id && (m.Role == TeamRole.Manager || m.Role == TeamRole.Owner))
+                .Select(m => m.TeamId)
+                .ToListAsync();
+
+            managedTeams = await _db.Teams
+                .AsNoTracking()
+                .Where(t => teamIds.Contains(t.Id) && !t.IsRestrictedFromMatchmaking)
+                .ToListAsync();
+        }
+
+        var vibeTeamIds = rawPosts.Select(p => p.TeamId).Concat(managedTeams.Select(t => t.Id));
+        var teamVibes = await MatchmakingService.LoadTeamVibesMapAsync(_db, vibeTeamIds);
+
+        if (hideHardTackle)
+        {
+            rawPosts = rawPosts
+                .Where(p => !teamVibes.TryGetValue(p.TeamId, out var hv) || hv.HardTacklePercentage < 35.0)
+                .ToList();
+        }
+
+        var compatibilityMap = new Dictionary<Guid, int>();
+        foreach (var p in rawPosts)
+        {
+            compatibilityMap[p.Id] = ComputeCompatibilityScore(p, managedTeams, teamVibes);
+        }
 
         var posts = rawPosts
             .OrderBy(p => p.MatchDate)
             .ThenBy(p => p.StartTime)
             .ToList();
 
-        var user = await _userManager.GetUserAsync(User);
-        List<Team> managedTeams = new();
-        if (user != null)
-        {
-            var teamIds = await _db.TeamMembers
-                .Where(m => m.UserId == user.Id && (m.Role == TeamRole.Manager || m.Role == TeamRole.Owner))
-                .Select(m => m.TeamId)
-                .ToListAsync();
-
-            managedTeams = await _db.Teams
-                .Where(t => teamIds.Contains(t.Id) && !t.IsRestrictedFromMatchmaking)
-                .ToListAsync();
-        }
-
-        var vibeTeamIds = posts.Select(p => p.TeamId).Concat(managedTeams.Select(t => t.Id));
-        var teamVibes = await MatchmakingService.LoadTeamVibesMapAsync(_db, vibeTeamIds);
         bool hasCasualManagedTeam = managedTeams.Any(t =>
             teamVibes.TryGetValue(t.Id, out var mv) &&
             (mv.IsCasualTeam || mv.TopVibes.Contains(AloBall.Web.Models.PlayStyleCatalog.VibeDaoDuongSinh)));
 
         ViewBag.TeamVibes = teamVibes;
+        ViewBag.MatchCompatibility = compatibilityMap;
         ViewBag.HasCasualManagedTeam = hasCasualManagedTeam;
         ViewBag.ManagedTeams = managedTeams;
         ViewBag.SelectedArea = area;
         ViewBag.SelectedDate = date?.ToString("yyyy-MM-dd");
         ViewBag.SelectedPitchType = pitchType;
+        ViewBag.SelectedLevel = level;
+        ViewBag.SelectedArrangement = arrangement;
+        ViewBag.HideHardTackle = hideHardTackle;
+        ViewBag.SelectedQuick = cleanQuick;
         return View(posts);
+    }
+
+    public static int ComputeCompatibilityScore(
+        MatchmakingPost post,
+        IReadOnlyList<Team> managedTeams,
+        IReadOnlyDictionary<Guid, AloBall.Web.Models.TeamVibeAnalysis> teamVibes)
+    {
+        int score = 76;
+        teamVibes.TryGetValue(post.TeamId, out var hostVibe);
+
+        var otherManaged = managedTeams.Where(t => t.Id != post.TeamId).ToList();
+        if (otherManaged.Count > 0)
+        {
+            int bestDelta = int.MinValue;
+            foreach (var myTeam in otherManaged)
+            {
+                int delta = 0;
+
+                // Khớp khu vực thi đấu
+                if (!string.IsNullOrWhiteSpace(myTeam.ActivityArea) && !string.IsNullOrWhiteSpace(post.Area) &&
+                    (post.Area.Contains(myTeam.ActivityArea, StringComparison.OrdinalIgnoreCase) ||
+                     myTeam.ActivityArea.Contains(post.Area, StringComparison.OrdinalIgnoreCase)))
+                {
+                    delta += 8;
+                }
+
+                // Tương đồng điểm sao uy tín
+                double ratingDiff = Math.Abs(myTeam.AverageRating - (post.Team?.AverageRating ?? 4.8));
+                if (ratingDiff <= 0.4) delta += 7;
+                else if (ratingDiff <= 0.9) delta += 4;
+                else delta -= 3;
+
+                // Khớp gu đá (Vibe)
+                teamVibes.TryGetValue(myTeam.Id, out var myVibe);
+                if (myVibe != null && hostVibe != null)
+                {
+                    bool myCasual = myVibe.IsCasualTeam || myVibe.TopVibes.Contains(AloBall.Web.Models.PlayStyleCatalog.VibeDaoDuongSinh);
+                    if (myCasual && hostVibe.HardTacklePercentage >= 35.0)
+                    {
+                        delta -= 24;
+                    }
+                    else if (myVibe.TopVibes.Intersect(hostVibe.TopVibes).Any())
+                    {
+                        delta += 7;
+                    }
+                }
+                else if (hostVibe != null && hostVibe.HardTacklePercentage < 20.0)
+                {
+                    delta += 4;
+                }
+
+                if (delta > bestDelta) bestDelta = delta;
+            }
+            score += bestDelta;
+        }
+        else
+        {
+            // Khách chưa đăng nhập hoặc chưa có đội khác: chấm theo độ uy tín & văn minh của đội đăng kèo
+            double hostRating = post.Team?.AverageRating ?? 4.8;
+            if (hostRating >= 4.7) score += 9;
+            else if (hostRating >= 4.3) score += 5;
+
+            if (hostVibe != null)
+            {
+                if (hostVibe.HardTacklePercentage >= 35.0) score -= 14;
+                else if (hostVibe.IsCasualTeam) score += 6;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(post.CostSharing) && post.CostSharing.Contains("50", StringComparison.OrdinalIgnoreCase))
+            score += 2;
+
+        return Math.Clamp(score, 52, 99);
     }
 
     // 2. Chi tiết bài đăng tìm đối & danh sách đề nghị

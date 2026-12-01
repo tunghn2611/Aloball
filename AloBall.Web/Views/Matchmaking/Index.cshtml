@@ -1,72 +1,301 @@
 ﻿@model IEnumerable<AloBall.Web.Data.Entities.MatchmakingPost>
+@using AloBall.Web.Data.Entities
 @{
     ViewData["Title"] = "Tìm đối giao lưu";
-    var managedTeams = ViewBag.ManagedTeams as IEnumerable<AloBall.Web.Data.Entities.Team> ?? Enumerable.Empty<AloBall.Web.Data.Entities.Team>();
+    var managedTeams = (ViewBag.ManagedTeams as IEnumerable<Team> ?? Enumerable.Empty<Team>()).ToList();
+    var teamVibes = ViewBag.TeamVibes as Dictionary<Guid, AloBall.Web.Models.TeamVibeAnalysis>;
+    var compatMap = ViewBag.MatchCompatibility as Dictionary<Guid, int> ?? new();
+    string selectedQuick = ViewBag.SelectedQuick as string ?? "";
+    string selectedLevel = ViewBag.SelectedLevel as string ?? "";
+    string selectedArrangement = ViewBag.SelectedArrangement as string ?? "";
+    bool hideHardTackle = ViewBag.HideHardTackle as bool? ?? false;
+    bool isAuth = User.Identity?.IsAuthenticated == true;
+    int activeFilterCount =
+        (string.IsNullOrWhiteSpace(ViewBag.SelectedArea as string) ? 0 : 1) +
+        (string.IsNullOrWhiteSpace(ViewBag.SelectedDate as string) ? 0 : 1) +
+        (string.IsNullOrWhiteSpace(ViewBag.SelectedPitchType as string) ? 0 : 1) +
+        (string.IsNullOrWhiteSpace(selectedLevel) ? 0 : 1) +
+        (string.IsNullOrWhiteSpace(selectedArrangement) ? 0 : 1) +
+        (hideHardTackle ? 1 : 0);
 }
+
 <header class="page-heading editorial-heading">
-    <div><span class="eyebrow">KẾT NỐI TRÊN SÂN</span><h1>Một trận hay.<br />Một người bạn mới.</h1><p>Tìm đội phù hợp và hẹn nhau một trận bóng đẹp.</p></div>
-    @if (User.Identity?.IsAuthenticated == true && managedTeams.Any())
-    { <button class="btn btn-arena-primary" data-bs-toggle="modal" data-bs-target="#newPostModal"><i class="bi bi-plus-lg"></i> Đăng lịch giao lưu</button> }
+    <div>
+        <span class="eyebrow">KẾT NỐI TRÊN SÂN</span>
+        <h1>Một trận hay.<br />Một người bạn mới.</h1>
+        <p>Tìm đội cân trình theo % Cân kèo, lọc gu đá văn minh và chốt giao lưu trong 1 chạm.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        @if (isAuth && managedTeams.Any())
+        {
+            <button class="btn btn-arena-primary" data-bs-toggle="modal" data-bs-target="#newPostModal">
+                <i class="bi bi-plus-lg"></i> Đăng lịch giao lưu
+            </button>
+        }
+        else if (isAuth)
+        {
+            <a asp-controller="Teams" asp-action="Create" class="btn btn-arena-primary">
+                <i class="bi bi-shield-plus"></i> Tạo đội để đăng lịch
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-arena-primary">
+                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để đăng lịch
+            </a>
+        }
+    </div>
 </header>
+
+<!-- 1-Tap Quick-Filter Chips (Plab Football / Playtomic style) -->
+<div class="quick-filter-bar mb-3" role="group" aria-label="Bộ lọc nhanh tìm đối">
+    <a asp-action="Index" class="qf-chip @(string.IsNullOrEmpty(selectedQuick) && activeFilterCount == 0 ? "active" : "")">
+        <i class="bi bi-grid-fill"></i> Tất cả
+    </a>
+    <a asp-action="Index" asp-route-quick="tonight" class="qf-chip qf-chip-sos @(selectedQuick == "tonight" ? "active" : "")">
+        <i class="bi bi-lightning-charge-fill"></i> ⚡ Đá tối nay
+    </a>
+    <a asp-action="Index" asp-route-quick="weekend" class="qf-chip @(selectedQuick == "weekend" ? "active" : "")">
+        <i class="bi bi-calendar2-week"></i> Cuối tuần
+    </a>
+    <a asp-action="Index" asp-route-quick="casual" class="qf-chip @(selectedQuick == "casual" || hideHardTackle ? "active" : "")">
+        🌿 Dưỡng sinh · Ẩn đá rát
+    </a>
+    <a asp-action="Index" asp-route-quick="home" class="qf-chip @(selectedQuick == "home" || selectedArrangement == "home" ? "active" : "")">
+        <i class="bi bi-house-check"></i> Có sẵn sân nhà
+    </a>
+    <a asp-action="Index" asp-route-quick="split50" class="qf-chip @(selectedQuick == "split50" ? "active" : "")">
+        <i class="bi bi-cash-coin"></i> Chia 50/50
+    </a>
+    <button type="button" class="qf-chip d-lg-none ms-auto" data-bs-toggle="collapse" data-bs-target="#matchmakingFilterCollapse" aria-expanded="@(activeFilterCount > 0 ? "true" : "false")">
+        <i class="bi bi-sliders"></i> Bộ lọc @(activeFilterCount > 0 ? $"({activeFilterCount})" : "")
+    </button>
+</div>
+
 <div class="market-layout">
-    <aside class="market-filter arena-card">
-        <span class="eyebrow">CHỌN TRẬN CỦA BẠN</span><h2>Tìm lịch phù hợp</h2>
-        <form method="get" class="d-grid gap-3">
-            <div><label class="form-label" for="filterArea">Khu vực hoặc sân</label><input id="filterArea" name="area" value="@ViewBag.SelectedArea" class="form-control" placeholder="Ví dụ: Cầu Giấy" /></div>
-            <div><label class="form-label" for="filterDate">Ngày thi đấu</label><input id="filterDate" type="date" name="date" value="@ViewBag.SelectedDate" class="form-control" /></div>
-            <div><label class="form-label" for="filterPitch">Loại sân</label><select id="filterPitch" name="pitchType" class="form-select"><option value="">Tất cả loại sân</option>@foreach (var type in new[] { "5 người", "7 người", "11 người" }) { <option value="@type" selected="@(ViewBag.SelectedPitchType == type)">Sân @type</option> }</select></div>
-            <button class="btn btn-arena-dark" type="submit"><i class="bi bi-search"></i> Tìm trận</button><a asp-action="Index" class="text-center small text-muted">Xóa bộ lọc</a>
-        </form>
-        <div class="filter-note"><i class="bi bi-stars"></i><p>Giao lưu có trách nhiệm.<br />Đánh giá sau mỗi trận giúp cộng đồng tìm được những đối thủ phù hợp.</p></div>
-    </aside>
-    <section><div class="section-heading"><h2>Lịch đang tìm đối</h2><span class="count-tag">@Model.Count() lời hẹn</span></div>
-    @if (!Model.Any()) { <div class="arena-empty-state"><i class="bi bi-calendar2-plus"></i><h3>Chưa có lịch phù hợp</h3><p>Thử khu vực hoặc ngày khác, hoặc đăng lịch của đội bạn.</p></div> }
-    @foreach (var post in Model)
-    {
-        <article class="invitation-card">
-            <div class="invitation-date"><strong>@post.MatchDate.ToString("dd")</strong><span>THÁNG @post.MatchDate.ToString("MM")</span></div>
-            <div class="invitation-main"><div class="d-flex align-items-center gap-2 mb-2"><span class="badge bg-success-subtle text-success">Đang tìm đối</span><span class="small text-muted">@post.PitchType · @(post.PitchArrangement == AloBall.Web.Data.Entities.PitchArrangement.AwayPitch ? "Đi khách" : post.PitchArrangement == AloBall.Web.Data.Entities.PitchArrangement.HomePitch ? "Sân nhà" : "Linh hoạt")</span></div>
-                <h2>@post.Team.Name</h2>
-                @{
-                    var teamVibes = ViewBag.TeamVibes as Dictionary<Guid, AloBall.Web.Models.TeamVibeAnalysis>;
-                    AloBall.Web.Models.TeamVibeAnalysis? vibeInfo = null;
-                    teamVibes?.TryGetValue(post.TeamId, out vibeInfo);
-                }
-                @if (vibeInfo != null && vibeInfo.TopVibes.Any())
-                {
-                    <div class="d-flex flex-wrap gap-1 my-1">
-                        @foreach (var v in vibeInfo.TopVibes)
+    <div class="collapse d-lg-block @(activeFilterCount > 0 ? "show" : "")" id="matchmakingFilterCollapse">
+        <aside class="market-filter arena-card">
+            <span class="eyebrow">CHỌN TRẬN CỦA BẠN</span>
+            <h2>Tìm lịch phù hợp</h2>
+            <form method="get" class="d-grid gap-3">
+                <div>
+                    <label class="form-label" for="filterArea">Khu vực hoặc sân</label>
+                    <input id="filterArea" name="area" value="@ViewBag.SelectedArea" class="form-control" placeholder="Ví dụ: Cầu Giấy" />
+                </div>
+                <div>
+                    <label class="form-label" for="filterDate">Ngày thi đấu</label>
+                    <input id="filterDate" type="date" name="date" value="@ViewBag.SelectedDate" class="form-control" />
+                </div>
+                <div>
+                    <label class="form-label" for="filterPitch">Loại sân</label>
+                    <select id="filterPitch" name="pitchType" class="form-select">
+                        <option value="">Tất cả loại sân</option>
+                        @foreach (var type in new[] { "5 người", "7 người", "11 người" })
                         {
-                            var vibeClass = v switch {
-                                "Đá dưỡng sinh" => "vibe-duongsinh",
-                                "Ban bật – kỹ thuật" => "vibe-banbat",
-                                "Thể lực – chạy khỏe" => "vibe-theluc",
-                                "Đá rát – quyết liệt" => "vibe-darat",
-                                _ => "vibe-vuive"
-                            };
-                            <span class="fc27-vibe-pill @vibeClass">@v</span>
+                            <option value="@type" selected="@(ViewBag.SelectedPitchType == type)">Sân @type</option>
                         }
-                        @if (vibeInfo.HardTacklePercentage >= 35.0)
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="filterLevel">Trình độ mong muốn</label>
+                    <select id="filterLevel" name="level" class="form-select">
+                        <option value="">Mọi trình độ</option>
+                        @foreach (var lv in new[] { "Trung bình yếu", "Trung bình - Khá", "Khá cứng", "Phủi" })
                         {
-                            <span class="badge bg-warning text-dark border"><i class="bi bi-exclamation-triangle-fill me-1"></i>@vibeInfo.HardTacklePercentage% đá rát</span>
-                            @if (ViewBag.HasCasualManagedTeam == true)
-                            {
-                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Không hợp đội đá dưỡng sinh</span>
-                            }
+                            <option value="@lv" selected="@(selectedLevel == lv)">@lv</option>
                         }
-                    </div>
-                }<div class="invitation-meta"><span><i class="bi bi-clock"></i> @post.StartTime.ToString(@"hh\:mm") – @post.EndTime.ToString(@"hh\:mm")</span><span><i class="bi bi-geo-alt"></i> @(post.PitchName ?? post.Area)</span></div>
-                <div class="invitation-meta"><span>Trình độ: @post.DesiredLevel</span><span>Tiền sân: @post.CostSharing</span><span><i class="bi bi-star-fill"></i> @post.Team.AverageRating.ToString("0.0") · @post.Team.ValidReviewCount đánh giá</span></div>
-                @if (!string.IsNullOrWhiteSpace(post.Notes)) { <p class="small text-muted mt-2 mb-0">@post.Notes</p> }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="filterArrangement">Hình thức sân</label>
+                    <select id="filterArrangement" name="arrangement" class="form-select">
+                        <option value="">Tất cả hình thức</option>
+                        <option value="home" selected="@(selectedArrangement == "home")">Đội có sẵn sân nhà</option>
+                        <option value="away" selected="@(selectedArrangement == "away")">Đội đi khách</option>
+                        <option value="flexible" selected="@(selectedArrangement == "flexible")">Linh hoạt thỏa thuận</option>
+                    </select>
+                </div>
+                <div class="form-check form-switch py-1">
+                    <input class="form-check-input" type="checkbox" role="switch" id="hideHardTackleSwitch" name="hideHardTackle" value="true" checked="@hideHardTackle" />
+                    <label class="form-check-label small fw-semibold" for="hideHardTackleSwitch">
+                        Ẩn đội ≥ 35% đánh giá đá rát
+                    </label>
+                </div>
+                <button class="btn btn-arena-dark" type="submit"><i class="bi bi-search"></i> Tìm trận</button>
+                <a asp-action="Index" class="text-center small text-muted">Xóa bộ lọc</a>
+            </form>
+            <div class="filter-note">
+                <i class="bi bi-stars"></i>
+                <p>Giao lưu có trách nhiệm.<br />Chỉ số % Cân kèo &amp; Vibe sau mỗi trận giúp đội chọn đúng đối thủ hợp gu.</p>
             </div>
-            <a asp-action="Details" asp-route-id="@post.Id" class="btn btn-arena-outline">Xem lịch <i class="bi bi-arrow-up-right"></i></a>
-        </article>
-    }
+        </aside>
+    </div>
+
+    <section>
+        <div class="section-heading">
+            <h2>Lịch đang tìm đối</h2>
+            <span class="count-tag">@Model.Count() lời hẹn</span>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="arena-empty-state">
+                <i class="bi bi-calendar2-plus"></i>
+                <h3>Chưa có lịch phù hợp</h3>
+                <p>Thử mở rộng khu vực hoặc bộ lọc, hoặc đăng lịch của đội bạn để các CLB khác gửi thách đấu.</p>
+                @if (isAuth && managedTeams.Any())
+                {
+                    <button class="btn btn-arena-primary mt-2" data-bs-toggle="modal" data-bs-target="#newPostModal">
+                        <i class="bi bi-plus-lg"></i> Đăng lịch giao lưu ngay
+                    </button>
+                }
+            </div>
+        }
+
+        @foreach (var post in Model)
+        {
+            AloBall.Web.Models.TeamVibeAnalysis? vibeInfo = null;
+            teamVibes?.TryGetValue(post.TeamId, out vibeInfo);
+            int compatPct = compatMap.GetValueOrDefault(post.Id, 82);
+            string compatTier = compatPct >= 86 ? "compat-high" : compatPct >= 75 ? "compat-mid" : "compat-warn";
+            string arrangementLabel = post.PitchArrangement == PitchArrangement.AwayPitch ? "Đi khách" : post.PitchArrangement == PitchArrangement.HomePitch ? "Sân nhà" : "Linh hoạt";
+            var eligibleMyTeams = managedTeams.Where(t => t.Id != post.TeamId).ToList();
+            string postUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Matchmaking/Details/{post.Id}";
+            string zaloChallengeMsg = $"⚽ [ALOBALL] KÈO GIAO LƯU TÌM ĐỐI\n" +
+                                      $"🏆 Đội mời: {post.Team.Name} ({post.Team.AverageRating:0.0}★)\n" +
+                                      $"🗓 Thời gian: {post.StartTime:hh\\:mm}–{post.EndTime:hh\\:mm} · {post.MatchDate:dd/MM/yyyy}\n" +
+                                      $"📍 Sân/Khu vực: {post.PitchName ?? post.Area} ({post.PitchType} · {arrangementLabel})\n" +
+                                      $"🎯 Trình độ: {post.DesiredLevel} | 💰 Tiền sân: {post.CostSharing}\n" +
+                                      $"👉 Xem & nhận kèo tại: {postUrl}";
+
+            <article class="invitation-card">
+                <div class="invitation-date">
+                    <strong>@post.MatchDate.ToString("dd")</strong>
+                    <span>THÁNG @post.MatchDate.ToString("MM")</span>
+                </div>
+                <div class="invitation-main">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge bg-success-subtle text-success">Đang tìm đối</span>
+                            <span class="small text-muted">@post.PitchType · @arrangementLabel</span>
+                        </div>
+                        <span class="compat-pill @compatTier" title="Tính từ khu vực, trình độ, uy tín sao & gu đá Vibe">
+                            <i class="bi bi-bullseye"></i> @compatPct% Cân kèo
+                        </span>
+                    </div>
+
+                    <h2>@post.Team.Name</h2>
+
+                    @if (vibeInfo != null && vibeInfo.TopVibes.Any())
+                    {
+                        <div class="d-flex flex-wrap gap-1 my-1">
+                            @foreach (var v in vibeInfo.TopVibes)
+                            {
+                                var vibeClass = v switch
+                                {
+                                    "Đá dưỡng sinh" => "vibe-duongsinh",
+                                    "Ban bật – kỹ thuật" => "vibe-banbat",
+                                    "Thể lực – chạy khỏe" => "vibe-theluc",
+                                    "Đá rát – quyết liệt" => "vibe-darat",
+                                    _ => "vibe-vuive"
+                                };
+                                <span class="fc27-vibe-pill @vibeClass">@v</span>
+                            }
+                            @if (vibeInfo.HardTacklePercentage >= 35.0)
+                            {
+                                <span class="badge bg-warning text-dark border"><i class="bi bi-exclamation-triangle-fill me-1"></i>@vibeInfo.HardTacklePercentage% đá rát</span>
+                                @if (ViewBag.HasCasualManagedTeam == true)
+                                {
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Không hợp đội đá dưỡng sinh</span>
+                                }
+                            }
+                        </div>
+                    }
+
+                    <div class="invitation-meta">
+                        <span><i class="bi bi-clock"></i> @post.StartTime.ToString(@"hh\:mm") – @post.EndTime.ToString(@"hh\:mm")</span>
+                        <span><i class="bi bi-geo-alt"></i> @(post.PitchName ?? post.Area)</span>
+                    </div>
+                    <div class="invitation-meta">
+                        <span>Trình độ: @post.DesiredLevel</span>
+                        <span>Tiền sân: @post.CostSharing</span>
+                        <span><i class="bi bi-star-fill text-warning"></i> @post.Team.AverageRating.ToString("0.0") · @post.Team.ValidReviewCount đánh giá</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(post.Notes))
+                    {
+                        <p class="small text-muted mt-2 mb-0">@post.Notes</p>
+                    }
+                </div>
+
+                <div class="invitation-actions-col d-flex flex-column gap-2 align-self-center">
+                    @if (isAuth && eligibleMyTeams.Any())
+                    {
+                        <button type="button"
+                                class="btn btn-arena-primary btn-sm js-open-quick-proposal"
+                                data-post-id="@post.Id"
+                                data-host-name="@post.Team.Name"
+                                data-schedule="@post.MatchDate.ToString("dd/MM/yyyy") · @post.StartTime.ToString(@"hh\:mm")–@post.EndTime.ToString(@"hh\:mm")"
+                                data-pitch="@(post.PitchName ?? post.Area)"
+                                data-bs-toggle="modal"
+                                data-bs-target="#quickProposalModal">
+                            <i class="bi bi-lightning-charge-fill"></i> Bắt kèo ngay
+                        </button>
+                    }
+                    <a asp-action="Details" asp-route-id="@post.Id" class="btn btn-arena-outline btn-sm">
+                        Xem lịch <i class="bi bi-arrow-up-right"></i>
+                    </a>
+                    <button type="button" class="btn btn-outline-success btn-sm js-copy-match-zalo" data-zalo-text="@zaloChallengeMsg" title="Copy tin nhắn kèo gửi nhóm Zalo đội">
+                        <i class="bi bi-clipboard-check"></i> Copy Zalo
+                    </button>
+                </div>
+            </article>
+        }
     </section>
 </div>
-<!-- Modal Đăng Tin Tìm Đối Mới -->
-@if (User.Identity?.IsAuthenticated == true && managedTeams.Any())
+
+<!-- Modal Bắt Kèo 1 Chạm (Quick Proposal Modal) -->
+@if (isAuth && managedTeams.Any())
 {
+    <div class="modal fade" id="quickProposalModal" tabindex="-1" aria-labelledby="quickProposalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="quickProposalTitle"><i class="bi bi-lightning-charge-fill text-success me-1"></i> Gửi lời mời bắt kèo nhanh</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <form asp-action="SendProposal" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="postId" id="qpPostId" />
+                    <div class="modal-body">
+                        <div class="p-3 rounded-3 mb-3 quick-proposal-summary">
+                            <div class="small text-muted">ĐỐI THỦ ĐÃ CHỌN</div>
+                            <div class="fw-bold fs-5" id="qpHostName">—</div>
+                            <div class="small mt-1"><i class="bi bi-calendar3 me-1"></i><span id="qpSchedule">—</span> · <i class="bi bi-geo-alt me-1"></i><span id="qpPitch">—</span></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="qpChallengingTeam">Chọn đội bóng của bạn <span class="text-danger">*</span></label>
+                            <select id="qpChallengingTeam" name="challengingTeamId" class="form-select" required>
+                                @foreach (var t in managedTeams)
+                                {
+                                    <option value="@t.Id">@t.Name (@(t.ActivityArea ?? "Hà Nội"))</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold" for="qpMessage">Lời nhắn gửi đội bạn</label>
+                            <textarea id="qpMessage" name="message" class="form-control" rows="2" placeholder="VD: Đội mình đá vui vẻ, đúng giờ, mặc áo xanh, rất mong giao lưu cùng anh em!"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-arena-outline" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-arena-primary"><i class="bi bi-send-fill me-1"></i> Gửi đề nghị bắt kèo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Đăng Tin Tìm Đối Mới -->
     <div class="modal fade" id="newPostModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
@@ -138,10 +367,18 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Ghi chú & Thỏa thuận</label>
+                            <label class="form-label fw-semibold">Ghi chú &amp; Thỏa thuận</label>
                             <textarea name="notes" class="form-control" rows="2" placeholder="Giao lưu vui vẻ, sau trận trà đá/bia cỏ..."></textarea>
                         </div>
-                        <div class="mb-3"><label for="postPitchArrangement" class="form-label">Sân nhà hay đi khách?</label><select id="postPitchArrangement" name="pitchArrangement" class="form-select"><option value="2">Linh hoạt thỏa thuận</option><option value="0">Đá sân nhà</option><option value="1">Đi khách</option></select><div class="form-text">Chọn sân nhà: nhập tên sân hoặc dùng sân đã lưu trong hồ sơ đội.</div></div>
+                        <div class="mb-3">
+                            <label for="postPitchArrangement" class="form-label">Sân nhà hay đi khách?</label>
+                            <select id="postPitchArrangement" name="pitchArrangement" class="form-select">
+                                <option value="2">Linh hoạt thỏa thuận</option>
+                                <option value="0">Đá sân nhà</option>
+                                <option value="1">Đi khách</option>
+                            </select>
+                            <div class="form-text">Chọn sân nhà: nhập tên sân hoặc dùng sân đã lưu trong hồ sơ đội.</div>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-arena-outline" data-bs-dismiss="modal">Hủy</button>
@@ -151,4 +388,35 @@
             </div>
         </div>
     </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.js-open-quick-proposal').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var postIdEl = document.getElementById('qpPostId');
+                    var hostEl = document.getElementById('qpHostName');
+                    var schedEl = document.getElementById('qpSchedule');
+                    var pitchEl = document.getElementById('qpPitch');
+                    if (postIdEl) postIdEl.value = btn.getAttribute('data-post-id') || '';
+                    if (hostEl) hostEl.textContent = btn.getAttribute('data-host-name') || '—';
+                    if (schedEl) schedEl.textContent = btn.getAttribute('data-schedule') || '—';
+                    if (pitchEl) pitchEl.textContent = btn.getAttribute('data-pitch') || '—';
+                });
+            });
+
+            document.querySelectorAll('.js-copy-match-zalo').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var text = btn.getAttribute('data-zalo-text') || '';
+                    if (!text || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(text).then(function () {
+                        var prev = btn.innerHTML;
+                        btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy!';
+                        setTimeout(function () { btn.innerHTML = prev; }, 2000);
+                    });
+                });
+            });
+        });
+    </script>
 }

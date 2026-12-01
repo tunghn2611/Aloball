@@ -146,6 +146,23 @@
                 <button type="button" class="btn btn-sm btn-outline-success fw-bold px-3 shadow-sm d-inline-flex align-items-center" onclick="copyZaloAnnouncement()" style="min-height: 38px;">
                     <i class="bi bi-chat-dots-fill me-1 text-success"></i> Copy tin nhắn chuẩn Zalo
                 </button>
+                @if (isManager && Model.Status == AloBall.Web.Data.Entities.MatchStatus.Scheduled)
+                {
+                    var matchSosSlot = $"{Model.MatchDateTime:HH:mm} - {Model.MatchDateTime.AddMinutes(90):HH:mm}";
+                    <a asp-controller="LoanMarket"
+                       asp-action="Index"
+                       asp-route-tab="teams"
+                       asp-route-openRecruit="1"
+                       asp-route-teamId="@viewerTeamId"
+                       asp-route-matchId="@Model.Id"
+                       asp-route-region="@(Model.TeamA?.ActivityArea ?? "")"
+                       asp-route-pitch="@Model.PitchName"
+                       asp-route-playDate="@Model.MatchDateTime.ToString("yyyy-MM-dd")"
+                       asp-route-timeSlot="@matchSosSlot"
+                       class="btn btn-sm btn-sos-quick fw-bold px-3 shadow-sm d-inline-flex align-items-center" style="min-height: 38px;">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> Thiếu quân? Gọi SOS
+                    </a>
+                }
                 @if (Model.Status == AloBall.Web.Data.Entities.MatchStatus.Completed && Model.ConfirmedByTeamA && (Model.ConfirmedByTeamB || !Model.TeamBId.HasValue))
                 {
                     <button type="button" class="btn btn-sm btn-warning fw-bold px-3 shadow-sm d-inline-flex align-items-center text-dark" style="min-height: 44px;" onclick="openMatchPosterModal('@Model.Id')">

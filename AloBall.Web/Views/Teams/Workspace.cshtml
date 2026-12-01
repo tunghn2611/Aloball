@@ -6,24 +6,334 @@
     var upcoming = ViewBag.UpcomingSessions as List<AttendanceSession> ?? new();
     var incoming = ViewBag.IncomingChallenges as List<MatchmakingPost> ?? new();
     var outgoing = ViewBag.OutgoingChallenges as List<MatchmakingPost> ?? new();
+    int unreadMsg = ViewBag.UnreadMessagesCount as int? ?? 0;
+    int pendingFinanceCount = ViewBag.PendingFinanceCount as int? ?? 0;
+    decimal pendingFinanceAmount = ViewBag.PendingFinanceAmount as decimal? ?? 0m;
+    int activePlayersCount = Model.Players.Count(p => p.IsActive);
 }
-<header class="team-masthead"><div class="club-logo">@if(!string.IsNullOrEmpty(Model.LogoUrl)) { <img src="@Model.LogoUrl" alt="" /> } else { @Model.Name[..Math.Min(2,Model.Name.Length)] }</div><div><span class="heading-index">YOUR TEAM / YOUR HOME</span><h1>@Model.Name</h1><p>@(Model.ActivityArea ?? "Chưa cập nhật khu vực") <span class="mx-2">/</span> @(isManager ? "Không gian lãnh đội" : "Không gian thành viên")</p></div><div class="masthead-actions">@if(Model.IsPublic) { <a asp-action="PublicProfile" asp-route-slug="@Model.Slug" class="btn btn-arena-outline"><i class="bi bi-globe2"></i> Hồ sơ công khai</a> }@if(isManager) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-arena-primary">Sửa hồ sơ <i class="bi bi-pencil"></i></a> }</div></header>
+
+<header class="team-masthead">
+    <div class="club-logo">
+        @if (!string.IsNullOrEmpty(Model.LogoUrl))
+        {
+            <img src="@Model.LogoUrl" alt="@Model.Name" />
+        }
+        else
+        {
+            @Model.Name[..Math.Min(2, Model.Name.Length)]
+        }
+    </div>
+    <div>
+        <span class="heading-index">YOUR TEAM / YOUR HOME</span>
+        <h1>@Model.Name</h1>
+        <p>
+            @(Model.ActivityArea ?? "Chưa cập nhật khu vực")
+            <span class="mx-2">/</span>
+            @(isManager ? "Không gian lãnh đội" : "Không gian thành viên")
+        </p>
+    </div>
+    <div class="masthead-actions">
+        @if (Model.IsPublic)
+        {
+            <a asp-action="PublicProfile" asp-route-slug="@Model.Slug" class="btn btn-arena-outline"><i class="bi bi-globe2"></i> Hồ sơ công khai</a>
+        }
+        @if (isManager)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-arena-primary">Sửa hồ sơ <i class="bi bi-pencil"></i></a>
+        }
+    </div>
+</header>
+
 @await Html.PartialAsync("_TeamNavigation", Model.Id)
-@if(Model.IsRestrictedFromMatchmaking) { <div class="alert alert-warning"><strong>Tạm ngưng bắt đối.</strong> @Model.MatchmakingRestrictionReason Quản lý nội bộ và điểm AB vẫn hoạt động.</div> }
-@if(!isManager) { <div class="read-only-note">Bạn đang xem thông tin nội bộ. Lãnh đội phụ trách cập nhật dữ liệu thi đấu.</div> }
-<div class="metric-band"><div><span>QUÂN SỐ ĐANG HOẠT ĐỘNG</span><strong>@Model.Players.Count(p=>p.IsActive)<small> cầu thủ</small></strong></div><div><span>ĐÁNH GIÁ TỪ ĐỘI BẠN</span><strong>@Model.AverageRating.ToString("0.0")<small> / 5 ★</small></strong></div><div><span>LỜI MỜI ĐANG CHỜ</span><strong>@incoming.Count.ToString("00")<small> giao lưu</small></strong></div></div>
-<div class="command-grid">
-    <section class="next-fixture"><span class="eyebrow"><span class="status-dot"></span> NEXT UP / HẸN NHAU TRÊN SÂN</span>
-        @if(upcoming.FirstOrDefault() is {} next) { <h2>@next.Title</h2><p><i class="bi bi-calendar3 me-2"></i>@next.SessionDateTime.ToString("dd.MM.yyyy · HH:mm")<br /><i class="bi bi-geo-alt me-2"></i>@(string.IsNullOrEmpty(next.PitchName) ? Model.HomePitch : next.PitchName)</p><a asp-controller="Attendance" asp-action="Detail" asp-route-id="@next.Id" class="btn btn-arena-primary">@(isManager ? "Mở bảng điểm danh" : "Xem buổi sinh hoạt") <i class="bi bi-arrow-right"></i></a> }
-        else { <h2>Chọn một ngày.<br />Hẹn đủ đồng đội.</h2><p>Lịch ra sân tiếp theo của đội sẽ xuất hiện tại đây.</p><a asp-controller="Attendance" asp-action="Sessions" asp-route-teamId="@Model.Id" class="btn btn-arena-primary">@(isManager ? "Lên lịch sinh hoạt" : "Xem lịch sinh hoạt") <i class="bi bi-arrow-right"></i></a> }
-    </section>
-    <nav class="quick-actions" aria-label="Thao tác nhanh"><a class="quick-action" asp-action="Players" asp-route-teamId="@Model.Id"><i class="bi bi-person-vcard"></i><div><h3>Cầu thủ & áo đấu</h3><p>Mọi thông tin đồng đội, cùng một nơi.</p></div><i class="bi bi-arrow-up-right"></i></a><a class="quick-action" asp-controller="Matches" asp-action="Index" asp-route-teamId="@Model.Id"><i class="bi bi-trophy"></i><div><h3>Trận đấu & thành tích</h3><p>Ghi lại hành trình của đội.</p></div><i class="bi bi-arrow-up-right"></i></a><a class="quick-action" asp-controller="FireKeeping" asp-action="Index" asp-route-teamId="@Model.Id"><i class="bi bi-fire"></i><div><h3>Giữ Lửa cùng AB</h3><p>Bảng điểm, cúp tháng & penalty.</p></div><i class="bi bi-arrow-up-right"></i></a><a class="quick-action" asp-controller="Matchmaking" asp-action="Index"><i class="bi bi-intersect"></i><div><h3>Tìm một đối thủ mới</h3><p>Kết nối qua những trận cầu.</p></div><i class="bi bi-arrow-up-right"></i></a></nav>
+
+@if (Model.IsRestrictedFromMatchmaking)
+{
+    <div class="alert alert-warning">
+        <strong>Tạm ngưng bắt đối.</strong> @Model.MatchmakingRestrictionReason Quản lý nội bộ và điểm AB vẫn hoạt động.
+    </div>
+}
+@if (unreadMsg > 0)
+{
+    <div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 rounded-3 mb-3">
+        <div class="small fw-semibold">
+            <i class="bi bi-chat-dots-fill me-1"></i> Bạn có <strong>@unreadMsg tin nhắn chưa đọc</strong> trong hộp thư nội bộ.
+        </div>
+        <a asp-action="Messages" asp-route-teamId="@Model.Id" class="btn btn-sm btn-arena-primary">Mở hộp thư <i class="bi bi-arrow-right"></i></a>
+    </div>
+}
+@if (!isManager)
+{
+    <div class="read-only-note">Bạn đang xem thông tin nội bộ. Lãnh đội phụ trách cập nhật dữ liệu thi đấu.</div>
+}
+
+<!-- 4-KPI Club Health Band -->
+<div class="metric-band metric-band-4">
+    <div>
+        <span>QUÂN SỐ HOẠT ĐỘNG</span>
+        <strong>@activePlayersCount<small> cầu thủ</small></strong>
+    </div>
+    <div>
+        <span>ĐÁNH GIÁ TỪ ĐỘI BẠN</span>
+        <strong>@Model.AverageRating.ToString("0.0")<small> / 5 ★</small></strong>
+    </div>
+    <div>
+        <span>LỜI MỜI ĐANG CHỜ</span>
+        <strong>@incoming.Count.ToString("00")<small> giao lưu</small></strong>
+    </div>
+    <div>
+        <span>QUỸ &amp; CHƯA THU VIETQR</span>
+        @if (pendingFinanceCount > 0)
+        {
+            <strong class="text-warning">@pendingFinanceAmount.ToString("N0")đ<small> · @pendingFinanceCount lượt</small></strong>
+        }
+        else
+        {
+            <strong class="text-success">Đủ 100%<small> · 0 khoản nợ</small></strong>
+        }
+    </div>
 </div>
-<div class="command-grid"><section><div class="section-heading"><h2><span class="section-no">01</span>Lịch của đội</h2><a asp-controller="Attendance" asp-action="Sessions" asp-route-teamId="@Model.Id">Tất cả buổi đá ↗</a></div><div class="arena-card px-4">
-@if(!upcoming.Any()) { <div class="empty-state"><i class="bi bi-calendar-week"></i><h3>Chưa có lịch mới</h3><p class="mb-0">Cùng lên kế hoạch cho buổi đá tiếp theo.</p></div> }
-@foreach(var session in upcoming) { <div class="fixture-row"><div class="d-flex align-items-center gap-3"><div class="date-chip"><strong>@session.SessionDateTime.ToString("dd")</strong><small>THÁNG @session.SessionDateTime.ToString("MM")</small></div><div><strong>@session.Title</strong><div class="small text-muted">@session.SessionDateTime.ToString("HH:mm") · @session.PitchName</div></div></div><a asp-controller="Attendance" asp-action="Detail" asp-route-id="@session.Id" class="btn btn-arena-outline btn-sm" aria-label="Chi tiết @session.Title"><i class="bi bi-arrow-up-right"></i></a></div> }
-</div></section><section><div class="section-heading"><h2><span class="section-no">02</span>Lời mời giao lưu</h2><span class="eyebrow">@incoming.Count ĐANG CHỜ</span></div><div class="arena-card px-4">
-@if(!incoming.Any() && !outgoing.Any()) { <div class="empty-state"><i class="bi bi-envelope-open"></i><h3>Sẵn sàng cho kết nối mới</h3><p class="mb-0">Chia sẻ hồ sơ đội để nhận lời mời giao lưu.</p></div> }
-@foreach(var invitation in incoming) { <div class="fixture-row"><div><strong>@invitation.Team.Name</strong><div class="small text-muted">@invitation.MatchDate.ToString("dd.MM") · @invitation.StartTime.ToString(@"hh\:mm")</div></div><a asp-controller="Matchmaking" asp-action="Details" asp-route-id="@invitation.Id" class="btn btn-arena-outline btn-sm">Xem lời mời</a></div> }
-@foreach(var invitation in outgoing) { <div class="fixture-row"><div><span class="eyebrow">ĐÃ GỬI</span><div><strong>@invitation.TargetTeam?.Name</strong></div></div><a asp-controller="Matchmaking" asp-action="Details" asp-route-id="@invitation.Id" class="btn btn-arena-outline btn-sm">Theo dõi</a></div> }
-</div></section></div>
+
+<!-- Spond-Style Action-First Hub -->
+<div class="command-grid">
+    <section class="next-fixture next-fixture-hero">
+        <span class="eyebrow"><span class="status-dot"></span> NEXT UP / HẸN NHAU TRÊN SÂN</span>
+        @if (upcoming.FirstOrDefault() is { } next)
+        {
+            var confirmedCount = next.Records.Count(r => r.Response == ResponseStatus.Attending || r.Actual == ActualStatus.Present);
+            var excusedCount = next.Records.Count(r => r.Response == ResponseStatus.Excused || r.Actual == ActualStatus.Absent);
+            int targetSquad = (next.PitchType ?? "").Contains("5") ? 10 : (next.PitchType ?? "").Contains("11") ? 22 : 14;
+            int progressPct = targetSquad > 0 ? Math.Min(100, (int)Math.Round(confirmedCount * 100.0 / targetSquad)) : 0;
+            bool isShortSquad = confirmedCount < targetSquad;
+            string pitchDisplay = string.IsNullOrEmpty(next.PitchName) ? (Model.HomePitch ?? "Chưa chốt sân") : next.PitchName;
+            string endHourStr = next.SessionDateTime.AddMinutes(90).ToString("HH:mm");
+            string timeSlotStr = $"{next.SessionDateTime:HH:mm} - {endHourStr}";
+            string detailAbsUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Attendance/Detail/{next.Id}";
+            string zaloRsvpMsg = $"⚽ [{Model.Name.ToUpperInvariant()}] ĐIỂM DANH BUỔI ĐÁ\n" +
+                                 $"📌 {next.Title}\n" +
+                                 $"⏰ {next.SessionDateTime:HH:mm · dd/MM/yyyy}\n" +
+                                 $"📍 Sân: {pitchDisplay}\n" +
+                                 $"👥 Đã chốt: {confirmedCount}/{targetSquad} quân (Nghỉ: {excusedCount})\n" +
+                                 $"👉 Điểm danh nhanh tại: {detailAbsUrl}";
+
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                <div>
+                    <h2 class="mb-1">@next.Title</h2>
+                    <p class="mb-2">
+                        <i class="bi bi-calendar3 me-2"></i>@next.SessionDateTime.ToString("dd.MM.yyyy · HH:mm")
+                        <br />
+                        <i class="bi bi-geo-alt me-2"></i>@pitchDisplay
+                        @if (!string.IsNullOrWhiteSpace(next.PitchType))
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary ms-1">@next.PitchType</span>
+                        }
+                    </p>
+                </div>
+                @if (isShortSquad)
+                {
+                    <span class="hero-status-pill pill-warn">
+                        <i class="bi bi-exclamation-circle-fill"></i> Thiếu @(targetSquad - confirmedCount) quân
+                    </span>
+                }
+                else
+                {
+                    <span class="hero-status-pill pill-ok">
+                        <i class="bi bi-check-circle-fill"></i> Đủ quân ra sân
+                    </span>
+                }
+            </div>
+
+            <!-- Live Attendance Progress Bar -->
+            <div class="rsvp-progress-box my-3">
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                    <span class="fw-semibold">Quân số xác nhận: <strong>@confirmedCount / @targetSquad</strong></span>
+                    <span class="opacity-75">@progressPct% · Nghỉ: @excusedCount</span>
+                </div>
+                <div class="rsvp-progress-track">
+                    <div class="rsvp-progress-fill @(isShortSquad ? "is-short" : "is-full")" style="width: @progressPct%;"></div>
+                </div>
+            </div>
+
+            <!-- 4 One-Tap Actions -->
+            <div class="hero-action-row">
+                <a asp-controller="Attendance" asp-action="Detail" asp-route-id="@next.Id" class="btn btn-arena-primary">
+                    <i class="bi bi-check2-square"></i> @(isManager ? "Điểm danh ngay" : "Xem & Điểm danh")
+                </a>
+                <button type="button" class="btn btn-arena-outline js-copy-workspace-zalo" data-zalo-text="@zaloRsvpMsg">
+                    <i class="bi bi-clipboard-check"></i> Copy link Zalo
+                </button>
+                @if (isManager)
+                {
+                    <a asp-controller="LoanMarket"
+                       asp-action="Index"
+                       asp-route-tab="teams"
+                       asp-route-openRecruit="1"
+                       asp-route-teamId="@Model.Id"
+                       asp-route-matchId="@next.MatchId"
+                       asp-route-region="@(Model.ActivityArea ?? "")"
+                       asp-route-pitch="@pitchDisplay"
+                       asp-route-playDate="@next.SessionDateTime.ToString("yyyy-MM-dd")"
+                       asp-route-timeSlot="@timeSlotStr"
+                       class="btn btn-sos-quick">
+                        <i class="bi bi-lightning-charge-fill"></i> Thiếu quân? Gọi SOS
+                    </a>
+                }
+                @if (next.MatchId.HasValue)
+                {
+                    <a asp-controller="Matches" asp-action="Detail" asp-route-id="@next.MatchId.Value" class="btn btn-arena-outline">
+                        <i class="bi bi-diagram-3"></i> Sa bàn &amp; VietQR
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Finance" asp-action="TeamReport" asp-route-teamId="@Model.Id" class="btn btn-arena-outline">
+                        <i class="bi bi-qr-code"></i> Quỹ &amp; VietQR
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <h2>Chọn một ngày.<br />Hẹn đủ đồng đội.</h2>
+            <p>Lịch ra sân tiếp theo của đội sẽ xuất hiện ngay tại đây kèm thanh tiến độ quân số &amp; gọi ngoại binh 1 chạm.</p>
+            <div class="hero-action-row">
+                <a asp-controller="Attendance" asp-action="Sessions" asp-route-teamId="@Model.Id" class="btn btn-arena-primary">
+                    @(isManager ? "Lên lịch sinh hoạt ngay" : "Xem lịch sinh hoạt") <i class="bi bi-arrow-right"></i>
+                </a>
+                <a asp-controller="Matchmaking" asp-action="Index" class="btn btn-arena-outline">
+                    <i class="bi bi-lightning-charge"></i> Tìm đối giao lưu
+                </a>
+                <a asp-controller="Contact" asp-action="Index" asp-route-tab="stadium" class="btn btn-arena-outline">
+                    <i class="bi bi-geo-alt"></i> Đặt sân nhanh
+                </a>
+            </div>
+        }
+    </section>
+
+    <!-- Balanced 6 Quick Actions -->
+    <nav class="quick-actions quick-actions-6" aria-label="Thao tác nhanh">
+        <a class="quick-action" asp-action="Players" asp-route-teamId="@Model.Id">
+            <i class="bi bi-person-vcard"></i>
+            <div><h3>Cầu thủ &amp; áo đấu</h3><p>Danh sách @activePlayersCount người, thẻ FIFA &amp; PlayStyles.</p></div>
+            <i class="bi bi-arrow-up-right"></i>
+        </a>
+        <a class="quick-action" asp-controller="Matches" asp-action="Index" asp-route-teamId="@Model.Id">
+            <i class="bi bi-trophy"></i>
+            <div><h3>Trận đấu &amp; Sa bàn</h3><p>Xếp đội hình, tỉ số &amp; thành tích CLB.</p></div>
+            <i class="bi bi-arrow-up-right"></i>
+        </a>
+        <a class="quick-action" asp-controller="Finance" asp-action="TeamReport" asp-route-teamId="@Model.Id">
+            <i class="bi bi-wallet2"></i>
+            <div><h3>Quỹ đội &amp; VietQR</h3><p>@(pendingFinanceCount > 0 ? $"{pendingFinanceCount} lượt chưa đóng ({pendingFinanceAmount:N0}đ)." : "Chia tiền sân & theo dõi đóng quỹ.")</p></div>
+            <i class="bi bi-arrow-up-right"></i>
+        </a>
+        <a class="quick-action" asp-controller="FireKeeping" asp-action="Index" asp-route-teamId="@Model.Id">
+            <i class="bi bi-fire"></i>
+            <div><h3>Giữ Lửa cùng AB</h3><p>Bảng điểm chuyên cần, cúp tháng &amp; penalty.</p></div>
+            <i class="bi bi-arrow-up-right"></i>
+        </a>
+        <a class="quick-action" asp-controller="Matchmaking" asp-action="Index">
+            <i class="bi bi-intersect"></i>
+            <div><h3>Tìm đối giao lưu</h3><p>Lọc cân trình, % Cân kèo &amp; tránh đội đá rát.</p></div>
+            <i class="bi bi-arrow-up-right"></i>
+        </a>
+        <a class="quick-action" asp-controller="LoanMarket" asp-action="Index" asp-route-tab="teams">
+            <i class="bi bi-person-plus"></i>
+            <div><h3>Mượn cầu thủ SOS</h3><p>Gọi ngoại binh gấp hoặc tìm thủ môn 1 chạm.</p></div>
+            <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </nav>
+</div>
+
+<div class="command-grid">
+    <section>
+        <div class="section-heading">
+            <h2><span class="section-no">01</span>Lịch của đội</h2>
+            <a asp-controller="Attendance" asp-action="Sessions" asp-route-teamId="@Model.Id">Tất cả buổi đá ↗</a>
+        </div>
+        <div class="arena-card px-4">
+            @if (!upcoming.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-calendar-week"></i>
+                    <h3>Chưa có lịch mới</h3>
+                    <p class="mb-0">Cùng lên kế hoạch cho buổi đá tiếp theo.</p>
+                </div>
+            }
+            @foreach (var session in upcoming)
+            {
+                var sessionConfirmed = session.Records.Count(r => r.Response == ResponseStatus.Attending || r.Actual == ActualStatus.Present);
+                <div class="fixture-row">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="date-chip">
+                            <strong>@session.SessionDateTime.ToString("dd")</strong>
+                            <small>THÁNG @session.SessionDateTime.ToString("MM")</small>
+                        </div>
+                        <div>
+                            <strong>@session.Title</strong>
+                            <div class="small text-muted">
+                                @session.SessionDateTime.ToString("HH:mm") · @(string.IsNullOrEmpty(session.PitchName) ? Model.HomePitch : session.PitchName)
+                                <span class="badge bg-success-subtle text-success ms-1">@sessionConfirmed quân</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a asp-controller="Attendance" asp-action="Detail" asp-route-id="@session.Id" class="btn btn-arena-outline btn-sm" aria-label="Chi tiết @session.Title">
+                        <i class="bi bi-arrow-up-right"></i>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <h2><span class="section-no">02</span>Lời mời giao lưu</h2>
+            <span class="eyebrow">@incoming.Count ĐANG CHỜ</span>
+        </div>
+        <div class="arena-card px-4">
+            @if (!incoming.Any() && !outgoing.Any())
+            {
+                <div class="empty-state">
+                    <i class="bi bi-envelope-open"></i>
+                    <h3>Sẵn sàng cho kết nối mới</h3>
+                    <p class="mb-0">Chia sẻ hồ sơ đội để nhận lời mời giao lưu.</p>
+                </div>
+            }
+            @foreach (var invitation in incoming)
+            {
+                <div class="fixture-row">
+                    <div>
+                        <strong>@invitation.Team.Name</strong>
+                        <div class="small text-muted">@invitation.MatchDate.ToString("dd.MM") · @invitation.StartTime.ToString(@"hh\:mm")</div>
+                    </div>
+                    <a asp-controller="Matchmaking" asp-action="Details" asp-route-id="@invitation.Id" class="btn btn-arena-outline btn-sm">Xem lời mời</a>
+                </div>
+            }
+            @foreach (var invitation in outgoing)
+            {
+                <div class="fixture-row">
+                    <div>
+                        <span class="eyebrow">ĐÃ GỬI</span>
+                        <div><strong>@invitation.TargetTeam?.Name</strong></div>
+                    </div>
+                    <a asp-controller="Matchmaking" asp-action="Details" asp-route-id="@invitation.Id" class="btn btn-arena-outline btn-sm">Theo dõi</a>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.js-copy-workspace-zalo').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var text = btn.getAttribute('data-zalo-text') || '';
+                if (!text || !navigator.clipboard) return;
+                navigator.clipboard.writeText(text).then(function () {
+                    var prev = btn.innerHTML;
+                    btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy Zalo!';
+                    setTimeout(function () { btn.innerHTML = prev; }, 2200);
+                });
+            });
+        });
+    </script>
+}

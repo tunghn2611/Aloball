@@ -28,23 +28,59 @@ public class LoanMarketController : Controller
         string? region = null,
         DateTime? playDate = null,
         string? position = null,
-        string? feeFilter = null)
+        string? feeFilter = null,
+        string? quickFilter = null,
+        bool openRecruit = false,
+        Guid? teamId = null,
+        Guid? matchId = null,
+        string? pitch = null,
+        string? timeSlot = null)
     {
         var user = (User?.Identity?.IsAuthenticated == true) ? await _userManager.GetUserAsync(User) : null;
         var scheme = Request?.Scheme ?? "https";
         var host = Request?.Host.Value;
         var baseUrl = string.IsNullOrEmpty(host) ? "/LoanMarket" : $"{scheme}://{host}/LoanMarket";
 
+        // Khi mở từ nút SOS (openRecruit=true), không lấy region/playDate làm bộ lọc hẹp làm ẩn danh sách
+        string? filterRegion = openRecruit ? null : region;
+        DateTime? filterPlayDate = openRecruit ? null : playDate;
+
         var vm = await _loanMarket.BuildMarketplaceAsync(
             tab,
-            region,
-            playDate,
+            filterRegion,
+            filterPlayDate,
             position,
             feeFilter,
             user?.Id,
-            baseUrl);
+            baseUrl,
+            quickFilter);
+
+        vm.OpenRecruitModal = openRecruit;
+        vm.PrefillTeamId = teamId;
+        vm.PrefillMatchId = matchId;
+        vm.PrefillRegion = openRecruit ? region : null;
+        vm.PrefillPitchName = openRecruit ? pitch : null;
+        vm.PrefillPlayDate = openRecruit ? playDate : null;
+        vm.PrefillTimeSlot = openRecruit ? timeSlot : null;
 
         return View(vm);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> JoinWaitlist(Guid listingId, string? position = null, string? returnTab = null)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var (success, message, _) = await _loanMarket.JoinWaitlistAsync(listingId, position, user.Id);
+        if (success)
+            TempData["Success"] = message;
+        else
+            TempData["Error"] = message;
+
+        return RedirectToAction(nameof(Index), new { tab = returnTab ?? "teams" });
     }
 
     [HttpPost]

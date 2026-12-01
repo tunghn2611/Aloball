@@ -245,7 +245,160 @@ public partial class TeamsController : Controller
             .Where(m => m.UserId == user.Id)
             .ToListAsync();
 
+        var teamIds = memberships.Select(m => m.TeamId).Distinct().ToList();
+        var playerCounts = new Dictionary<Guid, int>();
+        var nextSessions = new Dictionary<Guid, AttendanceSession>();
+        var pendingChallengeCounts = new Dictionary<Guid, int>();
+
+        if (teamIds.Count > 0)
+        {
+            playerCounts = await _db.Players
+                .AsNoTracking()
+                .Where(p => teamIds.Contains(p.TeamId) && p.IsActive)
+                .GroupBy(p => p.TeamId)
+                .Select(g => new { TeamId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.TeamId, x => x.Count);
+
+            var today = CompetitionRules.LocalNow.Date;
+            var upcomingList = await _db.AttendanceSessions
+                .AsNoTracking()
+                .Where(s => teamIds.Contains(s.TeamId) && s.SessionDateTime >= today && s.Status != SessionStatus.Cancelled)
+                .OrderBy(s => s.SessionDateTime)
+                .ToListAsync();
+
+            foreach (var s in upcomingList)
+            {
+                if (!nextSessions.ContainsKey(s.TeamId))
+                    nextSessions[s.TeamId] = s;
+            }
+
+            pendingChallengeCounts = await _db.MatchmakingPosts
+                .AsNoTracking()
+                .Where(p => p.PostType == MatchmakingPostType.DirectChallenge
+                            && p.TargetTeamId.HasValue
+                            && teamIds.Contains(p.TargetTeamId.Value)
+                            && p.Status == MatchmakingStatus.Open)
+                .GroupBy(p => p.TargetTeamId!.Value)
+                .Select(g => new { TeamId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.TeamId, x => x.Count);
+        }
+
+        ViewBag.TeamPlayerCounts = playerCounts;
+        ViewBag.TeamNextSessions = nextSessions;
+        ViewBag.TeamPendingChallenges = pendingChallengeCounts;
+
         return View(memberships);
+    }
+
+    // 2.1. Gia nhập đội nhanh bằng mã mời cầu thủ hoặc đường dẫn CLB (Spond / TeamSnap style)
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> JoinByInviteCode(string? inviteCode)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var raw = inviteCode?.Trim();
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            TempData["Error"] = "Vui lòng nhập mã mời cầu thủ (hoặc dán link mời CLB từ Đội trưởng).";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Hỗ trợ dán nguyên URL có ?token=... hoặc /doi/<slug>
+        string extractedToken = raw;
+        if (Uri.TryCreate(raw, UriKind.Absolute, out var parsedUri))
+        {
+            var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(parsedUri.Query);
+            if (query.TryGetValue("token", out var tokenVal) && !string.IsNullOrWhiteSpace(tokenVal))
+            {
+                extractedToken = tokenVal.ToString().Trim();
+            }
+            else if (parsedUri.AbsolutePath.Contains("/doi/", StringComparison.OrdinalIgnoreCase))
+            {
+                var slugPart = parsedUri.AbsolutePath.Split("/doi/", StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Trim('/');
+                if (!string.IsNullOrWhiteSpace(slugPart))
+                {
+                    return RedirectToAction(nameof(PublicProfile), new { slug = slugPart });
+                }
+            }
+        }
+
+        var tokenLower = extractedToken.ToLowerInvariant();
+        var player = await _db.Players
+            .Include(p => p.Team)
+            .FirstOrDefaultAsync(p => p.InviteToken != null && p.InviteToken.ToLower() == tokenLower);
+
+        if (player == null)
+        {
+            // Kiểm tra thử xem người dùng có nhập slug đội bóng không
+            var matchedTeam = await _db.Teams
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.Slug.ToLower() == tokenLower && t.IsPublic && !t.IsDraft);
+            if (matchedTeam != null)
+            {
+                return RedirectToAction(nameof(PublicProfile), new { slug = matchedTeam.Slug });
+            }
+
+            TempData["Error"] = "Không tìm thấy mã mời hợp lệ. Hãy kiểm tra lại mã do Đội trưởng gửi hoặc liên hệ lãnh đội.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!string.IsNullOrEmpty(player.LinkedUserId))
+        {
+            if (player.LinkedUserId == user.Id)
+            {
+                TempData["Success"] = $"Bạn đã là thành viên của {player.Team.Name}.";
+                return RedirectToAction(nameof(Dashboard), new { id = player.TeamId });
+            }
+
+            TempData["Error"] = "Mã mời này đã được sử dụng bởi một tài khoản khác.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var alreadyLinked = await _db.Players
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.TeamId == player.TeamId && p.LinkedUserId == user.Id && p.Id != player.Id);
+        if (alreadyLinked != null)
+        {
+            TempData["Error"] = $"Tài khoản của bạn đã liên kết với #{alreadyLinked.KitNumber ?? 0} {alreadyLinked.FullName} trong {player.Team.Name}.";
+            return RedirectToAction(nameof(Dashboard), new { id = player.TeamId });
+        }
+
+        player.LinkedUserId = user.Id;
+        player.IsClaimed = true;
+
+        var unclaimedShares = await _db.MatchExpenseShares
+            .Where(s => s.PlayerId == player.Id && s.LinkedUserId == null)
+            .ToListAsync();
+        foreach (var sh in unclaimedShares)
+        {
+            sh.LinkedUserId = user.Id;
+        }
+
+        if (string.IsNullOrWhiteSpace(user.FullName) || user.FullName == user.UserName)
+        {
+            user.FullName = player.FullName;
+            await _userManager.UpdateAsync(user);
+        }
+
+        var membership = await _db.TeamMembers
+            .FirstOrDefaultAsync(tm => tm.TeamId == player.TeamId && tm.UserId == user.Id);
+        if (membership == null)
+        {
+            _db.TeamMembers.Add(new TeamMember
+            {
+                TeamId = player.TeamId,
+                UserId = user.Id,
+                Role = TeamRole.Member,
+                JoinedAt = DateTime.UtcNow
+            });
+        }
+
+        await _db.SaveChangesAsync();
+        TempData["Success"] = $"Chào mừng {player.FullName} gia nhập {player.Team.Name}! Hồ sơ cầu thủ và lịch sử đội đã được liên kết.";
+        return RedirectToAction(nameof(Dashboard), new { id = player.TeamId });
     }
 
     // 3. Bảng điều khiển nội bộ của 1 đội bóng
@@ -275,11 +428,33 @@ public partial class TeamsController : Controller
 
         // Thống kê nhanh
         ViewBag.TotalPlayers = team.Players.Count(p => p.IsActive);
-        ViewBag.UpcomingSessions = await _db.AttendanceSessions
-            .Where(s => s.TeamId == id && s.SessionDateTime >= DateTime.Today && s.Status != SessionStatus.Cancelled)
+        var today = CompetitionRules.LocalNow.Date;
+        var upcomingSessions = await _db.AttendanceSessions
+            .Include(s => s.Records)
+            .Where(s => s.TeamId == id && s.SessionDateTime >= today && s.Status != SessionStatus.Cancelled)
             .OrderBy(s => s.SessionDateTime)
             .Take(3)
             .ToListAsync();
+        ViewBag.UpcomingSessions = upcomingSessions;
+        ViewBag.UpcomingSessionsCount = upcomingSessions.Count;
+
+        // Thống kê quỹ & khoản chưa thu (MatchSettlement + SplitBill VietQR)
+        var unpaidSettlements = await _db.MatchSettlementMemberAllocations
+            .AsNoTracking()
+            .Where(a => a.Settlement.TeamId == id && a.PaymentStatus != PaymentStatus.Paid)
+            .Select(a => new { a.AdjustedAmount, a.AmountPaid })
+            .ToListAsync();
+
+        var unpaidShares = await _db.MatchExpenseShares
+            .AsNoTracking()
+            .Where(s => s.MatchExpense.TeamId == id && s.PaymentStatus == ExpenseSharePaymentStatus.Unpaid && s.TotalAmount > 0)
+            .Select(s => s.TotalAmount)
+            .ToListAsync();
+
+        decimal pendingAmount = unpaidSettlements.Sum(x => Math.Max(0m, x.AdjustedAmount - x.AmountPaid)) + unpaidShares.Sum();
+        int pendingCount = unpaidSettlements.Count + unpaidShares.Count;
+        ViewBag.PendingFinanceCount = pendingCount;
+        ViewBag.PendingFinanceAmount = pendingAmount;
 
         // Lời mời thách đấu gửi đến đội này
         var incomingChallenges = await _db.MatchmakingPosts

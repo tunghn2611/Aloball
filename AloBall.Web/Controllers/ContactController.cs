@@ -33,12 +33,12 @@ public class ContactController : Controller
     }
 
     // ==========================================
-    // 1. TỔNG QUAN LIÊN HỆ (TRỌNG TÀI & SÂN BÓNG)
+    // 1. TỔNG QUAN ĐẶT SÂN & ĐIỀU PHỐI TRỌNG TÀI
     // ==========================================
 
     [HttpGet]
     public async Task<IActionResult> Index(
-        string? tab = "referee",
+        string? tab = "stadium",
         string? search = null,
         string? city = null,
         string? district = null,
@@ -51,22 +51,42 @@ public class ContactController : Controller
 
         var isPlatformAdmin = await _auth.IsPlatformAdminAsync(user.Id);
         ViewBag.IsPlatformAdmin = isPlatformAdmin;
-        ViewBag.CurrentTab = string.Equals(tab, "stadium", StringComparison.OrdinalIgnoreCase) ? "stadium" : "referee";
+        ViewBag.CurrentTab = string.Equals(tab, "referee", StringComparison.OrdinalIgnoreCase) ? "referee" : "stadium";
 
         // Fetch user's managed teams
         var managedTeamIds = await _db.TeamMembers
+            .AsNoTracking()
             .Where(m => m.UserId == user.Id && (m.Role == TeamRole.Manager || m.Role == TeamRole.Owner))
             .Select(m => m.TeamId)
             .ToListAsync();
 
         var managedTeams = await _db.Teams
+            .AsNoTracking()
             .Where(t => managedTeamIds.Contains(t.Id))
             .ToListAsync();
 
         ViewBag.ManagedTeams = managedTeams;
 
-        // Referee Requests
+        // Referee Requests & Privacy-Safe Public Referee Directory (NEVER selects ContactInfo)
         var userRequests = await _refereeService.GetUserManageableRequestsAsync(user.Id);
+        var publicReferees = await _db.Referees
+            .AsNoTracking()
+            .Where(r => r.IsActive)
+            .OrderByDescending(r => r.IsAvailable)
+            .ThenBy(r => r.DefaultPriceVND ?? decimal.MaxValue)
+            .ThenBy(r => r.Name)
+            .Select(r => new PublicRefereeCardDto
+            {
+                Id = r.Id,
+                Name = r.Name,
+                ExperienceSummary = r.ExperienceSummary,
+                SupportedFormats = string.IsNullOrWhiteSpace(r.SupportedFormats) ? "5 người, 7 người" : r.SupportedFormats,
+                ServiceNotes = r.ServiceNotes,
+                DefaultPriceVND = r.DefaultPriceVND,
+                IsAvailable = r.IsAvailable
+            })
+            .ToListAsync();
+        ViewBag.PublicReferees = publicReferees;
 
         // Pitch Discovery & Pitch Bookings
         ViewBag.Venues = await _pitchService.GetActiveVenuesAsync(search, city, district, format, surface, maxPrice);
@@ -89,7 +109,7 @@ public class ContactController : Controller
     // ==========================================
 
     [HttpGet]
-    public async Task<IActionResult> CreateRefereeRequest(Guid? teamId = null, Guid? matchId = null)
+    public async Task<IActionResult> CreateRefereeRequest(Guid? teamId = null, Guid? matchId = null, Guid? refereeId = null)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
@@ -106,7 +126,7 @@ public class ContactController : Controller
         if (!managedTeams.Any() && !await _auth.IsPlatformAdminAsync(user.Id))
         {
             TempData["Error"] = "Bạn cần là Đội trưởng hoặc Ban cán sự của ít nhất 1 đội bóng để tạo yêu cầu trọng tài.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { tab = "referee" });
         }
 
         ViewBag.ManagedTeams = managedTeams;
@@ -120,6 +140,24 @@ public class ContactController : Controller
         else if (managedTeams.Any())
         {
             model.TeamId = managedTeams.First().Id;
+        }
+
+        // Prefill selected referee from Public Referee Directory (privacy-safe: Name & indicative price only)
+        if (refereeId.HasValue)
+        {
+            var chosenRef = await _db.Referees
+                .AsNoTracking()
+                .Where(r => r.Id == refereeId.Value && r.IsActive)
+                .Select(r => new { r.Name, r.ExperienceSummary, r.DefaultPriceVND })
+                .FirstOrDefaultAsync();
+
+            if (chosenRef != null)
+            {
+                ViewBag.SelectedRefereeName = chosenRef.Name;
+                model.PreferredExperience = $"Ưu tiên điều phối đích danh trọng tài: {chosenRef.Name}";
+                if (chosenRef.DefaultPriceVND.HasValue)
+                    model.BudgetVND = chosenRef.DefaultPriceVND.Value;
+            }
         }
 
         if (matchId.HasValue)
@@ -329,7 +367,13 @@ public class ContactController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> CreatePitchBookingRequest(Guid? venueId = null, Guid? matchId = null)
+    public async Task<IActionResult> CreatePitchBookingRequest(
+        Guid? venueId = null,
+        Guid? matchId = null,
+        string? start = null,
+        string? end = null,
+        DateTime? date = null,
+        string? format = null)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
@@ -367,6 +411,25 @@ public class ContactController : Controller
         {
             var firstVenue = (ViewBag.ActiveVenues as List<PitchVenue>)?.FirstOrDefault();
             if (firstVenue != null) model.PitchVenueId = firstVenue.Id;
+        }
+
+        // Playtomic-style Quick Time-Slot prefill
+        if (date.HasValue && date.Value.Date >= CompetitionRules.LocalNow.Date)
+        {
+            model.ServiceDate = date.Value.Date;
+        }
+        if (!string.IsNullOrWhiteSpace(start) && TimeSpan.TryParse(start, out var parsedStart))
+        {
+            model.StartTime = parsedStart;
+            model.EndTime = parsedStart.Add(TimeSpan.FromMinutes(90));
+        }
+        if (!string.IsNullOrWhiteSpace(end) && TimeSpan.TryParse(end, out var parsedEnd) && parsedEnd > model.StartTime)
+        {
+            model.EndTime = parsedEnd;
+        }
+        if (!string.IsNullOrWhiteSpace(format))
+        {
+            model.PitchFormat = format.Trim();
         }
 
         // Prefill from Match if requested
@@ -458,7 +521,70 @@ public class ContactController : Controller
             };
 
             var created = await _pitchService.CreateBookingRequestAsync(req, user.Id);
-            TempData["Success"] = "Đã gửi yêu cầu đặt sân thành công! AloBall sẽ liên hệ chủ sân để xác nhận tình trạng sân và gửi báo giá cho đội.";
+            var extras = new List<string>();
+
+            var venue = (model.IncludeReferee || model.AutoCreateAttendanceSession)
+                ? await _db.PitchVenues.AsNoTracking().FirstOrDefaultAsync(v => v.Id == model.PitchVenueId)
+                : null;
+
+            // Combo 1 chạm: Thuê kèm trọng tài cho trận này
+            if (model.IncludeReferee)
+            {
+                try
+                {
+                    var refReq = new RefereeRequest
+                    {
+                        TeamId = model.TeamId,
+                        MatchId = model.MatchId,
+                        ServiceDate = model.ServiceDate.Date,
+                        StartTime = model.StartTime,
+                        EndTime = model.EndTime,
+                        VenueName = venue?.Name ?? "Sân đặt qua AloBall",
+                        VenueAddress = venue?.FullAddress ?? venue?.District ?? "Theo địa chỉ cụm sân đã chọn",
+                        MatchFormat = model.PitchFormat.Trim(),
+                        RefereeCount = 1,
+                        Notes = string.IsNullOrWhiteSpace(model.Notes)
+                            ? $"[Combo Đặt sân + Trọng tài #{created.Id.ToString()[..8]}]"
+                            : $"[Combo Đặt sân + Trọng tài #{created.Id.ToString()[..8]}] {model.Notes.Trim()}"
+                    };
+                    await _refereeService.CreateRequestAsync(refReq, user.Id);
+                    extras.Add("đã gửi kèm yêu cầu trọng tài");
+                }
+                catch
+                {
+                    // Không làm hỏng yêu cầu đặt sân chính nếu yêu cầu kèm gặp lỗi phụ
+                }
+            }
+
+            // Combo 1 chạm: Tự tạo buổi điểm danh trong Đội của tôi
+            if (model.AutoCreateAttendanceSession)
+            {
+                var sessionDt = model.ServiceDate.Date.Add(model.StartTime);
+                string venueLabel = venue?.Name ?? "Sân bóng";
+                string sessionTitle = $"Ra sân tại {venueLabel} ({model.ServiceDate:dd/MM})";
+                if (sessionTitle.Length > 100) sessionTitle = sessionTitle[..100];
+
+                var session = new AttendanceSession
+                {
+                    TeamId = model.TeamId,
+                    Title = sessionTitle,
+                    SessionDateTime = sessionDt,
+                    ResponseDeadline = sessionDt.AddHours(-2),
+                    StatisticalPeriod = model.ServiceDate.ToString("yyyy-MM"),
+                    Status = SessionStatus.Draft,
+                    PitchName = venueLabel.Length > 150 ? venueLabel[..150] : venueLabel,
+                    PitchType = model.PitchFormat.Trim(),
+                    MatchId = model.MatchId,
+                    Notes = $"Tự động tạo từ Combo Đặt sân #{created.Id.ToString()[..8]}."
+                };
+
+                _db.AttendanceSessions.Add(session);
+                await _db.SaveChangesAsync();
+                extras.Add("đã tạo sẵn lịch điểm danh CLB");
+            }
+
+            var extraSuffix = extras.Count > 0 ? $" (Combo: {string.Join(" & ", extras)}!)" : string.Empty;
+            TempData["Success"] = $"Đã gửi yêu cầu đặt sân thành công!{extraSuffix} AloBall sẽ liên hệ chủ sân để xác nhận tình trạng sân và gửi báo giá cho đội.";
             return RedirectToAction(nameof(PitchBookingRequestDetails), new { id = created.Id });
         }
         catch (Exception ex)

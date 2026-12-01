@@ -14,7 +14,13 @@ public interface ILoanMarketService
         string? position,
         string? feeFilter,
         string? currentUserId,
-        string baseMarketUrl);
+        string baseMarketUrl,
+        string? quickFilter = null);
+
+    Task<(bool Success, string Message, PlayerLoanApplication? Application)> JoinWaitlistAsync(
+        Guid listingId,
+        string? position,
+        string actorUserId);
 
     Task<(bool Success, string Message, PlayerLoanListing? Listing)> CreateListingAsync(
         CreateLoanListingInput input,
@@ -787,6 +793,94 @@ public class LoanMarketService : ILoanMarketService
         return (true, "Đã hủy tin mượn cầu thủ thành công.");
     }
 
+    public async Task<(bool Success, string Message, PlayerLoanApplication? Application)> JoinWaitlistAsync(
+        Guid listingId,
+        string? position,
+        string actorUserId)
+    {
+        if (string.IsNullOrWhiteSpace(actorUserId))
+            return (false, "Vui lòng đăng nhập để đăng ký danh sách chờ.", null);
+
+        var listing = await _db.PlayerLoanListings
+            .Include(l => l.Applications)
+            .FirstOrDefaultAsync(l => l.Id == listingId);
+
+        if (listing == null)
+            return (false, "Tin mượn cầu thủ không tồn tại.", null);
+
+        if (listing.ListingType != LoanListingType.TeamRecruiting || listing.Status != LoanListingStatus.Matched)
+            return (false, "Danh sách chờ chỉ áp dụng cho kèo đội đã chốt ngoại binh.", null);
+
+        if (listing.UserId == actorUserId)
+            return (false, "Bạn là người đăng kèo này.", null);
+
+        if (listing.Applications.Any(a => a.ApplicantUserId == actorUserId && a.Status != LoanApplicationStatus.Cancelled))
+            return (false, "Bạn đã có trong danh sách ứng tuyển / danh sách chờ của kèo này.", null);
+
+        var pos = MapToStandardPositionCode(position);
+        var linkedPlayer = await _db.Players
+            .Where(p => p.LinkedUserId == actorUserId && p.IsActive)
+            .OrderByDescending(p => p.JoinedDate)
+            .FirstOrDefaultAsync();
+
+        var app = new PlayerLoanApplication
+        {
+            ListingId = listing.Id,
+            ApplicantUserId = actorUserId,
+            ApplicantPlayerId = linkedPlayer?.Id,
+            ApplicantTeamId = linkedPlayer?.TeamId,
+            Position = pos,
+            Message = "[WAITLIST] Sẵn sàng đá thế ngay nếu ngoại binh bận đột xuất.",
+            Status = LoanApplicationStatus.Pending,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _db.PlayerLoanApplications.Add(app);
+        await _db.SaveChangesAsync();
+
+        return (true, "Đã đăng ký vào danh sách chờ (Auto-Waitlist)! Đội trưởng sẽ ưu tiên gọi bạn nếu kèo có thay đổi giờ chót.", app);
+    }
+
+    public static (bool IsUrgent, string? CountdownLabel) ComputeSosStatus(
+        DateTime playDate,
+        string? timeSlot,
+        LoanListingStatus status)
+    {
+        if (status != LoanListingStatus.Open)
+            return (false, null);
+
+        var now = CompetitionRules.LocalNow;
+        var kickoffTime = new TimeSpan(19, 0, 0);
+        if (!string.IsNullOrWhiteSpace(timeSlot))
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(timeSlot, @"\b([01]?\d|2[0-3])[:h]([0-5]\d)\b");
+            if (match.Success &&
+                int.TryParse(match.Groups[1].Value, out int hh) &&
+                int.TryParse(match.Groups[2].Value, out int mm))
+            {
+                kickoffTime = new TimeSpan(hh, mm, 0);
+            }
+        }
+
+        var kickoff = playDate.Date.Add(kickoffTime);
+        var remaining = kickoff - now;
+
+        if (remaining.TotalMinutes > 0 && remaining.TotalHours <= 6.0)
+        {
+            int hours = (int)remaining.TotalHours;
+            int mins = remaining.Minutes;
+            string label = hours > 0 ? $"SOS · Còn {hours}h {mins:D2}p" : $"SOS · Còn {Math.Max(1, mins)} phút";
+            return (true, label);
+        }
+
+        if (playDate.Date == now.Date && remaining.TotalMinutes > -90)
+        {
+            return (true, "SOS · Đá hôm nay");
+        }
+
+        return (false, null);
+    }
+
     public async Task<LoanMarketIndexViewModel> BuildMarketplaceAsync(
         string? activeTab,
         string? region,
@@ -794,12 +888,20 @@ public class LoanMarketService : ILoanMarketService
         string? position,
         string? feeFilter,
         string? currentUserId,
-        string baseMarketUrl)
+        string baseMarketUrl,
+        string? quickFilter = null)
     {
         string normalizedTab = string.Equals(activeTab, "players", StringComparison.OrdinalIgnoreCase) ? "players" : "teams";
         string normalizedFee = (feeFilter ?? "all").Trim().ToLowerInvariant();
+        string? cleanQuick = string.IsNullOrWhiteSpace(quickFilter) ? null : quickFilter.Trim().ToLowerInvariant();
         string? cleanRegion = string.IsNullOrWhiteSpace(region) ? null : region.Trim();
         string? cleanPos = string.IsNullOrWhiteSpace(position) ? null : MapToStandardPositionCode(position);
+
+        if (cleanQuick == "gk" && string.IsNullOrEmpty(cleanPos)) cleanPos = "GK";
+        if (cleanQuick == "free" && normalizedFee == "all") normalizedFee = "split";
+        if (cleanQuick == "paid" && normalizedFee == "all") normalizedFee = "paid";
+        if (cleanQuick == "today" && !playDate.HasValue) playDate = CompetitionRules.LocalNow.Date;
+        if (cleanQuick == "tomorrow" && !playDate.HasValue) playDate = CompetitionRules.LocalNow.Date.AddDays(1);
 
         var query = _db.PlayerLoanListings
             .Include(l => l.User)
@@ -952,6 +1054,17 @@ public class LoanMarketService : ILoanMarketService
             bool hasApplied = !string.IsNullOrEmpty(currentUserId) &&
                               l.Applications.Any(a => a.ApplicantUserId == currentUserId && a.Status != LoanApplicationStatus.Cancelled);
 
+            var waitlistDtos = l.Status == LoanListingStatus.Matched
+                ? appDtos.Where(a => a.Status == LoanApplicationStatus.Pending &&
+                                     a.Id != l.AcceptedApplicationId &&
+                                     (a.Message?.Contains("[WAITLIST]", StringComparison.OrdinalIgnoreCase) == true)).ToList()
+                : new List<LoanApplicationCardDto>();
+
+            bool isOnWaitlist = !string.IsNullOrEmpty(currentUserId) &&
+                                waitlistDtos.Any(w => w.Scout.UserId == currentUserId);
+
+            var (isUrgentSos, sosLabel) = ComputeSosStatus(l.PlayDate, l.TimeSlot, l.Status);
+
             var dto = new LoanListingCardDto
             {
                 Id = l.Id,
@@ -989,16 +1102,45 @@ public class LoanMarketService : ILoanMarketService
                 EffectiveMatchId = effectiveMatchId,
                 Applications = appDtos,
                 CanManage = canManage,
-                HasApplied = hasApplied
+                HasApplied = hasApplied,
+                IsUrgentSos = isUrgentSos,
+                SosCountdownLabel = sosLabel,
+                WaitlistApplications = waitlistDtos,
+                IsOnWaitlist = isOnWaitlist
             };
 
             dto.ZaloShareMessage = BuildZaloLoanMessage(dto, baseMarketUrl);
+
+            if (cleanQuick == "urgent" && !dto.IsUrgentSos)
+                continue;
+            if (cleanQuick == "toprep")
+            {
+                double rep = dto.ListingType == LoanListingType.PlayerAvailable
+                    ? (dto.PlayerScout?.ReputationStars ?? 4.8)
+                    : dto.TeamRating;
+                if (rep < 4.8) continue;
+            }
 
             if (l.ListingType == LoanListingType.TeamRecruiting)
                 teamRecruitingDtos.Add(dto);
             else
                 playerAvailableDtos.Add(dto);
         }
+
+        // Prioritize Open + Urgent SOS listings at the top of each feed
+        teamRecruitingDtos = teamRecruitingDtos
+            .OrderBy(d => d.Status == LoanListingStatus.Open ? 0 : d.Status == LoanListingStatus.Matched ? 1 : 2)
+            .ThenByDescending(d => d.IsUrgentSos)
+            .ThenBy(d => d.PlayDate)
+            .ThenByDescending(d => d.CreatedAt)
+            .ToList();
+
+        playerAvailableDtos = playerAvailableDtos
+            .OrderBy(d => d.Status == LoanListingStatus.Open ? 0 : d.Status == LoanListingStatus.Matched ? 1 : 2)
+            .ThenByDescending(d => d.IsUrgentSos)
+            .ThenBy(d => d.PlayDate)
+            .ThenByDescending(d => d.CreatedAt)
+            .ToList();
 
         PlayerScoutProfileDto? currentUserScout = (!string.IsNullOrEmpty(currentUserId) && scoutMap.TryGetValue(currentUserId, out var mySc))
             ? mySc
@@ -1011,6 +1153,7 @@ public class LoanMarketService : ILoanMarketService
             PlayDate = playDate,
             Position = cleanPos,
             FeeFilter = normalizedFee,
+            QuickFilter = cleanQuick,
             TeamRecruitingListings = teamRecruitingDtos,
             PlayerAvailableListings = playerAvailableDtos,
             ManagedTeams = managedTeams,
@@ -1125,6 +1268,42 @@ public class LoanMarketService : ILoanMarketService
                 .ToDictionaryAsync(x => x.PlayerId, x => x.Count)
             : new Dictionary<Guid, int>();
 
+        // Fubles / Plab Reliability: batch-calculate completed vs cancelled loan track record
+        var completedOwnedLoans = await _db.PlayerLoanListings
+            .AsNoTracking()
+            .Where(l => l.ListingType == LoanListingType.PlayerAvailable
+                        && l.UserId != null
+                        && userIds.Contains(l.UserId)
+                        && (l.Status == LoanListingStatus.Completed || l.Status == LoanListingStatus.Cancelled))
+            .Select(l => new { UserId = l.UserId!, l.Status, HasMatched = l.MatchedAt != null })
+            .ToListAsync();
+
+        var acceptedAppsHistory = await _db.PlayerLoanApplications
+            .AsNoTracking()
+            .Where(a => userIds.Contains(a.ApplicantUserId)
+                        && a.Status == LoanApplicationStatus.Accepted
+                        && (a.Listing.Status == LoanListingStatus.Completed || a.Listing.Status == LoanListingStatus.Cancelled))
+            .Select(a => new { a.ApplicantUserId, ListingStatus = a.Listing.Status })
+            .ToListAsync();
+
+        var completedLoansByUser = new Dictionary<string, int>(StringComparer.Ordinal);
+        var cancelledLoansByUser = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        foreach (var row in completedOwnedLoans)
+        {
+            if (row.Status == LoanListingStatus.Completed)
+                completedLoansByUser[row.UserId] = completedLoansByUser.GetValueOrDefault(row.UserId) + 1;
+            else if (row.Status == LoanListingStatus.Cancelled && row.HasMatched)
+                cancelledLoansByUser[row.UserId] = cancelledLoansByUser.GetValueOrDefault(row.UserId) + 1;
+        }
+        foreach (var row in acceptedAppsHistory)
+        {
+            if (row.ListingStatus == LoanListingStatus.Completed)
+                completedLoansByUser[row.ApplicantUserId] = completedLoansByUser.GetValueOrDefault(row.ApplicantUserId) + 1;
+            else if (row.ListingStatus == LoanListingStatus.Cancelled)
+                cancelledLoansByUser[row.ApplicantUserId] = cancelledLoansByUser.GetValueOrDefault(row.ApplicantUserId) + 1;
+        }
+
         foreach (var u in users)
         {
             var userPlayers = players.Where(p => p.LinkedUserId == u.Id).ToList();
@@ -1134,6 +1313,12 @@ public class LoanMarketService : ILoanMarketService
             int goals = userPlayers.Sum(p => goalCounts.GetValueOrDefault(p.Id, 0));
             int assists = userPlayers.Sum(p => assistCounts.GetValueOrDefault(p.Id, 0));
             int apps = userPlayers.Sum(p => lineupCounts.GetValueOrDefault(p.Id, 0));
+            int completedLoans = completedLoansByUser.GetValueOrDefault(u.Id, 0);
+            int cancelledLoans = cancelledLoansByUser.GetValueOrDefault(u.Id, 0);
+            int totalFinishedLoans = completedLoans + cancelledLoans;
+            int reliabilityPct = totalFinishedLoans > 0
+                ? Math.Clamp((int)Math.Round(completedLoans * 100.0 / totalFinishedLoans), 50, 100)
+                : 100;
 
             string rawPos = primary?.Position ?? primary?.StandardPrimaryPosition ?? u.PrimaryPosition ?? "MID";
             string stdPos = MapToStandardPositionCode(rawPos);
@@ -1182,6 +1367,9 @@ public class LoanMarketService : ILoanMarketService
                 AvailableAbCoin = Math.Max(0, totalAb),
                 HomeTeamName = primary?.Team?.Name,
                 HomeTeamSlug = primary?.Team?.Slug,
+                CompletedLoansCount = completedLoans,
+                CancelledLoansCount = cancelledLoans,
+                ReliabilityPct = reliabilityPct,
                 PlayStyles = PlayStyleCatalog.Parse(rawPlayStyles)
             };
         }

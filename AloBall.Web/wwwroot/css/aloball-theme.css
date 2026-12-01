@@ -1498,3 +1498,307 @@ h1, h2, h3, h4, h5, h6 {
         max-width: 64px;
     }
 }
+
+/* =========================================================================
+   GLOBAL UX OPTIMIZATION SUITE (Spond / Plab / Playtomic / Footy Addicts)
+   ========================================================================= */
+
+/* 1. Scrollable Club Navigation + Live Badges */
+.arena-app .club-nav-scroll {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.45rem;
+    padding-bottom: 0.25rem;
+}
+.arena-app .club-nav-scroll::-webkit-scrollbar {
+    display: none;
+}
+.arena-app .club-nav-scroll a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.arena-app .club-nav-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+}
+.arena-app .club-nav-badge.badge-emerald {
+    background: #dcfce7;
+    color: #047857;
+}
+.arena-app .club-nav-badge.badge-amber {
+    background: #fef3c7;
+    color: #b45309;
+}
+.arena-app .club-nav-badge.badge-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* 2. My Team Workspace 4-Metric Band & Spond Next-Match Hero */
+.arena-app .metric-band-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 991px) {
+    .arena-app .metric-band-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.arena-app .rsvp-progress-box {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    border-radius: 12px;
+    padding: 0.7rem 0.9rem;
+}
+.arena-app .rsvp-progress-track {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.14);
+    overflow: hidden;
+}
+.arena-app .rsvp-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+.arena-app .rsvp-progress-fill.is-full {
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+.arena-app .rsvp-progress-fill.is-short {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+.arena-app .hero-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.arena-app .hero-status-pill.pill-ok {
+    background: #dcfce7;
+    color: #065f46;
+}
+.arena-app .hero-status-pill.pill-warn {
+    background: #fef3c7;
+    color: #92400e;
+}
+.arena-app .hero-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+}
+.arena-app .hero-action-row .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+.arena-app .btn-sos-quick {
+    background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+    border: 1px solid #ef4444;
+    color: #ffffff !important;
+    font-weight: 700;
+}
+.arena-app .btn-sos-quick:hover {
+    background: linear-gradient(135deg, #ea580c 0%, #b91c1c 100%);
+    color: #ffffff !important;
+}
+.arena-app .join-invite-panel {
+    border: 1.5px dashed rgba(16, 185, 129, 0.45);
+}
+
+/* 3. Universal 1-Tap Quick-Filter Chips */
+.arena-app .quick-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+.arena-app .qf-chip {
+    min-height: 38px;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    transition: all 0.16s ease;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.arena-app .qf-chip:hover {
+    border-color: #10b981;
+    color: #065f46;
+    background: #ecfdf5;
+}
+.arena-app .qf-chip.active {
+    background: #064e3b;
+    color: #ffffff;
+    border-color: #064e3b;
+    box-shadow: 0 4px 12px rgba(6, 78, 59, 0.22);
+}
+.arena-app .qf-chip.qf-chip-sos {
+    border-color: #fdba74;
+    color: #c2410c;
+    background: #fff7ed;
+}
+.arena-app .qf-chip.qf-chip-sos.active,
+.arena-app .qf-chip.qf-chip-sos:hover {
+    background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+/* 4. LoanMarket SOS Countdown & Reliability Pills */
+.arena-app .sos-countdown-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(239, 68, 68, 0.32);
+    animation: aloballSosPulse 2.2s ease-in-out infinite;
+}
+@keyframes aloballSosPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+}
+.arena-app .scout-meta-pill.reliability-pill {
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+/* 5. Matchmaking Compatibility Pill & Action Column */
+.arena-app .compat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.26rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.arena-app .compat-pill.compat-high {
+    background: #dcfce7;
+    color: #065f46;
+    border: 1px solid #86efac;
+}
+.arena-app .compat-pill.compat-mid {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+}
+.arena-app .compat-pill.compat-warn {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+.arena-app .invitation-actions-col {
+    min-width: 148px;
+    flex-shrink: 0;
+}
+.arena-app .invitation-actions-col .btn {
+    min-height: 40px;
+    justify-content: center;
+}
+.arena-app .quick-proposal-summary {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+@media (max-width: 767px) {
+    .arena-app .invitation-actions-col {
+        width: 100%;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+    .arena-app .invitation-actions-col .btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* 6. Playtomic Pitch Time-Slots, Facility Chips, Combo Box & Referee Directory */
+.arena-app .venue-facility-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+}
+.arena-app .timeslot-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.25rem 0.7rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    background: #f0fdf4;
+    color: #047857;
+    border: 1px solid #86efac;
+    transition: all 0.16s ease;
+}
+.arena-app .timeslot-pill:hover {
+    background: #059669;
+    color: #ffffff;
+    border-color: #059669;
+    transform: translateY(-1px);
+}
+.arena-app .timeslot-pill.timeslot-hot {
+    background: #ecfdf5;
+    border-color: #10b981;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.16);
+}
+.arena-app .combo-booking-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+}
+.arena-app .referee-avatar-chip {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+    color: #ffffff;
+    flex-shrink: 0;
+}

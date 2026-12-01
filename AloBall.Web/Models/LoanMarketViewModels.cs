@@ -19,6 +19,9 @@ public class PlayerScoutProfileDto
     public int AvailableAbCoin { get; set; } = 0;
     public string? HomeTeamName { get; set; }
     public string? HomeTeamSlug { get; set; }
+    public int CompletedLoansCount { get; set; } = 0;
+    public int CancelledLoansCount { get; set; } = 0;
+    public int ReliabilityPct { get; set; } = 100;
     public List<AssignedPlayStyle> PlayStyles { get; set; } = new();
 }
 
@@ -76,6 +79,10 @@ public class LoanListingCardDto
     public string ZaloShareMessage { get; set; } = string.Empty;
     public bool CanManage { get; set; }
     public bool HasApplied { get; set; }
+    public bool IsUrgentSos { get; set; }
+    public string? SosCountdownLabel { get; set; }
+    public List<LoanApplicationCardDto> WaitlistApplications { get; set; } = new();
+    public bool IsOnWaitlist { get; set; }
 }
 
 public class CreateLoanListingInput
@@ -111,6 +118,16 @@ public class LoanMarketIndexViewModel
     public DateTime? PlayDate { get; set; }
     public string? Position { get; set; }
     public string FeeFilter { get; set; } = "all"; // "all" | "split" | "paid"
+    public string? QuickFilter { get; set; } // "urgent" | "today" | "tomorrow" | "gk" | "free" | "paid" | "toprep"
+
+    // Pre-fill parameters when jumping from Attendance / Dashboard / Matchday SOS CTA
+    public bool OpenRecruitModal { get; set; }
+    public Guid? PrefillTeamId { get; set; }
+    public Guid? PrefillMatchId { get; set; }
+    public string? PrefillRegion { get; set; }
+    public string? PrefillPitchName { get; set; }
+    public DateTime? PrefillPlayDate { get; set; }
+    public string? PrefillTimeSlot { get; set; }
 
     public List<LoanListingCardDto> TeamRecruitingListings { get; set; } = new();
     public List<LoanListingCardDto> PlayerAvailableListings { get; set; } = new();
