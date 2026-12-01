@@ -1390,9 +1390,7 @@ h1, h2, h3, h4, h5, h6 {
 .arena-app .nav-group-copy small,
 .arena-app .sidebar-quick-tile span,
 .arena-app .btn,
-.arena-app .topbar-create,
-.arena-app th,
-.arena-app td {
+.arena-app .topbar-create {
     overflow: hidden;
     text-overflow: ellipsis;
 }

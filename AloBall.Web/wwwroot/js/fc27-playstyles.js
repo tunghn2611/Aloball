@@ -355,4 +355,114 @@
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 4000);
     }
+
+    // =========================================================================
+    // UNCLIPPABLE FIXED-POSITION PORTAL TOOLTIP FOR ALL PLAYSTYLE BADGES
+    // =========================================================================
+    (function initPortalTooltip() {
+        let portal = null;
+        let activeItem = null;
+
+        if (document.body) {
+            document.body.classList.add('fc27-portal-tt-active');
+        } else {
+            document.addEventListener('DOMContentLoaded', () => document.body.classList.add('fc27-portal-tt-active'));
+        }
+
+        function ensurePortal() {
+            if (portal && document.body.contains(portal)) return portal;
+            portal = document.createElement('div');
+            portal.id = 'fc27PortalTooltip';
+            portal.setAttribute('role', 'tooltip');
+            document.body.appendChild(portal);
+            document.body.classList.add('fc27-portal-tt-active');
+            return portal;
+        }
+
+        function getTipText(item) {
+            if (!item) return '';
+            if (item.dataset.psTip) return item.dataset.psTip;
+            const inlineTip = item.querySelector('.fc27-ps-hover-tooltip');
+            const text = (inlineTip ? inlineTip.textContent : '') || item.getAttribute('title') || '';
+            const clean = text.trim();
+            if (clean) {
+                item.dataset.psTip = clean;
+                if (item.hasAttribute('title')) item.removeAttribute('title');
+            }
+            return clean;
+        }
+
+        function positionPortal(item) {
+            if (!item || !portal) return;
+            const rect = item.getBoundingClientRect();
+            const ttRect = portal.getBoundingClientRect();
+            const gap = 10;
+            const vw = window.innerWidth;
+
+            const badgeCenterX = rect.left + rect.width / 2;
+            let left = badgeCenterX - ttRect.width / 2;
+            left = Math.max(12, Math.min(vw - ttRect.width - 12, left));
+
+            let top = rect.top - ttRect.height - gap;
+            let placeBottom = false;
+            if (top < 12) {
+                top = rect.bottom + gap;
+                placeBottom = true;
+            }
+
+            const arrowX = Math.max(14, Math.min(ttRect.width - 14, badgeCenterX - left));
+            portal.style.left = Math.round(left) + 'px';
+            portal.style.top = Math.round(top) + 'px';
+            portal.style.setProperty('--tt-arrow-left', Math.round(arrowX) + 'px');
+            portal.classList.toggle('pos-bottom', placeBottom);
+            portal.classList.toggle('pos-top', !placeBottom);
+        }
+
+        function showFor(item) {
+            const text = getTipText(item);
+            if (!text) return;
+            const el = ensurePortal();
+            activeItem = item;
+            el.textContent = text;
+            el.classList.remove('is-visible');
+            positionPortal(item);
+            requestAnimationFrame(() => {
+                if (activeItem === item) {
+                    positionPortal(item);
+                    el.classList.add('is-visible');
+                }
+            });
+        }
+
+        function hide() {
+            activeItem = null;
+            if (portal) portal.classList.remove('is-visible');
+        }
+
+        document.addEventListener('mouseover', function (e) {
+            const item = e.target && e.target.closest ? e.target.closest('.fc27-ps-item') : null;
+            if (item && item !== activeItem) {
+                showFor(item);
+            } else if (!item && activeItem) {
+                hide();
+            }
+        });
+
+        document.addEventListener('mouseout', function (e) {
+            if (!activeItem) return;
+            const related = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.fc27-ps-item') : null;
+            if (related !== activeItem) {
+                hide();
+            }
+        });
+
+        document.addEventListener('focusin', function (e) {
+            const item = e.target && e.target.closest ? e.target.closest('.fc27-ps-item') : null;
+            if (item) showFor(item);
+        });
+
+        document.addEventListener('focusout', hide);
+        window.addEventListener('scroll', hide, true);
+        window.addEventListener('resize', hide);
+    })();
 })();

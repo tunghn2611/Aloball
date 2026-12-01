@@ -221,3 +221,56 @@
     color: #78350F;
     line-height: 1.45;
 }
+
+/* Unclippable Fixed-Position Portal Tooltip for PlayStyle Badges */
+body.fc27-portal-tt-active .fc27-ps-hover-tooltip {
+    display: none !important;
+}
+
+#fc27PortalTooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 999999;
+    pointer-events: none;
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: #0F172A;
+    color: #F8FAFC;
+    border: 1px solid #A3E635;
+    box-shadow: 0 10px 26px rgba(2, 6, 23, 0.55);
+    font-family: "Be Vietnam Pro", system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+    max-width: min(320px, calc(100vw - 24px));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+#fc27PortalTooltip.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+#fc27PortalTooltip::after {
+    content: "";
+    position: absolute;
+    left: var(--tt-arrow-left, 50%);
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+}
+
+#fc27PortalTooltip.pos-top::after {
+    top: 100%;
+    border-top-color: #A3E635;
+}
+
+#fc27PortalTooltip.pos-bottom::after {
+    bottom: 100%;
+    border-bottom-color: #A3E635;
+}
