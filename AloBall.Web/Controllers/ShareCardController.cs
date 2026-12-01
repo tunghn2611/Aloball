@@ -148,7 +148,10 @@ public class ShareCardController : Controller
 
         var req = HttpContext.Request;
         var baseUrl = $"{req.Scheme}://{req.Host}";
-        var shareImg = ResolveAbsoluteShareImage(card.PhotoUrl ?? card.TeamLogoUrl, baseUrl, "/images/aloball-og-card.png");
+        var rawShareCandidate = !string.IsNullOrWhiteSpace(card.PhotoUrl) && card.PhotoUrl.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+            ? $"/api/avatar/player/{id}"
+            : (card.PhotoUrl ?? card.TeamLogoUrl);
+        var shareImg = ResolveAbsoluteShareImage(rawShareCandidate, baseUrl, "/images/aloball-og-card.png");
 
         var vm = new PlayerShareViewModel
         {
@@ -296,6 +299,7 @@ public class ShareCardController : Controller
     private static string ResolveAbsoluteShareImage(string? candidateUrl, string baseUrl, string defaultPath)
     {
         if (string.IsNullOrWhiteSpace(candidateUrl)) return $"{baseUrl}{defaultPath}";
+        if (candidateUrl.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return $"{baseUrl}{defaultPath}";
         if (candidateUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
             candidateUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             return candidateUrl;
@@ -457,6 +461,7 @@ public class ShareCardController : Controller
             Appearances = appearances,
             Goals = goalsCount,
             Assists = assistsCount,
+            CanEditPhoto = canSeePrivateFields,
             Stats = new PlayerCardStatsDto
             {
                 Att = att,

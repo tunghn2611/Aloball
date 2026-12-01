@@ -34,6 +34,7 @@ public class PlayerProfileInput
     [StringLength(20)] public string? PreferredFoot { get; set; }
     [StringLength(50)] public string? Experience { get; set; }
     [StringLength(100)] public string? Region { get; set; }
+    public string? PhotoUrl { get; set; }
     public bool IsActive { get; set; } = true;
     public bool IsPublicProfile { get; set; } = true;
     public bool PublicKitNumber { get; set; } = true;

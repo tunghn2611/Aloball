@@ -43,6 +43,7 @@ public class PlayerCardDto
     public int Appearances { get; set; }
     public int Goals { get; set; }
     public int Assists { get; set; }
+    public bool CanEditPhoto { get; set; }
 }
 
 public class MatchPosterTeamDto

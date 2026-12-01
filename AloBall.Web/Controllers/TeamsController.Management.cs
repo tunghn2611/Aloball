@@ -99,7 +99,7 @@ public partial class TeamsController
             Position = p.Position, HeightCm = p.HeightCm, WeightKg = p.WeightKg, ShirtName = p.ShirtName,
             ShirtSize = p.ShirtSize, ShortSize = p.ShortSize, IsActive = p.IsActive, IsPublicProfile = p.IsPublicProfile,
             PublicKitNumber = p.PublicKitNumber, PublicPosition = p.PublicPosition, PublicHeightWeight = p.PublicHeightWeight,
-            PreferredFoot = p.PreferredFoot, Experience = p.Experience, Region = p.Region,
+            PreferredFoot = p.PreferredFoot, Experience = p.Experience, Region = p.Region, PhotoUrl = p.PhotoUrl,
             PublicPreferredFoot = p.PublicPreferredFoot, PublicExperience = p.PublicExperience });
     }
 

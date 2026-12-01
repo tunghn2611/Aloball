@@ -145,6 +145,7 @@ builder.Services.AddScoped<IAloballStarsService, AloballStarsService>();
 builder.Services.AddScoped<IMatchConciergeService, MatchConciergeService>();
 builder.Services.AddScoped<ITournamentService, TournamentService>();
 builder.Services.AddScoped<IPartnerPortalService, PartnerPortalService>();
+builder.Services.AddScoped<IAiMiniFaceService, AiMiniFaceService>();
 builder.Services.AddScoped<AloBall.Web.Services.TeamDivision.ITeamDivisionEngine, AloBall.Web.Services.TeamDivision.TeamDivisionEngine>();
 builder.Services.AddHttpClient();
 

@@ -72,8 +72,11 @@
                         <div class="modal-body text-center p-3" id="aloballShareModalBody">
                             <div class="spinner-border text-primary my-5" role="status"></div>
                         </div>
-                        <div class="modal-footer border-0 pt-0 d-flex justify-content-center gap-2">
+                        <div class="modal-footer border-0 pt-0 d-flex flex-wrap justify-content-center gap-2">
                             <button type="button" class="btn btn-secondary px-4 fw-bold" style="min-height:44px;" data-bs-dismiss="modal">Đóng</button>
+                            <button type="button" class="btn btn-warning text-dark px-3 fw-bold d-none align-items-center gap-2 shadow-sm" style="min-height:44px;" id="aloballEditMiniFaceBtn">
+                                <i class="bi bi-stars"></i> Đổi ảnh Mini Face AI
+                            </button>
                             <button type="button" class="btn btn-success px-4 fw-bold d-flex align-items-center gap-2 shadow" style="min-height:44px;" id="aloballShareBtn">
                                 <i class="bi bi-share-fill"></i> Chia sẻ 1-Chạm (Zalo / FB)
                             </button>
@@ -152,6 +155,11 @@
         const titleEl = document.getElementById('aloballShareModalTitle');
         const bodyEl = document.getElementById('aloballShareModalBody');
         const shareBtn = document.getElementById('aloballShareBtn');
+        const editMiniFaceBtn = document.getElementById('aloballEditMiniFaceBtn');
+        if (editMiniFaceBtn) {
+            editMiniFaceBtn.classList.add('d-none');
+            editMiniFaceBtn.classList.remove('d-flex');
+        }
 
         titleEl.textContent = 'Thẻ Chỉ Số EA FC 27';
         bodyEl.innerHTML = '<div class="py-5"><div class="spinner-border text-warning" role="status"></div><div class="mt-2 text-muted small">Đang tính toán chỉ số EA FC 27...</div></div>';
@@ -209,6 +217,31 @@
                 </div>
             `;
 
+            if (editMiniFaceBtn) {
+                if (data.canEditPhoto && window.AloBallMiniFace) {
+                    editMiniFaceBtn.classList.remove('d-none');
+                    editMiniFaceBtn.classList.add('d-flex');
+                    editMiniFaceBtn.onclick = () => {
+                        modal.hide();
+                        setTimeout(() => {
+                            window.AloBallMiniFace.open({
+                                playerId: data.id,
+                                displayName: data.displayName || data.fullName,
+                                posCode: data.posCode || 'ST',
+                                ovr: data.stats ? data.stats.ovr : 82,
+                                onSaved: (saved) => {
+                                    showToast(saved.message || 'Đã cập nhật FIFA Mini Face!');
+                                    setTimeout(() => window.openPlayerCardModal(data.id), 250);
+                                }
+                            });
+                        }, 180);
+                    };
+                } else {
+                    editMiniFaceBtn.classList.add('d-none');
+                    editMiniFaceBtn.classList.remove('d-flex');
+                }
+            }
+
             shareBtn.onclick = () => exportAndShare('targetPlayerCard', `${data.displayName}-FIFA27.png`, `Thẻ cầu thủ ${data.displayName} (${data.stats.ovr} OVR) - AloBall FC`);
         } catch (err) {
             bodyEl.innerHTML = `<div class="alert alert-danger my-4">${escapeHtml(err.message)}</div>`;
@@ -235,6 +268,11 @@
         const titleEl = document.getElementById('aloballShareModalTitle');
         const bodyEl = document.getElementById('aloballShareModalBody');
         const shareBtn = document.getElementById('aloballShareBtn');
+        const editMiniFaceBtn = document.getElementById('aloballEditMiniFaceBtn');
+        if (editMiniFaceBtn) {
+            editMiniFaceBtn.classList.add('d-none');
+            editMiniFaceBtn.classList.remove('d-flex');
+        }
 
         titleEl.textContent = 'Poster Kết Quả Trận Đấu';
         bodyEl.innerHTML = '<div class="py-5"><div class="spinner-border text-success" role="status"></div><div class="mt-2 text-muted small">Đang thiết lập poster phát sóng...</div></div>';

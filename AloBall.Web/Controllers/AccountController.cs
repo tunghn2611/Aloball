@@ -232,6 +232,7 @@ public class AccountController : Controller
             Region = targetUser.Region,
             PrimaryPosition = targetUser.PrimaryPosition,
             PhoneNumber = targetUser.PhoneNumber,
+            AvatarUrl = targetUser.AvatarUrl,
             HasCompletedOnboarding = targetUser.HasCompletedOnboarding,
             OnboardingCompletedAt = targetUser.OnboardingCompletedAt,
             IsSelf = (targetUser.Id == currentUser.Id)
@@ -373,6 +374,7 @@ public class UserProfileViewModel
     [Phone(ErrorMessage = "Số điện thoại không hợp lệ")]
     [MaxLength(20)]
     public string? PhoneNumber { get; set; }
+    public string? AvatarUrl { get; set; }
 
     public bool HasCompletedOnboarding { get; set; }
     public DateTime? OnboardingCompletedAt { get; set; }
