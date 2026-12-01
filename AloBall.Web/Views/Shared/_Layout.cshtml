@@ -86,11 +86,11 @@
                 <div class="nav-group-panel" id="navPanelPlay" role="region" aria-label="Cáp kèo và Thi đấu">
                     <div class="nav-group-card">
                         <div class="nav-panel-head"><span>02 · Cáp kèo &amp; Thi đấu</span><small>4 tính năng</small></div>
-                        <a class="nav-sublink @(section == "Matchmaking" ? "active" : "")" asp-controller="Matchmaking" asp-action="Index">
+                        <a class="nav-sublink @(section == "Matchmaking" ? "active" : "")" asp-controller="Matchmaking" asp-action="Index" title="Cáp kèo cân trình · Đăng hoặc nhận đối giao lưu nhanh">
                             <i class="bi bi-lightning-charge"></i>
                             <span class="nav-subcopy"><strong>Tìm đối giao lưu</strong><small>Bắt đối cân trình &amp; lọc gu đá</small></span>
                         </a>
-                        <a class="nav-sublink @(section == "LoanMarket" ? "active" : "")" asp-controller="LoanMarket" asp-action="Index">
+                        <a class="nav-sublink @(section == "LoanMarket" ? "active" : "")" asp-controller="LoanMarket" asp-action="Index" title="Mượn cầu thủ đá bù 1 chạm hoặc đăng lịch đi đá ké">
                             <i class="bi bi-person-plus"></i>
                             <span class="nav-subcopy"><strong>Mượn cầu thủ</strong><small>Tìm người đá bù &amp; nhận đá lẻ</small></span>
                         </a>
@@ -98,7 +98,7 @@
                             <i class="bi bi-diagram-3"></i>
                             <span class="nav-subcopy"><strong>Giải đấu Phủi Mini</strong><small>Tạo giải League/Cup &amp; Vua phá lưới</small></span>
                         </a>
-                        <a class="nav-sublink @(section == "Leaderboard" ? "active" : "")" asp-controller="Leaderboard" asp-action="Index">
+                        <a class="nav-sublink @(section == "Leaderboard" ? "active" : "")" asp-controller="Leaderboard" asp-action="Index" title="Bảng xếp hạng Sao Aloball · Thắng +3★, Hòa +1★">
                             <i class="bi bi-trophy"></i>
                             <span class="nav-subcopy"><strong>Bảng xếp hạng Sao</strong><small>Aloball Stars 3/1/0 &amp; đối đầu</small></span>
                         </a>
@@ -126,7 +126,7 @@
                             <i class="bi bi-geo-alt"></i>
                             <span class="nav-subcopy"><strong>Đặt sân &amp; Trọng tài</strong><small>Danh bạ sân &amp; điều phối trọng tài</small></span>
                         </a>
-                        <a class="nav-sublink @(section == "PartnerPortal" ? "active" : "")" asp-controller="PartnerPortal" asp-action="Index">
+                        <a class="nav-sublink @(section == "PartnerPortal" ? "active" : "")" asp-controller="PartnerPortal" asp-action="Index" title="Săn sân trống giờ chót giá ưu đãi 1 chạm">
                             <i class="bi bi-shop"></i>
                             <span class="nav-subcopy"><strong>Đối tác B2B &amp; Flash Deals</strong><small>Chủ sân, trọng tài &amp; săn sân giờ chót</small></span>
                         </a>
@@ -137,20 +137,20 @@
 
         <div class="sidebar-label sidebar-label--sub">TRUY CẬP NHANH</div>
         <div class="sidebar-quick" aria-label="Lối tắt nhanh">
-            <a class="sidebar-quick-tile @(section == "Matchmaking" ? "active" : "")" asp-controller="Matchmaking" asp-action="Index">
+            <a class="sidebar-quick-tile @(section == "Matchmaking" ? "active" : "")" asp-controller="Matchmaking" asp-action="Index" title="Cáp kèo cân trình · Đăng hoặc nhận đối giao lưu nhanh">
                 <i class="bi bi-lightning-charge-fill tile-emerald"></i>
                 <span>Cáp kèo</span>
             </a>
-            <a class="sidebar-quick-tile @(section == "PartnerPortal" ? "active" : "")" asp-controller="PartnerPortal" asp-action="Index">
+            <a class="sidebar-quick-tile @(section == "PartnerPortal" ? "active" : "")" asp-controller="PartnerPortal" asp-action="Index" title="Săn sân trống giờ chót giá ưu đãi 1 chạm">
                 <i class="bi bi-fire tile-amber"></i>
                 <span>Flash Deals</span>
                 <em class="tile-hot" aria-hidden="true"></em>
             </a>
-            <a class="sidebar-quick-tile @(section == "LoanMarket" ? "active" : "")" asp-controller="LoanMarket" asp-action="Index">
+            <a class="sidebar-quick-tile @(section == "LoanMarket" ? "active" : "")" asp-controller="LoanMarket" asp-action="Index" title="Mượn cầu thủ đá bù 1 chạm hoặc đăng lịch đi đá ké">
                 <i class="bi bi-person-plus-fill tile-sky"></i>
                 <span>Mượn quân</span>
             </a>
-            <a class="sidebar-quick-tile @(section == "Leaderboard" ? "active" : "")" asp-controller="Leaderboard" asp-action="Index">
+            <a class="sidebar-quick-tile @(section == "Leaderboard" ? "active" : "")" asp-controller="Leaderboard" asp-action="Index" title="Bảng xếp hạng Sao Aloball · Thắng +3★, Hòa +1★">
                 <i class="bi bi-trophy-fill tile-gold"></i>
                 <span>BXH Sao</span>
             </a>
@@ -215,6 +215,7 @@
         <main id="main-content" class="arena-content">
             @if (TempData["Success"] != null) { <div class="alert alert-success alert-dismissible fade show" role="status"><i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button></div> }
             @if (TempData["Error"] != null) { <div class="alert alert-danger alert-dismissible fade show" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button></div> }
+            @await Html.PartialAsync("_FeatureMiniGuide")
             @RenderBody()
         </main>
         <footer class="arena-footer">
@@ -234,12 +235,12 @@
             <span>@(User.Identity?.IsAuthenticated == true ? "CLB" : "Trang chủ")</span>
         </a>
         <a class="ab-mobile-tab @(section == "Matchmaking" || section == "Matches" ? "active" : "")"
-           asp-controller="Matchmaking" asp-action="Index">
+           asp-controller="Matchmaking" asp-action="Index" title="Cáp kèo cân trình · Đăng hoặc nhận đối giao lưu nhanh">
             <i class="bi bi-lightning-charge-fill"></i>
             <span>Trận đấu</span>
         </a>
         <a class="ab-mobile-tab @(section == "LoanMarket" ? "active" : "")"
-           asp-controller="LoanMarket" asp-action="Index">
+           asp-controller="LoanMarket" asp-action="Index" title="Mượn cầu thủ đá bù 1 chạm hoặc đăng lịch đi đá ké">
             <i class="bi bi-person-plus-fill"></i>
             <span>Mượn quân</span>
         </a>
@@ -249,7 +250,7 @@
             <span>Trọn gói</span>
         </a>
         <a class="ab-mobile-tab @(section == "Leaderboard" ? "active" : "")"
-           asp-controller="Leaderboard" asp-action="Index">
+           asp-controller="Leaderboard" asp-action="Index" title="Bảng xếp hạng Sao Aloball · Thắng +3★, Hòa +1★">
             <i class="bi bi-trophy-fill"></i>
             <span>BXH Sao</span>
         </a>
