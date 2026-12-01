@@ -131,9 +131,14 @@
                     <i class="bi bi-crosshair2"></i> Định vị vị trí của tôi
                 </button>
                 <button type="button" id="btnRadarPickPoint" class="radar-btn-ghost" title="Chạm lên bản đồ để chọn điểm xuất phát bất kỳ">
-                    <i class="bi bi-pin-map"></i> Chọn điểm trên bản đồ
+                    <i class="bi bi-pin-map"></i> Chọn điểm
                 </button>
-                <button type="button" id="btnRadarFullscreen" class="radar-btn-ghost">
+                <div class="radar-size-pills" role="group" aria-label="Kích thước khung bản đồ">
+                    <button type="button" class="radar-size-btn js-radar-size" data-size="compact" title="Thu nhỏ khung bản đồ">Thu nhỏ</button>
+                    <button type="button" class="radar-size-btn js-radar-size active" data-size="normal" title="Kích thước mặc định">Vừa</button>
+                    <button type="button" class="radar-size-btn js-radar-size" data-size="large" title="Mở rộng khung bản đồ">Rộng</button>
+                </div>
+                <button type="button" id="btnRadarFullscreen" class="radar-btn-fullscreen" title="Phóng to toàn màn hình (ESC để thoát)">
                     <i class="bi bi-arrows-fullscreen"></i> Toàn màn hình
                 </button>
             </div>
@@ -185,6 +190,25 @@
 
             <!-- Interactive Map Canvas -->
             <div id="aloballPitchRadarMap"></div>
+
+            <!-- Google-Maps-Style Floating Zoom & Fullscreen Control Dock (Bottom-Right) -->
+            <div class="radar-map-controls" role="group" aria-label="Điều khiển phóng to thu nhỏ và toàn màn hình">
+                <button type="button" id="btnMapFullscreenFloat" class="radar-ctrl-btn" title="Phóng to / Thu nhỏ toàn màn hình (ESC để thoát)" aria-label="Toàn màn hình">
+                    <i class="bi bi-arrows-fullscreen"></i>
+                </button>
+                <div class="radar-ctrl-divider"></div>
+                <button type="button" id="btnMapZoomIn" class="radar-ctrl-btn" title="Phóng to bản đồ (+)" aria-label="Phóng to">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+                <div class="radar-ctrl-zoom-readout" id="radarZoomLevel" title="Mức thu phóng hiện tại">12x</div>
+                <button type="button" id="btnMapZoomOut" class="radar-ctrl-btn" title="Thu nhỏ bản đồ (−)" aria-label="Thu nhỏ">
+                    <i class="bi bi-dash-lg"></i>
+                </button>
+                <div class="radar-ctrl-divider"></div>
+                <button type="button" id="btnMapFitRadius" class="radar-ctrl-btn" title="Căn giữa theo vị trí và bán kính đang chọn" aria-label="Căn giữa bản đồ">
+                    <i class="bi bi-crosshair"></i>
+                </button>
+            </div>
 
             <!-- Floating Real Road Routing Telemetry Card -->
             <div id="radarRouteCard" class="radar-route-card d-none" role="status">

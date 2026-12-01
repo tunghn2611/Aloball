@@ -127,11 +127,11 @@
             pickPointMode: false
         };
 
-        // 1. Initialize Leaflet Map with Retina Google Tiles
+        // 1. Initialize Leaflet Map with Retina Google Tiles (custom Google-Maps-style control dock below)
         var map = L.map(mapEl, {
             center: [state.userLat, state.userLng],
             zoom: 12,
-            zoomControl: true,
+            zoomControl: false,
             scrollWheelZoom: true,
             preferCanvas: true
         });
@@ -726,14 +726,120 @@
         }
 
         var fullscreenBtn = document.getElementById('btnRadarFullscreen');
-        if (fullscreenBtn && shellEl) {
-            fullscreenBtn.addEventListener('click', function () {
-                var isFs = shellEl.classList.toggle('is-fullscreen');
+        var fullscreenFloatBtn = document.getElementById('btnMapFullscreenFloat');
+        var zoomInBtn = document.getElementById('btnMapZoomIn');
+        var zoomOutBtn = document.getElementById('btnMapZoomOut');
+        var fitRadiusBtn = document.getElementById('btnMapFitRadius');
+        var zoomReadoutEl = document.getElementById('radarZoomLevel');
+
+        function updateZoomReadout() {
+            if (zoomReadoutEl) zoomReadoutEl.textContent = map.getZoom() + 'x';
+        }
+        map.on('zoomend', updateZoomReadout);
+        updateZoomReadout();
+
+        if (zoomInBtn) {
+            zoomInBtn.addEventListener('click', function () { map.zoomIn(); });
+        }
+        if (zoomOutBtn) {
+            zoomOutBtn.addEventListener('click', function () { map.zoomOut(); });
+        }
+        if (fitRadiusBtn) {
+            fitRadiusBtn.addEventListener('click', function () { drawUserAndRings(true); });
+        }
+
+        function syncFullscreenUi(isFs) {
+            if (!shellEl) return;
+            shellEl.classList.toggle('is-fullscreen', isFs);
+            document.body.classList.toggle('aloball-map-fs-lock', isFs);
+            if (fullscreenBtn) {
+                fullscreenBtn.classList.toggle('active', isFs);
                 fullscreenBtn.innerHTML = isFs
-                    ? '<i class="bi bi-fullscreen-exit"></i> Thu gọn'
+                    ? '<i class="bi bi-fullscreen-exit"></i> Thu nhỏ (ESC)'
                     : '<i class="bi bi-arrows-fullscreen"></i> Toàn màn hình';
-                setTimeout(function () { map.invalidateSize(); }, 180);
+            }
+            if (fullscreenFloatBtn) {
+                fullscreenFloatBtn.classList.toggle('active', isFs);
+                fullscreenFloatBtn.innerHTML = isFs
+                    ? '<i class="bi bi-fullscreen-exit"></i>'
+                    : '<i class="bi bi-arrows-fullscreen"></i>';
+                fullscreenFloatBtn.setAttribute('title', isFs ? 'Thu nhỏ bản đồ (ESC)' : 'Phóng to toàn màn hình');
+            }
+            setTimeout(function () { map.invalidateSize({ animate: false }); }, 140);
+            setTimeout(function () { map.invalidateSize({ animate: false }); }, 360);
+        }
+
+        function toggleFullscreen() {
+            if (!shellEl) return;
+            var nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            var isCurrentlyFs = Boolean(nativeFsEl === shellEl || shellEl.classList.contains('is-fullscreen'));
+
+            if (!isCurrentlyFs) {
+                if (shellEl.requestFullscreen) {
+                    shellEl.requestFullscreen().then(function () {
+                        syncFullscreenUi(true);
+                    }).catch(function () {
+                        syncFullscreenUi(true);
+                    });
+                } else if (shellEl.webkitRequestFullscreen) {
+                    try { shellEl.webkitRequestFullscreen(); } catch (e) { }
+                    syncFullscreenUi(true);
+                } else {
+                    syncFullscreenUi(true);
+                }
+            } else {
+                if (nativeFsEl && document.exitFullscreen) {
+                    document.exitFullscreen().catch(function () { syncFullscreenUi(false); });
+                } else if (nativeFsEl && document.webkitExitFullscreen) {
+                    try { document.webkitExitFullscreen(); } catch (e) { }
+                    syncFullscreenUi(false);
+                } else {
+                    syncFullscreenUi(false);
+                }
+            }
+        }
+
+        if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+        if (fullscreenFloatBtn) fullscreenFloatBtn.addEventListener('click', toggleFullscreen);
+
+        document.addEventListener('fullscreenchange', function () {
+            var isNative = document.fullscreenElement === shellEl;
+            if (!isNative && shellEl && shellEl.classList.contains('is-fullscreen')) {
+                syncFullscreenUi(false);
+            } else if (isNative) {
+                syncFullscreenUi(true);
+            }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && shellEl && shellEl.classList.contains('is-fullscreen')) {
+                toggleFullscreen();
+            }
+        });
+
+        // Inline map size switcher (Thu nhỏ / Vừa / Rộng)
+        document.querySelectorAll('.js-radar-size').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (!shellEl) return;
+                var size = btn.getAttribute('data-size') || 'normal';
+                if (shellEl.classList.contains('is-fullscreen')) {
+                    toggleFullscreen();
+                }
+                shellEl.classList.remove('size-compact', 'size-large');
+                if (size === 'compact') shellEl.classList.add('size-compact');
+                if (size === 'large') shellEl.classList.add('size-large');
+                document.querySelectorAll('.js-radar-size').forEach(function (b) {
+                    b.classList.toggle('active', b === btn);
+                });
+                setTimeout(function () { map.invalidateSize({ animate: false }); }, 160);
             });
+        });
+
+        if (typeof ResizeObserver !== 'undefined' && mapEl) {
+            var ro = new ResizeObserver(function () {
+                map.invalidateSize({ animate: false });
+            });
+            ro.observe(mapEl);
         }
 
         var closeRouteBtn = document.getElementById('btnRadarCloseRoute');

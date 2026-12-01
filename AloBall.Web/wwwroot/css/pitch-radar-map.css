@@ -12,20 +12,38 @@
     position: relative;
 }
 
-.pitch-radar-shell.is-fullscreen {
+.pitch-radar-shell.is-fullscreen,
+.pitch-radar-shell:fullscreen {
     position: fixed;
-    inset: 12px;
-    z-index: 1085;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2000;
     margin: 0;
+    border-radius: 0;
+    border: none;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 24px 64px rgba(2, 6, 23, 0.55);
+    box-shadow: none;
 }
 
-.pitch-radar-shell.is-fullscreen .pitch-radar-stage {
+.pitch-radar-shell.is-fullscreen .pitch-radar-stage,
+.pitch-radar-shell:fullscreen .pitch-radar-stage {
     flex: 1 1 auto;
     height: auto !important;
     min-height: 0;
+}
+
+.pitch-radar-shell.size-compact .pitch-radar-stage {
+    height: 340px;
+}
+
+.pitch-radar-shell.size-large .pitch-radar-stage {
+    height: 700px;
+}
+
+body.aloball-map-fs-lock {
+    overflow: hidden !important;
 }
 
 /* Top Control Header */
@@ -154,6 +172,140 @@
     background: rgba(255, 255, 255, 0.2);
     border-color: rgba(255, 255, 255, 0.48);
     color: #ffffff;
+}
+
+.radar-btn-fullscreen {
+    min-height: 38px;
+    padding: 0.35rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(125, 211, 252, 0.55);
+    background: rgba(26, 115, 232, 0.26);
+    color: #e0f2fe;
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.radar-btn-fullscreen:hover,
+.radar-btn-fullscreen.active {
+    background: #1a73e8;
+    border-color: #60a5fa;
+    color: #ffffff;
+}
+
+.radar-size-pills {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.radar-size-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.3rem 0.55rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+}
+
+.radar-size-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.radar-size-btn.active {
+    background: #ffffff;
+    color: #064e3b;
+}
+
+/* Google-Maps-Style Floating Zoom & Fullscreen Dock (Bottom-Right) */
+.radar-map-controls {
+    position: absolute;
+    right: 12px;
+    bottom: 24px;
+    z-index: 430;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    overflow: hidden;
+}
+
+.radar-ctrl-btn {
+    width: 42px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+.radar-ctrl-btn:hover {
+    background: #eff6ff;
+    color: #1a73e8;
+}
+
+.radar-ctrl-btn.active {
+    background: #1a73e8;
+    color: #ffffff;
+}
+
+.radar-ctrl-divider {
+    width: 26px;
+    height: 1px;
+    background: rgba(15, 23, 42, 0.12);
+}
+
+.radar-ctrl-zoom-readout {
+    font-size: 10px;
+    font-weight: 800;
+    color: #475569;
+    padding: 2px 0;
+    line-height: 1;
+    user-select: none;
+}
+
+[data-theme="dark"] .radar-map-controls {
+    background: rgba(15, 23, 42, 0.94);
+    border-color: rgba(148, 163, 184, 0.28);
+}
+
+[data-theme="dark"] .radar-ctrl-btn {
+    color: #f1f5f9;
+}
+
+[data-theme="dark"] .radar-ctrl-btn:hover {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+}
+
+[data-theme="dark"] .radar-ctrl-divider {
+    background: rgba(148, 163, 184, 0.24);
+}
+
+[data-theme="dark"] .radar-ctrl-zoom-readout {
+    color: #94a3b8;
 }
 
 /* Sub-toolbar: Radius Segments + Map Layers + Source Filter */
