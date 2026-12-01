@@ -443,7 +443,21 @@
 [data-theme="dark"] .arena-app .partner-hero{background:linear-gradient(160deg,#020A07,#0A2A1D)!important}
 
 /* Loan market */
-[data-theme="dark"] .arena-app .loan-card{background:var(--n-glass)!important;border-color:var(--n-line)!important;color:var(--n-text)!important}
+[data-theme="dark"] .arena-app .loan-filter-bar{background:#0E161D!important;border:1px solid var(--n-line-2)!important;color:var(--n-text)!important;box-shadow:0 12px 32px rgba(0,0,0,.38)!important}
+[data-theme="dark"] .arena-app .loan-filter-bar .form-label{color:#B8C7C0!important}
+[data-theme="dark"] .arena-app .loan-filter-bar .form-control,[data-theme="dark"] .arena-app .loan-filter-bar .form-select{background-color:#070D12!important;border-color:rgba(255,255,255,.18)!important;color:#EEF3F0!important;color-scheme:dark}
+[data-theme="dark"] .arena-app .loan-filter-bar .form-control::placeholder{color:#8A9A93!important;opacity:1!important}
+[data-theme="dark"] .arena-app .loan-filter-bar .form-control:focus,[data-theme="dark"] .arena-app .loan-filter-bar .form-select:focus{border-color:var(--n-emerald)!important;box-shadow:0 0 0 3px rgba(16,185,129,.2)!important}
+[data-theme="dark"] .arena-app .loan-filter-bar .btn-outline-secondary{color:#E2ECE7!important;border-color:rgba(255,255,255,.22)!important;background:rgba(255,255,255,.06)!important}
+[data-theme="dark"] .arena-app .loan-filter-bar .btn-outline-secondary:hover{color:#fff!important;background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.35)!important}
+[data-theme="dark"] .arena-app .loan-card{background:var(--n-glass)!important;border-color:var(--n-line-2)!important;color:var(--n-text)!important}
+[data-theme="dark"] .arena-app .loan-card.status-matched{background:linear-gradient(180deg,rgba(16,185,129,.12) 0%,rgba(10,20,18,.92) 100%)!important;border-color:rgba(16,185,129,.5)!important}
+[data-theme="dark"] .arena-app .loan-card.status-completed{background:rgba(255,255,255,.03)!important;border-color:var(--n-line)!important}
+[data-theme="dark"] .arena-app .loan-card .badge.bg-light{background:rgba(255,255,255,.08)!important;color:#E2ECE7!important;border-color:rgba(255,255,255,.14)!important}
+[data-theme="dark"] .arena-app .fee-badge-split{background:rgba(16,185,129,.16)!important;color:#6EE7B7!important;border-color:rgba(110,231,183,.35)!important}
+[data-theme="dark"] .arena-app .fee-badge-paid{background:rgba(245,184,61,.16)!important;color:#FDE68A!important;border-color:rgba(245,184,61,.38)!important}
+[data-theme="dark"] .arena-app .escrow-badge{background:rgba(59,130,246,.16)!important;color:#93C5FD!important;border-color:rgba(96,165,250,.38)!important}
+[data-theme="dark"] .arena-app .loan-captain-hint{background:rgba(255,255,255,.05)!important;border:1px solid var(--n-line-2)!important;color:var(--n-text-2)!important}
 
 /* Any remaining bg-white / bg-light inside containers */
 [data-theme="dark"] .arena-app .container .bg-white,[data-theme="dark"] .arena-app .container-fluid .bg-white,

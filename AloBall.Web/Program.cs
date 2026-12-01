@@ -242,7 +242,27 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        var path = ctx.Context.Request.Path.Value ?? string.Empty;
+        var hasVersion = ctx.Context.Request.Query.ContainsKey("v");
+        if (hasVersion
+            || path.StartsWith("/media/", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/video.mp4", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/lib/", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers["Cache-Control"] = "public, max-age=31536000, immutable";
+            ctx.Context.Response.Headers["CDN-Cache-Control"] = "public, s-maxage=31536000";
+        }
+        else
+        {
+            ctx.Context.Response.Headers["Cache-Control"] = "public, max-age=86400";
+            ctx.Context.Response.Headers["CDN-Cache-Control"] = "public, s-maxage=604800, stale-while-revalidate=86400";
+        }
+    }
+});
 
 app.UseRouting();
 

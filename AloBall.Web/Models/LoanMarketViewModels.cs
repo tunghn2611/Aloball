@@ -117,6 +117,7 @@ public class LoanMarketIndexViewModel
 
     public List<Team> ManagedTeams { get; set; } = new();
     public List<MatchGame> UpcomingManagedMatches { get; set; } = new();
+    public string? CurrentUserId { get; set; }
     public int CurrentUserAbCoin { get; set; }
     public PlayerScoutProfileDto? CurrentUserScout { get; set; }
 }

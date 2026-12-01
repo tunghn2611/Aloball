@@ -1015,6 +1015,7 @@ public class LoanMarketService : ILoanMarketService
             PlayerAvailableListings = playerAvailableDtos,
             ManagedTeams = managedTeams,
             UpcomingManagedMatches = upcomingMatches,
+            CurrentUserId = currentUserId,
             CurrentUserAbCoin = currentUserScout?.AvailableAbCoin ?? 0,
             CurrentUserScout = currentUserScout
         };

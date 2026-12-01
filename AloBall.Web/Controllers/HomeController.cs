@@ -29,6 +29,10 @@ public class HomeController : Controller
     [HttpGet("/")]
     public IActionResult Index()
     {
+        if (User.Identity?.IsAuthenticated != true && !Request.Cookies.ContainsKey(".AspNetCore.Identity.Application"))
+        {
+            Response.Headers["CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=3600";
+        }
         return View();
     }
 

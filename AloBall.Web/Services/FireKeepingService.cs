@@ -746,9 +746,9 @@ public class FireKeepingService : IFireKeepingService
             .Where(p => p.TeamId == teamId && p.IsActive)
             .ToListAsync();
 
-        // Lấy toàn bộ entries sổ AB của đội trong kỳ
+        // Lấy toàn bộ entries sổ AB của đội trong kỳ (loại trừ nguồn AdminGrant để không làm lệch BXH thi đua tháng)
         var entries = await _db.PlayerAbJournalEntries
-            .Where(j => j.TeamId == teamId && j.StatisticalPeriod == period)
+            .Where(j => j.TeamId == teamId && j.StatisticalPeriod == period && j.SourceDomain != AbSourceDomain.AdminGrant)
             .ToListAsync();
 
         // Lấy quy chế hiện hành

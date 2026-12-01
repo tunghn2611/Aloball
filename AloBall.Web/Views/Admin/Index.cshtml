@@ -10,7 +10,10 @@
         <span class="eyebrow">QUẢN TRỊ CỘNG ĐỒNG</span><h1>Giữ sân chơi công bằng.</h1>
         <p class="text-muted small mb-0">Xử lý khiếu nại đánh giá đối thủ, điều phối và gỡ Blacklist</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="CoinDistribution" class="btn btn-warning text-dark fw-bold">
+            <i class="bi bi-coin me-1"></i> Phân phối AB Coin
+        </a>
         <a asp-action="RefereeRequests" class="btn btn-outline-secondary">
             <i class="bi bi-inbox me-1"></i> Hộp thư trọng tài
         </a>
@@ -22,6 +25,7 @@
 
 <div class="d-flex gap-2 border-bottom pb-2 mb-4 flex-wrap">
     <a asp-action="Index" class="btn btn-sm btn-dark">Khiếu nại & Blacklist</a>
+    <a asp-action="CoinDistribution" class="btn btn-sm btn-outline-warning"><i class="bi bi-coin me-1"></i>Phân phối AB Coin</a>
     <a asp-action="RefereeRequests" class="btn btn-sm btn-outline-secondary">Hộp thư trọng tài</a>
     <a asp-action="Referees" class="btn btn-sm btn-outline-secondary">Danh bạ trọng tài</a>
     <a asp-action="PitchBookingRequests" class="btn btn-sm btn-outline-secondary">Hộp thư đặt sân</a>
