@@ -1,9 +1,9 @@
 /**
- * AloBall AI FIFA Mini Face Studio
+ * AloBall AI Pro Mini Face Studio
  * - Real human face detection via MediaPipe BlazeFace neural network
  *   (strictly rejects non-face photos: "Người dùng phải sử dụng ảnh có mặt thật")
  * - AI background removal via MediaPipe Selfie Multiclass segmenter
- * - Authentic EA FC 27 / FIFA Ultimate Team bust framing, studio grading,
+ * - AloBall Pro bust framing, studio grading,
  *   3D game-render shader preset, and bottom-torso card fade-out
  */
 (function () {
@@ -346,7 +346,7 @@
     }
 
     /**
-     * Fast edge-preserving bilateral/stylized game-shader pass for the "FIFA 3D Game Render" look.
+     * Fast edge-preserving bilateral/stylized game-shader pass for the "AloBall 3D Pro Render" look.
      * Smooths photographic skin noise while sharpening eyes, hair, and jawline contours.
      */
     function applyGameRenderShader(canvas) {
@@ -402,7 +402,7 @@
                 let fg = sg * 0.68 + g0 * 0.32;
                 let fb = sb * 0.68 + b0 * 0.32;
 
-                // Subtle EA FC broadcast S-curve contrast & warm highlight lift
+                // Subtle broadcast S-curve contrast & warm highlight lift
                 fr = clamp((fr - 128) * 1.12 + 132, 0, 255);
                 fg = clamp((fg - 128) * 1.11 + 130, 0, 255);
                 fb = clamp((fb - 128) * 1.09 + 126, 0, 255);
@@ -437,7 +437,7 @@
     }
 
     /**
-     * Gentle clarity sharpening & FIFA broadcast studio grading for "EA FC 27 Pro Cutout".
+     * Gentle clarity sharpening & broadcast studio grading for "AloBall Pro Cutout".
      */
     function applyProStudioGrade(canvas) {
         const w = canvas.width;
@@ -467,10 +467,10 @@
     }
 
     /**
-     * Renders final 384x384 transparent FIFA Mini Face cutout with authentic bust framing,
-     * optional zoom/offset adjustments, studio rim glow, and FIFA bottom chest fade-out.
+     * Renders final 384x384 transparent AloBall Pro Mini Face cutout with clean bust framing,
+     * optional zoom/offset adjustments, studio rim glow, and bottom chest fade-out.
      */
-    function renderFifaMiniFaceCanvas(cutoutCanvas, faceInfo, options) {
+    function renderAloBallMiniFaceCanvas(cutoutCanvas, faceInfo, options) {
         const size = 384;
         const zoom = options.zoom || 1.0;
         const offsetY = options.offsetY || 0; // -0.25 .. +0.25
@@ -480,7 +480,7 @@
         const faceCx = box.originX + box.width * 0.5;
         const faceCy = box.originY + box.height * 0.5;
 
-        // Authentic EA FC 27 bust geometry: head + hair + shoulders/collar
+        // AloBall Pro bust geometry: head + hair + shoulders/collar
         const baseSpan = Math.max(box.width, box.height) * 2.38;
         const cropSpan = baseSpan / zoom;
 
@@ -525,7 +525,7 @@
         rctx.drawImage(out, 0, 0);
         rctx.restore();
 
-        // Authentic EA FC / FIFA Ultimate Team bottom chest alpha fade-out (bottom 20%)
+        // AloBall Pro bottom chest alpha fade-out (bottom 20%)
         const fadeMask = document.createElement('canvas');
         fadeMask.width = size;
         fadeMask.height = size;
@@ -568,7 +568,7 @@
     }
 
     // =========================================================================
-    // GLOBAL FIFA MINI FACE STUDIO MODAL UI
+    // GLOBAL ALOBALL MINI FACE STUDIO MODAL UI
     // =========================================================================
     let studioState = {
         options: null,
@@ -749,18 +749,18 @@
 
                             <div class="mf-preview-stage mb-3">
                                 <div class="text-center">
-                                    <div class="small fw-bold text-muted mb-2 text-uppercase">Xem trước trên Thẻ EA FC 27</div>
+                                    <div class="small fw-bold text-muted mb-2 text-uppercase">Xem trước trên Thẻ AloBall Pro</div>
                                     <div class="mf-card-preview">
                                         <div class="mf-card-preview__top">
                                             <div class="mf-card-preview__meta">
                                                 <span class="mf-card-preview__ovr" id="mfPreviewOvr">85</span>
                                                 <span class="mf-card-preview__pos" id="mfPreviewPos">ST</span>
                                             </div>
-                                            <img id="mfCardPreviewImg" class="mf-card-preview__img" alt="FIFA Mini Face Preview" />
+                                            <img id="mfCardPreviewImg" class="mf-card-preview__img" alt="AloBall MiniFace Preview" />
                                         </div>
                                         <div>
                                             <div class="mf-card-preview__name" id="mfPreviewName">PLAYER</div>
-                                            <div class="mf-card-preview__sub">ALOBALL · EA FC 27</div>
+                                            <div class="mf-card-preview__sub">ALOBALL · PRO CARD</div>
                                         </div>
                                     </div>
                                 </div>
@@ -769,11 +769,11 @@
                                     <div class="small fw-bold text-muted mb-2 text-uppercase">Phong cách Mini Face AI</div>
                                     <div class="d-grid gap-2 mb-3">
                                         <button type="button" class="mf-style-pill active" data-mf-style="pro">
-                                            <div class="fw-bold small"><i class="bi bi-camera-fill text-success me-1"></i>EA FC 27 Pro Cutout</div>
-                                            <div class="small text-muted" style="font-size:11.5px;">Tách nền sạch, ánh sáng studio &amp; mờ chân áo chuẩn thẻ FIFA thật</div>
+                                            <div class="fw-bold small"><i class="bi bi-camera-fill text-success me-1"></i>AloBall Pro Cutout</div>
+                                            <div class="small text-muted" style="font-size:11.5px;">Tách nền sạch, ánh sáng studio &amp; mờ chân áo chuẩn thẻ cầu thủ AloBall</div>
                                         </button>
                                         <button type="button" class="mf-style-pill" data-mf-style="game3d">
-                                            <div class="fw-bold small"><i class="bi bi-magic text-warning me-1"></i>FIFA 3D Game Render</div>
+                                            <div class="fw-bold small"><i class="bi bi-magic text-warning me-1"></i>AloBall 3D Pro Render</div>
                                             <div class="small text-muted" style="font-size:11.5px;">AI xử lý bề mặt mượt &amp; viền sáng phong cách đồ họa game EA Sports</div>
                                         </button>
                                     </div>
@@ -808,7 +808,7 @@
                     <div class="modal-footer border-top d-flex justify-content-between">
                         <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Đóng</button>
                         <button type="button" class="btn btn-success px-4 fw-bold d-none" id="mfSaveBtn">
-                            <i class="bi bi-check2-circle me-1"></i>Lưu FIFA Mini Face
+                            <i class="bi bi-check2-circle me-1"></i>Lưu AloBall MiniFace
                         </button>
                     </div>
                 </div>
@@ -840,7 +840,7 @@
 
     function updateRenderedPreview() {
         if (!studioState.cutoutCanvas || !studioState.faceInfo) return;
-        const rendered = renderFifaMiniFaceCanvas(studioState.cutoutCanvas, studioState.faceInfo, {
+        const rendered = renderAloBallMiniFaceCanvas(studioState.cutoutCanvas, studioState.faceInfo, {
             style: studioState.style,
             zoom: studioState.zoom,
             offsetY: studioState.offsetY
@@ -880,7 +880,7 @@
             stepEl.textContent = 'Bước 2/3 · Đã thấy khuôn mặt thật! AI đang tách nền & dựng chân dung...';
             const cutoutCanvas = await buildForegroundCutoutCanvas(srcCanvas, faceInfo);
 
-            stepEl.textContent = 'Bước 3/3 · Đang dựng FIFA Mini Face chuẩn thẻ EA FC 27...';
+            stepEl.textContent = 'Bước 3/3 · Đang dựng AloBall MiniFace chuẩn thẻ cầu thủ Pro...';
             studioState.sourceCanvas = srcCanvas;
             studioState.cutoutCanvas = cutoutCanvas;
             studioState.faceInfo = faceInfo;
@@ -935,9 +935,19 @@
                 style: studioState.style
             };
 
+            const csrfToken =
+                document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+                document.querySelector('input[name="__RequestVerificationToken"]')?.value ||
+                '';
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrfToken) {
+                headers['RequestVerificationToken'] = csrfToken;
+            }
+
             const res = await fetch('/api/avatar/mini-face', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers,
                 body: JSON.stringify(payload)
             });
 

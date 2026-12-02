@@ -24,6 +24,9 @@ public class DbInitializerSeedTests
 
         var serviceProvider = services.BuildServiceProvider();
 
+        int seededTeamCount;
+        int seededKlbPlayerCount;
+
         using (var scope = serviceProvider.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -31,9 +34,10 @@ public class DbInitializerSeedTests
             // 1. Chạy SeedDemoDataAsync lần đầu
             await DbInitializer.SeedDemoDataAsync(serviceProvider, db);
 
-            // Kiểm tra có đủ 5 đội bóng
+            // Kiểm tra có đủ ít nhất 5 đội bóng (hiện tại seed 8 đội: 5 Hà Nội + 3 TP.HCM)
             var teams = await db.Teams.ToListAsync();
             Assert.True(teams.Count >= 5, $"Expected at least 5 teams, but got {teams.Count}");
+            seededTeamCount = teams.Count;
 
             var klb = teams.First(t => t.Slug == "klb-fc");
             var saoVang = teams.First(t => t.Slug == "sao-vang-fc");
@@ -43,6 +47,7 @@ public class DbInitializerSeedTests
 
             // Kiểm tra quân số từng đội (tối thiểu 14 cầu thủ để test chia đội và đá giải)
             var klbPlayers = await db.Players.Where(p => p.TeamId == klb.Id).ToListAsync();
+            seededKlbPlayerCount = klbPlayers.Count;
             var saoVangPlayers = await db.Players.Where(p => p.TeamId == saoVang.Id).ToListAsync();
             var phoenixPlayers = await db.Players.Where(p => p.TeamId == phoenix.Id).ToListAsync();
             var trangAnPlayers = await db.Players.Where(p => p.TeamId == trangAn.Id).ToListAsync();
@@ -78,11 +83,11 @@ public class DbInitializerSeedTests
             await DbInitializer.SeedDemoDataAsync(serviceProvider, db);
 
             var teams = await db.Teams.ToListAsync();
-            Assert.Equal(5, teams.Count);
+            Assert.Equal(seededTeamCount, teams.Count);
 
             var klb = teams.First(t => t.Slug == "klb-fc");
             var klbPlayers = await db.Players.Where(p => p.TeamId == klb.Id).ToListAsync();
-            Assert.Equal(16, klbPlayers.Count);
+            Assert.Equal(seededKlbPlayerCount, klbPlayers.Count);
         }
     }
 }

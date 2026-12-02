@@ -1,8 +1,10 @@
 using AloBall.Web.Data;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace AloBall.Web.Controllers;
@@ -68,6 +70,7 @@ public partial class AdminController : Controller
     // Xử lý khiếu nại
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> ResolveAppeal(Guid appealId, bool invalidateReview, string adminNote)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -75,6 +78,9 @@ public partial class AdminController : Controller
             return Forbid();
 
         var result = await _matchmaking.ResolveAppealAsync(appealId, invalidateReview, adminNote, user.Id);
+        HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
+            SecurityEventType.AdminPrivilegeAction, HttpContext, user.Id,
+            $"ResolveAppeal invalidateReview={invalidateReview}", $"Appeal:{appealId}");
         TempData["Success"] = result.Message;
 
         return RedirectToAction(nameof(Index));
@@ -83,6 +89,7 @@ public partial class AdminController : Controller
     // Áp dụng hoặc gỡ bỏ Blacklist thủ công bởi PlatformAdmin
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> SetTeamBlacklist(Guid teamId, bool isRestricted, string? reason)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -90,6 +97,9 @@ public partial class AdminController : Controller
             return Forbid();
 
         var result = await _matchmaking.SetTeamBlacklistStatusAsync(teamId, isRestricted, reason, user.Id);
+        HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
+            SecurityEventType.AdminPrivilegeAction, HttpContext, user.Id,
+            $"SetTeamBlacklist isRestricted={isRestricted}", $"Team:{teamId}");
         if (result.Success)
             TempData["Success"] = result.Message;
         else

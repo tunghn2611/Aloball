@@ -1,6 +1,8 @@
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace AloBall.Web.Controllers;
@@ -19,6 +21,7 @@ public partial class TeamsController
 
     // 1. Upload / Thay thế Logo CLB
     [HttpPost, Authorize, ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> UploadLogo(Guid teamId, IFormFile? logoFile)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -44,7 +47,7 @@ public partial class TeamsController
         Directory.CreateDirectory(uploadDir);
 
         var fullPath = Path.Combine(uploadDir, safeFileName);
-        if (!Path.GetFullPath(fullPath).StartsWith(Path.GetFullPath(uploadDir)))
+        if (!InputSecurityHelper.IsPathWithinDirectory(fullPath, uploadDir))
             return BadRequest(new { success = false, message = "Đường dẫn file không hợp lệ." });
 
         // Xóa logo cũ nếu là file cục bộ
@@ -99,6 +102,7 @@ public partial class TeamsController
 
     // 3. Upload / Thay thế Ảnh bìa CLB (Facebook-style)
     [HttpPost, Authorize, ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> UploadCover(Guid teamId, IFormFile? coverFile)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -124,7 +128,7 @@ public partial class TeamsController
         Directory.CreateDirectory(uploadDir);
 
         var fullPath = Path.Combine(uploadDir, safeFileName);
-        if (!Path.GetFullPath(fullPath).StartsWith(Path.GetFullPath(uploadDir)))
+        if (!InputSecurityHelper.IsPathWithinDirectory(fullPath, uploadDir))
             return BadRequest(new { success = false, message = "Đường dẫn file không hợp lệ." });
 
         // Xóa ảnh bìa cũ nếu là file cục bộ
@@ -226,7 +230,7 @@ public partial class TeamsController
         if (!AllowedMimeTypes.Contains(file.ContentType))
             return (false, "Kiểu nội dung MIME không hợp lệ.");
 
-        // Kiểm tra magic bytes
+        // Kiểm tra magic bytes khớp chính xác với đuôi file và MIME khai báo
         try
         {
             using var stream = file.OpenReadStream();
@@ -235,14 +239,8 @@ public partial class TeamsController
             if (bytesRead < 4)
                 return (false, "File ảnh bị lỗi hoặc không có nội dung hợp lệ.");
 
-            bool isJpeg = header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
-            bool isPng = header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47;
-            bool isWebp = bytesRead >= 12 &&
-                          header[0] == 0x52 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x46 &&
-                          header[8] == 0x57 && header[9] == 0x45 && header[10] == 0x42 && header[11] == 0x50;
-
-            if (!isJpeg && !isPng && !isWebp)
-                return (false, "Nội dung file không phải là ảnh hợp lệ.");
+            if (!InputSecurityHelper.MatchesDeclaredImageSignature(header.AsSpan(0, bytesRead), ext, file.ContentType))
+                return (false, "Nội dung file không khớp với định dạng ảnh hợp lệ (JPG, PNG, WEBP).");
         }
         catch
         {
@@ -266,7 +264,7 @@ public partial class TeamsController
 
             var uploadDir = Path.Combine(webRoot, "uploads", "teams");
             var filePath = Path.Combine(uploadDir, fileName);
-            if (Path.GetFullPath(filePath).StartsWith(Path.GetFullPath(uploadDir)) && System.IO.File.Exists(filePath))
+            if (InputSecurityHelper.IsPathWithinDirectory(filePath, uploadDir) && System.IO.File.Exists(filePath))
             {
                 System.IO.File.Delete(filePath);
             }

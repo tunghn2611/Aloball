@@ -556,7 +556,7 @@
             a.remove();
             setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
         } catch (e) {
-            window.open(url, '_blank', 'noopener');
+            window.open(url, '_blank', 'noopener,noreferrer');
         }
     }
 

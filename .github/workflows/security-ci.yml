@@ -1,0 +1,83 @@
+name: Security & Quality CI
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    # Weekly Monday 02:00 UTC vulnerability scan
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-and-security-audit:
+    name: Build, Test & Vulnerability Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Verify no DataProtection keys or local DB files are tracked in Git
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEAKED=$(git ls-files \
+            'AloBall.Web/App_Data/DataProtection-Keys/*.xml' \
+            '*.pfx' '*.p12' '*.pem' '*.key' \
+            'AloBall.Web/*.db' 'AloBall.Web/*.sqlite' || true)
+          if [ -n "$LEAKED" ]; then
+            echo "::error::Sensitive keys or local DB files are tracked in Git:"
+            echo "$LEAKED"
+            exit 1
+          fi
+          echo "OK: No tracked DataProtection XML keys, certificates, or local DB files."
+
+      - name: Verify no third-party FIFA / EA FC trademark strings in user-facing views
+        shell: bash
+        run: |
+          set -euo pipefail
+          MATCHES=$(grep -rnE 'FIFA|EA FC|FC 27|FC Online|FC Mobile' \
+            AloBall.Web/Views AloBall.Web/wwwroot/js AloBall.Web/Models/PlayStyleCatalog.cs || true)
+          if [ -n "$MATCHES" ]; then
+            echo "::error::Third-party trademark strings found in user-facing files:"
+            echo "$MATCHES"
+            exit 1
+          fi
+          echo "OK: Zero third-party trademark strings found in Views/JS/Catalog."
+
+      - name: Restore NuGet dependencies
+        run: dotnet restore AloBall.sln
+
+      - name: Build solution (Release)
+        run: dotnet build AloBall.sln --configuration Release --no-restore
+
+      - name: Run full unit & security integration test suite
+        run: dotnet test AloBall.sln --configuration Release --no-build --verbosity normal
+
+      - name: Scan NuGet packages for known CVEs (including transitive)
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT=$(dotnet list AloBall.sln package --vulnerable --include-transitive)
+          echo "$OUT"
+          if echo "$OUT" | grep -qE "Critical|High"; then
+            echo "::error::Critical or High severity vulnerable NuGet packages detected!"
+            exit 1
+          fi
+          if echo "$OUT" | grep -q "has the following vulnerable packages"; then
+            echo "::warning::Moderate/Low vulnerable NuGet packages detected. Review upgrade path."
+          fi

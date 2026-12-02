@@ -34,18 +34,28 @@
             <div class="mb-3">
                 <label asp-for="Password" class="form-label">Mật khẩu</label>
                 <div class="pw-field">
-                    <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required />
+                    <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự (gồm chữ và số)" required minlength="8" />
                     <button type="button" class="pw-toggle" aria-label="Hiện hoặc ẩn mật khẩu" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password';this.firstElementChild.className=i.type==='password'?'bi bi-eye':'bi bi-eye-slash'"><i class="bi bi-eye"></i></button>
                 </div>
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
-            <div class="mb-4">
+            <div class="mb-3">
                 <label asp-for="ConfirmPassword" class="form-label">Xác nhận lại mật khẩu</label>
                 <div class="pw-field">
                     <input asp-for="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" placeholder="Nhập lại mật khẩu" required />
                     <button type="button" class="pw-toggle" aria-label="Hiện hoặc ẩn mật khẩu" onclick="const i=this.previousElementSibling;i.type=i.type==='password'?'text':'password';this.firstElementChild.className=i.type==='password'?'bi bi-eye':'bi bi-eye-slash'"><i class="bi bi-eye"></i></button>
                 </div>
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="AcceptTerms" class="form-check-input" type="checkbox" required />
+                <label asp-for="AcceptTerms" class="form-check-label small">
+                    Tôi xác nhận từ đủ 16 tuổi (hoặc có sự đồng ý của người giám hộ) và đồng ý với
+                    <a asp-controller="Home" asp-action="Terms" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a>,
+                    <a asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener noreferrer">Chính sách bảo vệ dữ liệu cá nhân</a>
+                    và <a asp-controller="Home" asp-action="Disclaimer" target="_blank" rel="noopener noreferrer">Tuyên bố miễn trừ trách nhiệm</a> của AloBall.
+                </label>
+                <div><span asp-validation-for="AcceptTerms" class="text-danger small"></span></div>
             </div>
             <button type="submit" class="btn btn-arena-primary">Tạo tài khoản &amp; Vào sân <i class="bi bi-arrow-right"></i></button>
         </form>

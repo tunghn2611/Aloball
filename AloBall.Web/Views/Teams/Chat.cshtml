@@ -627,7 +627,9 @@
     }
 
     function showProfileInfo() {
-        alert("Cầu thủ: @targetDisplayName\nVị trí: @targetPosition\nSố áo: #@(targetKit?.ToString() ?? "-")\nĐội bóng: @team?.Name");
+        var profileInfo = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            $"Cầu thủ: {targetDisplayName}\nVị trí: {targetPosition}\nSố áo: #{targetKit?.ToString() ?? "-"}\nĐội bóng: {team?.Name ?? ""}"));
+        alert(profileInfo);
     }
 
     // AJAX Send message without reloading the page

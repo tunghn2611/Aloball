@@ -218,6 +218,10 @@ public partial class AdminController
         _db.PlayerAbJournalEntries.Add(entry);
         await _db.SaveChangesAsync();
 
+        HttpContext?.RequestServices?.GetService<AloBall.Web.Security.ISecurityAuditLogger>()?.LogEvent(
+            AloBall.Web.Security.SecurityEventType.AdminPrivilegeAction, HttpContext, adminUser.Id,
+            $"DistributeCoin amount={amount}", $"Team:{teamId}/Captain:{captainUserId}");
+
         var newBalance = Math.Max(0, currentBalance + amount);
         var captainDisplay = !string.IsNullOrWhiteSpace(captainMember.User.FullName)
             ? captainMember.User.FullName
@@ -296,6 +300,10 @@ public partial class AdminController
         }
 
         await _db.SaveChangesAsync();
+
+        HttpContext?.RequestServices?.GetService<AloBall.Web.Security.ISecurityAuditLogger>()?.LogEvent(
+            AloBall.Web.Security.SecurityEventType.AdminPrivilegeAction, HttpContext, adminUser.Id,
+            $"DistributeCoinBulk amount={amount} recipients={primaryCaptains.Count}", $"Batch:{batchId}");
 
         TempData["Success"] = $"Đã phân phối +{amount:N0} AB Coin cho {primaryCaptains.Count} đội trưởng CLB (Tổng: +{amount * primaryCaptains.Count:N0} AB Coin).";
         return RedirectToAction(nameof(CoinDistribution));

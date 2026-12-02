@@ -1,5 +1,6 @@
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -78,7 +79,7 @@ public partial class MatchesController : Controller
         bool isManagerA = false;
         bool isManagerB = false;
 
-        bool hasTokenAccess = !string.IsNullOrWhiteSpace(token) && string.Equals(token.Trim(), match.RsvpToken, StringComparison.OrdinalIgnoreCase);
+        bool hasTokenAccess = InputSecurityHelper.FixedTimeTokenEquals(match.RsvpToken, token);
 
         if ((!match.IsPublic || !match.TeamA.IsPublic || match.TeamA.IsDraft ||
              (match.TeamB != null && (!match.TeamB.IsPublic || match.TeamB.IsDraft))) &&
@@ -531,6 +532,7 @@ public partial class MatchesController : Controller
     // 2.1b. Xem trước chia đội nội bộ tự động (Stateless preview)
     [HttpPost]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> PreviewAutoDivision([FromBody] PreviewDivisionRequestDto req)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -1391,6 +1393,33 @@ public partial class MatchesController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+
+        // Task #9 (NĐ 147/2024/NĐ-CP): Kiểm tra xác thực SĐT Việt Nam nếu bật chế độ bắt buộc
+        var phoneOtp = HttpContext?.RequestServices?.GetService<IPhoneOtpService>();
+        if (phoneOtp != null)
+        {
+            var eligibility = await phoneOtp.CheckPublicPostingEligibilityAsync(user.Id);
+            if (!eligibility.Allowed)
+            {
+                TempData["Error"] = eligibility.Reason;
+                return RedirectToAction(nameof(Detail), new { id = matchId });
+            }
+        }
+
+        // Task #11: Lọc nội dung cá độ / xúc phạm bạo lực trong đánh giá trận đấu
+        var moderation = HttpContext?.RequestServices?.GetService<IContentModerationService>();
+        if (moderation != null)
+        {
+            var modCheck = moderation.EvaluateText(comment);
+            if (!modCheck.IsAllowed)
+            {
+                HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
+                    SecurityEventType.UnauthorizedAccess, HttpContext, user.Id,
+                    $"Blocked MatchReview by moderation rule={modCheck.MatchedRule} category={modCheck.Category}");
+                TempData["Error"] = modCheck.UserMessage;
+                return RedirectToAction(nameof(Detail), new { id = matchId });
+            }
+        }
 
         string? joinedVibes = (vibeTags != null && vibeTags.Length > 0) ? string.Join(",", vibeTags) : null;
         var result = await _matchmaking.SubmitReviewAsync(matchId, reviewerTeamId, user.Id, stars, comment, joinedVibes);

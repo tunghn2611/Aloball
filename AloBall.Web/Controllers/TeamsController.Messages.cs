@@ -1,8 +1,10 @@
 using System.Text.RegularExpressions;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace AloBall.Web.Controllers;
@@ -113,6 +115,10 @@ public partial class TeamsController
         }
         else if (!string.IsNullOrEmpty(targetUserId))
         {
+            // SECURITY (IDOR): Đối phương bắt buộc phải là thành viên hợp lệ của cùng đội bóng
+            if (!await _auth.HasMemberAccessAsync(teamId, targetUserId))
+                return Forbid();
+
             targetUser = await _userManager.FindByIdAsync(targetUserId);
             if (targetUser == null) return NotFound("Không tìm thấy người dùng.");
 
@@ -128,6 +134,14 @@ public partial class TeamsController
                 .FirstOrDefaultAsync();
 
             if (firstMsg == null) return NotFound("Cuộc trò chuyện không tồn tại.");
+
+            // SECURITY (IDOR): Chỉ người tham gia trực tiếp cuộc hội thoại hoặc PlatformAdmin mới có quyền đọc tin nhắn 1-1
+            bool isParticipant = string.Equals(firstMsg.SenderUserId, user.Id, StringComparison.Ordinal) ||
+                                 string.Equals(firstMsg.RecipientUserId, user.Id, StringComparison.Ordinal);
+            if (!isParticipant && !await _auth.IsPlatformAdminAsync(user.Id))
+            {
+                return Forbid();
+            }
 
             targetUserId = firstMsg.SenderUserId == user.Id ? firstMsg.RecipientUserId : firstMsg.SenderUserId;
             if (string.IsNullOrEmpty(targetUserId))
@@ -157,12 +171,29 @@ public partial class TeamsController
             .OrderByDescending(m => m.CreatedAt)
             .FirstOrDefaultAsync();
 
-        var convId = conversationId ?? existingMsg?.ConversationId ?? Guid.NewGuid();
+        Guid convId;
+        if (conversationId.HasValue)
+        {
+            // Xác minh conversationId truyền vào không thuộc cặp người dùng khác (chống IDOR)
+            var convExistsForOthers = await _db.TeamMessages
+                .AnyAsync(m => m.TeamId == teamId && m.ConversationId == conversationId.Value &&
+                               m.SenderUserId != user.Id && m.RecipientUserId != user.Id);
+            if (convExistsForOthers && !await _auth.IsPlatformAdminAsync(user.Id))
+            {
+                return Forbid();
+            }
+            convId = conversationId.Value;
+        }
+        else
+        {
+            convId = existingMsg?.ConversationId ?? Guid.NewGuid();
+        }
 
-        // 3. Tải toàn bộ tin nhắn trong cuộc trò chuyện
+        // 3. Tải toàn bộ tin nhắn trong cuộc trò chuyện (lọc chặt theo quyền tham gia)
         var messages = await _db.TeamMessages
             .Include(m => m.SenderUser)
-            .Where(m => m.TeamId == teamId && m.ConversationId == convId)
+            .Where(m => m.TeamId == teamId && m.ConversationId == convId &&
+                        (m.SenderUserId == user.Id || m.RecipientUserId == user.Id))
             .OrderBy(m => m.CreatedAt)
             .ToListAsync();
 
@@ -197,6 +228,7 @@ public partial class TeamsController
     // 3. GỬI TIN NHẮN TRỰC TIẾP (AJAX & FORM POST)
     // =========================================================================
     [HttpPost, Authorize, ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> SendDirectMessage(Guid teamId, Guid conversationId, string targetUserId, string content)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -204,6 +236,38 @@ public partial class TeamsController
 
         if (!await _auth.HasMemberAccessAsync(teamId, user.Id))
             return Forbid();
+
+        // SECURITY (IDOR): Người nhận phải hợp lệ, khác người gửi và thuộc cùng CLB
+        if (string.IsNullOrWhiteSpace(targetUserId) ||
+            string.Equals(targetUserId, user.Id, StringComparison.Ordinal) ||
+            !await _auth.HasMemberAccessAsync(teamId, targetUserId))
+        {
+            return Forbid();
+        }
+
+        // SECURITY (IDOR): Nếu conversationId đã tồn tại, bắt buộc thuộc cặp (user.Id, targetUserId) trong cùng teamId
+        if (conversationId == Guid.Empty)
+        {
+            conversationId = Guid.NewGuid();
+        }
+        else
+        {
+            var existingConv = await _db.TeamMessages
+                .AsNoTracking()
+                .Where(m => m.ConversationId == conversationId)
+                .FirstOrDefaultAsync();
+
+            if (existingConv != null)
+            {
+                bool matchesPair = existingConv.TeamId == teamId &&
+                    ((existingConv.SenderUserId == user.Id && existingConv.RecipientUserId == targetUserId) ||
+                     (existingConv.SenderUserId == targetUserId && existingConv.RecipientUserId == user.Id));
+                if (!matchesPair)
+                {
+                    return Forbid();
+                }
+            }
+        }
 
         content = content?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(content))
@@ -293,6 +357,7 @@ public partial class TeamsController
     // 6. PHẢN HỒI TIN NHẮN (LEGACY SUPPORT)
     // =========================================================================
     [HttpPost, Authorize, ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> ReplyMessage(Guid teamId, Guid conversationId, string content)
     {
         var user = await _userManager.GetUserAsync(User);
@@ -301,14 +366,28 @@ public partial class TeamsController
         if (!await _auth.HasMemberAccessAsync(teamId, user.Id))
             return Forbid();
 
-        var existingMsg = await _db.TeamMessages.FirstOrDefaultAsync(m => m.TeamId == teamId && m.ConversationId == conversationId);
-        string? targetUserId = existingMsg?.SenderUserId == user.Id ? existingMsg?.RecipientUserId : existingMsg?.SenderUserId;
+        var existingMsg = await _db.TeamMessages
+            .AsNoTracking()
+            .FirstOrDefaultAsync(m => m.TeamId == teamId && m.ConversationId == conversationId);
 
-        return await SendDirectMessage(teamId, conversationId, targetUserId ?? string.Empty, content);
+        if (existingMsg == null) return NotFound("Cuộc trò chuyện không tồn tại.");
+
+        // SECURITY (IDOR): Chỉ người tham gia trực tiếp cuộc trò chuyện mới được phản hồi
+        if (!string.Equals(existingMsg.SenderUserId, user.Id, StringComparison.Ordinal) &&
+            !string.Equals(existingMsg.RecipientUserId, user.Id, StringComparison.Ordinal))
+        {
+            return Forbid();
+        }
+
+        string? targetUserId = existingMsg.SenderUserId == user.Id ? existingMsg.RecipientUserId : existingMsg.SenderUserId;
+        if (string.IsNullOrWhiteSpace(targetUserId)) return Forbid();
+
+        return await SendDirectMessage(teamId, conversationId, targetUserId, content);
     }
 
     // =========================================================================
-    // HELPER: TỰ ĐỘNG LIÊN KẾT / TẠO TÀI KHOẢN CHO CẦU THỦ CHƯA CÓ LINKED USER
+    // HELPER: TẠO TÀI KHOẢN PLACEHOLDER KHÓA ĐĂNG NHẬP CHO CẦU THỦ CHƯA CLAIM
+    // SECURITY: Tuyệt đối KHÔNG cấp mật khẩu mặc định (loại bỏ lỗ hổng Account Takeover)
     // =========================================================================
     private async Task<ApplicationUser> EnsurePlayerUserAsync(Player player, Team team)
     {
@@ -318,38 +397,31 @@ public partial class TeamsController
             if (existingUser != null) return existingUser;
         }
 
-        // Tạo email & username an toàn không dấu
         string cleanName = RemoveDiacritics(player.FullName).ToLower();
         cleanName = Regex.Replace(cleanName, @"[^a-z0-9]", "");
         if (string.IsNullOrWhiteSpace(cleanName)) cleanName = "player" + (player.KitNumber ?? 99);
 
-        string email = $"{cleanName}.{player.KitNumber ?? 0}@{team.Slug}.aloball.vn";
+        string uniqueSuffix = Guid.NewGuid().ToString("N")[..8];
+        string shadowEmail = $"{cleanName}.{player.KitNumber ?? 0}.{uniqueSuffix}@unclaimed.aloball.local";
 
-        var user = await _userManager.FindByEmailAsync(email);
-        if (user == null)
+        var user = new ApplicationUser
         {
-            user = new ApplicationUser
-            {
-                Id = Guid.NewGuid().ToString(),
-                UserName = email,
-                Email = email,
-                FullName = player.FullName,
-                AvatarUrl = player.PhotoUrl,
-                EmailConfirmed = true,
-                CreatedAt = DateTime.UtcNow
-            };
-            var res = await _userManager.CreateAsync(user, "AloBall@123456");
-            if (!res.Succeeded)
-            {
-                // Fallback nếu trùng username
-                user.UserName = $"{cleanName}.{Guid.NewGuid().ToString().Substring(0, 5)}@{team.Slug}.aloball.vn";
-                await _userManager.CreateAsync(user, "AloBall@123456");
-            }
-        }
+            Id = Guid.NewGuid().ToString(),
+            UserName = shadowEmail,
+            Email = shadowEmail,
+            FullName = player.FullName,
+            AvatarUrl = player.PhotoUrl,
+            EmailConfirmed = false,
+            LockoutEnabled = true,
+            LockoutEnd = DateTimeOffset.MaxValue, // Tài khoản placeholder không thể đăng nhập bằng mật khẩu
+            CreatedAt = DateTime.UtcNow
+        };
+
+        // Tạo tài khoản không mật khẩu (PasswordHash = null) để không thể bị brute-force hay đăng nhập bằng mật khẩu cứng
+        await _userManager.CreateAsync(user);
 
         player.LinkedUserId = user.Id;
 
-        // Đảm bảo là thành viên trong đội
         if (!await _db.TeamMembers.AnyAsync(m => m.TeamId == team.Id && m.UserId == user.Id))
         {
             _db.TeamMembers.Add(new TeamMember

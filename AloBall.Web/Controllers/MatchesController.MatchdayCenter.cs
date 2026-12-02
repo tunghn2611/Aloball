@@ -1,6 +1,7 @@
 ﻿using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
 using AloBall.Web.Models;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -92,9 +93,7 @@ public partial class MatchesController
         if (match == null) return NotFound();
 
         var user = await _userManager.GetUserAsync(User);
-        bool hasValidToken = !string.IsNullOrWhiteSpace(rsvpToken) &&
-                             !string.IsNullOrWhiteSpace(match.RsvpToken) &&
-                             string.Equals(rsvpToken.Trim(), match.RsvpToken.Trim(), StringComparison.OrdinalIgnoreCase);
+        bool hasValidToken = InputSecurityHelper.FixedTimeTokenEquals(match.RsvpToken, rsvpToken);
 
         var record = await _db.AttendanceRecords
             .Include(r => r.Session)

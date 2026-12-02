@@ -1,5 +1,6 @@
 using AloBall.Web.Data.Entities;
 using AloBall.Web.Models;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -90,6 +91,33 @@ public class LoanMarketController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+
+        // Task #9 (NĐ 147/2024/NĐ-CP): Kiểm tra xác thực SĐT Việt Nam nếu bật chế độ bắt buộc
+        var phoneOtp = HttpContext?.RequestServices?.GetService<IPhoneOtpService>();
+        if (phoneOtp != null)
+        {
+            var eligibility = await phoneOtp.CheckPublicPostingEligibilityAsync(user.Id);
+            if (!eligibility.Allowed)
+            {
+                TempData["Error"] = eligibility.Reason;
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        // Task #11: Lọc nội dung cá độ / cờ bạc / đe dọa bạo lực
+        var moderation = HttpContext?.RequestServices?.GetService<IContentModerationService>();
+        if (moderation != null)
+        {
+            var modCheck = moderation.EvaluateText(input.Region, input.PitchName, input.Notes);
+            if (!modCheck.IsAllowed)
+            {
+                HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
+                    SecurityEventType.UnauthorizedAccess, HttpContext, user.Id,
+                    $"Blocked LoanListing by moderation rule={modCheck.MatchedRule} category={modCheck.Category}");
+                TempData["Error"] = modCheck.UserMessage;
+                return RedirectToAction(nameof(Index));
+            }
+        }
 
         var (success, message, _) = await _loanMarket.CreateListingAsync(input, user.Id);
         if (success)

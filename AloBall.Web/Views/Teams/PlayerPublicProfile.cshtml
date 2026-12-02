@@ -54,10 +54,19 @@
                 <div class="flex-shrink-0">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <form asp-controller="Teams" asp-action="ClaimProfile" method="post" class="d-inline">
+                        var queryToken = Context.Request.Query["token"].ToString();
+                        <form asp-controller="Teams" asp-action="ClaimProfile" method="post" class="d-flex flex-wrap align-items-center gap-2">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="playerId" value="@Model.PlayerId" />
-                            <button type="submit" class="btn btn-warning fw-bold px-4 shadow-sm" style="min-height: 48px; border-radius: 12px;" onclick="return confirm('Bạn xác nhận muốn nhận hồ sơ cầu thủ này vào tài khoản của mình?')">
+                            @if (!string.IsNullOrWhiteSpace(queryToken))
+                            {
+                                <input type="hidden" name="token" value="@queryToken" />
+                            }
+                            else
+                            {
+                                <input type="text" name="token" class="form-control form-control-sm" style="width: 170px; min-height: 44px; border-radius: 10px;" placeholder="Nhập mã mời từ ĐT" autocomplete="off" />
+                            }
+                            <button type="submit" class="btn btn-warning fw-bold px-4 shadow-sm" style="min-height: 44px; border-radius: 12px;" onclick="return confirm('Bạn xác nhận muốn nhận hồ sơ cầu thủ này vào tài khoản của mình?')">
                                 <i class="bi bi-person-badge me-1"></i> Nhận hồ sơ của tôi
                             </button>
                         </form>

@@ -47,6 +47,8 @@ UpgradeLog.htm
 # ------------------------------------------------------------------------------
 # Configuration & Secrets (CRITICAL: Do NOT commit secrets / production credentials)
 # ------------------------------------------------------------------------------
+**/App_Data/DataProtection-Keys/
+App_Data/DataProtection-Keys/
 appsettings.Production.json
 appsettings.*.local.json
 appsettings.local.json
@@ -84,9 +86,18 @@ packages/
 **/audit/*.log
 **/audit/*.zip
 
-# Business / Sensitive Financial Documents (Báo giá, hợp đồng kinh doanh)
+# Business, Architecture Blueprints & Internal Security/Audit Docs (Keep local ONLY — never push to GitHub)
 **/bao-gia/
 bao-gia/
+*.pdf
+audit/
+**/audit/
+docs/
+implementation_plan.md
+
+# Runtime user uploads (never commit real user/club uploaded files)
+AloBall.Web/wwwroot/uploads/*
+!AloBall.Web/wwwroot/uploads/.gitkeep
 
 # Scratch & Temporary Reproduction Scripts
 test_repro.cs

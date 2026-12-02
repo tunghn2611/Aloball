@@ -19,16 +19,19 @@ COPY . .
 WORKDIR /source/AloBall.Web
 RUN dotnet publish -c Release -o /app/publish --no-restore
 
-# Stage 2: Runtime Environment
+# Stage 2: Runtime Environment (Hardened non-root least-privilege container for Vercel)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
-USER root
 WORKDIR /app
 COPY --from=build /app/publish .
-RUN mkdir -p /app/App_Data/DataProtection-Keys /app/wwwroot/uploads && chmod -R 777 /app
+RUN mkdir -p /app/wwwroot/uploads /tmp/AloBall-DataProtection-Keys \
+    && chown -R $APP_UID:$APP_UID /app/wwwroot/uploads /tmp/AloBall-DataProtection-Keys \
+    && chmod -R 755 /app \
+    && chmod -R 750 /app/wwwroot/uploads /tmp/AloBall-DataProtection-Keys
 
-# Default container ports (Vercel routes to Port 80 by default or $PORT)
-EXPOSE 80
+USER $APP_UID
+
+# Default container ports (Vercel routes to $PORT or 8080)
 EXPOSE 8080
-ENV ASPNETCORE_HTTP_PORTS=80;8080
+ENV ASPNETCORE_HTTP_PORTS=8080
 
 ENTRYPOINT ["dotnet", "AloBall.Web.dll"]

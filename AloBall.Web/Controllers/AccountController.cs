@@ -1,55 +1,104 @@
 ﻿using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Options;
 using System.ComponentModel.DataAnnotations;
+using System.Text;
 
 namespace AloBall.Web.Controllers;
 
-public class AccountController : Controller
+public partial class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ApplicationDbContext _db;
     private readonly ITeamAuthorizationService _auth;
+    private readonly ISecurityAuditLogger? _audit;
+    private readonly IOptions<SecurityOptions>? _securityOptions;
+    private readonly ISecurityEmailSender? _emailSender;
+    private readonly IPhoneOtpService? _phoneOtp;
+    private readonly IPolicyConsentService? _consentService;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
         ApplicationDbContext db,
-        ITeamAuthorizationService auth)
+        ITeamAuthorizationService auth,
+        ISecurityAuditLogger? audit = null,
+        IOptions<SecurityOptions>? securityOptions = null,
+        ISecurityEmailSender? emailSender = null,
+        IPhoneOtpService? phoneOtp = null,
+        IPolicyConsentService? consentService = null)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _db = db;
         _auth = auth;
+        _audit = audit;
+        _securityOptions = securityOptions;
+        _emailSender = emailSender;
+        _phoneOtp = phoneOtp;
+        _consentService = consentService;
     }
 
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {
-        ViewData["ReturnUrl"] = returnUrl;
+        ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
         return View();
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.AuthStrict)]
     public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
-        ViewData["ReturnUrl"] = returnUrl;
+        ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
         if (!ModelState.IsValid) return View(model);
 
-        var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, isPersistent: true, lockoutOnFailure: false);
+        var normalizedEmail = model.Email.Trim();
+
+        // Task #8: Nếu cấu hình bắt buộc xác thực email khi đăng nhập
+        if (_securityOptions?.Value.RequireConfirmedEmailOnLogin == true)
+        {
+            var checkUser = await _userManager.FindByEmailAsync(normalizedEmail);
+            if (checkUser != null && !checkUser.EmailConfirmed)
+            {
+                ModelState.AddModelError(string.Empty, "Tài khoản chưa xác thực địa chỉ Email. Vui lòng kiểm tra hộp thư hoặc yêu cầu gửi lại liên kết xác thực.");
+                return View(model);
+            }
+        }
+
+        var result = await _signInManager.PasswordSignInAsync(
+            normalizedEmail,
+            model.Password,
+            isPersistent: model.RememberMe,
+            lockoutOnFailure: true);
+
         if (result.Succeeded)
         {
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            var signedUser = await _userManager.FindByEmailAsync(normalizedEmail);
+            _audit?.LogEvent(SecurityEventType.LoginSucceeded, HttpContext, signedUser?.Id ?? normalizedEmail, "User signed in successfully.");
+            if (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
             return RedirectToAction("Index", "Teams");
         }
 
+        if (result.IsLockedOut)
+        {
+            _audit?.LogEvent(SecurityEventType.AccountLockedOut, HttpContext, normalizedEmail, "Account temporarily locked due to repeated failed login attempts.");
+            ModelState.AddModelError(string.Empty, "Tài khoản tạm thời bị khóa 15 phút do đăng nhập sai nhiều lần liên tiếp. Vui lòng thử lại sau.");
+            return View(model);
+        }
+
+        _audit?.LogEvent(SecurityEventType.LoginFailed, HttpContext, normalizedEmail, "Invalid credentials submitted.");
         ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không chính xác.");
         return View(model);
     }
@@ -85,37 +134,77 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult Register(string? returnUrl = null)
     {
-        ViewData["ReturnUrl"] = returnUrl;
+        ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
         return View();
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.AuthStrict)]
     public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
     {
-        ViewData["ReturnUrl"] = returnUrl;
+        ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
+        if (!model.AcceptTerms)
+        {
+            ModelState.AddModelError(nameof(model.AcceptTerms), "Bạn cần đồng ý Điều khoản sử dụng và Chính sách bảo vệ dữ liệu cá nhân để đăng ký.");
+        }
         if (!ModelState.IsValid) return View(model);
 
-        var existingUser = await _userManager.FindByEmailAsync(model.Email);
+        var normalizedEmail = model.Email.Trim();
+        var existingUser = await _userManager.FindByEmailAsync(normalizedEmail);
         if (existingUser != null)
         {
-            ModelState.AddModelError("Email", "Email này đã được sử dụng.");
+            ModelState.AddModelError(string.Empty, "Không thể tạo tài khoản với thông tin này. Nếu bạn đã có tài khoản, vui lòng đăng nhập.");
             return View(model);
         }
 
+        bool requireEmailConfirm = _securityOptions?.Value.RequireConfirmedEmailOnLogin == true;
+
         var user = new ApplicationUser
         {
-            UserName = model.Email,
-            Email = model.Email,
+            UserName = normalizedEmail,
+            Email = normalizedEmail,
             FullName = model.FullName.Trim(),
-            EmailConfirmed = true
+            EmailConfirmed = !requireEmailConfirm
         };
 
         var result = await _userManager.CreateAsync(user, model.Password);
         if (result.Succeeded)
         {
-            await _signInManager.SignInAsync(user, isPersistent: true);
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            // Task #10: Lưu bằng chứng đồng ý Policy vào bảng UserPolicyConsents (Luật 91/2025/QH15)
+            if (_consentService != null)
+            {
+                await _consentService.RecordConsentAsync(user.Id, HttpContext);
+            }
+            else
+            {
+                _db.UserPolicyConsents.Add(new UserPolicyConsent
+                {
+                    UserId = user.Id,
+                    PolicyVersion = _securityOptions?.Value.CurrentPolicyVersion ?? "2026-12-01",
+                    ConsentScope = "Terms,Privacy,Disclaimer",
+                    AcceptedAtUtc = DateTime.UtcNow,
+                    ClientIpHash = PolicyConsentService.HashClientIp(InputSecurityHelper.GetClientIp(HttpContext)),
+                    UserAgent = InputSecurityHelper.SanitizeLogValue(HttpContext?.Request?.Headers.UserAgent.ToString(), 250)
+                });
+                await _db.SaveChangesAsync();
+            }
+
+            _audit?.LogEvent(SecurityEventType.RegistrationCompleted, HttpContext, user.Id, "New user registered with explicit legal policy consent.");
+            _audit?.LogEvent(SecurityEventType.PolicyConsentRecorded, HttpContext, user.Id, $"Explicit consent persisted for policy v{_securityOptions?.Value.CurrentPolicyVersion ?? "2026-12-01"}.");
+
+            // Task #8: Gửi email xác thực tài khoản nếu chế độ yêu cầu xác thực được bật
+            if (requireEmailConfirm)
+            {
+                var confirmResult = await SendEmailConfirmationInternalAsync(user);
+                TempData["Success"] = confirmResult.DevPreviewNote != null
+                    ? $"Đăng ký thành công! Vui lòng xác thực email trước khi đăng nhập. [Dev Preview]: {confirmResult.DevPreviewNote}"
+                    : "Đăng ký thành công! Vui lòng kiểm tra hộp thư Email để bấm liên kết xác thực tài khoản trước khi đăng nhập.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            await _signInManager.SignInAsync(user, isPersistent: false);
+            if (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
             return RedirectToAction(nameof(Onboarding));
         }
@@ -222,20 +311,27 @@ public class AccountController : Controller
             targetUser = found;
         }
 
+        var consents = _consentService != null
+            ? await _consentService.GetUserConsentsAsync(targetUser.Id)
+            : await _db.UserPolicyConsents.AsNoTracking().Where(c => c.UserId == targetUser.Id).OrderByDescending(c => c.AcceptedAtUtc).ToListAsync();
+
         var model = new UserProfileViewModel
         {
             UserId = targetUser.Id,
             FullName = targetUser.FullName,
             Email = targetUser.Email ?? "",
+            EmailConfirmed = targetUser.EmailConfirmed,
             PreferredFoot = targetUser.PreferredFoot,
             Experience = targetUser.Experience,
             Region = targetUser.Region,
             PrimaryPosition = targetUser.PrimaryPosition,
             PhoneNumber = targetUser.PhoneNumber,
+            PhoneNumberConfirmed = targetUser.PhoneNumberConfirmed,
             AvatarUrl = targetUser.AvatarUrl,
             HasCompletedOnboarding = targetUser.HasCompletedOnboarding,
             OnboardingCompletedAt = targetUser.OnboardingCompletedAt,
-            IsSelf = (targetUser.Id == currentUser.Id)
+            IsSelf = (targetUser.Id == currentUser.Id),
+            PolicyConsents = consents
         };
         return View(model);
     }
@@ -340,13 +436,16 @@ public class RegisterViewModel
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Vui lòng nhập Mật khẩu")]
-    [StringLength(100, ErrorMessage = "{0} phải có độ dài ít nhất {2} ký tự.", MinimumLength = 6)]
+    [StringLength(100, ErrorMessage = "{0} phải có độ dài ít nhất {2} ký tự.", MinimumLength = 8)]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 
     [DataType(DataType.Password)]
     [Compare("Password", ErrorMessage = "Mật khẩu xác nhận không khớp.")]
     public string ConfirmPassword { get; set; } = string.Empty;
+
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Bạn cần đồng ý Điều khoản sử dụng và Chính sách bảo vệ dữ liệu cá nhân.")]
+    public bool AcceptTerms { get; set; }
 }
 
 public class UserProfileViewModel
@@ -358,6 +457,7 @@ public class UserProfileViewModel
     public string FullName { get; set; } = string.Empty;
 
     public string Email { get; set; } = string.Empty;
+    public bool EmailConfirmed { get; set; }
 
     [MaxLength(20)]
     public string? PreferredFoot { get; set; }
@@ -374,11 +474,13 @@ public class UserProfileViewModel
     [Phone(ErrorMessage = "Số điện thoại không hợp lệ")]
     [MaxLength(20)]
     public string? PhoneNumber { get; set; }
+    public bool PhoneNumberConfirmed { get; set; }
     public string? AvatarUrl { get; set; }
 
     public bool HasCompletedOnboarding { get; set; }
     public DateTime? OnboardingCompletedAt { get; set; }
     public bool IsSelf { get; set; } = true;
+    public List<UserPolicyConsent> PolicyConsents { get; set; } = new();
 }
 
 public class OnboardingViewModel

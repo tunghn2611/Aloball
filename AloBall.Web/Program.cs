@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.DataProtection;
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,24 @@ using Microsoft.EntityFrameworkCore;
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Hỗ trợ cổng động $PORT do Vercel / Render / Cloud container cấp phát (fallback 8080 trong Dockerfile)
+var dynamicPort = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(dynamicPort) &&
+    int.TryParse(dynamicPort, out var parsedPort) &&
+    parsedPort is >= 1024 and <= 65535)
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{parsedPort}");
+}
+
+// Hardening Kestrel: ẩn header Server và giới hạn kích thước request chống DoS
+builder.WebHost.ConfigureKestrel(serverOptions =>
+{
+    serverOptions.AddServerHeader = false;
+    serverOptions.Limits.MaxRequestBodySize = 15 * 1024 * 1024; // 15 MB
+    serverOptions.Limits.MaxRequestHeadersTotalSize = 32 * 1024;
+    serverOptions.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
+});
 
 // Cấu hình Database Provider:
 var isProduction = builder.Environment.IsProduction();
@@ -51,14 +70,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     }
 });
 
-// Cấu hình ASP.NET Core Identity
+// Cấu hình ASP.NET Core Identity (chính sách mật khẩu, lockout & bảo mật được củng cố trong AddAloBallSecurity)
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    options.Password.RequireDigit = false;
-    options.Password.RequireLowercase = false;
-    options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequireUppercase = false;
-    options.Password.RequiredLength = 6;
     options.SignIn.RequireConfirmedAccount = false;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -118,16 +132,8 @@ else
     }
 }
 
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.LoginPath = "/Account/Login";
-    options.AccessDeniedPath = "/Account/AccessDenied";
-    options.Cookie.Name = ".AloBall.Identity";
-    options.Cookie.HttpOnly = true;
-    options.ExpireTimeSpan = TimeSpan.FromDays(30);
-    options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-});
+// Kích hoạt Module Bảo Mật Cốt Lõi AloBall (Headers, CSP, Rate Limiting, Lockout, Cookies, SSRF Proxy, ForwardedHeaders)
+builder.Services.AddAloBallSecurity(builder.Configuration, builder.Environment);
 
 // Đăng ký các Business Services
 builder.Services.AddScoped<ITeamAuthorizationService, TeamAuthorizationService>();
@@ -155,25 +161,9 @@ builder.Services.AddControllersWithViews(options =>
 });
 builder.Services.AddScoped<DomainMutationFilter>();
 
-builder.Services.AddAntiforgery(options =>
-{
-    options.HeaderName = "RequestVerificationToken";
-    options.Cookie.Name = ".AloBall.Antiforgery";
-    options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-});
-
-// Đăng ký ForwardedHeaders để chạy ổn định sau reverse proxy (Vercel, Cloudflare, v.v.)
-builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.All;
-    options.KnownNetworks.Clear();
-    options.KnownProxies.Clear();
-});
-
 // Hỗ trợ biến môi trường PORT (Vercel Container quy định)
-// Lắng nghe cổng do Vercel cấp qua $PORT hoặc mặc định cổng 80 (không override khi chạy local Development)
-var port = Environment.GetEnvironmentVariable("PORT") ?? (builder.Environment.IsDevelopment() ? null : "80");
+// Lắng nghe cổng do Vercel cấp qua $PORT hoặc mặc định cổng 8080 (tương thích container non-root)
+var port = Environment.GetEnvironmentVariable("PORT") ?? (builder.Environment.IsDevelopment() ? null : "8080");
 if (!string.IsNullOrEmpty(port))
 {
     builder.WebHost.UseUrls("http://0.0.0.0:" + port);
@@ -188,6 +178,7 @@ if (string.IsNullOrEmpty(builder.Environment.WebRootPath))
 var app = builder.Build();
 
 app.UseForwardedHeaders();
+app.UseAloBallSecurityHeaders();
 
 // Khởi tạo Schema và Dữ liệu CSDL tự động & an toàn
 using (var scope = app.Services.CreateScope())
@@ -215,9 +206,12 @@ using (var scope = app.Services.CreateScope())
             await DbInitializer.EnsureDatabaseSchemaAsync(db);
         }
 
-        // Tự động seed dữ liệu mẫu chỉ khi CSDL hoàn toàn mới (chưa có đội bóng nào) và không phải môi trường Testing
-        // Đảm bảo trang web luôn có đầy đủ dữ liệu tiếng Việt chuẩn UTF-8 và hoạt động ngay lập tức
-        if (!app.Environment.IsEnvironment("Testing") &&
+        // SECURITY: Tuyệt đối KHÔNG tự động seed tài khoản demo mật khẩu mặc định (Admin@123456...) trên Production
+        // Chỉ chạy SeedDemoDataAsync ở Development hoặc khi Staging bật rõ cờ ALLOW_DEMO_SEED_IN_PRODUCTION=true
+        bool allowDemoSeed = app.Environment.IsDevelopment() ||
+            string.Equals(Environment.GetEnvironmentVariable("ALLOW_DEMO_SEED_IN_PRODUCTION"), "true", StringComparison.OrdinalIgnoreCase);
+
+        if (allowDemoSeed && !app.Environment.IsEnvironment("Testing") &&
             (!await db.Teams.AnyAsync() ||
              (await db.Teams.AnyAsync(t => t.Slug == "klb-fc") && (!await db.PlayerLoanListings.AnyAsync() || !await db.PitchFlashDeals.AnyAsync()))))
         {
@@ -268,6 +262,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseAloBallRateLimiting();
 app.UseAuthorization();
 
 app.MapControllerRoute(
@@ -290,25 +285,34 @@ app.MapGet("/api/health", async (IServiceProvider sp) =>
     var db = healthScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     var env = healthScope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
 
-    var info = new Dictionary<string, object?>();
-    info["status"] = "OK";
-    info["environment"] = env.EnvironmentName;
-    info["provider"] = db.Database.ProviderName;
-
+    bool canConnect = false;
+    string? devErrorType = null;
     try
     {
-        info["canConnect"] = await db.Database.CanConnectAsync();
-        info["isNpgsql"] = db.Database.IsNpgsql();
-        info["isSqlite"] = db.Database.IsSqlite();
-        info["teamCount"] = await db.Teams.CountAsync();
+        canConnect = await db.Database.CanConnectAsync();
     }
     catch (Exception ex)
     {
-        info["dbError"] = ex.Message;
-        info["dbErrorType"] = ex.GetType().Name;
+        devErrorType = ex.GetType().Name;
     }
 
-    return Results.Ok(info);
+    // SECURITY: Trên Production chỉ trả về trạng thái tối giản, tuyệt đối không rò rỉ thông tin DB/stack/cấu hình nội bộ
+    if (!env.IsDevelopment())
+    {
+        return canConnect
+            ? Results.Ok(new { status = "OK" })
+            : Results.Json(new { status = "Degraded" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+
+    return Results.Ok(new
+    {
+        status = canConnect ? "OK" : "Degraded",
+        environment = env.EnvironmentName,
+        canConnect,
+        isNpgsql = db.Database.IsNpgsql(),
+        isSqlite = db.Database.IsSqlite(),
+        errorType = devErrorType
+    });
 });
 
 app.Run();

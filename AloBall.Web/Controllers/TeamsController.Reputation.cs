@@ -1,7 +1,9 @@
 ﻿using AloBall.Web.Data.Entities;
 using AloBall.Web.Models;
+using AloBall.Web.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace AloBall.Web.Controllers;
@@ -212,10 +214,11 @@ public partial class TeamsController
         return RedirectToAction(nameof(PlayerPublicProfile), new { id = player.Id });
     }
 
-    // Nhận hồ sơ cầu thủ chưa liên kết (Claim Profile)
+    // Nhận hồ sơ cầu thủ chưa liên kết (Claim Profile - bắt buộc xác thực InviteToken hoặc thành viên hợp lệ)
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> ClaimProfile(Guid playerId, string? token)
     {
         var currentUser = await _userManager.GetUserAsync(User);
@@ -238,10 +241,21 @@ public partial class TeamsController
             return RedirectToAction(nameof(PlayerPublicProfile), new { id = player.Id });
         }
 
-        // Nếu có token, kiểm tra khớp token nếu đã cấp
-        if (!string.IsNullOrEmpty(player.InviteToken) && !string.IsNullOrEmpty(token) && !string.Equals(player.InviteToken, token, StringComparison.OrdinalIgnoreCase))
+        // SECURITY (CWE-287/CWE-863): Không cho phép người lạ chiếm đoạt hồ sơ cầu thủ nếu không có mã mời hợp lệ
+        bool isTeamMemberOrManager = await _auth.HasMemberAccessAsync(player.TeamId, currentUser.Id);
+        bool isManagerOrAdmin = await _auth.HasManagerAccessAsync(player.TeamId, currentUser.Id);
+
+        if (!string.IsNullOrWhiteSpace(player.InviteToken))
         {
-            TempData["Error"] = "Mã xác thực nhận hồ sơ không hợp lệ.";
+            if (!isManagerOrAdmin && !InputSecurityHelper.FixedTimeTokenEquals(player.InviteToken, token))
+            {
+                TempData["Error"] = "Cần nhập đúng mã mời từ Đội trưởng để xác thực và nhận hồ sơ cầu thủ này.";
+                return RedirectToAction(nameof(PlayerPublicProfile), new { id = player.Id });
+            }
+        }
+        else if (!isTeamMemberOrManager)
+        {
+            TempData["Error"] = "Hồ sơ này chưa mở mã mời tự nhận. Vui lòng liên hệ Đội trưởng để được cấp mã mời gia nhập CLB.";
             return RedirectToAction(nameof(PlayerPublicProfile), new { id = player.Id });
         }
 

@@ -1,4 +1,9 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+@inject Microsoft.Extensions.Options.IOptions<AloBall.Web.Security.LegalEntityOptions> LegalEntityOptionsAccessor
 @{
+    var csrfTokens = Antiforgery.GetAndStoreTokens(Context);
+    var legalEntity = LegalEntityOptionsAccessor.Value;
     var section = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
     var sectionName = section switch { "Teams" => "Đội bóng", "Matches" => "Thi đấu", "Attendance" => "Sinh hoạt", "FireKeeping" => "Giữ Lửa", "Matchmaking" => "Kết nối", "LoanMarket" => "Mượn cầu thủ", "Concierge" => "Thi đấu trọn gói", "Leaderboard" => "Bảng xếp hạng", "Tournaments" => "Giải đấu", "PartnerPortal" => "Đối tác B2B", "Account" => "Tài khoản", "Admin" => "Quản trị", "Sheets" => "Dữ liệu đội", "Contact" => "Đặt sân & Trọng tài", _ => "Khám phá" };
@@ -14,6 +19,7 @@
 </script>
 <head>
     <meta charset="utf-8" />
+    <meta name="csrf-token" content="@csrfTokens.RequestToken" />
     <meta name="google-site-verification" content="-Wpun908RRJZ5yIvDFFUUW2pOR_T7dLRAJB-jdr0MnM" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>@ViewData["Title"] · AloBall</title>
@@ -26,7 +32,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
     <link rel="stylesheet" href="~/css/arena.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/fc27-cards.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/fc27-ui.css" asp-append-version="true" />
@@ -200,7 +206,7 @@
                             <li><span class="dropdown-header">@User.Identity.Name</span></li>
                             <li><a class="dropdown-item" asp-controller="Teams" asp-action="Index"><i class="bi bi-shield-check me-2"></i>Đội của tôi</a></li>
                             <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person-badge me-2"></i>Hồ sơ cá nhân</a></li>
-                            @if (string.Equals(User.Identity.Name, "admin@aloball.vn", StringComparison.OrdinalIgnoreCase) || User.IsInRole("PlatformAdmin") || User.IsInRole("Admin")) {
+                            @if ((HostEnvironment.EnvironmentName == "Development" && string.Equals(User.Identity.Name, "admin@aloball.vn", StringComparison.OrdinalIgnoreCase)) || User.IsInRole("PlatformAdmin") || User.IsInRole("Admin") || User.HasClaim("PlatformAdmin", "true")) {
                                 <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="bi bi-sliders me-2"></i>Quản trị hệ thống</a></li>
                                 <li><a class="dropdown-item" asp-controller="Admin" asp-action="CoinDistribution"><i class="bi bi-coin text-warning me-2"></i>Phân phối AB Coin</a></li>
                             }
@@ -223,8 +229,10 @@
             <a asp-controller="Home" asp-action="Index">ALOBALL<span>®</span></a>
             <span>Đam mê trên sân. Kết nối ngoài sân.</span>
             <a asp-controller="Home" asp-action="Explore">Khám phá</a>
-            <a asp-controller="Home" asp-action="Privacy">Quyền riêng tư</a>
-            <small>© @DateTime.Now.Year AloBall</small>
+            <a asp-controller="Home" asp-action="Terms">Điều khoản sử dụng</a>
+            <a asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
+            <a asp-controller="Home" asp-action="Disclaimer">Miễn trừ trách nhiệm</a>
+            <small>© @DateTime.Now.Year @legalEntity.EntityName · MST: @legalEntity.TaxCode · DPO: @legalEntity.PrivacyEmail</small>
         </footer>
     </div>
     <nav class="ab-mobile-bottom-nav" aria-label="Điều hướng nhanh trên di động">

@@ -1,5 +1,5 @@
 ﻿/**
- * ALOBALL EA FC 27 PLAYSTYLES & UI CONTROLLER
+ * ALOBALL EA ALOBALL PLAYSTYLES & UI CONTROLLER
  */
 (function () {
     let cachedCatalog = null;
@@ -18,7 +18,7 @@
                             <div class="modal-header d-flex justify-content-between align-items-center">
                                 <div>
                                     <div class="d-flex align-items-center gap-2">
-                                        <span class="badge" style="background: linear-gradient(135deg, #a3e635 0%, #4ade80 100%); color: #090d16; font-weight: 800;">FC 27 PLAYSTYLES</span>
+                                        <span class="badge" style="background: linear-gradient(135deg, #a3e635 0%, #4ade80 100%); color: #090d16; font-weight: 800;">ALOBALL PLAYSTYLES</span>
                                         <h5 class="modal-title fw-bold text-white mb-0" id="fc27PsModalTitle">Gán Kỹ Năng Cầu Thủ</h5>
                                     </div>
                                     <small class="text-muted d-block mt-1">1 lần bấm: <strong style="color: #38bdf8;">PlayStyle Thường</strong> · 2 lần bấm: <strong style="color: #f59e0b;">PlayStyle+ (Gold)</strong> · 3 lần: Bỏ chọn</small>
@@ -174,7 +174,7 @@
         card.dataset.psCat = skill.category || '';
         card.dataset.psDesc = skill.descriptionVi || '';
         card.dataset.psPlusDesc = skill.plusDescriptionVi || '';
-        card.dataset.psSource = skill.sourceGames || 'EA FC 27 · FC Online · FC Mobile';
+        card.dataset.psSource = skill.sourceGames || 'AloBall Pro System';
         card.dataset.psPlus = state === 'plus' ? '1' : '0';
 
         card.innerHTML = `
@@ -290,7 +290,14 @@
 
             showToast(data.message || 'Đã lưu PlayStyles thành công!');
         } catch (err) {
-            document.getElementById('fc27PsStatusMsg').innerHTML = `<span class="text-danger">${err.message}</span>`;
+            const msgEl = document.getElementById('fc27PsStatusMsg');
+            if (msgEl) {
+                msgEl.textContent = '';
+                const span = document.createElement('span');
+                span.className = 'text-danger';
+                span.textContent = err && err.message ? err.message : 'Có lỗi xảy ra khi lưu PlayStyles.';
+                msgEl.appendChild(span);
+            }
         } finally {
             btn.disabled = false;
             btn.innerHTML = originalText;
@@ -345,7 +352,7 @@
                       data-ps-cat="${escAttr(def.category)}"
                       data-ps-desc="${escAttr(def.descriptionVi)}"
                       data-ps-plus-desc="${escAttr(def.plusDescriptionVi)}"
-                      data-ps-source="${escAttr(def.sourceGames || 'EA FC 27 · FC Online · FC Mobile')}"
+                      data-ps-source="${escAttr(def.sourceGames || 'AloBall Pro System')}"
                       data-ps-plus="${isPlus ? '1' : '0'}"
                       title="${escAttr(title)}">
                     <span class="fc27-ps-diamond ${diamondClass}">
@@ -444,7 +451,7 @@
             let cat = item.dataset.psCat || '';
             let desc = item.dataset.psDesc || '';
             let plusDesc = item.dataset.psPlusDesc || '';
-            let source = item.dataset.psSource || 'EA FC 27 · FC Online · FC Mobile';
+            let source = item.dataset.psSource || 'AloBall Pro System';
             let isPlus = item.dataset.psPlus === '1' || item.classList.contains('ps-selected-plus');
 
             const code = (item.dataset.psCode || '').toUpperCase();

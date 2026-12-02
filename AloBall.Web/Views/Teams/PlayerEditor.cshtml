@@ -40,7 +40,7 @@
                 <div class="flex-grow-1" style="min-width: 220px;">
                     <div class="fw-bold mb-1">Ảnh Miniface &amp; Xây dựng đội hình</div>
                     <div class="small text-muted mb-2" id="playerEditorMiniFaceStatus">
-                        @(string.IsNullOrEmpty(Model.PhotoUrl) ? "Chưa có ảnh đại diện cho cầu thủ này." : "Đã lưu FIFA Mini Face.")
+                        @(string.IsNullOrEmpty(Model.PhotoUrl) ? "Chưa có ảnh đại diện cho cầu thủ này." : "Đã lưu AloBall MiniFace.")
                     </div>
                     <button type="button" class="btn btn-warning text-dark fw-bold btn-sm px-3 shadow-sm" id="btnOpenPlayerMiniFace" style="min-height: 42px;">
                         <i class="bi bi-stars me-1"></i>Tải ảnh &amp; Tạo Mini Face AI
@@ -113,7 +113,14 @@
                             }
                             if (empty) empty.classList.add('d-none');
                             if (status) {
-                                status.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>' + (saved.message || 'Đã cập nhật FIFA Mini Face!') + '</span>';
+                                status.textContent = '';
+                                var span = document.createElement('span');
+                                span.className = 'text-success fw-semibold';
+                                var icon = document.createElement('i');
+                                icon.className = 'bi bi-check-circle-fill me-1';
+                                span.appendChild(icon);
+                                span.appendChild(document.createTextNode(saved.message || 'Đã cập nhật ảnh Mini Face!'));
+                                status.appendChild(span);
                             }
                         }
                     });

@@ -61,6 +61,13 @@ public class MatchConciergeService : IMatchConciergeService
         if (team == null)
             return (false, "Đội bóng không tồn tại.");
 
+        // SECURITY (Anti-Abuse): Mỗi CLB chỉ được kích hoạt dùng thử 1 lần duy nhất (trừ PlatformAdmin)
+        bool isPlatformAdmin = await _auth.IsPlatformAdminAsync(managerUserId);
+        if (!isPlatformAdmin && (team.PlanExpiresAt.HasValue || team.PlanTier != PlanTier.Free))
+        {
+            return (false, "CLB này đã từng sử dụng gói dùng thử hoặc đang kích hoạt gói dịch vụ. Vui lòng liên hệ hỗ trợ để gia hạn.");
+        }
+
         var targetTier = tier == PlanTier.Free ? PlanTier.Plus : tier;
         team.PlanTier = targetTier;
         team.PlanExpiresAt = DateTime.UtcNow.AddDays(14);

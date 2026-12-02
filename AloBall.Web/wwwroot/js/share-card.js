@@ -1,5 +1,5 @@
 /**
- * AloBall EA FC 27 Player Card & Matchday Result Poster 1-Tap Share
+ * AloBall Pro Player Card & Matchday Result Poster 1-Tap Share
  */
 (function () {
     let htmlToImageLoaded = false;
@@ -20,6 +20,8 @@
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js';
+            script.integrity = 'sha384-YAj4cGTKsNinHUzylwDJDDZEpC6gnqNubmrp9eerckq7+gwWjABe5s2plXl3uUKb';
+            script.crossOrigin = 'anonymous';
             script.onload = () => resolve(window.htmlToImage);
             script.onerror = () => reject(new Error('Failed to load html-to-image'));
             document.head.appendChild(script);
@@ -145,7 +147,7 @@
                       data-ps-cat="${escapeHtml(s.category || '')}"
                       data-ps-desc="${escapeHtml(s.descriptionVi || '')}"
                       data-ps-plus-desc="${escapeHtml(s.plusDescriptionVi || '')}"
-                      data-ps-source="${escapeHtml(s.sourceGames || 'EA FC 27 · FC Online · FC Mobile')}"
+                      data-ps-source="${escapeHtml(s.sourceGames || 'AloBall Pro System')}"
                       data-ps-plus="${s.isPlus ? '1' : '0'}"
                       title="${safeLabel}">
                     <span class="fc27-ps-diamond ${s.isPlus ? 'fc27-ps-gold' : 'fc27-ps-cyan'}">
@@ -239,7 +241,7 @@
                                 posCode: data.posCode || 'ST',
                                 ovr: data.stats ? data.stats.ovr : 82,
                                 onSaved: (saved) => {
-                                    showToast(saved.message || 'Đã cập nhật FIFA Mini Face!');
+                                    showToast(saved.message || 'Đã cập nhật AloBall MiniFace!');
                                     setTimeout(() => window.openPlayerCardModal(data.id), 250);
                                 }
                             });
@@ -251,7 +253,7 @@
                 }
             }
 
-            shareBtn.onclick = () => exportAndShare('targetPlayerCard', `${data.displayName}-FIFA27.png`, `Thẻ cầu thủ ${data.displayName} (${data.stats.ovr} OVR) - AloBall FC`);
+            shareBtn.onclick = () => exportAndShare('targetPlayerCard', `${data.displayName}-AloBallPro.png`, `Thẻ cầu thủ ${data.displayName} (${data.stats.ovr} OVR) - AloBall FC`);
         } catch (err) {
             bodyEl.innerHTML = `<div class="alert alert-danger my-4">${escapeHtml(err.message)}</div>`;
         }

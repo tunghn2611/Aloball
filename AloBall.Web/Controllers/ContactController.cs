@@ -69,12 +69,9 @@ public class ContactController : Controller
 
         // Referee Requests & Privacy-Safe Public Referee Directory (NEVER selects ContactInfo)
         var userRequests = await _refereeService.GetUserManageableRequestsAsync(user.Id);
-        var publicReferees = await _db.Referees
+        var publicReferees = (await _db.Referees
             .AsNoTracking()
             .Where(r => r.IsActive)
-            .OrderByDescending(r => r.IsAvailable)
-            .ThenBy(r => r.DefaultPriceVND ?? decimal.MaxValue)
-            .ThenBy(r => r.Name)
             .Select(r => new PublicRefereeCardDto
             {
                 Id = r.Id,
@@ -85,7 +82,11 @@ public class ContactController : Controller
                 DefaultPriceVND = r.DefaultPriceVND,
                 IsAvailable = r.IsAvailable
             })
-            .ToListAsync();
+            .ToListAsync())
+            .OrderByDescending(r => r.IsAvailable)
+            .ThenBy(r => r.DefaultPriceVND ?? decimal.MaxValue)
+            .ThenBy(r => r.Name)
+            .ToList();
         ViewBag.PublicReferees = publicReferees;
 
         // Pitch Discovery & Pitch Bookings

@@ -2,6 +2,7 @@ using System.Text;
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
 using AloBall.Web.Models;
+using AloBall.Web.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace AloBall.Web.Services;
@@ -967,8 +968,8 @@ public class FinanceService : IFinanceService
         // UTF-8 BOM
         sb.Append('\uFEFF');
 
-        sb.AppendLine($"BÁO CÁO TÀI CHÍNH & QUYẾT TOÁN TRẬN ĐẤU - CLB {report.TeamName.ToUpperInvariant()}");
-        sb.AppendLine($"Kỳ báo cáo: {(string.IsNullOrEmpty(monthFilter) ? "Toàn bộ thời gian" : monthFilter)}");
+        sb.AppendLine(SpreadsheetSecurityGuard.FormatCsvCell($"BÁO CÁO TÀI CHÍNH & QUYẾT TOÁN TRẬN ĐẤU - CLB {report.TeamName.ToUpperInvariant()}"));
+        sb.AppendLine(SpreadsheetSecurityGuard.FormatCsvCell($"Kỳ báo cáo: {(string.IsNullOrEmpty(monthFilter) ? "Toàn bộ thời gian" : monthFilter)}"));
         sb.AppendLine($"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm}");
         sb.AppendLine();
 
@@ -985,7 +986,7 @@ public class FinanceService : IFinanceService
         sb.AppendLine("Số áo,Họ và tên,Vị trí,Số trận tham gia,Phải nộp (VNĐ),Đã nộp (VNĐ),Còn thiếu (VNĐ),Chưa nộp (trận),Đã xong (trận)");
         foreach (var m in report.MemberRecords)
         {
-            sb.AppendLine($"\"{m.KitNumber?.ToString() ?? ""}\",\"{m.FullName}\",\"{m.Position ?? ""}\",{m.MatchesParticipated},{m.TotalAmountDue:0},{m.TotalAmountPaid:0},{m.OutstandingBalance:0},{m.UnpaidCount},{m.FullyPaidCount}");
+            sb.AppendLine($"{SpreadsheetSecurityGuard.FormatCsvCell(m.KitNumber?.ToString())},{SpreadsheetSecurityGuard.FormatCsvCell(m.FullName)},{SpreadsheetSecurityGuard.FormatCsvCell(m.Position)},{m.MatchesParticipated},{m.TotalAmountDue:0},{m.TotalAmountPaid:0},{m.OutstandingBalance:0},{m.UnpaidCount},{m.FullyPaidCount}");
         }
         sb.AppendLine();
 
@@ -993,7 +994,7 @@ public class FinanceService : IFinanceService
         sb.AppendLine("Ngày thi đấu,Đối thủ,Sân bóng,Tổng chi phí (VNĐ),Số người chia,Mỗi người (VNĐ),Đã thu (VNĐ),Còn thiếu (VNĐ),Tỉ lệ thu");
         foreach (var m in report.MatchHistory)
         {
-            sb.AppendLine($"\"{m.MatchDateTime:dd/MM/yyyy}\",\"{m.OpponentName}\",\"{m.PitchName}\",{m.TotalAmount:0},{m.ParticipantCount},{m.PerPersonShare:0},{m.TotalPaid:0},{m.RemainingBalance:0},{m.CollectionRate:0.0}%");
+            sb.AppendLine($"\"{m.MatchDateTime:dd/MM/yyyy}\",{SpreadsheetSecurityGuard.FormatCsvCell(m.OpponentName)},{SpreadsheetSecurityGuard.FormatCsvCell(m.PitchName)},{m.TotalAmount:0},{m.ParticipantCount},{m.PerPersonShare:0},{m.TotalPaid:0},{m.RemainingBalance:0},{m.CollectionRate:0.0}%");
         }
 
         return Encoding.UTF8.GetBytes(sb.ToString());

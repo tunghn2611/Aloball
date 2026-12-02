@@ -1,5 +1,6 @@
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -310,6 +311,33 @@ public class MatchmakingController : Controller
         if (!await _auth.HasManagerAccessAsync(teamId, user.Id))
             return Forbid();
 
+        // Task #9 (NĐ 147/2024/NĐ-CP): Kiểm tra xác thực SĐT Việt Nam nếu bật chế độ bắt buộc
+        var phoneOtp = HttpContext?.RequestServices?.GetService<IPhoneOtpService>();
+        if (phoneOtp != null)
+        {
+            var eligibility = await phoneOtp.CheckPublicPostingEligibilityAsync(user.Id);
+            if (!eligibility.Allowed)
+            {
+                TempData["Error"] = eligibility.Reason;
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        // Task #11: Lọc nội dung cá độ / cờ bạc / đe dọa bạo lực
+        var moderation = HttpContext?.RequestServices?.GetService<IContentModerationService>();
+        if (moderation != null)
+        {
+            var modCheck = moderation.EvaluateText(area, pitchName, desiredLevel, costSharing, notes);
+            if (!modCheck.IsAllowed)
+            {
+                HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
+                    SecurityEventType.UnauthorizedAccess, HttpContext, user.Id,
+                    $"Blocked MatchmakingPost by moderation rule={modCheck.MatchedRule} category={modCheck.Category}");
+                TempData["Error"] = modCheck.UserMessage;
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
         var team = await _db.Teams.FindAsync(teamId);
         if (team == null) return NotFound();
 
@@ -466,32 +494,36 @@ public class MatchmakingController : Controller
         if (!await _auth.HasManagerAccessAsync(challengingTeamId, user.Id))
             return Forbid();
 
+        var safeTargetSlug = InputSecurityHelper.IsSafeSlug(targetSlug) ? targetSlug.Trim().ToLowerInvariant() : null;
+
         var challenger = await _db.Teams.FindAsync(challengingTeamId);
         if (challenger == null || challenger.IsRestrictedFromMatchmaking)
         {
             TempData["Error"] = "Đội của bạn đang bị hạn chế bắt đối hoặc không hợp lệ.";
-            return Redirect($"/doi/{targetSlug}");
+            return safeTargetSlug != null ? Redirect($"/doi/{safeTargetSlug}") : RedirectToAction(nameof(Index));
         }
 
         var targetTeam = await _db.Teams.FindAsync(targetTeamId);
         if (targetTeam == null) return NotFound("Không tìm thấy đội bóng mục tiêu.");
 
+        var canonicalTargetUrl = InputSecurityHelper.IsSafeSlug(targetTeam.Slug) ? $"/doi/{targetTeam.Slug}" : "/Matchmaking";
+
         if (targetTeam.IsRestrictedFromMatchmaking)
         {
             TempData["Error"] = $"Đội {targetTeam.Name} hiện đang tạm ngưng bắt đối giao lưu.";
-            return Redirect($"/doi/{targetSlug}");
+            return Redirect(canonicalTargetUrl);
         }
 
         if (challengingTeamId == targetTeamId)
         {
             TempData["Error"] = "Không thể gửi lời mời giao hữu cho chính đội của mình.";
-            return Redirect($"/doi/{targetSlug}");
+            return Redirect(canonicalTargetUrl);
         }
 
         if (pitchArrangement == PitchArrangement.HomePitch && string.IsNullOrWhiteSpace(pitchName)) pitchName = challenger.HomePitch;
         if (!Enum.IsDefined(pitchArrangement) || matchDate.Date.Add(startTime) <= CompetitionRules.LocalNow || startTime < TimeSpan.Zero || endTime > TimeSpan.FromDays(1) || endTime <= startTime || string.IsNullOrWhiteSpace(area) ||
             (pitchArrangement == PitchArrangement.HomePitch && string.IsNullOrWhiteSpace(pitchName)))
-            return ValidationFailure("Kiểm tra lại ngày giờ thi đấu (phải sau hiện tại, giờ kết thúc sau giờ bắt đầu), khu vực và tên sân.", redirectUrl: $"/doi/{Uri.EscapeDataString((targetSlug ?? string.Empty).Trim('/'))}");
+            return ValidationFailure("Kiểm tra lại ngày giờ thi đấu (phải sau hiện tại, giờ kết thúc sau giờ bắt đầu), khu vực và tên sân.", redirectUrl: canonicalTargetUrl);
 
         // Tạo bài đăng thách đấu trực tiếp (KHÔNG đưa lên sàn tìm đối công khai)
         var post = new MatchmakingPost

@@ -81,8 +81,8 @@ public class AiMiniFaceService : IAiMiniFaceService
 
         string finalDataUrl = $"data:{decoded.ContentType};base64,{Convert.ToBase64String(decoded.Bytes)}";
         string engineUsed = string.Equals(request.Style, "game3d", StringComparison.OrdinalIgnoreCase)
-            ? "AloBall AI · FIFA Game Render"
-            : "AloBall AI · EA FC Cutout";
+            ? "AloBall AI · Pro 3D Render"
+            : "AloBall AI · Studio Cutout";
 
         // 3. Optional server-side Gemini Vision real-face double-check when GEMINI_API_KEY is configured
         var geminiKey = _config["Gemini:ApiKey"]
@@ -191,7 +191,7 @@ public class AiMiniFaceService : IAiMiniFaceService
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(8);
 
-            var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={Uri.EscapeDataString(apiKey)}";
+            var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
             var payload = new
             {
                 contents = new[]
@@ -223,6 +223,8 @@ public class AiMiniFaceService : IAiMiniFaceService
                 Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
             };
             req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            // SECURITY: Pass API key in HTTP header instead of URL query string so it never leaks into proxy/access logs
+            req.Headers.TryAddWithoutValidation("x-goog-api-key", apiKey);
 
             using var res = await client.SendAsync(req, ct);
             if (!res.IsSuccessStatusCode) return null;

@@ -1,9 +1,11 @@
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace AloBall.Web.Controllers;
@@ -30,6 +32,8 @@ public class AvatarController : Controller
 
     [HttpPost("mini-face")]
     [Authorize]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> SaveMiniFace([FromBody] MiniFaceUploadRequest? request, CancellationToken ct)
     {
         var currentUser = await _userManager.GetUserAsync(User);
@@ -96,7 +100,7 @@ public class AvatarController : Controller
                 avatarUrl = processed.FinalDataUrl,
                 playerId = player.Id,
                 engine = processed.EngineUsed,
-                message = "Đã tạo và lưu FIFA Mini Face thành công!"
+                message = "Đã tạo và lưu AloBall MiniFace thành công!"
             });
         }
         else
@@ -138,14 +142,13 @@ public class AvatarController : Controller
                 userId = targetUser.Id,
                 syncedPlayers = linkedPlayers.Count,
                 engine = processed.EngineUsed,
-                message = "Đã tạo và đồng bộ FIFA Mini Face sang hồ sơ & thẻ cầu thủ của bạn!"
+                message = "Đã tạo và đồng bộ AloBall MiniFace sang hồ sơ & thẻ cầu thủ của bạn!"
             });
         }
     }
 
     [HttpGet("player/{id:guid}")]
     [AllowAnonymous]
-    [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
     public async Task<IActionResult> GetPlayerAvatar(Guid id, CancellationToken ct)
     {
         var player = await _db.Players
@@ -155,11 +158,24 @@ public class AvatarController : Controller
 
         if (player == null) return NotFound();
 
+        // SECURITY (Privacy/IDOR): Tuân thủ cài đặt quyền riêng tư ảnh và hồ sơ của cầu thủ
+        bool isPublicPhoto = player.IsPublicProfile && player.PublicPhoto;
+        if (!isPublicPhoto)
+        {
+            var currentUser = (User?.Identity?.IsAuthenticated == true) ? await _userManager.GetUserAsync(User) : null;
+            bool canView = currentUser != null &&
+                (string.Equals(player.LinkedUserId, currentUser.Id, StringComparison.Ordinal) ||
+                 await _auth.HasManagerAccessAsync(player.TeamId, currentUser.Id) ||
+                 await _auth.IsPlatformAdminAsync(currentUser.Id));
+            if (!canView) return NotFound();
+        }
+
         var raw = player.PhotoUrl ?? player.LinkedUser?.AvatarUrl;
         var decoded = _miniFaceService.TryDecodeImageDataUrl(raw, maxBytes: 512 * 1024);
         if (!decoded.IsValid) return NotFound();
 
-        Response.Headers["Cache-Control"] = "public, max-age=86400";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers["Cache-Control"] = isPublicPhoto ? "public, max-age=86400" : "private, no-store";
         return File(decoded.Bytes, decoded.ContentType);
     }
 }

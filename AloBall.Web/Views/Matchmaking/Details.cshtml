@@ -40,7 +40,30 @@
             </div>
         }
         <!-- Post Detail Card -->
-        <div class="read-only-note"><i class="bi bi-geo-alt me-2"></i>@(Model.PitchArrangement == AloBall.Web.Data.Entities.PitchArrangement.HomePitch ? "Đội đăng tin đá sân nhà" : Model.PitchArrangement == AloBall.Web.Data.Entities.PitchArrangement.AwayPitch ? "Đội đăng tin đi khách" : "Linh hoạt thỏa thuận sân")</div>
+        <div class="read-only-note d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><i class="bi bi-geo-alt me-2"></i>@(Model.PitchArrangement == AloBall.Web.Data.Entities.PitchArrangement.HomePitch ? "Đội đăng tin đá sân nhà" : Model.PitchArrangement == AloBall.Web.Data.Entities.PitchArrangement.AwayPitch ? "Đội đăng tin đi khách" : "Linh hoạt thỏa thuận sân")</span>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <details class="d-inline-block">
+                    <summary class="small text-danger fw-semibold" style="cursor:pointer; list-style:none;"><i class="bi bi-flag-fill me-1"></i>Báo cáo vi phạm</summary>
+                    <form asp-controller="Moderation" asp-action="ReportContent" method="post" class="mt-2 p-2 rounded border bg-white text-dark shadow-sm" style="min-width:260px;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="targetType" value="MatchmakingPost" />
+                        <input type="hidden" name="targetId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                        <select name="reasonCategory" class="form-select form-select-sm mb-2">
+                            <option value="Gambling">Cá độ / Đánh bạc / Nhà cái</option>
+                            <option value="Scam">Lừa đảo / Giả mạo tiền sân</option>
+                            <option value="Defamation">Xúc phạm danh dự / Bạo lực</option>
+                            <option value="Copyright">Vi phạm bản quyền</option>
+                            <option value="Other">Lý do khác</option>
+                        </select>
+                        <input type="text" name="details" class="form-control form-control-sm mb-2" placeholder="Mô tả chi tiết (tùy chọn)" maxlength="500" />
+                        <button type="submit" class="btn btn-danger btn-sm w-100">Gửi báo cáo (xử lý trong 24h)</button>
+                    </form>
+                </details>
+            }
+        </div>
         <div class="arena-card p-4 mb-4">
             <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3">

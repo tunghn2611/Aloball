@@ -274,6 +274,46 @@ public static class DbInitializer
                         ""ClaimVersion"" integer NOT NULL DEFAULT 0
                     );
                     CREATE INDEX IF NOT EXISTS ""IX_PitchFlashDeals_Status_Region_KickoffAt"" ON ""PitchFlashDeals"" (""Status"", ""Region"", ""KickoffAt"");
+
+                    CREATE TABLE IF NOT EXISTS ""UserPolicyConsents"" (
+                        ""Id"" uuid NOT NULL PRIMARY KEY,
+                        ""UserId"" text NOT NULL REFERENCES ""AspNetUsers""(""Id"") ON DELETE CASCADE,
+                        ""PolicyVersion"" VARCHAR(40) NOT NULL,
+                        ""ConsentScope"" VARCHAR(120) NOT NULL,
+                        ""AcceptedAtUtc"" timestamp with time zone NOT NULL DEFAULT NOW(),
+                        ""ClientIpHash"" VARCHAR(64) NOT NULL,
+                        ""UserAgent"" VARCHAR(256) NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS ""IX_UserPolicyConsents_UserId_AcceptedAtUtc"" ON ""UserPolicyConsents"" (""UserId"", ""AcceptedAtUtc"");
+
+                    CREATE TABLE IF NOT EXISTS ""PhoneOtpChallenges"" (
+                        ""Id"" uuid NOT NULL PRIMARY KEY,
+                        ""UserId"" text NOT NULL REFERENCES ""AspNetUsers""(""Id"") ON DELETE CASCADE,
+                        ""NormalizedPhone"" VARCHAR(20) NOT NULL,
+                        ""OtpCodeHash"" VARCHAR(128) NOT NULL,
+                        ""OtpSalt"" VARCHAR(64) NOT NULL,
+                        ""CreatedAtUtc"" timestamp with time zone NOT NULL DEFAULT NOW(),
+                        ""ExpiresAtUtc"" timestamp with time zone NOT NULL,
+                        ""AttemptCount"" integer NOT NULL DEFAULT 0,
+                        ""IsConsumed"" boolean NOT NULL DEFAULT FALSE,
+                        ""VerifiedAtUtc"" timestamp with time zone NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS ""IX_PhoneOtpChallenges_UserId_CreatedAtUtc"" ON ""PhoneOtpChallenges"" (""UserId"", ""CreatedAtUtc"");
+
+                    CREATE TABLE IF NOT EXISTS ""ContentViolationReports"" (
+                        ""Id"" uuid NOT NULL PRIMARY KEY,
+                        ""ReporterUserId"" text NOT NULL REFERENCES ""AspNetUsers""(""Id"") ON DELETE RESTRICT,
+                        ""TargetType"" VARCHAR(50) NOT NULL,
+                        ""TargetId"" uuid NOT NULL,
+                        ""ReasonCategory"" VARCHAR(60) NOT NULL,
+                        ""Details"" VARCHAR(1000) NULL,
+                        ""Status"" integer NOT NULL DEFAULT 0,
+                        ""ReviewedByUserId"" text NULL,
+                        ""AdminResolutionNote"" VARCHAR(500) NULL,
+                        ""CreatedAtUtc"" timestamp with time zone NOT NULL DEFAULT NOW(),
+                        ""ReviewedAtUtc"" timestamp with time zone NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS ""IX_ContentViolationReports_Status_CreatedAtUtc"" ON ""ContentViolationReports"" (""Status"", ""CreatedAtUtc"");
                 ");
             }
             catch { }
@@ -821,6 +861,40 @@ public static class DbInitializer
                     ""CreatedAt"" TEXT NOT NULL,
                     ""ClaimedAt"" TEXT NULL,
                     ""ClaimVersion"" INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS ""UserPolicyConsents"" (
+                    ""Id"" TEXT NOT NULL PRIMARY KEY,
+                    ""UserId"" TEXT NOT NULL,
+                    ""PolicyVersion"" TEXT NOT NULL,
+                    ""ConsentScope"" TEXT NOT NULL,
+                    ""AcceptedAtUtc"" TEXT NOT NULL,
+                    ""ClientIpHash"" TEXT NOT NULL,
+                    ""UserAgent"" TEXT NULL
+                );
+                CREATE TABLE IF NOT EXISTS ""PhoneOtpChallenges"" (
+                    ""Id"" TEXT NOT NULL PRIMARY KEY,
+                    ""UserId"" TEXT NOT NULL,
+                    ""NormalizedPhone"" TEXT NOT NULL,
+                    ""OtpCodeHash"" TEXT NOT NULL,
+                    ""OtpSalt"" TEXT NOT NULL,
+                    ""CreatedAtUtc"" TEXT NOT NULL,
+                    ""ExpiresAtUtc"" TEXT NOT NULL,
+                    ""AttemptCount"" INTEGER NOT NULL DEFAULT 0,
+                    ""IsConsumed"" INTEGER NOT NULL DEFAULT 0,
+                    ""VerifiedAtUtc"" TEXT NULL
+                );
+                CREATE TABLE IF NOT EXISTS ""ContentViolationReports"" (
+                    ""Id"" TEXT NOT NULL PRIMARY KEY,
+                    ""ReporterUserId"" TEXT NOT NULL,
+                    ""TargetType"" TEXT NOT NULL,
+                    ""TargetId"" TEXT NOT NULL,
+                    ""ReasonCategory"" TEXT NOT NULL,
+                    ""Details"" TEXT NULL,
+                    ""Status"" INTEGER NOT NULL DEFAULT 0,
+                    ""ReviewedByUserId"" TEXT NULL,
+                    ""AdminResolutionNote"" TEXT NULL,
+                    ""CreatedAtUtc"" TEXT NOT NULL,
+                    ""ReviewedAtUtc"" TEXT NULL
                 );
             ");
         }

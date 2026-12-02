@@ -75,6 +75,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataPro
     // Phase 4B: B2B Partner Portal & Last-Minute Pitch Flash Deals
     public DbSet<PitchFlashDeal> PitchFlashDeals => Set<PitchFlashDeal>();
 
+    // Core Security & Legal Compliance (Law 91/2025/QH15 & Decree 147/2024/ND-CP)
+    public DbSet<UserPolicyConsent> UserPolicyConsents => Set<UserPolicyConsent>();
+    public DbSet<PhoneOtpChallenge> PhoneOtpChallenges => Set<PhoneOtpChallenge>();
+    public DbSet<ContentViolationReport> ContentViolationReports => Set<ContentViolationReport>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -499,6 +504,27 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataPro
             entity.HasOne(d => d.ClaimedMatch).WithMany().HasForeignKey(d => d.ClaimedMatchId).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
             entity.HasIndex(d => new { d.Status, d.Region, d.KickoffAt });
             entity.HasIndex(d => d.PitchId);
+        });
+
+        // Core Security & Compliance tables
+        builder.Entity<UserPolicyConsent>(entity =>
+        {
+            entity.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(c => new { c.UserId, c.AcceptedAtUtc });
+        });
+
+        builder.Entity<PhoneOtpChallenge>(entity =>
+        {
+            entity.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(c => new { c.UserId, c.CreatedAtUtc });
+            entity.HasIndex(c => new { c.NormalizedPhone, c.CreatedAtUtc });
+        });
+
+        builder.Entity<ContentViolationReport>(entity =>
+        {
+            entity.HasOne(r => r.ReporterUser).WithMany().HasForeignKey(r => r.ReporterUserId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(r => new { r.Status, r.CreatedAtUtc });
+            entity.HasIndex(r => new { r.TargetType, r.TargetId });
         });
     }
 }

@@ -154,7 +154,7 @@
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     @if(isManager) {
-                                        <button type="button" class="btn btn-outline-info btn-sm fw-bold px-2 py-1 text-nowrap d-inline-flex align-items-center gap-1 fc27-btn-assign-ps" onclick="openPlayStyleModal('@p.Id', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(p.FullName))', '@(p.PlayStyles ?? "")')" title="Gán kỹ năng PlayStyle FC 27">
+                                        <button type="button" class="btn btn-outline-info btn-sm fw-bold px-2 py-1 text-nowrap d-inline-flex align-items-center gap-1 fc27-btn-assign-ps" onclick="openPlayStyleModal('@p.Id', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(p.FullName))', '@(p.PlayStyles ?? "")')" title="Gán kỹ năng AloBall PlayStyles">
                                             <i class="bi bi-gem"></i> <span class="d-none d-md-inline">Kỹ năng</span>
                                         </button>
                                         @if (!string.IsNullOrEmpty(p.LinkedUserId))
@@ -237,7 +237,7 @@
                     </a>
                     @if (isManager)
                     {
-                        <button type="button" class="btn btn-outline-info btn-sm fw-bold py-1 px-2 text-nowrap fc27-btn-assign-ps" onclick="openPlayStyleModal('@p.Id', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(p.FullName))', '@(p.PlayStyles ?? "")')" title="Gán kỹ năng PlayStyle FC 27" style="font-size: 11px;">
+                        <button type="button" class="btn btn-outline-info btn-sm fw-bold py-1 px-2 text-nowrap fc27-btn-assign-ps" onclick="openPlayStyleModal('@p.Id', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(p.FullName))', '@(p.PlayStyles ?? "")')" title="Gán kỹ năng AloBall PlayStyles" style="font-size: 11px;">
                             <i class="bi bi-gem me-1"></i>Kỹ năng
                         </button>
                         @if (!string.IsNullOrEmpty(p.LinkedUserId))

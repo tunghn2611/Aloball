@@ -3,11 +3,14 @@ using System.Net.Sockets;
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
 using AloBall.Web.Models;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace AloBall.Web.Controllers;
 
@@ -15,26 +18,33 @@ namespace AloBall.Web.Controllers;
 public class ShareCardController : Controller
 {
     private const int MaxProxyImageBytes = 5 * 1024 * 1024; // 5 MB
+    // SECURITY: Strictly allow raster images only (SVG is excluded to eliminate same-origin XSS)
     private static readonly HashSet<string> AllowedLocalImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"
+        ".png", ".jpg", ".jpeg", ".webp", ".gif"
     };
 
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ITeamAuthorizationService _auth;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ISafeImageProxyService _safeImageProxy;
+    private readonly ISecurityAuditLogger? _audit;
 
     public ShareCardController(
         ApplicationDbContext db,
         UserManager<ApplicationUser> userManager,
         ITeamAuthorizationService auth,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        ISafeImageProxyService? safeImageProxy = null,
+        ISecurityAuditLogger? audit = null)
     {
         _db = db;
         _userManager = userManager;
         _auth = auth;
         _httpClientFactory = httpClientFactory;
+        _safeImageProxy = safeImageProxy ?? new SafeImageProxyService(httpClientFactory, Options.Create(new SecurityOptions()));
+        _audit = audit;
     }
 
     // 1. GET /api/share-card/player/{id}
@@ -55,16 +65,17 @@ public class ShareCardController : Controller
         return Ok(poster);
     }
 
-    // 3. GET /api/share-card/img-proxy?url=...
+    // 3. GET /api/share-card/img-proxy?url=... (Hardened against SSRF, Redirect SSRF, DNS Rebinding, SVG XSS & OOM)
     [HttpGet("api/share-card/img-proxy")]
+    [EnableRateLimiting(SecurityPolicyNames.ImageProxy)]
     [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
-    public async Task<IActionResult> ProxyImage([FromQuery] string? url)
+    public async Task<IActionResult> ProxyImage([FromQuery] string? url, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(url)) return BadRequest("URL required.");
 
         string trimmed = url.Trim();
 
-        // Safe relative path inside wwwroot (blocks path traversal & non-image files)
+        // Safe relative path inside wwwroot (blocks path traversal, SVG, & non-image files)
         if (trimmed.StartsWith('/') || trimmed.StartsWith("~/"))
         {
             if (trimmed.StartsWith("//") || trimmed.StartsWith("/\\") || trimmed.Contains(".."))
@@ -73,7 +84,7 @@ public class ShareCardController : Controller
             var wwwroot = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
             var relative = trimmed.TrimStart('~', '/').Replace('/', Path.DirectorySeparatorChar);
             var localFull = Path.GetFullPath(Path.Combine(wwwroot, relative));
-            if (!localFull.StartsWith(wwwroot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (!InputSecurityHelper.IsPathWithinDirectory(localFull, wwwroot))
                 return BadRequest("Invalid relative path.");
 
             var ext = Path.GetExtension(localFull);
@@ -88,55 +99,36 @@ public class ShareCardController : Controller
                 ".png" => "image/png",
                 ".webp" => "image/webp",
                 ".gif" => "image/gif",
-                ".svg" => "image/svg+xml",
                 _ => "image/jpeg"
             };
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
             Response.Headers["Access-Control-Allow-Origin"] = "*";
             return PhysicalFile(localFull, localCtype);
         }
 
-        var validation = await ValidateExternalImageUriAsync(trimmed);
-        if (!validation.IsValid || validation.Uri == null)
+        var fetchResult = await _safeImageProxy.FetchExternalRasterImageAsync(trimmed, ct);
+        if (!fetchResult.Success || fetchResult.Bytes == null || string.IsNullOrEmpty(fetchResult.ContentType))
         {
-            return BadRequest(validation.Error ?? "Blocked or invalid image URL.");
-        }
-
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            client.Timeout = TimeSpan.FromSeconds(5);
-
-            using var response = await client.GetAsync(validation.Uri, HttpCompletionOption.ResponseHeadersRead);
-            if (!response.IsSuccessStatusCode)
-                return StatusCode((int)response.StatusCode);
-
-            // Re-validate final URI in case an HTTP redirect occurred
-            var finalUri = response.RequestMessage?.RequestUri;
-            if (finalUri != null && !Uri.Equals(finalUri, validation.Uri))
+            if (fetchResult.IsSecurityBlock)
             {
-                var redirectCheck = await ValidateExternalImageUriAsync(finalUri.AbsoluteUri);
-                if (!redirectCheck.IsValid)
-                    return BadRequest("Redirect to restricted host is not allowed.");
+                _audit?.LogEvent(
+                    SecurityEventType.SsrfBlocked,
+                    HttpContext,
+                    null,
+                    fetchResult.Error ?? "Blocked proxy image request.",
+                    trimmed);
             }
 
-            var contentType = response.Content.Headers.ContentType?.MediaType ?? string.Empty;
-            if (!contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-                return BadRequest("Target resource is not an image.");
-
-            if (response.Content.Headers.ContentLength > MaxProxyImageBytes)
-                return BadRequest("Image exceeds maximum allowed size.");
-
-            var bytes = await response.Content.ReadAsByteArrayAsync();
-            if (bytes.Length > MaxProxyImageBytes)
-                return BadRequest("Image exceeds maximum allowed size.");
-
-            Response.Headers["Access-Control-Allow-Origin"] = "*";
-            return File(bytes, contentType);
+            return fetchResult.StatusCode == StatusCodes.Status400BadRequest
+                ? BadRequest(fetchResult.Error ?? "Blocked or invalid image URL.")
+                : StatusCode(fetchResult.StatusCode);
         }
-        catch
-        {
-            return StatusCode(502);
-        }
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
+        Response.Headers["Access-Control-Allow-Origin"] = "*";
+        return File(fetchResult.Bytes, fetchResult.ContentType);
     }
 
     // 4. GET /share/player/{id} (OG Social Share Page)
@@ -156,8 +148,8 @@ public class ShareCardController : Controller
         var vm = new PlayerShareViewModel
         {
             Card = card,
-            OgTitle = $"{card.FullName} ({card.Stats.Ovr} OVR - {card.PosCode}) | AloBall EA FC 27",
-            OgDescription = $"Khám phá thẻ chỉ số EA FC 27 ({card.Stats.Ovr} OVR) của {card.FullName} tại CLB {card.TeamName} trên AloBall.",
+            OgTitle = $"{card.FullName} ({card.Stats.Ovr} OVR - {card.PosCode}) | AloBall Pro Card",
+            OgDescription = $"Khám phá thẻ chỉ số AloBall Pro ({card.Stats.Ovr} OVR) của {card.FullName} tại CLB {card.TeamName} trên AloBall.",
             OgImage = shareImg,
             OgUrl = $"{baseUrl}/share/player/{id}"
         };
@@ -205,96 +197,13 @@ public class ShareCardController : Controller
         return trimmed;
     }
 
-    public static async Task<(bool IsValid, Uri? Uri, string? Error)> ValidateExternalImageUriAsync(
+    public static Task<(bool IsValid, Uri? Uri, string? Error)> ValidateExternalImageUriAsync(
         string? rawUrl,
-        Func<string, Task<IPAddress[]>>? dnsResolver = null)
-    {
-        if (string.IsNullOrWhiteSpace(rawUrl))
-            return (false, null, "URL required.");
+        Func<string, Task<IPAddress[]>>? dnsResolver = null) =>
+        SafeImageProxyService.ValidateExternalImageUriAsync(rawUrl, dnsResolver);
 
-        if (!Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out var uri))
-            return (false, null, "Invalid URL format.");
-
-        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
-            return (false, null, "Only HTTP and HTTPS protocols are permitted.");
-
-        if (!string.IsNullOrEmpty(uri.UserInfo))
-            return (false, null, "Credentials in URL are not permitted.");
-
-        string host = uri.DnsSafeHost.Trim('[', ']').TrimEnd('.');
-        if (string.IsNullOrWhiteSpace(host))
-            return (false, null, "Missing host.");
-
-        if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
-            host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase) ||
-            host.EndsWith(".local", StringComparison.OrdinalIgnoreCase) ||
-            host.EndsWith(".internal", StringComparison.OrdinalIgnoreCase) ||
-            ulong.TryParse(host, out _))
-        {
-            return (false, null, "Internal or localhost hosts are blocked.");
-        }
-
-        if (IPAddress.TryParse(host, out var literalIp))
-        {
-            if (IsBlockedIpAddress(literalIp))
-                return (false, null, "Private, loopback, or link-local IP addresses are blocked.");
-            return (true, uri, null);
-        }
-
-        try
-        {
-            var resolve = dnsResolver ?? (h => Dns.GetHostAddressesAsync(h));
-            var addresses = await resolve(host);
-            if (addresses == null || addresses.Length == 0)
-                return (false, null, "Unable to resolve remote host.");
-
-            if (addresses.Any(IsBlockedIpAddress))
-                return (false, null, "Resolved IP belongs to a private, loopback, or restricted range.");
-
-            return (true, uri, null);
-        }
-        catch
-        {
-            return (false, null, "DNS resolution failed.");
-        }
-    }
-
-    public static bool IsBlockedIpAddress(IPAddress ip)
-    {
-        if (IPAddress.IsLoopback(ip) || ip.Equals(IPAddress.Any) || ip.Equals(IPAddress.IPv6Any))
-            return true;
-
-        if (ip.IsIPv4MappedToIPv6)
-            ip = ip.MapToIPv4();
-
-        if (ip.AddressFamily == AddressFamily.InterNetwork)
-        {
-            byte[] b = ip.GetAddressBytes();
-            if (b[0] == 0) return true;                                  // 0.0.0.0/8
-            if (b[0] == 10) return true;                                 // 10.0.0.0/8 (RFC1918)
-            if (b[0] == 100 && b[1] >= 64 && b[1] <= 127) return true;   // 100.64.0.0/10 (CGNAT)
-            if (b[0] == 127) return true;                                // 127.0.0.0/8 (Loopback)
-            if (b[0] == 169 && b[1] == 254) return true;                 // 169.254.0.0/16 (Link-local / Cloud Metadata)
-            if (b[0] == 172 && b[1] >= 16 && b[1] <= 31) return true;    // 172.16.0.0/12 (RFC1918)
-            if (b[0] == 192 && b[1] == 0 && (b[2] == 0 || b[2] == 2)) return true;
-            if (b[0] == 192 && b[1] == 168) return true;                 // 192.168.0.0/16 (RFC1918)
-            if (b[0] == 198 && (b[1] == 18 || b[1] == 19)) return true;  // 198.18.0.0/15
-            if (b[0] >= 224) return true;                                // Multicast & Reserved
-            return false;
-        }
-
-        if (ip.AddressFamily == AddressFamily.InterNetworkV6)
-        {
-            if (ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || ip.IsIPv6Multicast || ip.IsIPv6Teredo)
-                return true;
-
-            byte[] b = ip.GetAddressBytes();
-            // fc00::/7 Unique Local IPv6 (fc00..fdff)
-            if ((b[0] & 0xFE) == 0xFC) return true;
-        }
-
-        return false;
-    }
+    public static bool IsBlockedIpAddress(IPAddress ip) =>
+        SafeImageProxyService.IsBlockedIpAddress(ip);
 
     private static string ResolveAbsoluteShareImage(string? candidateUrl, string baseUrl, string defaultPath)
     {
@@ -490,6 +399,21 @@ public class ShareCardController : Controller
             .FirstOrDefaultAsync(m => m.Id == id);
 
         if (match == null) return null;
+
+        // SECURITY (Privacy/IDOR): Không tiết lộ trận đấu nội bộ/riêng tư ra công khai nếu người xem không phải thành viên CLB
+        bool isPrivateMatch = !match.IsPublic || !match.TeamA.IsPublic || match.TeamA.IsDraft ||
+                              (match.TeamB != null && (!match.TeamB.IsPublic || match.TeamB.IsDraft));
+        if (isPrivateMatch)
+        {
+            var currentUser = (User?.Identity?.IsAuthenticated == true) ? await _userManager.GetUserAsync(User) : null;
+            bool canViewPrivate = currentUser != null &&
+                (await _auth.HasMemberAccessAsync(match.TeamAId, currentUser.Id) ||
+                 (match.TeamBId.HasValue && await _auth.HasMemberAccessAsync(match.TeamBId.Value, currentUser.Id)) ||
+                 await _auth.IsPlatformAdminAsync(currentUser.Id));
+            if (!canViewPrivate)
+                return null;
+        }
+
         if (match.Status != MatchStatus.Completed
             || !match.ConfirmedByTeamA
             || (match.TeamBId.HasValue && !match.ConfirmedByTeamB)
@@ -527,7 +451,7 @@ public class ShareCardController : Controller
 
         bool IsSideAEvent(MatchGoalEvent ev)
         {
-            if (match.Category == MatchCategory.Internal)
+            if (match.Category == MatchCategory.Internal && (!match.TeamBId.HasValue || match.TeamBId == match.TeamAId))
             {
                 return !internalSideByPlayer.TryGetValue(ev.ScorerPlayerId, out var side) || side != "B";
             }

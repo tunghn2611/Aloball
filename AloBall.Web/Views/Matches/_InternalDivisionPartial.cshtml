@@ -27,7 +27,7 @@
 
 <style>
     /* ==========================================================================
-       ALOBALL SMART TACTICAL BOARD (SA BÀN FIFA ĐẤU NỘI BỘ & GIAO HỮU)
+       ALOBALL SMART TACTICAL BOARD (SA BÀN CHIẾN THUẬT ĐẤU NỘI BỘ & GIAO HỮU)
        ========================================================================== */
     .tactical-board-wrapper {
         background: linear-gradient(180deg, #071912 0%, #0a261c 100%);
@@ -72,7 +72,7 @@
         border-color: #ffd700 !important;
     }
 
-    /* Pitch container — Spacious & Commanding EA FC 27 Tactical Stadium */
+    /* Pitch container — Spacious & Commanding AloBall Pro Tactical Stadium */
     .smart-pitch-container {
         position: relative;
         width: 100%;
@@ -954,7 +954,7 @@
         category = AloBall.Web.Services.TeamDivision.PositionCompatibilityMatrix.NormalizePositionString(p.Position ?? "MF")
     })));
 
-    // FC 27 PlayStyle SVG Map & Catalog
+    // AloBall PlayStyle SVG Map & Catalog
     const fc27SvgMap = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AloBall.Web.Models.PlayStyleCatalog.All.ToDictionary(s => s.Code, s => s.SvgPath)));
     const fc27CatalogMap = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(AloBall.Web.Models.PlayStyleCatalog.All.ToDictionary(s => s.Code, s => new { code = s.Code, nameVi = s.NameVi, nameEn = s.NameEn, category = s.Category })));
     window.fc27SvgMap = fc27SvgMap;
@@ -1893,7 +1893,7 @@
         }
     }
 
-    // Create an AloBall Premium Player Card DOM element with FC 27 Shield & Side-attached PlayStyle Diamonds
+    // Create an AloBall Premium Player Card DOM element with AloBall Pro Shield & Side-attached PlayStyle Diamonds
     function createPlayerCardElement(player, side, isBench) {
         const card = document.createElement('div');
         const posCat = player.category || 'MF';
@@ -1956,7 +1956,7 @@
                     const cat = meta ? (meta.category || meta.Category || '') : '';
                     const desc = meta ? (meta.descriptionVi || meta.DescriptionVi || '') : '';
                     const plusDesc = meta ? (meta.plusDescriptionVi || meta.PlusDescriptionVi || '') : '';
-                    const source = meta ? (meta.sourceGames || meta.SourceGames || 'EA FC 27 · FC Online · FC Mobile') : 'EA FC 27 · FC Online · FC Mobile';
+                    const source = meta ? (meta.sourceGames || meta.SourceGames || 'AloBall Pro System') : 'AloBall Pro System';
                     const fullTitle = `${nameVi}${nameEn ? ' (' + nameEn + ')' : ''}${isPlus ? ' ★ PlayStyle+' : ''}`;
                     if (iconPath) {
                         psBadgesHtml += `

@@ -1,5 +1,6 @@
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,12 +52,12 @@ public class SheetsIntegrationService : ISheetsIntegrationService
         using var workbook = new XLWorkbook();
         var worksheet = workbook.Worksheets.Add($"Chuyên cần {period}");
 
-        // Tiêu đề
-        worksheet.Cell(1, 1).Value = $"BẢNG CHUYÊN CẦN & ĐIỂM DANH - {team?.Name ?? "ĐỘI BÓNG"}";
+        // Tiêu đề (đã khử công thức Excel Formula Injection)
+        worksheet.Cell(1, 1).Value = SpreadsheetSecurityGuard.SanitizeCellText($"BẢNG CHUYÊN CẦN & ĐIỂM DANH - {team?.Name ?? "ĐỘI BÓNG"}");
         worksheet.Cell(1, 1).Style.Font.Bold = true;
         worksheet.Cell(1, 1).Style.Font.FontSize = 14;
 
-        worksheet.Cell(2, 1).Value = $"Kỳ thống kê: {period} | Xuất lúc: {DateTime.Now:dd/MM/yyyy HH:mm}";
+        worksheet.Cell(2, 1).Value = $"Kỳ thống kê: {SpreadsheetSecurityGuard.SanitizeCellText(period)} | Xuất lúc: {DateTime.Now:dd/MM/yyyy HH:mm}";
         worksheet.Cell(2, 1).Style.Font.Italic = true;
 
         // Header bảng
@@ -68,7 +69,7 @@ public class SheetsIntegrationService : ISheetsIntegrationService
         int colIndex = 5;
         foreach (var session in sessions)
         {
-            worksheet.Cell(4, colIndex).Value = $"{session.SessionDateTime:dd/MM} ({session.Title})";
+            worksheet.Cell(4, colIndex).Value = SpreadsheetSecurityGuard.SanitizeCellText($"{session.SessionDateTime:dd/MM} ({session.Title})");
             colIndex++;
         }
 
@@ -85,8 +86,8 @@ public class SheetsIntegrationService : ISheetsIntegrationService
         {
             worksheet.Cell(rowIndex, 1).Value = player.Id.ToString();
             worksheet.Cell(rowIndex, 2).Value = player.KitNumber?.ToString() ?? "";
-            worksheet.Cell(rowIndex, 3).Value = player.FullName;
-            worksheet.Cell(rowIndex, 4).Value = player.Position ?? "";
+            worksheet.Cell(rowIndex, 3).Value = SpreadsheetSecurityGuard.SanitizeCellText(player.FullName);
+            worksheet.Cell(rowIndex, 4).Value = SpreadsheetSecurityGuard.SanitizeCellText(player.Position);
 
             int attendedCount = 0;
             decimal totalFines = 0;
@@ -138,7 +139,7 @@ public class SheetsIntegrationService : ISheetsIntegrationService
         using var workbook = new XLWorkbook();
         var ws = workbook.Worksheets.Add("Danh sách cầu thủ & Size");
 
-        ws.Cell(1, 1).Value = $"DANH SÁCH CẦU THỦ & ĐẶT ÁO - {team?.Name}";
+        ws.Cell(1, 1).Value = SpreadsheetSecurityGuard.SanitizeCellText($"DANH SÁCH CẦU THỦ & ĐẶT ÁO - {team?.Name}");
         ws.Cell(1, 1).Style.Font.Bold = true;
         ws.Cell(1, 1).Style.Font.FontSize = 14;
 
@@ -160,12 +161,12 @@ public class SheetsIntegrationService : ISheetsIntegrationService
         foreach (var p in players)
         {
             ws.Cell(row, 1).Value = p.Id.ToString();
-            ws.Cell(row, 2).Value = p.FullName;
+            ws.Cell(row, 2).Value = SpreadsheetSecurityGuard.SanitizeCellText(p.FullName);
             ws.Cell(row, 3).Value = p.KitNumber?.ToString() ?? "";
-            ws.Cell(row, 4).Value = p.Position ?? "";
-            ws.Cell(row, 5).Value = p.ShirtName ?? "";
-            ws.Cell(row, 6).Value = p.ShirtSize ?? "";
-            ws.Cell(row, 7).Value = p.ShortSize ?? "";
+            ws.Cell(row, 4).Value = SpreadsheetSecurityGuard.SanitizeCellText(p.Position);
+            ws.Cell(row, 5).Value = SpreadsheetSecurityGuard.SanitizeCellText(p.ShirtName);
+            ws.Cell(row, 6).Value = SpreadsheetSecurityGuard.SanitizeCellText(p.ShirtSize);
+            ws.Cell(row, 7).Value = SpreadsheetSecurityGuard.SanitizeCellText(p.ShortSize);
             ws.Cell(row, 8).Value = p.HeightCm?.ToString() ?? "";
             ws.Cell(row, 9).Value = p.WeightKg?.ToString() ?? "";
             row++;
@@ -190,8 +191,11 @@ public class SheetsIntegrationService : ISheetsIntegrationService
             .ToDictionaryAsync(p => p.Id);
 
         int row = 4;
-        while (!ws.Cell(row, 1).IsEmpty())
+        const int maxImportRows = 1000;
+        int processedRows = 0;
+        while (processedRows < maxImportRows && !ws.Cell(row, 1).IsEmpty())
         {
+            processedRows++;
             string idStr = ws.Cell(row, 1).GetString().Trim();
             if (Guid.TryParse(idStr, out var playerId))
             {

@@ -19,17 +19,19 @@ public class HomeController : Controller
 {
     private readonly ApplicationDbContext _db;
     private readonly ILogger<HomeController> _logger;
+    private readonly IHostEnvironment? _env;
 
-    public HomeController(ApplicationDbContext db, ILogger<HomeController> logger)
+    public HomeController(ApplicationDbContext db, ILogger<HomeController> logger, IHostEnvironment? env = null)
     {
         _db = db;
         _logger = logger;
+        _env = env;
     }
 
     [HttpGet("/")]
     public IActionResult Index()
     {
-        if (User.Identity?.IsAuthenticated != true && !Request.Cookies.ContainsKey(".AspNetCore.Identity.Application"))
+        if (User.Identity?.IsAuthenticated != true && !Request.Cookies.ContainsKey(".AloBall.Identity"))
         {
             Response.Headers["CDN-Cache-Control"] = "public, s-maxage=300, stale-while-revalidate=3600";
         }
@@ -89,7 +91,23 @@ public class HomeController : Controller
         return View("Explore", model);
     }
 
+    [HttpGet("Home/Privacy")]
+    [HttpGet("chinh-sach-bao-mat")]
     public IActionResult Privacy()
+    {
+        return View();
+    }
+
+    [HttpGet("Home/Terms")]
+    [HttpGet("dieu-khoan-su-dung")]
+    public IActionResult Terms()
+    {
+        return View();
+    }
+
+    [HttpGet("Home/Disclaimer")]
+    [HttpGet("mien-tru-trach-nhiem")]
+    public IActionResult Disclaimer()
     {
         return View();
     }
@@ -102,8 +120,12 @@ public class HomeController : Controller
         if (ex != null)
         {
             _logger.LogError(ex, "Lỗi không xử lý tại đường dẫn {Path}: {Message}", exceptionFeature?.Path, ex.Message);
-            ViewData["ExceptionMessage"] = ex.Message;
-            ViewData["ExceptionType"] = ex.GetType().Name;
+            // SECURITY: Chỉ hiển thị chi tiết ngoại lệ ở môi trường Development để tránh rò rỉ thông tin hệ thống trên Production
+            if (_env?.IsDevelopment() == true)
+            {
+                ViewData["ExceptionMessage"] = ex.Message;
+                ViewData["ExceptionType"] = ex.GetType().Name;
+            }
         }
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }

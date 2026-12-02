@@ -1,7 +1,9 @@
 using AloBall.Web.Data;
+using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace AloBall.Web.Controllers;
@@ -44,15 +46,18 @@ public class SheetsController : Controller
         return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
     }
 
-    // 3. Xem trước (Preview) file Sheets/Excel import có kiểm soát
+    // 3. Xem trước (Preview) file Sheets/Excel import có kiểm soát (chống Zip Bomb & file vượt kích thước)
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> PreviewImport(Guid teamId, IFormFile excelFile)
     {
         if (!await _auth.HasManagerAccessAsync(teamId, User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "")) return Forbid();
-        if (excelFile == null || excelFile.Length == 0)
+
+        var validation = SpreadsheetSecurityGuard.ValidateExcelUpload(excelFile);
+        if (!validation.IsValid)
         {
-            TempData["Error"] = "Vui lòng chọn file Excel / Sheets hợp lệ.";
+            TempData["Error"] = validation.Error ?? "Vui lòng chọn file Excel (.xlsx) hợp lệ.";
             return RedirectToAction("Players", "Teams", new { teamId });
         }
 
