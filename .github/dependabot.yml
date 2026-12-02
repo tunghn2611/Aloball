@@ -4,7 +4,15 @@ updates:
     directory: "/AloBall.Web"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
+    ignore:
+      # Stay on .NET 8 LTS; ignore incompatible .NET 9/10/11 major jumps
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      dotnet8-web-updates:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "security"
@@ -13,7 +21,14 @@ updates:
     directory: "/AloBall.Tests"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      dotnet8-test-updates:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
 
@@ -21,6 +36,6 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 1
     labels:
       - "ci"
