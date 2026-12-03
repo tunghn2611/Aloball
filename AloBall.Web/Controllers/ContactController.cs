@@ -37,6 +37,7 @@ public class ContactController : Controller
     // ==========================================
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Index(
         string? tab = "stadium",
         string? search = null,
@@ -46,29 +47,36 @@ public class ContactController : Controller
         string? surface = null,
         decimal? maxPrice = null)
     {
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null) return Challenge();
+        var user = User?.Identity?.IsAuthenticated == true ? await _userManager.GetUserAsync(User) : null;
 
-        var isPlatformAdmin = await _auth.IsPlatformAdminAsync(user.Id);
+        var isPlatformAdmin = user != null && await _auth.IsPlatformAdminAsync(user.Id);
         ViewBag.IsPlatformAdmin = isPlatformAdmin;
         ViewBag.CurrentTab = string.Equals(tab, "referee", StringComparison.OrdinalIgnoreCase) ? "referee" : "stadium";
 
-        // Fetch user's managed teams
-        var managedTeamIds = await _db.TeamMembers
-            .AsNoTracking()
-            .Where(m => m.UserId == user.Id && (m.Role == TeamRole.Manager || m.Role == TeamRole.Owner))
-            .Select(m => m.TeamId)
-            .ToListAsync();
+        // Fetch user's managed teams (empty for anonymous visitors browsing public directory)
+        var managedTeams = new List<Team>();
+        var userRequests = new List<RefereeRequest>();
+        var pitchBookingRequests = new List<PitchBookingRequest>();
+        if (user != null)
+        {
+            var managedTeamIds = await _db.TeamMembers
+                .AsNoTracking()
+                .Where(m => m.UserId == user.Id && (m.Role == TeamRole.Manager || m.Role == TeamRole.Owner))
+                .Select(m => m.TeamId)
+                .ToListAsync();
 
-        var managedTeams = await _db.Teams
-            .AsNoTracking()
-            .Where(t => managedTeamIds.Contains(t.Id))
-            .ToListAsync();
+            managedTeams = await _db.Teams
+                .AsNoTracking()
+                .Where(t => managedTeamIds.Contains(t.Id))
+                .ToListAsync();
+
+            userRequests = await _refereeService.GetUserManageableRequestsAsync(user.Id);
+            pitchBookingRequests = await _pitchService.GetUserManageableRequestsAsync(user.Id);
+        }
 
         ViewBag.ManagedTeams = managedTeams;
 
-        // Referee Requests & Privacy-Safe Public Referee Directory (NEVER selects ContactInfo)
-        var userRequests = await _refereeService.GetUserManageableRequestsAsync(user.Id);
+        // Privacy-Safe Public Referee Directory (NEVER selects ContactInfo)
         var publicReferees = (await _db.Referees
             .AsNoTracking()
             .Where(r => r.IsActive)
@@ -95,7 +103,7 @@ public class ContactController : Controller
         ViewBag.VenueMapItems = activeVenues.Select(v => PitchGeoResolver.ToMapMarker(v)).ToList();
         ViewBag.AvailableCities = await _pitchService.GetAvailableCitiesAsync();
         ViewBag.AvailableDistricts = await _pitchService.GetAvailableDistrictsAsync(city);
-        ViewBag.PitchBookingRequests = await _pitchService.GetUserManageableRequestsAsync(user.Id);
+        ViewBag.PitchBookingRequests = pitchBookingRequests;
 
         ViewBag.SelectedSearch = search;
         ViewBag.SelectedCity = city;

@@ -1,10 +1,13 @@
 @model IEnumerable<AloBall.Web.Data.Entities.TeamMember>
 @using AloBall.Web.Data.Entities
+@using AloBall.Web.Models
 @{
     ViewData["Title"] = "Đội của tôi";
     var playerCounts = ViewBag.TeamPlayerCounts as Dictionary<Guid, int> ?? new();
     var nextSessions = ViewBag.TeamNextSessions as Dictionary<Guid, AttendanceSession> ?? new();
     var pendingChallenges = ViewBag.TeamPendingChallenges as Dictionary<Guid, int> ?? new();
+    var personalSchedule = ViewBag.PersonalSchedule as List<PersonalScheduleItemDto> ?? new();
+    int conflictCount = ViewBag.ConflictCount as int? ?? 0;
 }
 
 <div class="page-heading">
@@ -43,14 +46,68 @@
 
 @await Component.InvokeAsync("FlashDealsBanner")
 
+@if (personalSchedule.Any())
+{
+    <section class="ab-my-calendar" aria-label="Lịch ra sân cá nhân hợp nhất">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <div class="small fw-bold text-success text-uppercase" style="letter-spacing:.08em;">
+                    <i class="bi bi-calendar2-week-fill me-1"></i>Lịch ra sân cá nhân hợp nhất
+                </div>
+                <div class="small text-muted">Gộp lịch từ tất cả các đội bạn đang chơi &amp; kèo đá ké đã chốt — tự cảnh báo khi trùng giờ.</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                @if (conflictCount > 0)
+                {
+                    <span class="badge bg-warning text-dark fw-bold">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Phát hiện trùng lịch!
+                    </span>
+                }
+                <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-sm btn-arena-outline">
+                    <i class="bi bi-person-plus-fill me-1"></i>Tìm thêm kèo đá ké
+                </a>
+            </div>
+        </div>
+        <div class="d-flex flex-column gap-2">
+            @foreach (var item in personalSchedule)
+            {
+                <a href="@item.TargetUrl" class="ab-cal-row @(item.HasConflict ? "is-conflict" : "")">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <div class="text-center px-2 py-1 rounded-3 flex-shrink-0" style="background:rgba(16,185,129,0.16);min-width:66px;">
+                            <div class="fw-bold small text-success">@item.StartAt.ToString("dd/MM")</div>
+                            <div class="small fw-semibold">@item.StartAt.ToString("HH:mm")</div>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="badge bg-@item.BadgeTone @(item.BadgeTone == "warning" ? "text-dark" : "")">@item.SourceType</span>
+                                <strong class="text-truncate">@item.TeamName</strong>
+                                <span class="small text-muted">· @item.Title</span>
+                            </div>
+                            <div class="small text-muted">
+                                <i class="bi bi-geo-alt-fill text-success me-1"></i>@item.Location
+                                @if (item.HasConflict && !string.IsNullOrWhiteSpace(item.ConflictNote))
+                                {
+                                    <span class="ms-2 text-warning fw-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i>@item.ConflictNote</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted flex-shrink-0"></i>
+                </a>
+            }
+        </div>
+    </section>
+}
+
 @if (!Model.Any())
 {
     <div class="empty-state">
         <i class="bi bi-shield-plus"></i>
         <h3>Đội bóng đầu tiên đang chờ bạn</h3>
-        <p>Tạo câu lạc bộ của riêng mình hoặc nhập mã mời do Đội trưởng gửi để gia nhập trong 5 giây.</p>
+        <p>Tạo CLB riêng cho lớp/nhóm bạn, nhập mã mời từ Đội trưởng, hoặc đi đá ké ngay tối nay mà không cần lập đội.</p>
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
-            <a asp-action="Create" class="btn btn-arena-primary">Bắt đầu một đội bóng</a>
+            <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-arena-primary"><i class="bi bi-person-plus-fill me-1"></i> Tìm kèo đá ké ngay</a>
+            <a asp-action="Create" class="btn btn-arena-outline">Tạo đội bóng mới</a>
             <button type="button" class="btn btn-arena-outline" data-bs-toggle="collapse" data-bs-target="#joinByInviteCollapse">
                 <i class="bi bi-key me-1"></i> Nhập mã mời CLB
             </button>
@@ -73,7 +130,7 @@ else
                     <div class="club-logo">
                         @if (!string.IsNullOrEmpty(team.LogoUrl))
                         {
-                            <img src="@team.LogoUrl" alt="@team.Name" />
+                            <img src="@team.LogoUrl" alt="@team.Name" data-monogram="@team.Name[..Math.Min(2, team.Name.Length)]" class="js-fallback-logo" />
                         }
                         else
                         {

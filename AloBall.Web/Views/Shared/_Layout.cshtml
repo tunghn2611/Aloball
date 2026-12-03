@@ -196,7 +196,12 @@
             <div class="topbar-actions">
                 <a class="topbar-create" asp-controller="Teams" asp-action="Create"><i class="bi bi-plus-lg"></i> Tạo đội</a>
                 @if (User.Identity?.IsAuthenticated == true) {
-                    <a class="ab-coin-pill" asp-controller="Teams" asp-action="Index" title="Điểm uy tín &amp; AB Coin">
+                    @if (hasAdminAccess) {
+                        <a class="topbar-admin-pill" asp-controller="Admin" asp-action="Dashboard" title="Mở AloBall Command Studio">
+                            <i class="bi bi-speedometer2"></i><span>Admin Studio</span>
+                        </a>
+                    }
+                    <a class="ab-coin-pill" asp-controller="LoanMarket" asp-action="Index" title="AB Coin là điểm uy tín miễn phí dùng bảo chứng kèo và hoàn 100% khi ra sân đúng giờ">
                         <i class="bi bi-coin"></i><span>AB Coin</span><b>PRO</b>
                     </a>
                     <div class="dropdown">
@@ -248,24 +253,24 @@
         <a class="ab-mobile-tab @(section == "Teams" || section == "Home" || section == "Attendance" || section == "FireKeeping" || section == "Sheets" ? "active" : "")"
            asp-controller="@(User.Identity?.IsAuthenticated == true ? "Teams" : "Home")"
            asp-action="@(User.Identity?.IsAuthenticated == true ? "Index" : "Explore")"
-           aria-label="Trang chủ / CLB">
-            <i class="bi @(User.Identity?.IsAuthenticated == true ? "bi-shield-check" : "bi-house-door-fill")"></i>
-            <span>@(User.Identity?.IsAuthenticated == true ? "CLB" : "Trang chủ")</span>
+           aria-label="Khám phá / CLB">
+            <i class="bi @(User.Identity?.IsAuthenticated == true ? "bi-shield-check" : "bi-compass-fill")"></i>
+            <span>@(User.Identity?.IsAuthenticated == true ? "CLB" : "Khám phá")</span>
         </a>
         <a class="ab-mobile-tab @(section == "Matchmaking" || section == "Matches" ? "active" : "")"
            asp-controller="Matchmaking" asp-action="Index" title="Cáp kèo cân trình · Đăng hoặc nhận đối giao lưu nhanh">
             <i class="bi bi-lightning-charge-fill"></i>
-            <span>Trận đấu</span>
+            <span>Cáp kèo</span>
         </a>
         <a class="ab-mobile-tab @(section == "LoanMarket" ? "active" : "")"
-           asp-controller="LoanMarket" asp-action="Index" title="Mượn cầu thủ đá bù 1 chạm hoặc đăng lịch đi đá ké">
+           asp-controller="LoanMarket" asp-action="Index" title="Đá ké / Mượn cầu thủ 1 chạm">
             <i class="bi bi-person-plus-fill"></i>
-            <span>Mượn quân</span>
+            <span>Đá ké</span>
         </a>
-        <a class="ab-mobile-tab @(section == "Concierge" ? "active" : "")"
-           asp-controller="Concierge" asp-action="Index">
-            <i class="bi bi-stars"></i>
-            <span>Trọn gói</span>
+        <a class="ab-mobile-tab @(section == "Contact" || section == "Concierge" ? "active" : "")"
+           asp-controller="Contact" asp-action="Index" title="Danh bạ sân bóng &amp; Trọng tài">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>Đặt sân</span>
         </a>
         <a class="ab-mobile-tab @(section == "Leaderboard" ? "active" : "")"
            asp-controller="Leaderboard" asp-action="Index" title="Bảng xếp hạng Sao Aloball · Thắng +3★, Hòa +1★">
@@ -278,6 +283,22 @@
     <script src="~/js/ai-miniface.js" asp-append-version="true"></script>
     <script src="~/js/share-card.js" asp-append-version="true"></script>
     <script src="~/js/fc27-playstyles.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('error', function (e) {
+            var img = e.target;
+            if (!img || img.tagName !== 'IMG' || img.dataset.abFallbackDone) return;
+            if (!img.classList.contains('js-fallback-logo') && !img.closest('.club-logo')) return;
+            img.dataset.abFallbackDone = '1';
+            var text = (img.dataset.monogram || img.alt || 'AB').trim().slice(0, 2).toUpperCase() || 'AB';
+            var span = document.createElement('span');
+            span.className = 'ab-img-monogram';
+            span.textContent = text;
+            if (img.style.width) span.style.width = img.style.width;
+            if (img.style.height) span.style.height = img.style.height;
+            if (img.classList.contains('rounded-circle')) span.style.borderRadius = '50%';
+            img.replaceWith(span);
+        }, true);
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

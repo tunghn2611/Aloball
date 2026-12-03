@@ -71,9 +71,10 @@
                 <i class="bi bi-moon-stars-fill ab-theme-icon--dark"></i>
             </button>
             <nav class="lp-nav__links" aria-label="Điều hướng chính">
+                <a href="/LoanMarket">Tìm kèo đá ké</a>
+                <a href="/Matchmaking">Cáp kèo đối</a>
+                <a href="/Contact">Đặt sân</a>
                 <a href="#tinh-nang">Tính năng</a>
-                <a href="#he-sinh-thai">Hệ sinh thái phủi</a>
-                <a href="#cach-hoat-dong">Cách hoạt động</a>
             </nav>
             <div class="lp-nav__cta">
                 @if (User.Identity?.IsAuthenticated == true)
@@ -84,15 +85,17 @@
                 else
                 {
                     <a class="lp-btn lp-btn--ghost" href="/Account/Login">Đăng nhập</a>
-                    <a class="lp-btn lp-btn--pill" href="/Account/Register">Tạo đội miễn phí</a>
+                    <a class="lp-btn lp-btn--pill" href="/Account/Register">Vào sân miễn phí</a>
                 }
             </div>
             <button class="lp-burger" type="button" aria-controls="lpDrawer" aria-expanded="false" aria-label="Mở menu"><span></span><span></span><span></span></button>
         </div>
         <div class="lp-drawer" id="lpDrawer" hidden>
+            <a href="/LoanMarket">⚡ Tìm kèo đá ké / Mượn quân</a>
+            <a href="/Matchmaking">🤝 Tìm đối giao lưu</a>
+            <a href="/Contact">📍 Danh bạ sân &amp; Trọng tài</a>
+            <a href="/kham-pha">🏟 Khám phá sân chơi</a>
             <a href="#tinh-nang">Tính năng</a>
-            <a href="#he-sinh-thai">Hệ sinh thái phủi</a>
-            <a href="#cach-hoat-dong">Cách hoạt động</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <a class="lp-btn lp-btn--ghost" href="/kham-pha">Khám phá</a>
@@ -101,7 +104,7 @@
             else
             {
                 <a class="lp-btn lp-btn--ghost" href="/Account/Login">Đăng nhập</a>
-                <a class="lp-btn lp-btn--pill" href="/Account/Register">Tạo đội miễn phí</a>
+                <a class="lp-btn lp-btn--pill" href="/Account/Register">Vào sân miễn phí</a>
             }
         </div>
     </header>
@@ -115,10 +118,10 @@
                 <p>Quản lý đội bóng phủi gọn trong một chạm.</p>
             </div>
             <nav aria-label="Liên kết nhanh">
-                <a href="#tinh-nang">Tính năng</a>
-                <a asp-controller="Home" asp-action="Explore">Khám phá đội &amp; kèo</a>
+                <a asp-controller="LoanMarket" asp-action="Index">Tìm kèo đá ké / Mượn quân</a>
                 <a asp-controller="Matchmaking" asp-action="Index">Tìm đối giao lưu</a>
-                <a asp-controller="Contact" asp-action="Index">Liên hệ</a>
+                <a asp-controller="Home" asp-action="Explore">Khám phá đội &amp; kèo</a>
+                <a asp-controller="Contact" asp-action="Index">Đặt sân &amp; Trọng tài</a>
                 <a asp-controller="Home" asp-action="Terms">Điều khoản sử dụng</a>
                 <a asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
                 <a asp-controller="Home" asp-action="Disclaimer">Miễn trừ trách nhiệm</a>

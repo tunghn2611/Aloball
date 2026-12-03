@@ -128,7 +128,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.4); color: #FDE68A; font-size: 0.78rem; font-weight: 700;">
-                    <i class="bi bi-trophy-fill"></i> ALOBALL STARS &amp; CHỐNG CÀY ĐIỂM Ảo
+                    <i class="bi bi-trophy-fill"></i> ALOBALL STARS &amp; CHỐNG CÀY ĐIỂM ẢO
                 </div>
                 <h1 class="h3 fw-bold text-white mb-1">Bảng Xếp Hạng Sao Aloball</h1>
                 <p class="mb-0 text-white-50 small">Thắng = +3★ · Hòa = +1★ · Thua = 0★ · Chỉ tính trận xác nhận 2 đội hoặc có trọng tài · Tối đa 2 trận tính sao/tháng với cùng đối thủ.</p>
@@ -259,7 +259,7 @@
                         <div class="d-flex align-items-center gap-2 mb-2">
                             @if (!string.IsNullOrEmpty(top.LogoUrl))
                             {
-                                <img src="@top.LogoUrl" alt="@top.TeamName" class="rounded-circle object-fit-cover" style="width: 44px; height: 44px; border: 2px solid rgba(255,255,255,0.4);" />
+                                <img src="@top.LogoUrl" alt="@top.TeamName" data-monogram="@top.TeamName[..Math.Min(2, top.TeamName.Length)].ToUpperInvariant()" class="rounded-circle object-fit-cover js-fallback-logo" style="width: 44px; height: 44px; border: 2px solid rgba(255,255,255,0.4); flex-shrink: 0;" />
                             }
                             else
                             {
@@ -290,10 +290,10 @@
         <!-- RESPONSIVE LEADERBOARD TABLE -->
         <div class="bg-white rounded-4 border shadow-sm overflow-hidden">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 lb-table-compact">
                     <thead class="table-dark">
                         <tr>
-                            <th style="width: 64px;" class="text-center">#</th>
+                            <th style="width: 46px;" class="text-center">#</th>
                             <th>CLB &amp; Khu vực</th>
                             <th class="text-center">Sao Aloball</th>
                             <th class="text-center">Số trận (W-D-L)</th>
@@ -315,7 +315,7 @@
                                     <div class="d-flex align-items-center gap-2">
                                         @if (!string.IsNullOrEmpty(row.LogoUrl))
                                         {
-                                            <img src="@row.LogoUrl" alt="" class="rounded-circle object-fit-cover" style="width: 36px; height: 36px;" />
+                                            <img src="@row.LogoUrl" alt="" data-monogram="@row.TeamName[..Math.Min(2, row.TeamName.Length)].ToUpperInvariant()" class="rounded-circle object-fit-cover js-fallback-logo" style="width: 34px; height: 34px; flex-shrink: 0;" />
                                         }
                                         else
                                         {

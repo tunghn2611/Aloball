@@ -8,7 +8,8 @@
         <h1>Hẹn nhau<br />trên <em>sân cỏ.</em></h1>
         <p>Khám phá các CLB đang hoạt động, nhận lời mời giao hữu đúng trình độ và theo dõi kết quả trực tiếp trên toàn hệ thống AloBall.</p>
         <div class="hero-links">
-            <a asp-controller="Matchmaking" asp-action="Index" class="btn btn-arena-primary">Tìm đối giao lưu <i class="bi bi-arrow-up-right"></i></a>
+            <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-arena-primary">Tìm kèo đá ké ngay <i class="bi bi-person-plus-fill"></i></a>
+            <a asp-controller="Matchmaking" asp-action="Index" class="btn btn-arena-outline">Tìm đối giao lưu <i class="bi bi-arrow-up-right"></i></a>
             <a asp-controller="Teams" asp-action="Index" class="text-link">Vào đội của tôi <i class="bi bi-arrow-right"></i></a>
         </div>
     </div>
@@ -85,6 +86,43 @@
     </div>
 </section>
 
+<section class="mb-4" id="keo-da-ke-nhanh">
+    <div class="section-heading">
+        <h2><span class="section-no">00</span>Đội đang thiếu người · Đá ké ngay</h2>
+        <a asp-controller="LoanMarket" asp-action="Index">Xem sàn Đá ké <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+    @if (!Model.OpenLoanListings.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-person-plus"></i>
+            <h3>Chưa có kèo gọi quân sát giờ</h3>
+            <p class="mb-2">Đăng lịch rảnh đi đá ké để các đội thiếu người quanh khu vực gọi bạn ngay!</p>
+            <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="players" class="text-link">Mở sàn Đá ké &amp; Mượn quân →</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var loan in Model.OpenLoanListings)
+            {
+                <div class="col-12 col-md-6">
+                    <a class="open-invitation h-100 d-flex flex-column justify-content-between" asp-controller="LoanMarket" asp-action="Index" asp-route-tab="teams">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                            <span class="eyebrow"><i class="bi bi-calendar-event me-1"></i>@loan.PlayDate.ToString("dd.MM") · @loan.TimeSlot</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">@(loan.FeeType == LoanFeeType.SplitPitch ? "Share sân (0đ)" : $"{loan.LoanFeeAmount:N0}đ")</span>
+                        </div>
+                        <h3 class="h6 fw-bold mb-1">@(loan.Team?.Name ?? "CLB AloBall") <span class="badge bg-warning text-dark ms-1">Cần @loan.PositionsNeeded</span></h3>
+                        <div class="small text-muted d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-geo-alt-fill text-success me-1"></i>@(string.IsNullOrWhiteSpace(loan.PitchName) ? loan.Region : $"{loan.PitchName} · {loan.Region}")</span>
+                            <span class="text-success fw-semibold">Ứng tuyển →</span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</section>
+
 <div class="discovery-columns">
     <section id="kham-pha-doi">
         <div class="section-heading">
@@ -97,7 +135,7 @@
             <div class="club-directory">
             @foreach(var team in Model.PublicTeams) {
                 <a class="directory-row" href="/doi/@team.Slug">
-                    <div class="club-logo">@if(!string.IsNullOrWhiteSpace(team.LogoUrl)) { <img src="@team.LogoUrl" alt="" loading="lazy" /> } else { @team.Name[..Math.Min(2,team.Name.Length)] }</div>
+                    <div class="club-logo">@if(!string.IsNullOrWhiteSpace(team.LogoUrl)) { <img src="@team.LogoUrl" alt="@team.Name" data-monogram="@team.Name[..Math.Min(2,team.Name.Length)]" class="js-fallback-logo" loading="lazy" /> } else { @team.Name[..Math.Min(2,team.Name.Length)] }</div>
                     <div>
                         <h3>@team.Name</h3>
                         <p>@(team.ActivityArea ?? "Chưa cập nhật khu vực") · @team.Players.Count cầu thủ</p>

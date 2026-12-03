@@ -78,6 +78,21 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// Tự động kích hoạt Đăng nhập 1 chạm bằng Google (OAuth 2.0) khi có biến môi trường GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"]
+    ?? Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID");
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]
+    ?? Environment.GetEnvironmentVariable("GOOGLE_CLIENT_SECRET");
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    builder.Services.AddAuthentication().AddGoogle(options =>
+    {
+        options.ClientId = googleClientId.Trim();
+        options.ClientSecret = googleClientSecret.Trim();
+        options.CallbackPath = "/signin-google";
+    });
+}
+
 // Đăng ký Data Protection với PostgreSQL persistent key ring khi có PostgreSQL
 if (!string.IsNullOrEmpty(pgConnection))
 {

@@ -62,11 +62,20 @@ public class AloballStarsService : IAloballStarsService
         var eval = await EvaluateAllMatchesAsync(onlyRankedMatches, cleanRegion, includeNonPublicTeams: false);
 
         var teams = eval.PublicTeams;
+        // Chuẩn hóa khu vực theo quận/huyện (gom "Cầu Giấy" & "Cầu Giấy, Hà Nội" để không lặp trong bộ lọc)
+        static string NormalizeDistrict(string raw)
+        {
+            var trimmed = raw.Trim();
+            var commaIdx = trimmed.IndexOf(',');
+            return commaIdx > 0 ? trimmed[..commaIdx].Trim() : trimmed;
+        }
+
         var regions = teams
             .Where(t => !string.IsNullOrWhiteSpace(t.ActivityArea))
-            .Select(t => t.ActivityArea!.Trim())
+            .Select(t => NormalizeDistrict(t.ActivityArea!))
             .Concat(await _db.PitchVenues.AsNoTracking().Where(v => v.IsActive).Select(v => v.District).ToListAsync())
             .Where(r => !string.IsNullOrWhiteSpace(r))
+            .Select(NormalizeDistrict)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(r => r)
             .ToList();

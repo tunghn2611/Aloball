@@ -182,11 +182,64 @@
 
     @if (!Model.IsAuthenticated)
     {
-        <div class="cg-card text-center py-5">
-            <i class="bi bi-shield-lock display-5 text-success"></i>
-            <h2 class="h5 fw-bold mt-3">Đăng nhập tài khoản Đội trưởng để đặt Thi đấu trọn gói</h2>
-            <p class="text-muted small mb-3">Hệ thống chỉ cho phép Chủ đội hoặc Lãnh đội cấu hình lịch tự động và đặt kèo trọn gói cho CLB.</p>
-            <a asp-controller="Account" asp-action="Login" class="btn btn-success cg-btn">Đăng nhập ngay</a>
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="cg-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle mb-2">MIỄN PHÍ MÃI MÃI</span>
+                        <h2 class="h5 fw-bold mb-1">AloBall Free · CLB Phủi</h2>
+                        <div class="h4 fw-bold text-success mb-2">0đ <small class="fs-6 fw-normal text-muted">/ tháng</small></div>
+                        <p class="small text-muted mb-3">Đủ trọn bộ quản lý cho đội lớp đại học &amp; đội bạn bè.</p>
+                        <ul class="small ps-3 mb-3 text-secondary">
+                            <li>Điểm danh Zalo &amp; chia tiền sân VietQR không giới hạn</li>
+                            <li>Tự tìm đối giao lưu theo % Cân kèo &amp; gu đá</li>
+                            <li>Đăng &amp; nhận kèo đá ké / mượn cầu thủ 2 chiều</li>
+                            <li>Miniface cầu thủ &amp; 37 kỹ năng PlayStyles</li>
+                        </ul>
+                    </div>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-success cg-btn w-100">Vào sân miễn phí</a>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="cg-card h-100 d-flex flex-column justify-content-between border-success" style="border-width:2px;">
+                    <div>
+                        <span class="badge bg-warning text-dark mb-2">DÙNG THỬ 14 NGÀY MIỄN PHÍ</span>
+                        <h2 class="h5 fw-bold mb-1">Club Plus · Xếp Cặp Tự Động</h2>
+                        <div class="h4 fw-bold text-success mb-2">~55k–75k <small class="fs-6 fw-normal text-muted">/ người / trận (14 người)</small></div>
+                        <p class="small text-muted mb-3">Đội chỉ cần chọn khung giờ cố định hàng tuần — AloBall tự ghép đối cân trình &amp; giữ sân giúp bạn.</p>
+                        <ul class="small ps-3 mb-3 text-secondary">
+                            <li>Tự động tìm đối hợp gu (né đội đá rát) mỗi tuần</li>
+                            <li>Giữ sân trống theo khu vực (Cầu Giấy, Mỹ Đình, Thủ Đức…)</li>
+                            <li>Tự khởi tạo điểm danh + chia tiền sân VietQR sau trận</li>
+                        </ul>
+                    </div>
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Concierge" class="btn btn-success cg-btn w-100">Đăng nhập dùng thử 14 ngày</a>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="cg-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">TRỌN GÓI A–Z + TRỌNG TÀI</span>
+                        <h2 class="h5 fw-bold mb-1">Club Pro · Giao Hữu Chuyên Nghiệp</h2>
+                        <div class="h4 fw-bold text-success mb-2">~75k–95k <small class="fs-6 fw-normal text-muted">/ người / trận (14 người)</small></div>
+                        <p class="small text-muted mb-3">Phù hợp trận giao lưu khoa/trường hoặc kèo căng cần trọng tài bắt chuẩn mực.</p>
+                        <ul class="small ps-3 mb-3 text-secondary">
+                            <li>Bao gồm toàn bộ tiện ích Club Plus</li>
+                            <li>Điều phối trọng tài chuyên nghiệp (tính Sao Aloball chuẩn)</li>
+                            <li>Hỗ trợ bù người khẩn cấp nếu đội thiếu quân phút chót</li>
+                        </ul>
+                    </div>
+                    <a asp-controller="Contact" asp-action="Index" class="btn btn-outline-secondary cg-btn w-100">Xem danh bạ sân &amp; trọng tài</a>
+                </div>
+            </div>
+        </div>
+        <div class="cg-card text-center py-4">
+            <h3 class="h6 fw-bold mb-1">Bạn là thành viên hay Đội trưởng?</h3>
+            <p class="text-muted small mb-3">Chia sẻ trang này vào nhóm Zalo lớp để cả đội cùng xem chi phí chia đầu người, hoặc đăng nhập để đặt lịch ngay.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Concierge" class="btn btn-success cg-btn">Đăng nhập đặt lịch trọn gói</a>
+                <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-outline-success cg-btn">Tìm kèo đá ké trước</a>
+            </div>
         </div>
     }
     else if (team == null)

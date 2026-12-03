@@ -49,9 +49,11 @@ public partial class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
+    public async Task<IActionResult> Login(string? returnUrl = null)
     {
         ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
+        var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+        ViewBag.GoogleAuthEnabled = schemes.Any(s => string.Equals(s.Name, "Google", StringComparison.OrdinalIgnoreCase));
         return View();
     }
 
@@ -137,10 +139,107 @@ public partial class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Register(string? returnUrl = null)
+    public async Task<IActionResult> Register(string? returnUrl = null, string? intent = null)
     {
         ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
+        ViewData["Intent"] = string.Equals(intent, "player", StringComparison.OrdinalIgnoreCase) ? "player" : "captain";
+        var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+        ViewBag.GoogleAuthEnabled = schemes.Any(s => string.Equals(s.Name, "Google", StringComparison.OrdinalIgnoreCase));
         return View();
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.AuthStrict)]
+    public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
+    {
+        var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+        if (!schemes.Any(s => string.Equals(s.Name, provider, StringComparison.OrdinalIgnoreCase)))
+        {
+            TempData["Error"] = "Phương thức đăng nhập nhanh này chưa được cấu hình.";
+            return RedirectToAction(nameof(Login), new { returnUrl });
+        }
+
+        var safeReturn = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
+        var redirectUrl = Url?.Action(nameof(ExternalLoginCallback), "Account", new { returnUrl = safeReturn });
+        var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+        return Challenge(properties, provider);
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
+    {
+        var safeReturn = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
+        if (!string.IsNullOrEmpty(remoteError))
+        {
+            TempData["Error"] = "Đăng nhập Google bị hủy hoặc gặp lỗi từ nhà cung cấp.";
+            return RedirectToAction(nameof(Login), new { returnUrl = safeReturn });
+        }
+
+        var info = await _signInManager.GetExternalLoginInfoAsync();
+        if (info == null)
+        {
+            TempData["Error"] = "Không thể xác thực thông tin đăng nhập Google. Vui lòng thử lại.";
+            return RedirectToAction(nameof(Login), new { returnUrl = safeReturn });
+        }
+
+        var signInResult = await _signInManager.ExternalLoginSignInAsync(
+            info.LoginProvider, info.ProviderKey, isPersistent: true, bypassTwoFactor: true);
+        if (signInResult.Succeeded)
+        {
+            var existingLinked = await _userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+            _audit?.LogEvent(SecurityEventType.LoginSucceeded, HttpContext, existingLinked?.Id ?? info.ProviderKey, "User signed in via Google OAuth.");
+            return !string.IsNullOrEmpty(safeReturn) ? Redirect(safeReturn) : RedirectToAction("Index", "Teams");
+        }
+
+        if (signInResult.IsLockedOut)
+        {
+            TempData["Error"] = "Tài khoản đang tạm khóa do bảo mật. Vui lòng thử lại sau.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var email = info.Principal.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value?.Trim();
+        var fullName = info.Principal.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value?.Trim();
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            TempData["Error"] = "Tài khoản Google không cung cấp địa chỉ Email hợp lệ.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        var user = await _userManager.FindByEmailAsync(email);
+        bool isBrandNew = false;
+        if (user == null)
+        {
+            isBrandNew = true;
+            user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                FullName = string.IsNullOrWhiteSpace(fullName) ? email.Split('@')[0] : fullName,
+                EmailConfirmed = true
+            };
+            var createResult = await _userManager.CreateAsync(user);
+            if (!createResult.Succeeded)
+            {
+                TempData["Error"] = "Không thể khởi tạo tài khoản từ Google. Vui lòng thử lại.";
+                return RedirectToAction(nameof(Login));
+            }
+            if (_consentService != null)
+            {
+                await _consentService.RecordConsentAsync(user.Id, HttpContext);
+            }
+            _audit?.LogEvent(SecurityEventType.RegistrationCompleted, HttpContext, user.Id, "New user registered via Google OAuth.");
+        }
+
+        await _userManager.AddLoginAsync(user, info);
+        await _signInManager.SignInAsync(user, isPersistent: true);
+        _audit?.LogEvent(SecurityEventType.LoginSucceeded, HttpContext, user.Id, "User signed in via Google OAuth.");
+
+        if (!string.IsNullOrEmpty(safeReturn))
+            return Redirect(safeReturn);
+        return isBrandNew ? RedirectToAction(nameof(Onboarding)) : RedirectToAction("Index", "Teams");
     }
 
     [HttpPost]

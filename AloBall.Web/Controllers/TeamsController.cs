@@ -249,6 +249,12 @@ public partial class TeamsController : Controller
         var playerCounts = new Dictionary<Guid, int>();
         var nextSessions = new Dictionary<Guid, AttendanceSession>();
         var pendingChallengeCounts = new Dictionary<Guid, int>();
+        var personalSchedule = new List<PersonalScheduleItemDto>();
+        var teamNameById = memberships
+            .Where(m => m.Team != null)
+            .GroupBy(m => m.TeamId)
+            .ToDictionary(g => g.Key, g => g.First().Team.Name);
+        var today = CompetitionRules.LocalNow.Date;
 
         if (teamIds.Count > 0)
         {
@@ -259,7 +265,6 @@ public partial class TeamsController : Controller
                 .Select(g => new { TeamId = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.TeamId, x => x.Count);
 
-            var today = CompetitionRules.LocalNow.Date;
             var upcomingList = await _db.AttendanceSessions
                 .AsNoTracking()
                 .Where(s => teamIds.Contains(s.TeamId) && s.SessionDateTime >= today && s.Status != SessionStatus.Cancelled)
@@ -270,6 +275,55 @@ public partial class TeamsController : Controller
             {
                 if (!nextSessions.ContainsKey(s.TeamId))
                     nextSessions[s.TeamId] = s;
+
+                personalSchedule.Add(new PersonalScheduleItemDto
+                {
+                    StartAt = s.SessionDateTime,
+                    SourceType = "Điểm danh CLB",
+                    BadgeTone = "success",
+                    TeamName = teamNameById.GetValueOrDefault(s.TeamId, "CLB"),
+                    Title = string.IsNullOrWhiteSpace(s.Title) ? "Buổi đá CLB" : s.Title,
+                    Location = string.IsNullOrWhiteSpace(s.PitchName) ? "Chưa rõ sân" : s.PitchName,
+                    TargetUrl = Url?.Action("Detail", "Attendance", new { id = s.Id }) ?? $"/Attendance/Detail/{s.Id}"
+                });
+            }
+
+            var upcomingMatches = await _db.Matches
+                .AsNoTracking()
+                .Include(m => m.TeamA)
+                .Include(m => m.TeamB)
+                .Where(m => (teamIds.Contains(m.TeamAId) || (m.TeamBId.HasValue && teamIds.Contains(m.TeamBId.Value)))
+                            && m.Status == MatchStatus.Scheduled
+                            && m.MatchDateTime >= today)
+                .OrderBy(m => m.MatchDateTime)
+                .Take(10)
+                .ToListAsync();
+
+            foreach (var m in upcomingMatches)
+            {
+                var myTeamName = teamIds.Contains(m.TeamAId)
+                    ? m.TeamA.Name
+                    : (m.TeamB?.Name ?? "CLB");
+                var oppName = teamIds.Contains(m.TeamAId)
+                    ? (m.TeamB?.Name ?? m.TeamBExternalName ?? "Đá nội bộ")
+                    : m.TeamA.Name;
+
+                // Tránh trùng lặp nếu đã có buổi điểm danh cùng đội trong cùng khung 30 phút
+                bool alreadyListed = personalSchedule.Any(item =>
+                    string.Equals(item.TeamName, myTeamName, StringComparison.OrdinalIgnoreCase) &&
+                    Math.Abs((item.StartAt - m.MatchDateTime).TotalMinutes) <= 30);
+                if (alreadyListed) continue;
+
+                personalSchedule.Add(new PersonalScheduleItemDto
+                {
+                    StartAt = m.MatchDateTime,
+                    SourceType = "Trận đấu CLB",
+                    BadgeTone = "primary",
+                    TeamName = myTeamName,
+                    Title = $"vs {oppName}",
+                    Location = string.IsNullOrWhiteSpace(m.PitchName) ? "Chưa rõ sân" : m.PitchName,
+                    TargetUrl = Url?.Action("Detail", "Matches", new { id = m.Id }) ?? $"/Matches/Detail/{m.Id}"
+                });
             }
 
             pendingChallengeCounts = await _db.MatchmakingPosts
@@ -283,9 +337,41 @@ public partial class TeamsController : Controller
                 .ToDictionaryAsync(x => x.TeamId, x => x.Count);
         }
 
+        // Gộp thêm các kèo đá ké đã chốt (LoanMarket) của chính user
+        var acceptedLoans = await _db.PlayerLoanApplications
+            .AsNoTracking()
+            .Include(a => a.Listing).ThenInclude(l => l.Team)
+            .Where(a => a.ApplicantUserId == user.Id
+                        && a.Status == LoanApplicationStatus.Accepted
+                        && a.Listing.PlayDate >= today)
+            .ToListAsync();
+
+        foreach (var app in acceptedLoans)
+        {
+            var l = app.Listing;
+            personalSchedule.Add(new PersonalScheduleItemDto
+            {
+                StartAt = PersonalScheduleItemDto.CombineDateAndTimeSlot(l.PlayDate, l.TimeSlot),
+                SourceType = "Kèo đá ké",
+                BadgeTone = "warning",
+                TeamName = l.Team?.Name ?? "Kèo đá ké",
+                Title = $"Đá tăng cường ({app.Position})",
+                Location = string.IsNullOrWhiteSpace(l.PitchName) ? l.Region : $"{l.PitchName} · {l.Region}",
+                TargetUrl = Url?.Action("Index", "LoanMarket") ?? "/LoanMarket"
+            });
+        }
+
+        personalSchedule = personalSchedule
+            .OrderBy(i => i.StartAt)
+            .Take(8)
+            .ToList();
+        int conflictCount = PersonalScheduleItemDto.DetectConflicts(personalSchedule);
+
         ViewBag.TeamPlayerCounts = playerCounts;
         ViewBag.TeamNextSessions = nextSessions;
         ViewBag.TeamPendingChallenges = pendingChallengeCounts;
+        ViewBag.PersonalSchedule = personalSchedule;
+        ViewBag.ConflictCount = conflictCount;
 
         return View(memberships);
     }

@@ -13,6 +13,7 @@ public class HomeViewModel
     public List<MatchmakingPost> RecentPosts { get; set; } = new();
     public List<MatchGame> UpcomingMatches { get; set; } = new();
     public List<MatchGame> RecentCompletedMatches { get; set; } = new();
+    public List<PlayerLoanListing> OpenLoanListings { get; set; } = new();
 }
 
 public class HomeController : Controller
@@ -84,12 +85,22 @@ public class HomeController : Controller
             .Take(4)
             .ToListAsync();
 
+        // 5. Kèo đá ké / Đội đang thiếu người (LoanMarket)
+        var openLoanListings = await _db.PlayerLoanListings
+            .AsNoTracking()
+            .Include(l => l.Team)
+            .Where(l => l.ListingType == LoanListingType.TeamRecruiting && l.Status == LoanListingStatus.Open)
+            .OrderByDescending(l => l.CreatedAt)
+            .Take(4)
+            .ToListAsync();
+
         var model = new HomeViewModel
         {
             PublicTeams = publicTeams,
             RecentPosts = recentPosts,
             UpcomingMatches = upcomingMatches,
-            RecentCompletedMatches = recentCompletedMatches
+            RecentCompletedMatches = recentCompletedMatches,
+            OpenLoanListings = openLoanListings
         };
 
         return View("Explore", model);

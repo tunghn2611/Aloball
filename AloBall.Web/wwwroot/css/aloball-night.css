@@ -1265,3 +1265,239 @@
 [data-theme="dark"] .arena-app .club-nav-scroll a.active{background:linear-gradient(135deg,rgba(198,255,61,.16),rgba(16,185,129,.18))!important;border-color:rgba(198,255,61,.45)!important;color:#ffffff!important;box-shadow:0 8px 22px -8px rgba(198,255,61,.35)!important}
 [data-theme="dark"] .arena-app .club-nav-scroll a.active i{color:var(--n-lime)!important}
 [data-theme="dark"] .arena-app .sidebar-callout h2{font-size:1.48rem!important;line-height:1.22!important}
+
+/* =========================================================================
+   9.5/10 MOBILE & DESKTOP UX POLISH LAYER (TOPBAR, DRAWER, SELECT, CARDS)
+   ========================================================================= */
+
+/* 1. Definitively eliminate double dropdown chevrons across all browsers & themes */
+.arena-app select.form-select,
+.arena-app .form-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  --bs-form-select-bg-img: none !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center !important;
+  background-size: 14px 10px !important;
+  padding-right: 2.25rem !important;
+}
+[data-theme="light"] .arena-app select.form-select,
+[data-theme="light"] .arena-app .form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+/* 2. Mobile Topbar: NEVER clip ALOBALL® or wrap CTAs onto 2 lines (<= 767.98px) */
+@media (max-width: 767.98px) {
+  .arena-app .arena-topbar {
+    height: 60px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
+  }
+  .arena-app .topbar-path {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: visible !important;
+  }
+  .arena-app .menu-trigger {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  .arena-app .topbar-wordmark {
+    font-size: 19px !important;
+    letter-spacing: 0.05em !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    flex-shrink: 0 !important;
+  }
+  .arena-app .topbar-create {
+    display: none !important;
+  }
+  .arena-app .topbar-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  .arena-app .topbar-actions .btn,
+  .arena-app .topbar-actions .account-trigger {
+    white-space: nowrap !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    flex-shrink: 0 !important;
+  }
+  .arena-app .account-trigger .account-name {
+    max-width: 86px !important;
+  }
+  .arena-app .ab-theme-toggle {
+    width: 32px !important;
+    height: 32px !important;
+    margin-left: 0 !important;
+    flex-shrink: 0 !important;
+  }
+}
+@media (max-width: 480px) {
+  .arena-app .mobile-more-label,
+  .arena-app .ab-coin-pill,
+  .arena-app .topbar-admin-pill span {
+    display: none !important;
+  }
+  .arena-app .account-trigger .account-name {
+    display: none !important;
+  }
+  .arena-app .account-trigger {
+    padding: 3px 8px 3px 4px !important;
+    gap: 4px !important;
+  }
+}
+
+/* 3. Mobile Sidebar Drawer: never overlap CTA with pulse/footer */
+@media (max-width: 991.98px) {
+  .arena-app .arena-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 28px !important;
+  }
+  .arena-app .arena-sidebar > * {
+    flex-shrink: 0 !important;
+  }
+  .arena-app .sidebar-callout {
+    margin-top: 14px !important;
+    margin-bottom: 12px !important;
+  }
+  .arena-app .sidebar-pulse {
+    position: static !important;
+    margin-top: 4px !important;
+    margin-bottom: 10px !important;
+  }
+  .arena-app .sidebar-foot {
+    position: static !important;
+    margin-top: auto !important;
+    padding-top: 12px !important;
+  }
+}
+
+/* 4. Desktop Matchmaking, LoanMarket & Leaderboard ergonomic spacing */
+@media (min-width: 992px) {
+  .arena-app .market-layout {
+    grid-template-columns: 276px minmax(0, 1fr) !important;
+    gap: 22px !important;
+  }
+}
+.arena-app .fc27-vibe-pill {
+  white-space: nowrap !important;
+  font-size: 0.76rem !important;
+  padding: 4px 10px !important;
+  line-height: 1.25 !important;
+}
+.arena-app .loan-filter-bar input[type="date"] {
+  min-width: 142px;
+}
+.arena-app .lb-table-compact th,
+.arena-app .lb-table-compact td {
+  padding: 10px 9px !important;
+  font-size: 0.84rem !important;
+  vertical-align: middle;
+}
+.arena-app .ab-img-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #065F46, #047857);
+  color: #ECFDF5;
+  font-weight: 800;
+  font-size: 0.85rem;
+  border-radius: inherit;
+  text-transform: uppercase;
+}
+.arena-app .topbar-admin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6EE7B7 !important;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.arena-app .topbar-admin-pill:hover {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: #6EE7B7;
+}
+[data-theme="light"] .arena-app .topbar-admin-pill {
+  background: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #065F46 !important;
+}
+
+/* 5. Unified Multi-Team Calendar & AB Coin Explainer UI */
+.ab-my-calendar {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.22) 0%, rgba(15, 23, 42, 0.72) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: 18px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+[data-theme="light"] .ab-my-calendar {
+  background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%);
+  border-color: #A7F3D0;
+}
+.ab-cal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s, background .15s;
+}
+.ab-cal-row:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.09);
+}
+[data-theme="light"] .ab-cal-row {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+}
+.ab-cal-row.is-conflict {
+  border-color: rgba(245, 158, 11, 0.65) !important;
+  background: rgba(245, 158, 11, 0.09) !important;
+}
+.ab-coin-explainer {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.08));
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 14px;
+  padding: 0.85rem 1.05rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.86rem;
+}
+[data-theme="light"] .ab-coin-explainer {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+  color: #14532D;
+}

@@ -112,7 +112,7 @@ public sealed class LegalEntityOptions
 {
     public const string SectionName = "AloBall:LegalEntity";
 
-    public string EntityName { get; set; } = "Đơn vị vận hành nền tảng AloBall Việt Nam (Đang cập nhật thông tin ĐKKD)";
+    public string EntityName { get; set; } = "AloBall Việt Nam";
     public string TaxCode { get; set; } = "Đang cập nhật";
     public string Address { get; set; } = "Hà Nội, Việt Nam";
     public string LegalRepresentative { get; set; } = "Ban Quản trị AloBall";

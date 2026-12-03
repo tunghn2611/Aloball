@@ -112,7 +112,10 @@
             }
 
             try {
-                if (localStorage.getItem(storageKey) === '1') setHidden(true);
+                var saved = localStorage.getItem(storageKey);
+                if (saved === '1' || (saved !== '0' && window.innerWidth <= 768)) {
+                    setHidden(true);
+                }
             } catch (e) { }
 
             var dismissBtn = bar.querySelector('[data-guide-dismiss]');
@@ -127,7 +130,7 @@
             if (reopenBtn) {
                 reopenBtn.addEventListener('click', function () {
                     setHidden(false);
-                    try { localStorage.removeItem(storageKey); } catch (e) { }
+                    try { localStorage.setItem(storageKey, '0'); } catch (e) { }
                 });
             }
         })();
