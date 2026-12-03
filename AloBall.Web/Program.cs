@@ -242,6 +242,13 @@ using (var scope = app.Services.CreateScope())
             // Production: Khởi tạo an toàn (one-time bootstrap) hoặc promote Super Admin nếu được cấu hình
             await AdminBootstrap.ProvisionSuperAdminAsync(app.Services);
         }
+
+        // Giữ các kèo/lịch mẫu đang mở luôn ở ngày sắp tới để bộ lọc nhanh (Tối nay/SOS/Cuối tuần) luôn sống động
+        // Tuyệt đối không đụng vào dữ liệu của người dùng thật
+        if (!app.Environment.IsEnvironment("Testing"))
+        {
+            await DbInitializer.RefreshExpiredDemoListingsAsync(db);
+        }
     }
     catch (Exception ex)
     {

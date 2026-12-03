@@ -176,7 +176,18 @@
                 <div class="invitation-main">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="badge bg-success-subtle text-success">Đang tìm đối</span>
+                            @if (post.MatchDate.Date < AloBall.Web.Services.CompetitionRules.LocalNow.Date)
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary border">Đã qua ngày</span>
+                            }
+                            else if (post.MatchDate.Date == AloBall.Web.Services.CompetitionRules.LocalNow.Date)
+                            {
+                                <span class="badge bg-danger text-white"><i class="bi bi-lightning-charge-fill me-1"></i>Đá tối nay</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success-subtle text-success">Đang tìm đối</span>
+                            }
                             <span class="small text-muted">@post.PitchType · @arrangementLabel</span>
                         </div>
                         <span class="compat-pill @compatTier" title="Tính từ khu vực, trình độ, uy tín sao & gu đá Vibe">
@@ -411,6 +422,7 @@
                     var text = btn.getAttribute('data-zalo-text') || '';
                     if (!text) return;
                     (window.aloballCopyText ? window.aloballCopyText(text) : navigator.clipboard.writeText(text)).then(function () {
+                        if (window.aloballToast) window.aloballToast('Đã copy tin nhắn kèo đối gửi nhóm Zalo!', 'success');
                         var prev = btn.innerHTML;
                         btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy!';
                         setTimeout(function () { btn.innerHTML = prev; }, 2000);

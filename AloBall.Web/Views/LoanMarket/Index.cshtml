@@ -245,8 +245,8 @@
                 }
                 else
                 {
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-success loan-action-btn">
-                        <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để đăng tin &amp; nhận kèo
+                    <a asp-controller="Account" asp-action="OtpLogin" asp-route-returnUrl="/LoanMarket" asp-route-intent="player" class="btn btn-success loan-action-btn">
+                        <i class="bi bi-lightning-charge-fill"></i> Vào nhanh 10s (OTP) để nhận kèo
                     </a>
                 }
             </div>
@@ -582,7 +582,7 @@
                                                         <div>
                                                             <div class="fw-bold text-white">@sc.FullName</div>
                                                             <div class="scout-meta-pills">
-                                                                <span class="scout-meta-pill">Chân @sc.PreferredFoot</span>
+                                                                <span class="scout-meta-pill">@(sc.PreferredFoot?.StartsWith("Chân", StringComparison.OrdinalIgnoreCase) == true ? sc.PreferredFoot : $"Chân {sc.PreferredFoot}")</span>
                                                                 <span class="scout-meta-pill rep-pill"><i class="bi bi-star-fill"></i>@sc.ReputationStars.ToString("0.0")★ (@sc.RepStat REP)</span>
                                                                 <span class="scout-meta-pill reliability-pill"><i class="bi bi-patch-check-fill"></i>Đúng hẹn @sc.ReliabilityPct% · @sc.CancelledLoansCount bùng</span>
                                                                 @if (sc.PlayStyles.Any())
@@ -655,8 +655,8 @@
                                     }
                                     else if (!isAuth && item.Status == LoanListingStatus.Open)
                                     {
-                                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm loan-action-btn px-3">
-                                            <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để ứng tuyển
+                                        <a asp-controller="Account" asp-action="OtpLogin" asp-route-returnUrl="/LoanMarket" asp-route-intent="player" class="btn btn-primary btn-sm loan-action-btn px-3">
+                                            <i class="bi bi-lightning-charge-fill"></i> Vào nhanh 10s để ứng tuyển
                                         </a>
                                     }
 
@@ -1006,7 +1006,13 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold small">Khu vực / Quận</label>
-                                <input type="text" name="Region" class="form-control" placeholder="VD: Cầu Giấy, Nam Từ Liêm..." value="@(!string.IsNullOrWhiteSpace(Model.PrefillRegion) ? Model.PrefillRegion : (Model.ManagedTeams.FirstOrDefault()?.ActivityArea ?? "Cầu Giấy"))" required />
+                                <input type="text" id="teamRecruitRegionInput" name="Region" class="form-control" placeholder="VD: Cầu Giấy, Nam Từ Liêm..." value="@(!string.IsNullOrWhiteSpace(Model.PrefillRegion) ? Model.PrefillRegion : (Model.ManagedTeams.FirstOrDefault()?.ActivityArea ?? "Cầu Giấy"))" required />
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    @foreach (var dist in new[] { "Cầu Giấy, Hà Nội", "Mỹ Đình, Hà Nội", "Thanh Xuân, Hà Nội", "Bách Khoa, Hà Nội", "TP. Thủ Đức, TP.HCM", "Bình Thạnh, TP.HCM" })
+                                    {
+                                        <button type="button" class="ab-quick-chip-btn js-fill-input" data-target="#teamRecruitRegionInput" data-val="@dist">@dist.Split(',')[0]</button>
+                                    }
+                                </div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold small">Sân thi đấu</label>
@@ -1081,7 +1087,13 @@
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold small">Khu vực có thể di chuyển</label>
-                                <input type="text" name="Region" class="form-control" value="@(Model.CurrentUserScout?.Region ?? "Cầu Giấy")" placeholder="VD: Cầu Giấy, Thanh Xuân, Đống Đa..." required />
+                                <input type="text" id="playerAvailRegionInput" name="Region" class="form-control" value="@(Model.CurrentUserScout?.Region ?? "Cầu Giấy")" placeholder="VD: Cầu Giấy, Thanh Xuân, Đống Đa..." required />
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    @foreach (var dist in new[] { "Cầu Giấy, Hà Nội", "Mỹ Đình, Hà Nội", "Thanh Xuân, Hà Nội", "Bách Khoa, Hà Nội", "TP. Thủ Đức, TP.HCM", "Bình Thạnh, TP.HCM" })
+                                    {
+                                        <button type="button" class="ab-quick-chip-btn js-fill-input" data-target="#playerAvailRegionInput" data-val="@dist">@dist.Split(',')[0]</button>
+                                    }
+                                </div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold small">Sân ưu tiên (Tùy chọn)</label>
@@ -1148,6 +1160,7 @@
                     if (!text) return;
                     var copyPromise = window.aloballCopyText ? window.aloballCopyText(text) : navigator.clipboard.writeText(text);
                     copyPromise.then(function () {
+                        if (window.aloballToast) window.aloballToast('Đã copy tin nhắn chốt kèo mượn gửi nhóm Zalo!', 'success');
                         var originalHtml = btn.innerHTML;
                         btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy tin nhắn Zalo!';
                         btn.classList.remove('btn-outline-success');
@@ -1158,6 +1171,17 @@
                             btn.classList.add('btn-outline-success');
                         }, 2200);
                     });
+                });
+            });
+
+            document.querySelectorAll('.js-fill-input').forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    var sel = chip.getAttribute('data-target');
+                    var inp = sel ? document.querySelector(sel) : null;
+                    if (inp) {
+                        inp.value = chip.getAttribute('data-val') || '';
+                        inp.focus();
+                    }
                 });
             });
 

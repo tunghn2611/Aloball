@@ -6,17 +6,23 @@
     var playerCounts = ViewBag.TeamPlayerCounts as Dictionary<Guid, int> ?? new();
     var nextSessions = ViewBag.TeamNextSessions as Dictionary<Guid, AttendanceSession> ?? new();
     var pendingChallenges = ViewBag.TeamPendingChallenges as Dictionary<Guid, int> ?? new();
+    var safeLogos = ViewBag.TeamSafeLogos as Dictionary<Guid, string?> ?? new();
     var personalSchedule = ViewBag.PersonalSchedule as List<PersonalScheduleItemDto> ?? new();
     int conflictCount = ViewBag.ConflictCount as int? ?? 0;
+    var zaloCalendarSummary = PersonalScheduleItemDto.BuildZaloSummary(personalSchedule);
+    var membershipsList = Model.ToList();
 }
 
 <div class="page-heading">
     <div>
         <span class="heading-index">MY CLUBHOUSE / 02</span>
         <h1>Những người cùng sân.</h1>
-        <p>Chọn đội để quản lý, theo dõi lịch thi đấu và kết nối đồng đội.</p>
+        <p>Chọn đội để quản lý, theo dõi lịch thi đấu nhiều đội và chia tiền sân VietQR trong 1 chạm.</p>
     </div>
     <div class="d-flex flex-wrap gap-2 align-items-center">
+        <button type="button" class="btn btn-arena-outline" data-bs-toggle="modal" data-bs-target="#abQuickSplitModal">
+            <i class="bi bi-qr-code-scan text-success"></i> Chia tiền VietQR
+        </button>
         <button type="button" class="btn btn-arena-outline" data-bs-toggle="collapse" data-bs-target="#joinByInviteCollapse" aria-expanded="false">
             <i class="bi bi-key"></i> Vào đội bằng mã mời
         </button>
@@ -56,13 +62,19 @@
                 </div>
                 <div class="small text-muted">Gộp lịch từ tất cả các đội bạn đang chơi &amp; kèo đá ké đã chốt — tự cảnh báo khi trùng giờ.</div>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
                 @if (conflictCount > 0)
                 {
                     <span class="badge bg-warning text-dark fw-bold">
                         <i class="bi bi-exclamation-triangle-fill me-1"></i>Phát hiện trùng lịch!
                     </span>
                 }
+                <button type="button" class="btn btn-sm btn-outline-success js-copy-quick-zalo" data-zalo-text="@zaloCalendarSummary" data-toast="Đã copy lịch ra sân tuần này gửi Zalo!">
+                    <i class="bi bi-clipboard-check me-1"></i>Copy lịch Zalo
+                </button>
+                <a asp-action="ExportPersonalCalendarIcs" class="btn btn-sm btn-arena-outline" title="Thêm toàn bộ lịch vào Google Calendar / Apple Calendar với nhắc lịch trước 60 phút">
+                    <i class="bi bi-calendar-plus me-1"></i>Lưu lịch ĐT (.ics)
+                </a>
                 <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-sm btn-arena-outline">
                     <i class="bi bi-person-plus-fill me-1"></i>Tìm thêm kèo đá ké
                 </a>
@@ -116,21 +128,31 @@
 }
 else
 {
-    <div class="team-collection">
-        @foreach (var membership in Model)
+    @if (membershipsList.Count >= 2)
+    {
+        <div class="quick-filter-bar mb-3" role="group" aria-label="Lọc nhanh đội bóng của bạn">
+            <button type="button" class="qf-chip active js-team-role-filter" data-role="all"><i class="bi bi-grid-fill"></i> Tất cả (@membershipsList.Count đội)</button>
+            <button type="button" class="qf-chip js-team-role-filter" data-role="manage"><i class="bi bi-shield-check"></i> Tôi quản lý (@membershipsList.Count(m => m.Role == TeamRole.Owner || m.Role == TeamRole.Manager))</button>
+            <button type="button" class="qf-chip js-team-role-filter" data-role="member"><i class="bi bi-person-fill"></i> Thành viên (@membershipsList.Count(m => m.Role == TeamRole.Member))</button>
+        </div>
+    }
+    <div class="team-collection" id="abTeamCollection">
+        @foreach (var membership in membershipsList)
         {
             var team = membership.Team;
+            var isMgr = membership.Role == TeamRole.Owner || membership.Role == TeamRole.Manager;
             var role = membership.Role == TeamRole.Owner ? "Chủ đội" : membership.Role == TeamRole.Manager ? "Lãnh đội" : "Thành viên";
             int squadCount = playerCounts.GetValueOrDefault(team.Id, 0);
             nextSessions.TryGetValue(team.Id, out var nextSession);
             int challenges = pendingChallenges.GetValueOrDefault(team.Id, 0);
+            var safeLogo = safeLogos.TryGetValue(team.Id, out var resolvedLogo) ? resolvedLogo : team.LogoUrl;
 
-            <article class="team-pass">
+            <article class="team-pass js-team-pass-card" data-role-group="@(isMgr ? "manage" : "member")">
                 <div class="team-pass-cover">
                     <div class="club-logo">
-                        @if (!string.IsNullOrEmpty(team.LogoUrl))
+                        @if (!string.IsNullOrEmpty(safeLogo))
                         {
-                            <img src="@team.LogoUrl" alt="@team.Name" data-monogram="@team.Name[..Math.Min(2, team.Name.Length)]" class="js-fallback-logo" />
+                            <img src="@safeLogo" alt="@team.Name" data-monogram="@team.Name[..Math.Min(2, team.Name.Length)]" class="js-fallback-logo" />
                         }
                         else
                         {
@@ -184,6 +206,12 @@ else
                                 <i class="bi bi-check2-square"></i>
                             </a>
                         }
+                        @if (isMgr)
+                        {
+                            <a asp-controller="LoanMarket" asp-action="Index" asp-route-openRecruit="true" asp-route-teamId="@team.Id" asp-route-region="@team.ActivityArea" asp-route-pitch="@team.HomePitch" class="btn btn-arena-outline" title="Gọi quân đá bù SOS 15 giây cho @team.Name">
+                                <i class="bi bi-megaphone"></i>
+                            </a>
+                        }
                         @if (team.IsPublic && !team.IsDraft)
                         {
                             <a asp-action="PublicProfile" asp-route-slug="@team.Slug" class="btn btn-arena-outline" aria-label="Hồ sơ công khai @team.Name">
@@ -195,4 +223,23 @@ else
             </article>
         }
     </div>
+}
+@section Scripts {
+    <script>
+        (function () {
+            var chips = document.querySelectorAll('.js-team-role-filter');
+            var cards = document.querySelectorAll('.js-team-pass-card');
+            chips.forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    chips.forEach(function (c) { c.classList.remove('active'); });
+                    chip.classList.add('active');
+                    var role = chip.getAttribute('data-role') || 'all';
+                    cards.forEach(function (card) {
+                        var show = role === 'all' || card.getAttribute('data-role-group') === role;
+                        card.classList.toggle('d-none', !show);
+                    });
+                });
+            });
+        })();
+    </script>
 }

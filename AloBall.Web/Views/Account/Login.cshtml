@@ -22,6 +22,21 @@
         <span class="eyebrow text-success">KHÔNG GIAN SÂN CỎ</span>
         <h2>Đăng nhập tài khoản</h2>
         <p>Vào quản lý nhiều đội bóng hoặc ứng tuyển kèo đá ké ngay tối nay.</p>
+
+        <!-- 10-second Passwordless Email OTP Quick Bar (works live with zero password friction) -->
+        <div class="ab-otp-quickbox mb-3">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="small fw-bold text-success"><i class="bi bi-lightning-charge-fill me-1"></i>Vào sân 10 giây bằng mã OTP Email</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Không cần mật khẩu</span>
+            </div>
+            <form asp-action="RequestEmailOtp" method="post" class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                <input name="email" type="email" class="form-control form-control-sm" placeholder="Nhập email nhận mã 6 số..." autocomplete="email" required />
+                <button type="submit" class="btn btn-success btn-sm fw-bold text-nowrap px-3">Gửi mã OTP</button>
+            </form>
+        </div>
+
         @if (googleAuthEnabled)
         {
             <form asp-action="ExternalLogin" method="post" class="mb-3">
@@ -33,8 +48,8 @@
                     <span>Tiếp tục nhanh bằng Google</span>
                 </button>
             </form>
-            <div class="text-center small text-muted my-2">hoặc đăng nhập bằng Email</div>
         }
+        <div class="text-center small text-muted my-2">hoặc đăng nhập bằng Email &amp; Mật khẩu</div>
         <form asp-action="Login" method="post">
             <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>

@@ -69,6 +69,37 @@ public class PhoneOtpChallenge
 }
 
 /// <summary>
+/// Hashed one-time 6-digit passwordless login / quick-registration OTP challenge sent via transactional email.
+/// Works seamlessly across serverless instances (backed by PostgreSQL/SQLite) with salted SHA-256 verification.
+/// </summary>
+public class EmailOtpChallenge
+{
+    [Key]
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    [Required, MaxLength(256)]
+    public string NormalizedEmail { get; set; } = string.Empty;
+
+    [MaxLength(100)]
+    public string? RequestedFullName { get; set; }
+
+    [Required, MaxLength(128)]
+    public string OtpCodeHash { get; set; } = string.Empty;
+
+    [Required, MaxLength(64)]
+    public string OtpSalt { get; set; } = string.Empty;
+
+    [MaxLength(64)]
+    public string? ClientIpHash { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime ExpiresAtUtc { get; set; }
+    public int AttemptCount { get; set; } = 0;
+    public bool IsConsumed { get; set; } = false;
+    public DateTime? VerifiedAtUtc { get; set; }
+}
+
+/// <summary>
 /// User-submitted violation reports (Notice & Takedown 24h queue under Decree 147/2024/ND-CP).
 /// </summary>
 public class ContentViolationReport

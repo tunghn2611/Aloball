@@ -158,12 +158,12 @@
             </a>
             <a class="sidebar-quick-tile @(section == "LoanMarket" ? "active" : "")" asp-controller="LoanMarket" asp-action="Index" title="Mượn cầu thủ đá bù 1 chạm hoặc đăng lịch đi đá ké">
                 <i class="bi bi-person-plus-fill tile-sky"></i>
-                <span>Mượn quân</span>
+                <span>Đá ké</span>
             </a>
-            <a class="sidebar-quick-tile @(section == "Leaderboard" ? "active" : "")" asp-controller="Leaderboard" asp-action="Index" title="Bảng xếp hạng Sao Aloball · Thắng +3★, Hòa +1★">
-                <i class="bi bi-trophy-fill tile-gold"></i>
-                <span>BXH Sao</span>
-            </a>
+            <button type="button" class="sidebar-quick-tile border-0" data-bs-toggle="modal" data-bs-target="#abQuickSplitModal" title="Chia tiền sân &amp; Tạo mã VietQR gửi nhóm Zalo trong 5 giây">
+                <i class="bi bi-qr-code-scan tile-gold"></i>
+                <span>Chia VietQR</span>
+            </button>
         </div>
 
         <div class="sidebar-callout">
@@ -194,6 +194,9 @@
                 <span class="topbar-SectionPill">@sectionName</span>
             </div>
             <div class="topbar-actions">
+                <button type="button" class="ab-cmd-trigger d-none d-md-inline-flex" data-bs-toggle="modal" data-bs-target="#abCommandPaletteModal" title="Tìm nhanh trên AloBall (Ctrl+K)">
+                    <i class="bi bi-search"></i><span>Tìm nhanh</span><kbd>Ctrl K</kbd>
+                </button>
                 <a class="topbar-create" asp-controller="Teams" asp-action="Create"><i class="bi bi-plus-lg"></i> Tạo đội</a>
                 @if (User.Identity?.IsAuthenticated == true) {
                     @if (hasAdminAccess) {
@@ -202,7 +205,7 @@
                         </a>
                     }
                     <a class="ab-coin-pill" asp-controller="LoanMarket" asp-action="Index" title="AB Coin là điểm uy tín miễn phí dùng bảo chứng kèo và hoàn 100% khi ra sân đúng giờ">
-                        <i class="bi bi-coin"></i><span>AB Coin</span><b>PRO</b>
+                        <i class="bi bi-coin"></i><span>AB Coin</span><b>UY TÍN</b>
                     </a>
                     <div class="dropdown">
                         <button class="account-trigger" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản">
@@ -278,6 +281,7 @@
             <span>BXH Sao</span>
         </a>
     </nav>
+    @await Html.PartialAsync("_QuickToolsModals")
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/arena.js" asp-append-version="true"></script>
     <script src="~/js/ai-miniface.js" asp-append-version="true"></script>

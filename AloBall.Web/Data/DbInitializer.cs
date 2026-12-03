@@ -350,6 +350,22 @@ public static class DbInitializer
                     );
                     CREATE INDEX IF NOT EXISTS ""IX_AdminAuditLogs_CreatedAtUtc"" ON ""AdminAuditLogs"" (""CreatedAtUtc"");
                     CREATE INDEX IF NOT EXISTS ""IX_AdminAuditLogs_ActorUserId"" ON ""AdminAuditLogs"" (""ActorUserId"");
+
+                    CREATE TABLE IF NOT EXISTS ""EmailOtpChallenges"" (
+                        ""Id"" uuid NOT NULL PRIMARY KEY,
+                        ""NormalizedEmail"" VARCHAR(256) NOT NULL,
+                        ""RequestedFullName"" VARCHAR(100) NULL,
+                        ""OtpCodeHash"" VARCHAR(128) NOT NULL,
+                        ""OtpSalt"" VARCHAR(64) NOT NULL,
+                        ""ClientIpHash"" VARCHAR(64) NULL,
+                        ""CreatedAtUtc"" timestamp with time zone NOT NULL DEFAULT NOW(),
+                        ""ExpiresAtUtc"" timestamp with time zone NOT NULL,
+                        ""AttemptCount"" integer NOT NULL DEFAULT 0,
+                        ""IsConsumed"" boolean NOT NULL DEFAULT FALSE,
+                        ""VerifiedAtUtc"" timestamp with time zone NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS ""IX_EmailOtpChallenges_NormalizedEmail_CreatedAtUtc"" ON ""EmailOtpChallenges"" (""NormalizedEmail"", ""CreatedAtUtc"");
+                    CREATE INDEX IF NOT EXISTS ""IX_EmailOtpChallenges_ClientIpHash_CreatedAtUtc"" ON ""EmailOtpChallenges"" (""ClientIpHash"", ""CreatedAtUtc"");
                 ");
             }
             catch { }
@@ -919,6 +935,20 @@ public static class DbInitializer
                     ""IsConsumed"" INTEGER NOT NULL DEFAULT 0,
                     ""VerifiedAtUtc"" TEXT NULL
                 );
+                CREATE TABLE IF NOT EXISTS ""EmailOtpChallenges"" (
+                    ""Id"" TEXT NOT NULL PRIMARY KEY,
+                    ""NormalizedEmail"" TEXT NOT NULL,
+                    ""RequestedFullName"" TEXT NULL,
+                    ""OtpCodeHash"" TEXT NOT NULL,
+                    ""OtpSalt"" TEXT NOT NULL,
+                    ""ClientIpHash"" TEXT NULL,
+                    ""CreatedAtUtc"" TEXT NOT NULL,
+                    ""ExpiresAtUtc"" TEXT NOT NULL,
+                    ""AttemptCount"" INTEGER NOT NULL DEFAULT 0,
+                    ""IsConsumed"" INTEGER NOT NULL DEFAULT 0,
+                    ""VerifiedAtUtc"" TEXT NULL
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_EmailOtpChallenges_NormalizedEmail_CreatedAtUtc"" ON ""EmailOtpChallenges"" (""NormalizedEmail"", ""CreatedAtUtc"");
                 CREATE TABLE IF NOT EXISTS ""ContentViolationReports"" (
                     ""Id"" TEXT NOT NULL PRIMARY KEY,
                     ""ReporterUserId"" TEXT NOT NULL,
@@ -2344,5 +2374,158 @@ public static class DbInitializer
 
             await db.SaveChangesAsync();
         }
+    }
+
+    private static readonly HashSet<string> DemoSeedTeamSlugs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "klb-fc", "sao-vang-fc", "phoenix-fc", "trang-an-fc",
+        "bach-khoa-fc", "saigon-united-fc", "thu-duc-warriors-fc", "binh-thanh-phui-fc"
+    };
+
+    private static readonly HashSet<string> DemoSeedUserIds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "usr-owner-klb-002", "usr-captain-klb-003", "usr-member-klb-004",
+        "usr-captain-sv-005", "usr-captain-ph-006", "usr-captain-ta-007",
+        "usr-captain-bk-008", "usr-captain-sgu-009", "usr-captain-td-010", "usr-captain-bt-011"
+    };
+
+    /// <summary>
+    /// Safely rolls forward ONLY expired, still-open demo showcase listings (never touches real user teams/posts)
+    /// so quick filters ("Đá tối nay", "SOS Cần gấp hôm nay", "Ngày mai", "Cuối tuần", "Flash Deals")
+    /// always reflect realistic upcoming kickoff schedules instead of stale past dates.
+    /// </summary>
+    public static async Task<int> RefreshExpiredDemoListingsAsync(ApplicationDbContext db)
+    {
+        var localNow = CompetitionRules.LocalNow;
+        var localToday = localNow.Date;
+        int updated = 0;
+
+        var demoTeamIds = await db.Teams
+            .AsNoTracking()
+            .Where(t => DemoSeedTeamSlugs.Contains(t.Slug))
+            .Select(t => t.Id)
+            .ToListAsync();
+
+        if (demoTeamIds.Count == 0)
+            return 0;
+
+        // 1. Refresh expired OPEN demo MatchmakingPosts
+        var expiredPosts = await db.MatchmakingPosts
+            .Where(p => p.Status == MatchmakingStatus.Open
+                && demoTeamIds.Contains(p.TeamId)
+                && p.MatchDate.Date < localToday)
+            .OrderBy(p => p.MatchDate)
+            .ToListAsync();
+
+        if (expiredPosts.Count > 0)
+        {
+            int daysToSaturday = ((int)DayOfWeek.Saturday - (int)localToday.DayOfWeek + 7) % 7;
+            if (daysToSaturday == 0) daysToSaturday = 1; // If Saturday, put on Sunday
+
+            var tonightStart = localNow.Hour < 18 ? new TimeSpan(19, 30, 0)
+                : (localNow.Hour < 20 ? new TimeSpan(20, 30, 0) : new TimeSpan(21, 0, 0));
+
+            for (int i = 0; i < expiredPosts.Count; i++)
+            {
+                var p = expiredPosts[i];
+                if (i == 0)
+                {
+                    p.MatchDate = localToday;
+                    p.StartTime = tonightStart;
+                    p.EndTime = tonightStart.Add(TimeSpan.FromMinutes(90));
+                }
+                else if (i == 1)
+                {
+                    p.MatchDate = localToday.AddDays(daysToSaturday);
+                    p.StartTime = new TimeSpan(19, 30, 0);
+                    p.EndTime = new TimeSpan(21, 0, 0);
+                }
+                else
+                {
+                    p.MatchDate = localToday.AddDays(i);
+                }
+                updated++;
+            }
+        }
+
+        // 2. Refresh expired OPEN demo PlayerLoanListings
+        var expiredLoans = await db.PlayerLoanListings
+            .Where(l => l.Status == LoanListingStatus.Open
+                && ((l.TeamId.HasValue && demoTeamIds.Contains(l.TeamId.Value))
+                    || (l.UserId != null && DemoSeedUserIds.Contains(l.UserId)))
+                && l.PlayDate.Date < localToday)
+            .OrderBy(l => l.ListingType)
+            .ThenBy(l => l.PlayDate)
+            .ToListAsync();
+
+        if (expiredLoans.Count > 0)
+        {
+            var sosSlot = localNow.Hour < 18 ? "19:30 - 21:00"
+                : (localNow.Hour < 20 ? "20:30 - 22:00" : "21:30 - 23:00");
+
+            int teamIdx = 0;
+            int playerIdx = 0;
+            foreach (var l in expiredLoans)
+            {
+                if (l.ListingType == LoanListingType.TeamRecruiting)
+                {
+                    l.PlayDate = localToday.AddDays(teamIdx);
+                    if (teamIdx == 0)
+                    {
+                        l.TimeSlot = sosSlot;
+                    }
+                    teamIdx++;
+                }
+                else
+                {
+                    l.PlayDate = localToday.AddDays(playerIdx);
+                    playerIdx++;
+                }
+                updated++;
+            }
+        }
+
+        // 3. Refresh expired ACTIVE demo PitchFlashDeals
+        var expiredDeals = await db.PitchFlashDeals
+            .Where(d => d.Status == PitchFlashDealStatus.Active
+                && DemoSeedUserIds.Contains(d.CreatedByUserId)
+                && d.KickoffAt < localNow.AddMinutes(-15))
+            .OrderBy(d => d.KickoffAt)
+            .ToListAsync();
+
+        if (expiredDeals.Count > 0)
+        {
+            for (int i = 0; i < expiredDeals.Count; i++)
+            {
+                var d = expiredDeals[i];
+                var nextKickoff = i == 0
+                    ? (localNow.Hour < 20 ? localToday.AddHours(Math.Max(localNow.Hour + 2, 19)).AddMinutes(30) : localToday.AddDays(1).AddHours(19))
+                    : localToday.AddDays(1).AddHours(20).AddMinutes(30);
+                d.KickoffAt = nextKickoff;
+                updated++;
+            }
+        }
+
+        // 4. Refresh expired scheduled demo MatchGames so "Sắp diễn ra" on /kham-pha is alive
+        var expiredMatches = await db.Matches
+            .Where(m => m.Status == MatchStatus.Scheduled
+                && m.IsPublic
+                && demoTeamIds.Contains(m.TeamAId)
+                && m.MatchDateTime < localToday)
+            .OrderBy(m => m.MatchDateTime)
+            .Take(3)
+            .ToListAsync();
+
+        for (int i = 0; i < expiredMatches.Count; i++)
+        {
+            expiredMatches[i].MatchDateTime = localToday.AddDays(i + 1).AddHours(19).AddMinutes(30);
+            updated++;
+        }
+
+        if (updated > 0)
+        {
+            await db.SaveChangesAsync();
+        }
+        return updated;
     }
 }

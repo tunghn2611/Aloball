@@ -78,6 +78,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataPro
     // Core Security & Legal Compliance (Law 91/2025/QH15 & Decree 147/2024/ND-CP)
     public DbSet<UserPolicyConsent> UserPolicyConsents => Set<UserPolicyConsent>();
     public DbSet<PhoneOtpChallenge> PhoneOtpChallenges => Set<PhoneOtpChallenge>();
+    public DbSet<EmailOtpChallenge> EmailOtpChallenges => Set<EmailOtpChallenge>();
     public DbSet<ContentViolationReport> ContentViolationReports => Set<ContentViolationReport>();
 
     // AloBall Command Studio (No-Code Settings, Dynamic Moderation & Immutable Admin Audit)
@@ -523,6 +524,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataPro
             entity.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(c => new { c.UserId, c.CreatedAtUtc });
             entity.HasIndex(c => new { c.NormalizedPhone, c.CreatedAtUtc });
+        });
+
+        builder.Entity<EmailOtpChallenge>(entity =>
+        {
+            entity.HasIndex(c => new { c.NormalizedEmail, c.CreatedAtUtc });
+            entity.HasIndex(c => new { c.ClientIpHash, c.CreatedAtUtc });
         });
 
         builder.Entity<ContentViolationReport>(entity =>

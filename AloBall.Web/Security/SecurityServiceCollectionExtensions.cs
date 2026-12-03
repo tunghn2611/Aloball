@@ -91,6 +91,7 @@ public static class SecurityServiceCollectionExtensions
         services.AddScoped<ISystemSettingsService, SystemSettingsService>();
         services.AddScoped<IAdminAuditService, AdminAuditService>();
         services.AddScoped<IPhoneOtpService, PhoneOtpService>();
+        services.AddScoped<IEmailLoginOtpService, EmailLoginOtpService>();
         services.AddScoped<IPolicyConsentService, PolicyConsentService>();
         services.AddScoped<IContentModerationService, ContentModerationService>();
 

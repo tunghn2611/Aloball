@@ -55,6 +55,7 @@ public partial class AdminController
                 PlanTier = t.PlanTier,
                 PlanExpiresAt = t.PlanExpiresAt,
                 IsRestricted = t.IsRestrictedFromMatchmaking,
+                IsPublic = t.IsPublic,
                 RestrictionReason = t.MatchmakingRestrictionReason,
                 CandidateOwners = t.Members
                     .Where(m => m.User != null)
@@ -159,6 +160,40 @@ public partial class AdminController
         }
 
         TempData["Success"] = $"Đã chuyển quyền Chủ đội (Owner) cho CLB {team.Name}.";
+        return RedirectToAction(nameof(Teams));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
+    public async Task<IActionResult> SetTeamVisibility(Guid teamId, bool isPublic)
+    {
+        var (actor, role) = await ResolveAdminActorAsync();
+        if (actor == null || !AdminRoles.CanManageTeams(role))
+            return Forbid();
+
+        var team = await _db.Teams.FirstOrDefaultAsync(t => t.Id == teamId);
+        if (team == null)
+        {
+            TempData["Error"] = "Không tìm thấy CLB.";
+            return RedirectToAction(nameof(Teams));
+        }
+
+        team.IsPublic = isPublic;
+        await _db.SaveChangesAsync();
+
+        if (AdminAuditSvc != null)
+        {
+            await AdminAuditSvc.RecordAsync(
+                actor, role!, isPublic ? "TEAM.SHOW_PUBLIC" : "TEAM.HIDE_PUBLIC",
+                "Team", team.Id.ToString(), team.Name,
+                isPublic ? "Hiện lại CLB trên Khám phá & BXH" : "Ẩn CLB test/nội bộ khỏi trang công khai",
+                HttpContext);
+        }
+
+        TempData["Success"] = isPublic
+            ? $"Đã hiển thị lại CLB {team.Name} trên trang Khám phá & BXH."
+            : $"Đã ẩn CLB {team.Name} khỏi trang Khám phá & BXH công khai.";
         return RedirectToAction(nameof(Teams));
     }
 }

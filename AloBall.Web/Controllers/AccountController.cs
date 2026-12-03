@@ -242,6 +242,158 @@ public partial class AccountController : Controller
         return isBrandNew ? RedirectToAction(nameof(Onboarding)) : RedirectToAction("Index", "Teams");
     }
 
+    // =========================================================================
+    // PASSWORDLESS 6-DIGIT EMAIL OTP LOGIN & INSTANT SIGN-UP (10-SECOND FLOW)
+    // =========================================================================
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult OtpLogin(string? email = null, string? returnUrl = null, string? intent = null)
+    {
+        ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
+        ViewData["Intent"] = string.Equals(intent, "player", StringComparison.OrdinalIgnoreCase) ? "player" : "captain";
+        ViewData["Email"] = EmailLoginOtpService.NormalizeEmail(email) ?? email?.Trim();
+        return View();
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.AuthStrict)]
+    public async Task<IActionResult> RequestEmailOtp(string email, string? fullName = null, string? returnUrl = null, string? intent = null)
+    {
+        var safeReturn = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
+        var cleanIntent = string.Equals(intent, "player", StringComparison.OrdinalIgnoreCase) ? "player" : "captain";
+
+        var otpService = HttpContext?.RequestServices?.GetService<IEmailLoginOtpService>();
+        if (otpService == null)
+        {
+            TempData["Error"] = "Dịch vụ mã OTP Email chưa được kích hoạt.";
+            return RedirectToAction(nameof(Login), new { returnUrl = safeReturn });
+        }
+
+        var scheme = Request?.Scheme ?? "https";
+        var host = Request?.Host.Value;
+        var baseUrl = string.IsNullOrWhiteSpace(host) ? "https://aloball.vercel.app" : $"{scheme}://{host}";
+        var clientIp = HttpContext?.Connection?.RemoteIpAddress?.ToString();
+
+        var result = await otpService.RequestOtpAsync(email, fullName, baseUrl, clientIp, HttpContext?.RequestAborted ?? default);
+        if (!result.Success)
+        {
+            TempData["Error"] = result.Message;
+            return RedirectToAction(nameof(OtpLogin), new { email = email?.Trim(), returnUrl = safeReturn, intent = cleanIntent });
+        }
+
+        TempData["Success"] = result.Message;
+        if (!string.IsNullOrWhiteSpace(result.DevOtpPreview))
+        {
+            TempData["DevOtpPreview"] = result.DevOtpPreview;
+        }
+        return RedirectToAction(nameof(OtpLogin), new { email = EmailLoginOtpService.NormalizeEmail(email) ?? email?.Trim(), returnUrl = safeReturn, intent = cleanIntent });
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.AuthStrict)]
+    public async Task<IActionResult> VerifyEmailOtp(
+        string email,
+        string code,
+        string? fullName = null,
+        bool acceptTerms = false,
+        string? returnUrl = null,
+        string? intent = null)
+    {
+        var safeReturn = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
+        var cleanIntent = string.Equals(intent, "player", StringComparison.OrdinalIgnoreCase) ? "player" : "captain";
+        var normalizedEmail = EmailLoginOtpService.NormalizeEmail(email);
+
+        var otpService = HttpContext?.RequestServices?.GetService<IEmailLoginOtpService>();
+        if (otpService == null || normalizedEmail == null)
+        {
+            TempData["Error"] = "Email không hợp lệ hoặc dịch vụ OTP chưa sẵn sàng.";
+            return RedirectToAction(nameof(OtpLogin), new { email = email?.Trim(), returnUrl = safeReturn, intent = cleanIntent });
+        }
+
+        // Check existing user BEFORE consuming OTP if brand-new user hasn't accepted terms
+        var existingUser = await _userManager.FindByEmailAsync(normalizedEmail);
+        if (existingUser == null && !acceptTerms)
+        {
+            TempData["Error"] = "Với tài khoản mới, vui lòng tích đồng ý Điều khoản sử dụng & xác nhận từ đủ 16 tuổi trước khi bấm Xác nhận.";
+            return RedirectToAction(nameof(OtpLogin), new { email = normalizedEmail, returnUrl = safeReturn, intent = cleanIntent });
+        }
+
+        var verify = await otpService.VerifyOtpAsync(normalizedEmail, code, HttpContext?.RequestAborted ?? default);
+        if (!verify.Success || string.IsNullOrEmpty(verify.NormalizedEmail))
+        {
+            _audit?.LogEvent(SecurityEventType.LoginFailed, HttpContext, normalizedEmail, "Email OTP verification failed.");
+            TempData["Error"] = verify.Message;
+            return RedirectToAction(nameof(OtpLogin), new { email = normalizedEmail, returnUrl = safeReturn, intent = cleanIntent });
+        }
+
+        var user = existingUser ?? await _userManager.FindByEmailAsync(verify.NormalizedEmail);
+        bool isBrandNew = false;
+
+        if (user != null)
+        {
+            if (await _userManager.IsLockedOutAsync(user))
+            {
+                _audit?.LogEvent(SecurityEventType.AccountLockedOut, HttpContext, user.Id, "Locked-out account attempted Email OTP login.");
+                TempData["Error"] = "Tài khoản đang tạm khóa do bảo mật. Vui lòng thử lại sau 15 phút.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                await _userManager.UpdateAsync(user);
+            }
+        }
+        else
+        {
+            isBrandNew = true;
+            var resolvedName = !string.IsNullOrWhiteSpace(fullName)
+                ? fullName.Trim()
+                : (!string.IsNullOrWhiteSpace(verify.RequestedFullName)
+                    ? verify.RequestedFullName.Trim()
+                    : verify.NormalizedEmail.Split('@')[0]);
+
+            user = new ApplicationUser
+            {
+                UserName = verify.NormalizedEmail,
+                Email = verify.NormalizedEmail,
+                FullName = resolvedName[..Math.Min(100, resolvedName.Length)],
+                EmailConfirmed = true
+            };
+
+            var createResult = await _userManager.CreateAsync(user);
+            if (!createResult.Succeeded)
+            {
+                TempData["Error"] = "Không thể khởi tạo tài khoản nhanh. Vui lòng thử lại.";
+                return RedirectToAction(nameof(OtpLogin), new { email = verify.NormalizedEmail, returnUrl = safeReturn, intent = cleanIntent });
+            }
+
+            if (_consentService != null)
+            {
+                await _consentService.RecordConsentAsync(user.Id, HttpContext);
+            }
+            _audit?.LogEvent(SecurityEventType.RegistrationCompleted, HttpContext, user.Id, "New user registered via passwordless Email OTP.");
+        }
+
+        await _signInManager.SignInAsync(user, isPersistent: true);
+        _audit?.LogEvent(SecurityEventType.LoginSucceeded, HttpContext, user.Id, "User signed in via passwordless Email OTP.");
+
+        TempData["Success"] = isBrandNew
+            ? "Chào mừng bạn vào sân AloBall! Tài khoản đã được tạo nhanh trong 1 chạm."
+            : "Đăng nhập nhanh bằng mã OTP thành công!";
+
+        if (!string.IsNullOrEmpty(safeReturn))
+            return Redirect(safeReturn);
+        if (cleanIntent == "player")
+            return RedirectToAction("Index", "LoanMarket");
+        return isBrandNew ? RedirectToAction(nameof(Onboarding)) : RedirectToAction("Index", "Teams");
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(SecurityPolicyNames.AuthStrict)]

@@ -79,6 +79,7 @@ public sealed class AdminTeamRowDto
     public PlanTier PlanTier { get; set; }
     public DateTime? PlanExpiresAt { get; set; }
     public bool IsRestricted { get; set; }
+    public bool IsPublic { get; set; } = true;
     public string? RestrictionReason { get; set; }
     public List<(string UserId, string DisplayName)> CandidateOwners { get; set; } = new();
 }

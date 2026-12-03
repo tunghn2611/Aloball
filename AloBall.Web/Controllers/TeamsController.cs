@@ -367,6 +367,13 @@ public partial class TeamsController : Controller
             .ToList();
         int conflictCount = PersonalScheduleItemDto.DetectConflicts(personalSchedule);
 
+        var webRoot = _env?.WebRootPath ?? HttpContext?.RequestServices?.GetService<IWebHostEnvironment>()?.WebRootPath;
+        var safeLogoMap = memberships
+            .Where(m => m.Team != null)
+            .GroupBy(m => m.TeamId)
+            .ToDictionary(g => g.Key, g => AloballStarsService.ResolveSafeLogoUrl(g.First().Team.LogoUrl, webRoot));
+
+        ViewBag.TeamSafeLogos = safeLogoMap;
         ViewBag.TeamPlayerCounts = playerCounts;
         ViewBag.TeamNextSessions = nextSessions;
         ViewBag.TeamPendingChallenges = pendingChallengeCounts;
@@ -374,6 +381,103 @@ public partial class TeamsController : Controller
         ViewBag.ConflictCount = conflictCount;
 
         return View(memberships);
+    }
+
+    // 2.0b. Xuất file lịch cá nhân hợp nhất (.ics) sang Google / Apple Calendar
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> ExportPersonalCalendarIcs()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var memberships = await _db.TeamMembers
+            .AsNoTracking()
+            .Include(m => m.Team)
+            .Where(m => m.UserId == user.Id)
+            .ToListAsync();
+
+        var teamIds = memberships.Select(m => m.TeamId).Distinct().ToList();
+        var teamNameById = memberships
+            .Where(m => m.Team != null)
+            .GroupBy(m => m.TeamId)
+            .ToDictionary(g => g.Key, g => g.First().Team.Name);
+        var today = CompetitionRules.LocalNow.Date;
+        var items = new List<PersonalScheduleItemDto>();
+
+        if (teamIds.Count > 0)
+        {
+            var sessions = await _db.AttendanceSessions
+                .AsNoTracking()
+                .Where(s => teamIds.Contains(s.TeamId) && s.SessionDateTime >= today && s.Status != SessionStatus.Cancelled)
+                .OrderBy(s => s.SessionDateTime)
+                .Take(12)
+                .ToListAsync();
+
+            foreach (var s in sessions)
+            {
+                items.Add(new PersonalScheduleItemDto
+                {
+                    StartAt = s.SessionDateTime,
+                    SourceType = "Điểm danh CLB",
+                    TeamName = teamNameById.GetValueOrDefault(s.TeamId, "CLB"),
+                    Title = string.IsNullOrWhiteSpace(s.Title) ? "Buổi đá CLB" : s.Title,
+                    Location = string.IsNullOrWhiteSpace(s.PitchName) ? "Chưa rõ sân" : s.PitchName
+                });
+            }
+
+            var matches = await _db.Matches
+                .AsNoTracking()
+                .Include(m => m.TeamA)
+                .Include(m => m.TeamB)
+                .Where(m => (teamIds.Contains(m.TeamAId) || (m.TeamBId.HasValue && teamIds.Contains(m.TeamBId.Value)))
+                            && m.Status == MatchStatus.Scheduled
+                            && m.MatchDateTime >= today)
+                .OrderBy(m => m.MatchDateTime)
+                .Take(12)
+                .ToListAsync();
+
+            foreach (var m in matches)
+            {
+                var myTeam = teamIds.Contains(m.TeamAId) ? m.TeamA.Name : (m.TeamB?.Name ?? "CLB");
+                var opp = teamIds.Contains(m.TeamAId) ? (m.TeamB?.Name ?? m.TeamBExternalName ?? "Đá nội bộ") : m.TeamA.Name;
+                if (items.Any(i => string.Equals(i.TeamName, myTeam, StringComparison.OrdinalIgnoreCase) && Math.Abs((i.StartAt - m.MatchDateTime).TotalMinutes) <= 30))
+                    continue;
+
+                items.Add(new PersonalScheduleItemDto
+                {
+                    StartAt = m.MatchDateTime,
+                    SourceType = "Trận đấu CLB",
+                    TeamName = myTeam,
+                    Title = $"vs {opp}",
+                    Location = string.IsNullOrWhiteSpace(m.PitchName) ? "Chưa rõ sân" : m.PitchName
+                });
+            }
+        }
+
+        var acceptedLoans = await _db.PlayerLoanApplications
+            .AsNoTracking()
+            .Include(a => a.Listing).ThenInclude(l => l.Team)
+            .Where(a => a.ApplicantUserId == user.Id && a.Status == LoanApplicationStatus.Accepted && a.Listing.PlayDate >= today)
+            .ToListAsync();
+
+        foreach (var app in acceptedLoans)
+        {
+            var l = app.Listing;
+            items.Add(new PersonalScheduleItemDto
+            {
+                StartAt = PersonalScheduleItemDto.CombineDateAndTimeSlot(l.PlayDate, l.TimeSlot),
+                SourceType = "Kèo đá ké",
+                TeamName = l.Team?.Name ?? "Kèo đá ké",
+                Title = $"Đá tăng cường ({app.Position})",
+                Location = string.IsNullOrWhiteSpace(l.PitchName) ? l.Region : $"{l.PitchName} · {l.Region}"
+            });
+        }
+
+        var ordered = items.OrderBy(i => i.StartAt).Take(20).ToList();
+        PersonalScheduleItemDto.DetectConflicts(ordered);
+        var icsBytes = System.Text.Encoding.UTF8.GetBytes(PersonalScheduleItemDto.BuildIcsCalendar(ordered));
+        return File(icsBytes, "text/calendar; charset=utf-8", "aloball-lich-da-bong.ics");
     }
 
     // 2.1. Gia nhập đội nhanh bằng mã mời cầu thủ hoặc đường dẫn CLB (Spond / TeamSnap style)

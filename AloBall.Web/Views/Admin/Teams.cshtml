@@ -86,6 +86,14 @@
                         </td>
                         <td>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <form asp-action="SetTeamVisibility" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="teamId" value="@t.Id" />
+                                    <input type="hidden" name="isPublic" value="@((!t.IsPublic).ToString().ToLowerInvariant())" />
+                                    <button type="submit" class="btn btn-sm @(t.IsPublic ? "btn-outline-secondary" : "btn-outline-primary")" title="@(t.IsPublic ? "Ẩn đội test/nội bộ khỏi Khám phá & BXH" : "Hiện lại đội trên Khám phá & BXH")">
+                                        <i class="bi @(t.IsPublic ? "bi-eye-slash" : "bi-eye")"></i> @(t.IsPublic ? "Ẩn công khai" : "Đang ẩn")
+                                    </button>
+                                </form>
                                 <form asp-action="SetTeamBlacklist" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="teamId" value="@t.Id" />

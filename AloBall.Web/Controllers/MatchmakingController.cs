@@ -133,8 +133,10 @@ public class MatchmakingController : Controller
             compatibilityMap[p.Id] = ComputeCompatibilityScore(p, managedTeams, teamVibes);
         }
 
+        var localToday = CompetitionRules.LocalNow.Date;
         var posts = rawPosts
-            .OrderBy(p => p.MatchDate)
+            .OrderBy(p => p.MatchDate.Date < localToday ? 1 : 0)
+            .ThenBy(p => p.MatchDate)
             .ThenBy(p => p.StartTime)
             .ToList();
 

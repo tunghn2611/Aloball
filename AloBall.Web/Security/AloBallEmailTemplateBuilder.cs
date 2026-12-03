@@ -23,7 +23,8 @@ public sealed record AloBallEmailTemplateModel(
     string? PrimaryActionUrl = null,
     IReadOnlyList<AloBallEmailMetaRow>? MetaRows = null,
     string? SecurityNote = null,
-    AloBallEmailBrandContext? Brand = null);
+    AloBallEmailBrandContext? Brand = null,
+    string? HighlightCode = null);
 
 public sealed record RenderedEmail(string Subject, string HtmlBody, string PlainTextBody);
 
@@ -108,6 +109,38 @@ public static partial class AloBallEmailTemplateBuilder
             ],
             SecurityNote: "Nếu bạn không tạo tài khoản này, vui lòng bỏ qua email này. Tài khoản sẽ không được kích hoạt nếu chưa xác thực.",
             Brand: brand);
+
+        return Build(model);
+    }
+
+    public static RenderedEmail BuildEmailOtpLoginEmail(
+        string recipientEmail,
+        string? recipientName,
+        string otpCode,
+        int ttlMinutes,
+        string baseUrl,
+        AloBallEmailBrandContext? brand = null)
+    {
+        var model = new AloBallEmailTemplateModel(
+            Subject: $"[AloBall] Mã đăng nhập nhanh của bạn: {otpCode}",
+            Preheader: $"Nhập mã OTP {otpCode} trong vòng {ttlMinutes} phút để vào sân AloBall mà không cần mật khẩu.",
+            CategoryBadge: "ĐĂNG NHẬP 10 GIÂY",
+            Heading: "Mã xác thực đăng nhập AloBall",
+            RecipientName: recipientName,
+            Paragraphs:
+            [
+                "Nhập mã xác thực 6 chữ số bên dưới trên màn hình AloBall để đăng nhập hoặc tạo tài khoản nhanh mà không cần nhớ mật khẩu."
+            ],
+            BaseUrl: baseUrl,
+            MetaRows:
+            [
+                new("Email áp dụng", recipientEmail),
+                new("Thời hạn mã", $"{ttlMinutes} phút · Dùng 1 lần"),
+                new("Thời gian gửi", $"{DateTime.UtcNow.AddHours(7):HH:mm · dd/MM/yyyy} (GMT+7)")
+            ],
+            SecurityNote: "Tuyệt đối không chia sẻ mã OTP này với bất kỳ ai. Nếu bạn không yêu cầu đăng nhập AloBall, hãy bỏ qua email này.",
+            Brand: brand,
+            HighlightCode: otpCode);
 
         return Build(model);
     }
@@ -245,6 +278,21 @@ public static partial class AloBallEmailTemplateBuilder
             sb.Append($"              <p style=\"margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#334155;\">{E(paragraph)}</p>\n");
         }
 
+        // High-visibility OTP / Verification Code Card
+        if (!string.IsNullOrWhiteSpace(model.HighlightCode))
+        {
+            sb.Append($"""
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0;background-color:#063B2C;border:1px solid #10B981;border-radius:14px;">
+                <tr>
+                  <td align="center" style="padding:22px 16px;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.16em;color:#A7F3D0;text-transform:uppercase;margin-bottom:8px;">MÃ XÁC THỰC 6 CHỮ SỐ</div>
+                    <div style="font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:36px;font-weight:800;letter-spacing:0.28em;color:#FFFFFF;line-height:1.2;">{E(model.HighlightCode)}</div>
+                  </td>
+                </tr>
+              </table>
+""");
+        }
+
         // Structured Metadata Box
         if (model.MetaRows is { Count: > 0 })
         {
@@ -364,6 +412,12 @@ public static partial class AloBallEmailTemplateBuilder
         {
             if (string.IsNullOrWhiteSpace(p)) continue;
             sb.AppendLine(p);
+            sb.AppendLine();
+        }
+
+        if (!string.IsNullOrWhiteSpace(model.HighlightCode))
+        {
+            sb.AppendLine($"MÃ XÁC THỰC (OTP): {model.HighlightCode}");
             sb.AppendLine();
         }
 

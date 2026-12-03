@@ -25,12 +25,26 @@
         <p class="mb-3">Chọn mục đích chính để AloBall đưa bạn đến đúng khu vực ngay sau khi tạo nick:</p>
 
         <div class="d-grid gap-2 mb-3" style="grid-template-columns:1fr 1fr;" role="group" aria-label="Chọn vai trò sử dụng">
-            <button type="button" class="btn btn-sm @(activeIntent == "player" ? "btn-success" : "btn-outline-secondary") fw-semibold py-2 js-intent-btn" data-intent-url="/LoanMarket">
+            <button type="button" class="btn btn-sm @(activeIntent == "player" ? "btn-success" : "btn-outline-secondary") fw-semibold py-2 js-intent-btn" data-intent-url="/LoanMarket" data-intent-name="player">
                 <i class="bi bi-person-plus-fill me-1"></i>Đi đá ké / Vào đội
             </button>
-            <button type="button" class="btn btn-sm @(activeIntent != "player" ? "btn-success" : "btn-outline-secondary") fw-semibold py-2 js-intent-btn" data-intent-url="">
+            <button type="button" class="btn btn-sm @(activeIntent != "player" ? "btn-success" : "btn-outline-secondary") fw-semibold py-2 js-intent-btn" data-intent-url="" data-intent-name="captain">
                 <i class="bi bi-shield-plus me-1"></i>Đội trưởng tạo CLB
             </button>
+        </div>
+
+        <div class="ab-otp-quickbox mb-3">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="small fw-bold text-success"><i class="bi bi-lightning-charge-fill me-1"></i>Tạo nick siêu tốc qua mã OTP Email</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">10 giây</span>
+            </div>
+            <form asp-action="RequestEmailOtp" method="post" class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" class="js-intent-return" value="@(ViewData["ReturnUrl"] ?? (activeIntent == "player" ? "/LoanMarket" : null))" />
+                <input type="hidden" name="intent" class="js-intent-name" value="@activeIntent" />
+                <input name="email" type="email" class="form-control form-control-sm" placeholder="Nhập email nhận mã 6 số..." autocomplete="email" required />
+                <button type="submit" class="btn btn-success btn-sm fw-bold text-nowrap px-3">Gửi mã OTP</button>
+            </form>
         </div>
 
         @if (googleAuthEnabled)
@@ -44,8 +58,8 @@
                     <span>Đăng ký 1 chạm bằng Google</span>
                 </button>
             </form>
-            <div class="text-center small text-muted my-2">hoặc tạo nhanh bằng Email</div>
         }
+        <div class="text-center small text-muted my-2">hoặc tạo tài khoản bằng mật khẩu</div>
 
         <form asp-action="Register" method="post">
             <input type="hidden" name="returnUrl" class="js-intent-return" value="@(ViewData["ReturnUrl"] ?? (activeIntent == "player" ? "/LoanMarket" : null))" />
@@ -98,13 +112,16 @@
         (function () {
             var btns = document.querySelectorAll('.js-intent-btn');
             var returnInputs = document.querySelectorAll('.js-intent-return');
+            var intentInputs = document.querySelectorAll('.js-intent-name');
             btns.forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     btns.forEach(function (b) { b.classList.remove('btn-success'); b.classList.add('btn-outline-secondary'); });
                     btn.classList.remove('btn-outline-secondary');
                     btn.classList.add('btn-success');
                     var target = btn.getAttribute('data-intent-url') || '';
+                    var intentName = btn.getAttribute('data-intent-name') || 'captain';
                     returnInputs.forEach(function (inp) { inp.value = target; });
+                    intentInputs.forEach(function (inp) { inp.value = intentName; });
                 });
             });
         })();

@@ -181,4 +181,278 @@
             if (meta) meta.content = next === 'dark' ? '#05080B' : '#F8FAFC';
         });
     });
+
+    /* ---- Unified Global Toast System ---- */
+    window.aloballToast = function (message, tone) {
+        if (!message) return;
+        const region = document.getElementById('abToastRegion');
+        if (!region) return;
+        const toast = document.createElement('div');
+        toast.className = 'ab-toast ab-toast--' + (tone || 'success');
+        const icon = tone === 'warning' ? 'bi-exclamation-triangle-fill' : tone === 'info' ? 'bi-info-circle-fill' : 'bi-check-circle-fill';
+        toast.innerHTML = '<i class="bi ' + icon + '" aria-hidden="true"></i><span></span>';
+        toast.querySelector('span').textContent = message;
+        region.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('is-visible'));
+        setTimeout(() => {
+            toast.classList.remove('is-visible');
+            setTimeout(() => toast.remove(), 260);
+        }, 2800);
+    };
+
+    /* ---- Universal 1-Tap Copy-to-Zalo Button Handler ---- */
+    document.addEventListener('click', (event) => {
+        const btn = event.target.closest('.js-copy-quick-zalo');
+        if (!btn) return;
+        const text = btn.getAttribute('data-zalo-text') || '';
+        const toastMsg = btn.getAttribute('data-toast') || 'Đã copy mẫu tin nhắn gửi nhóm Zalo!';
+        if (!text) return;
+        window.aloballCopyText(text).then(() => {
+            window.aloballToast(toastMsg, 'success');
+        }).catch(() => {
+            window.aloballToast('Không thể copy tự động. Hãy chọn và copy thủ công.', 'warning');
+        });
+    });
+
+    /* ---- Instant Pitch Split & VietQR Calculator Modal ---- */
+    (function initQuickSplitCalc() {
+        const modalEl = document.getElementById('abQuickSplitModal');
+        if (!modalEl) return;
+
+        const elLabel = document.getElementById('abSplitMatchLabel');
+        const elPitch = document.getElementById('abSplitPitchFee');
+        const elWater = document.getElementById('abSplitWaterFee');
+        const elRef = document.getElementById('abSplitRefFee');
+        const elRatio = document.getElementById('abSplitRatio');
+        const elPlayers = document.getElementById('abSplitPlayers');
+        const elBank = document.getElementById('abSplitBank');
+        const elAcc = document.getElementById('abSplitAccount');
+        const elHolder = document.getElementById('abSplitHolder');
+        const outPerPerson = document.getElementById('abSplitPerPerson');
+        const outBreakdown = document.getElementById('abSplitBreakdown');
+        const qrBox = document.getElementById('abSplitQrBox');
+        const qrImg = document.getElementById('abSplitQrImg');
+        const qrPlaceholder = document.getElementById('abSplitQrPlaceholder');
+        const copyBtn = document.getElementById('abSplitCopyZalo');
+
+        try {
+            const savedBank = localStorage.getItem('ab_split_bank');
+            const savedAcc = localStorage.getItem('ab_split_acc');
+            const savedHolder = localStorage.getItem('ab_split_holder');
+            if (savedBank && elBank) elBank.value = savedBank;
+            if (savedAcc && elAcc) elAcc.value = savedAcc;
+            if (savedHolder && elHolder) elHolder.value = savedHolder;
+        } catch { }
+
+        function fmtVnd(n) {
+            return Math.round(n).toLocaleString('vi-VN') + 'đ';
+        }
+
+        function computeState() {
+            const pitch = Math.max(0, Number(elPitch?.value || 0));
+            const water = Math.max(0, Number(elWater?.value || 0));
+            const ref = Math.max(0, Number(elRef?.value || 0));
+            const ratio = Math.max(10, Math.min(100, Number(elRatio?.value || 100)));
+            const players = Math.max(1, Math.min(50, Math.round(Number(elPlayers?.value || 14))));
+            const teamTotal = Math.round((pitch + water + ref) * (ratio / 100));
+            const rawPerPerson = teamTotal / players;
+            // Round up cleanly to nearest 1.000đ so treasurer is never short
+            const perPerson = Math.ceil(rawPerPerson / 1000) * 1000;
+            const bank = (elBank?.value || 'MB').trim();
+            const acc = (elAcc?.value || '').replace(/[^0-9A-Za-z]/g, '').trim();
+            const holder = (elHolder?.value || '').trim();
+            const label = (elLabel?.value || 'Kèo bóng đá').trim();
+            let qrUrl = '';
+            if (acc.length >= 6) {
+                const addInfo = encodeURIComponent(('AloBall ' + label).slice(0, 50));
+                const accName = holder ? '&accountName=' + encodeURIComponent(holder) : '';
+                qrUrl = 'https://img.vietqr.io/image/' + encodeURIComponent(bank) + '-' + encodeURIComponent(acc) + '-compact2.png?amount=' + perPerson + '&addInfo=' + addInfo + accName;
+            }
+            return { pitch, water, ref, ratio, players, teamTotal, perPerson, bank, acc, holder, label, qrUrl };
+        }
+
+        function render() {
+            const s = computeState();
+            if (outPerPerson) outPerPerson.textContent = fmtVnd(s.perPerson);
+            if (outBreakdown) {
+                outBreakdown.textContent = 'Tổng đội trả: ' + fmtVnd(s.teamTotal) + ' (' + s.ratio + '%) · Chia ' + s.players + ' người';
+            }
+            if (s.qrUrl && qrBox && qrImg && qrPlaceholder) {
+                if (qrImg.getAttribute('src') !== s.qrUrl) qrImg.setAttribute('src', s.qrUrl);
+                qrBox.classList.remove('d-none');
+                qrPlaceholder.classList.add('d-none');
+            } else if (qrBox && qrPlaceholder) {
+                qrBox.classList.add('d-none');
+                qrPlaceholder.classList.remove('d-none');
+            }
+            try {
+                if (elBank) localStorage.setItem('ab_split_bank', s.bank);
+                if (elAcc) localStorage.setItem('ab_split_acc', s.acc);
+                if (elHolder) localStorage.setItem('ab_split_holder', s.holder);
+            } catch { }
+        }
+
+        [elLabel, elPitch, elWater, elRef, elRatio, elPlayers, elBank, elAcc, elHolder].forEach(el => {
+            el?.addEventListener('input', render);
+            el?.addEventListener('change', render);
+        });
+
+        document.getElementById('abSplitPlayersDec')?.addEventListener('click', () => {
+            if (!elPlayers) return;
+            elPlayers.value = String(Math.max(1, Number(elPlayers.value || 14) - 1));
+            render();
+        });
+        document.getElementById('abSplitPlayersInc')?.addEventListener('click', () => {
+            if (!elPlayers) return;
+            elPlayers.value = String(Math.min(50, Number(elPlayers.value || 14) + 1));
+            render();
+        });
+
+        modalEl.querySelectorAll('.js-split-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (elPitch) elPitch.value = btn.getAttribute('data-pitch') || '650000';
+                if (elWater) elWater.value = btn.getAttribute('data-water') || '100000';
+                if (elPlayers) elPlayers.value = btn.getAttribute('data-players') || '14';
+                if (elRatio) elRatio.value = btn.getAttribute('data-ratio') || '100';
+                render();
+            });
+        });
+
+        copyBtn?.addEventListener('click', () => {
+            const s = computeState();
+            const lines = [
+                '⚽ [ALOBALL] CHIA TIỀN SÂN · ' + s.label.toUpperCase(),
+                '🏟 Tiền sân: ' + fmtVnd(s.pitch) + (s.water > 0 ? ' · Nước/bóng: ' + fmtVnd(s.water) : '') + (s.ref > 0 ? ' · Trọng tài: ' + fmtVnd(s.ref) : ''),
+                '📊 Tổng đội trả (' + s.ratio + '%): ' + fmtVnd(s.teamTotal) + ' / ' + s.players + ' anh em',
+                '💰 MỖI NGƯỜI ĐÓNG: ' + fmtVnd(s.perPerson)
+            ];
+            if (s.acc.length >= 6) {
+                lines.push('🏦 CK: ' + s.bank + ' - ' + s.acc + (s.holder ? ' (' + s.holder + ')' : ''));
+                lines.push('📲 Ảnh VietQR: ' + s.qrUrl);
+            }
+            lines.push('👉 Tạo miễn phí tại: ' + window.location.origin);
+            window.aloballCopyText(lines.join('\n')).then(() => {
+                window.aloballToast('Đã copy hóa đơn chia tiền sân gửi nhóm Zalo!', 'success');
+            });
+        });
+
+        window.aloballOpenSplitCalc = function (opts) {
+            if (opts) {
+                if (opts.pitchName && elLabel) elLabel.value = opts.pitchName;
+                if (opts.pitchFee != null && elPitch) elPitch.value = String(opts.pitchFee);
+                if (opts.players != null && elPlayers) elPlayers.value = String(opts.players);
+                if (opts.ratio != null && elRatio) elRatio.value = String(opts.ratio);
+            }
+            render();
+            if (window.bootstrap && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        };
+
+        document.addEventListener('click', (event) => {
+            const trigger = event.target.closest('.js-open-split-calc');
+            if (!trigger) return;
+            window.aloballOpenSplitCalc({
+                pitchName: trigger.getAttribute('data-pitch-name') || undefined,
+                pitchFee: trigger.getAttribute('data-pitch-fee') ? Number(trigger.getAttribute('data-pitch-fee')) : undefined,
+                players: trigger.getAttribute('data-players') ? Number(trigger.getAttribute('data-players')) : undefined
+            });
+        });
+
+        render();
+    })();
+
+    /* ---- Global Ctrl+K Command Palette ---- */
+    (function initCommandPalette() {
+        const modalEl = document.getElementById('abCommandPaletteModal');
+        const input = document.getElementById('abCmdInput');
+        const list = document.getElementById('abCmdList');
+        const dynamicBox = document.getElementById('abCmdDynamicSearch');
+        if (!modalEl || !input || !list) return;
+
+        function stripAccents(str) {
+            return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (window.bootstrap && bootstrap.Modal) {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                }
+            }
+        });
+
+        modalEl.addEventListener('shown.bs.modal', () => {
+            input.value = '';
+            input.dispatchEvent(new Event('input'));
+            input.focus();
+        });
+
+        input.addEventListener('input', () => {
+            const raw = input.value.trim();
+            const norm = stripAccents(raw);
+            list.querySelectorAll(':scope > .ab-cmd-item').forEach(item => {
+                const kw = stripAccents((item.getAttribute('data-keywords') || '') + ' ' + item.textContent);
+                item.classList.toggle('d-none', norm.length > 0 && !kw.includes(norm));
+            });
+
+            if (dynamicBox) {
+                dynamicBox.classList.toggle('d-none', raw.length === 0);
+                if (raw.length > 0) {
+                    const enc = encodeURIComponent(raw);
+                    dynamicBox.querySelectorAll('.js-cmd-term').forEach(el => { el.textContent = raw; });
+                    const aLoan = document.getElementById('abCmdSearchLoan');
+                    const aMatch = document.getElementById('abCmdSearchMatch');
+                    const aVenue = document.getElementById('abCmdSearchVenue');
+                    if (aLoan) aLoan.href = '/LoanMarket?region=' + enc;
+                    if (aMatch) aMatch.href = '/Matchmaking?area=' + enc;
+                    if (aVenue) aVenue.href = '/Contact?search=' + enc;
+                }
+            }
+        });
+
+        document.getElementById('abCmdOpenSplit')?.addEventListener('click', () => {
+            if (window.bootstrap && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
+            setTimeout(() => {
+                if (window.aloballOpenSplitCalc) window.aloballOpenSplitCalc();
+            }, 180);
+        });
+    })();
+
+    /* ---- Non-intrusive Mobile PWA Install Prompt ---- */
+    (function initPwaInstall() {
+        const bar = document.getElementById('abPwaInstallBar');
+        const installBtn = document.getElementById('abPwaInstallBtn');
+        const dismissBtn = document.getElementById('abPwaDismissBtn');
+        if (!bar || !installBtn || !dismissBtn) return;
+
+        let deferredPrompt = null;
+        try {
+            if (localStorage.getItem('ab_pwa_dismissed') === '1') return;
+        } catch { }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (window.innerWidth <= 991) {
+                bar.classList.remove('d-none');
+            }
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            try { await deferredPrompt.userChoice; } catch { }
+            deferredPrompt = null;
+            bar.classList.add('d-none');
+        });
+
+        dismissBtn.addEventListener('click', () => {
+            bar.classList.add('d-none');
+            try { localStorage.setItem('ab_pwa_dismissed', '1'); } catch { }
+        });
+    })();
 })();

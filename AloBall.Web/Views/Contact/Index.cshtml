@@ -568,14 +568,60 @@
                                         </div>
                                     </div>
 
-                                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
+                                    @{
+                                        bool isFiveOnly = !string.IsNullOrWhiteSpace(v.SupportedFormats)
+                                            && v.SupportedFormats.Contains("5")
+                                            && !v.SupportedFormats.Contains("7");
+                                        int estPlayers = isFiveOnly ? 10 : 14;
+                                        string estPitchLabel = isFiveOnly ? "sân 5" : "sân 7";
+                                        decimal? estMatch90m = v.IndicativePricePerHour.HasValue
+                                            ? Math.Round(v.IndicativePricePerHour.Value * 1.5m / 10000m, MidpointRounding.AwayFromZero) * 10000m
+                                            : null;
+                                        decimal? estPerPlayer = estMatch90m.HasValue
+                                            ? Math.Ceiling((estMatch90m.Value / estPlayers) / 1000m) * 1000m
+                                            : null;
+                                        string venueZaloText = $"🏟 [ALOBALL] GỢI Ý SÂN BÓNG CHO ĐỘI\n"
+                                            + $"⚽ Sân: {v.Name} ({v.District}, {v.City})\n"
+                                            + $"📍 Địa chỉ: {v.FullAddress}\n"
+                                            + $"💰 Giá tham khảo: {(v.IndicativePricePerHour.HasValue ? $"{v.IndicativePricePerHour.Value:N0}đ/giờ" : "Liên hệ")}"
+                                            + (estPerPlayer.HasValue ? $" (~{estPerPlayer.Value / 1000:0}k/người khi chia {estPlayers} người trận 90p)\n" : "\n")
+                                            + $"🗺 Google Maps: {mapsUrl}\n"
+                                            + $"👉 Xem chi tiết & đặt sân: {Context.Request.Scheme}://{Context.Request.Host}/Contact/PitchVenueDetails/{v.Id}";
+                                    }
+                                    <div class="mt-auto pt-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                                         <div>
                                             <span class="text-muted small">Giá tham khảo:</span>
-                                            <div class="fw-bold text-success">
-                                                @(v.IndicativePricePerHour.HasValue ? $"{v.IndicativePricePerHour.Value:N0} đ/giờ" : "Liên hệ")
+                                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                                <span class="fw-bold text-success">
+                                                    @(v.IndicativePricePerHour.HasValue ? $"{v.IndicativePricePerHour.Value:N0} đ/giờ" : "Liên hệ")
+                                                </span>
+                                                @if (estPerPlayer.HasValue)
+                                                {
+                                                    <span class="ab-venue-per-player" title="Ước tính chi phí mỗi người cho trận 90 phút chia đều @estPlayers người">
+                                                        ~@((estPerPlayer.Value / 1000m).ToString("0"))k/người (@estPitchLabel)
+                                                    </span>
+                                                }
                                             </div>
                                         </div>
-                                        <div class="d-flex gap-2">
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-success js-copy-quick-zalo"
+                                                    data-zalo-text="@venueZaloText"
+                                                    data-toast="Đã copy thông tin sân &amp; giá chia/người gửi Zalo!"
+                                                    title="Copy thông tin sân + link Google Maps gửi nhóm Zalo">
+                                                <i class="bi bi-clipboard-check"></i> Zalo
+                                            </button>
+                                            @if (estMatch90m.HasValue)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-info js-open-split-calc"
+                                                        data-pitch-name="@v.Name"
+                                                        data-pitch-fee="@estMatch90m.Value.ToString("0", CultureInfo.InvariantCulture)"
+                                                        data-players="@estPlayers"
+                                                        title="Mở máy tính chia tiền sân &amp; tạo VietQR cho sân này">
+                                                    <i class="bi bi-qr-code"></i> Chia
+                                                </button>
+                                            }
                                             <a asp-action="PitchVenueDetails" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">
                                                 Chi tiết
                                             </a>
