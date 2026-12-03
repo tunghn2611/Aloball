@@ -218,9 +218,13 @@ using (var scope = app.Services.CreateScope())
             logger?.LogInformation("CSDL chưa có dữ liệu đội bóng. Đang khởi tạo dữ liệu chuẩn AloBall...");
             await DbInitializer.SeedDemoDataAsync(app.Services, db);
         }
+        // Đảm bảo 4 vai trò RBAC quản trị luôn tồn tại trong AspNetRoles
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        await AdminBootstrap.EnsureAdminRolesSeededAsync(roleManager);
+
         if (app.Environment.IsProduction())
         {
-            // Production: Khởi tạo an toàn (one-time bootstrap) cho tài khoản Super Admin nếu được cấu hình
+            // Production: Khởi tạo an toàn (one-time bootstrap) hoặc promote Super Admin nếu được cấu hình
             await AdminBootstrap.ProvisionSuperAdminAsync(app.Services);
         }
     }
@@ -262,6 +266,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseAloBallMaintenanceMode();
 app.UseAloBallRateLimiting();
 app.UseAuthorization();
 

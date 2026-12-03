@@ -35,12 +35,12 @@ public partial class AdminController : Controller
         _pitchService = pitchService;
     }
 
-    // Trang quản trị PlatformAdmin: Xem danh sách khiếu nại đánh giá và danh sách Blacklist
+    // Trang quản trị Cộng đồng: Xem danh sách khiếu nại đánh giá 1★ và danh sách Blacklist
     [HttpGet]
     public async Task<IActionResult> Index()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanModerateContentAsync(user.Id))
             return Forbid();
 
         var appeals = await _db.ReviewDisputeAppeals
@@ -74,32 +74,40 @@ public partial class AdminController : Controller
     public async Task<IActionResult> ResolveAppeal(Guid appealId, bool invalidateReview, string adminNote)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanModerateContentAsync(user.Id))
             return Forbid();
 
         var result = await _matchmaking.ResolveAppealAsync(appealId, invalidateReview, adminNote, user.Id);
-        HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
-            SecurityEventType.AdminPrivilegeAction, HttpContext, user.Id,
-            $"ResolveAppeal invalidateReview={invalidateReview}", $"Appeal:{appealId}");
+        var actorRole = await _auth.GetHighestAdminRoleAsync(user.Id) ?? AdminRoles.PlatformAdmin;
+        if (AdminAuditSvc != null)
+            await AdminAuditSvc.RecordAsync(user, actorRole, "APPEAL.RESOLVE", "ReviewDisputeAppeal", appealId.ToString(), $"Appeal #{appealId.ToString()[..8]}", $"invalidateReview={invalidateReview} | {adminNote}", HttpContext);
+        else
+            HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
+                SecurityEventType.AdminPrivilegeAction, HttpContext, user.Id,
+                $"ResolveAppeal invalidateReview={invalidateReview}", $"Appeal:{appealId}");
         TempData["Success"] = result.Message;
 
         return RedirectToAction(nameof(Index));
     }
 
-    // Áp dụng hoặc gỡ bỏ Blacklist thủ công bởi PlatformAdmin
+    // Áp dụng hoặc gỡ bỏ Blacklist thủ công
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(SecurityPolicyNames.SensitiveWrite)]
     public async Task<IActionResult> SetTeamBlacklist(Guid teamId, bool isRestricted, string? reason)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanModerateContentAsync(user.Id))
             return Forbid();
 
         var result = await _matchmaking.SetTeamBlacklistStatusAsync(teamId, isRestricted, reason, user.Id);
-        HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
-            SecurityEventType.AdminPrivilegeAction, HttpContext, user.Id,
-            $"SetTeamBlacklist isRestricted={isRestricted}", $"Team:{teamId}");
+        var actorRole = await _auth.GetHighestAdminRoleAsync(user.Id) ?? AdminRoles.PlatformAdmin;
+        if (AdminAuditSvc != null)
+            await AdminAuditSvc.RecordAsync(user, actorRole, isRestricted ? "TEAM.BLACKLIST" : "TEAM.UNRESTRICT", "Team", teamId.ToString(), $"Team:{teamId}", reason ?? (isRestricted ? "Áp dụng Blacklist" : "Gỡ Blacklist"), HttpContext);
+        else
+            HttpContext?.RequestServices?.GetService<ISecurityAuditLogger>()?.LogEvent(
+                SecurityEventType.AdminPrivilegeAction, HttpContext, user.Id,
+                $"SetTeamBlacklist isRestricted={isRestricted}", $"Team:{teamId}");
         if (result.Success)
             TempData["Success"] = result.Message;
         else

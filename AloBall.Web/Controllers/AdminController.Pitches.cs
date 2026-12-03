@@ -15,7 +15,7 @@ public partial class AdminController
     public async Task<IActionResult> PitchBookingRequests(PitchBookingStatus? status = null, string? search = null)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         ViewBag.CurrentStatus = status;
@@ -35,7 +35,7 @@ public partial class AdminController
     public async Task<IActionResult> PitchBookingRequestDetails(Guid id)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         var req = await _pitchService.GetRequestDetailsAsync(id, user.Id, true);
@@ -55,7 +55,7 @@ public partial class AdminController
     public async Task<IActionResult> SubmitPitchBookingOffer(SubmitPitchBookingOfferViewModel model)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         if (!ModelState.IsValid)
@@ -99,7 +99,7 @@ public partial class AdminController
     public async Task<IActionResult> MarkPitchBookingUnableToFulfill(Guid requestId, string? reason)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         try
@@ -120,7 +120,7 @@ public partial class AdminController
     public async Task<IActionResult> CompletePitchBooking(Guid requestId)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         try
@@ -144,7 +144,7 @@ public partial class AdminController
     public async Task<IActionResult> PitchVenues()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         var venues = await _pitchService.GetAllVenuesAsync();
@@ -155,7 +155,7 @@ public partial class AdminController
     public async Task<IActionResult> CreatePitchVenue()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         return View("PitchVenueForm", new PitchVenueFormViewModel());
@@ -166,7 +166,7 @@ public partial class AdminController
     public async Task<IActionResult> CreatePitchVenue(PitchVenueFormViewModel model)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         if (!ModelState.IsValid)
@@ -209,7 +209,7 @@ public partial class AdminController
     public async Task<IActionResult> EditPitchVenue(Guid id)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         var venue = await _pitchService.GetVenueDetailsAsync(id);
@@ -244,7 +244,7 @@ public partial class AdminController
     public async Task<IActionResult> EditPitchVenue(PitchVenueFormViewModel model)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         if (!model.Id.HasValue) return BadRequest();
@@ -291,7 +291,7 @@ public partial class AdminController
     public async Task<IActionResult> TogglePitchVenueStatus(Guid id)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         var result = await _pitchService.ToggleVenueStatusAsync(id, user.Id);

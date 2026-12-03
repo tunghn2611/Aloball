@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace AloBall.Web.Security;
 
@@ -12,6 +13,7 @@ public sealed record ModerationCheckResult(bool IsAllowed, string? Category = nu
 public interface IContentModerationService
 {
     ModerationCheckResult EvaluateText(params string?[] fields);
+    void InvalidateKeywordCache();
 
     Task<(bool Success, string Message, ContentViolationReport? Report)> SubmitReportAsync(
         string reporterUserId,
@@ -72,11 +74,43 @@ public sealed partial class ContentModerationService : IContentModerationService
         (@"\blua\s*dao\s*chiem\s*doat\b", "scam_pattern")
     ];
 
-    private readonly ApplicationDbContext _db;
+    private const string DynamicKeywordsCacheKey = "AloBall.DynamicBannedKeywords.v1";
 
-    public ContentModerationService(ApplicationDbContext db)
+    private readonly ApplicationDbContext _db;
+    private readonly IMemoryCache? _cache;
+
+    public ContentModerationService(ApplicationDbContext db, IMemoryCache? cache = null)
     {
         _db = db;
+        _cache = cache;
+    }
+
+    public void InvalidateKeywordCache() => _cache?.Remove(DynamicKeywordsCacheKey);
+
+    private List<(string NormalizedKeyword, string Category)> LoadDynamicKeywords()
+    {
+        if (_cache != null && _cache.TryGetValue(DynamicKeywordsCacheKey, out List<(string, string)>? cached) && cached != null)
+        {
+            return cached;
+        }
+
+        try
+        {
+            var list = _db.DynamicBannedKeywords
+                .AsNoTracking()
+                .Where(k => k.IsActive)
+                .Select(k => new { k.NormalizedKeyword, k.Category })
+                .ToList()
+                .Select(k => (k.NormalizedKeyword, k.Category))
+                .ToList();
+
+            _cache?.Set(DynamicKeywordsCacheKey, list, TimeSpan.FromSeconds(60));
+            return list;
+        }
+        catch
+        {
+            return [];
+        }
     }
 
     public ModerationCheckResult EvaluateText(params string?[] fields)
@@ -111,6 +145,22 @@ public sealed partial class ContentModerationService : IContentModerationService
                     Category: "Harassment",
                     UserMessage: "Nội dung có dấu hiệu đe dọa bạo lực hoặc vi phạm chuẩn mực cộng đồng văn minh của AloBall.",
                     MatchedRule: label);
+            }
+        }
+
+        // Dynamic Admin-managed No-Code banned keywords
+        foreach (var (dynNorm, dynCategory) in LoadDynamicKeywords())
+        {
+            if (string.IsNullOrWhiteSpace(dynNorm)) continue;
+            var dynPattern = $@"\b{Regex.Escape(dynNorm)}\b";
+            if (Regex.IsMatch(normalizedDirect, dynPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) ||
+                Regex.IsMatch(normalizedLeet, dynPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+            {
+                return new ModerationCheckResult(
+                    IsAllowed: false,
+                    Category: dynCategory,
+                    UserMessage: "Nội dung chứa từ khóa thuộc danh sách hạn chế của Ban quản trị AloBall.",
+                    MatchedRule: $"dynamic:{dynNorm}");
             }
         }
 

@@ -314,6 +314,42 @@ public static class DbInitializer
                         ""ReviewedAtUtc"" timestamp with time zone NULL
                     );
                     CREATE INDEX IF NOT EXISTS ""IX_ContentViolationReports_Status_CreatedAtUtc"" ON ""ContentViolationReports"" (""Status"", ""CreatedAtUtc"");
+
+                    CREATE TABLE IF NOT EXISTS ""SystemSettings"" (
+                        ""Key"" VARCHAR(100) NOT NULL PRIMARY KEY,
+                        ""Value"" VARCHAR(4000) NOT NULL DEFAULT '',
+                        ""Group"" VARCHAR(50) NOT NULL DEFAULT 'General',
+                        ""UpdatedAtUtc"" timestamp with time zone NOT NULL DEFAULT NOW(),
+                        ""UpdatedByUserId"" VARCHAR(450) NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS ""IX_SystemSettings_Group"" ON ""SystemSettings"" (""Group"");
+
+                    CREATE TABLE IF NOT EXISTS ""DynamicBannedKeywords"" (
+                        ""Id"" uuid NOT NULL PRIMARY KEY,
+                        ""Keyword"" VARCHAR(120) NOT NULL,
+                        ""NormalizedKeyword"" VARCHAR(120) NOT NULL,
+                        ""Category"" VARCHAR(50) NOT NULL DEFAULT 'Gambling',
+                        ""IsActive"" boolean NOT NULL DEFAULT TRUE,
+                        ""CreatedAtUtc"" timestamp with time zone NOT NULL DEFAULT NOW(),
+                        ""CreatedByUserId"" VARCHAR(450) NULL
+                    );
+                    CREATE UNIQUE INDEX IF NOT EXISTS ""IX_DynamicBannedKeywords_NormalizedKeyword"" ON ""DynamicBannedKeywords"" (""NormalizedKeyword"");
+
+                    CREATE TABLE IF NOT EXISTS ""AdminAuditLogs"" (
+                        ""Id"" uuid NOT NULL PRIMARY KEY,
+                        ""ActorUserId"" VARCHAR(450) NOT NULL,
+                        ""ActorEmail"" VARCHAR(256) NOT NULL,
+                        ""ActorRole"" VARCHAR(50) NOT NULL,
+                        ""Action"" VARCHAR(80) NOT NULL,
+                        ""TargetType"" VARCHAR(60) NOT NULL,
+                        ""TargetId"" VARCHAR(120) NULL,
+                        ""TargetDisplay"" VARCHAR(256) NULL,
+                        ""Reason"" VARCHAR(1000) NULL,
+                        ""ClientIpHash"" VARCHAR(128) NULL,
+                        ""CreatedAtUtc"" timestamp with time zone NOT NULL DEFAULT NOW()
+                    );
+                    CREATE INDEX IF NOT EXISTS ""IX_AdminAuditLogs_CreatedAtUtc"" ON ""AdminAuditLogs"" (""CreatedAtUtc"");
+                    CREATE INDEX IF NOT EXISTS ""IX_AdminAuditLogs_ActorUserId"" ON ""AdminAuditLogs"" (""ActorUserId"");
                 ");
             }
             catch { }
@@ -896,6 +932,37 @@ public static class DbInitializer
                     ""CreatedAtUtc"" TEXT NOT NULL,
                     ""ReviewedAtUtc"" TEXT NULL
                 );
+                CREATE TABLE IF NOT EXISTS ""SystemSettings"" (
+                    ""Key"" TEXT NOT NULL PRIMARY KEY,
+                    ""Value"" TEXT NOT NULL DEFAULT '',
+                    ""Group"" TEXT NOT NULL DEFAULT 'General',
+                    ""UpdatedAtUtc"" TEXT NOT NULL,
+                    ""UpdatedByUserId"" TEXT NULL
+                );
+                CREATE TABLE IF NOT EXISTS ""DynamicBannedKeywords"" (
+                    ""Id"" TEXT NOT NULL PRIMARY KEY,
+                    ""Keyword"" TEXT NOT NULL,
+                    ""NormalizedKeyword"" TEXT NOT NULL,
+                    ""Category"" TEXT NOT NULL DEFAULT 'Gambling',
+                    ""IsActive"" INTEGER NOT NULL DEFAULT 1,
+                    ""CreatedAtUtc"" TEXT NOT NULL,
+                    ""CreatedByUserId"" TEXT NULL
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS ""IX_DynamicBannedKeywords_NormalizedKeyword"" ON ""DynamicBannedKeywords"" (""NormalizedKeyword"");
+                CREATE TABLE IF NOT EXISTS ""AdminAuditLogs"" (
+                    ""Id"" TEXT NOT NULL PRIMARY KEY,
+                    ""ActorUserId"" TEXT NOT NULL,
+                    ""ActorEmail"" TEXT NOT NULL,
+                    ""ActorRole"" TEXT NOT NULL,
+                    ""Action"" TEXT NOT NULL,
+                    ""TargetType"" TEXT NOT NULL,
+                    ""TargetId"" TEXT NULL,
+                    ""TargetDisplay"" TEXT NULL,
+                    ""Reason"" TEXT NULL,
+                    ""ClientIpHash"" TEXT NULL,
+                    ""CreatedAtUtc"" TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS ""IX_AdminAuditLogs_CreatedAtUtc"" ON ""AdminAuditLogs"" (""CreatedAtUtc"");
             ");
         }
         catch { }

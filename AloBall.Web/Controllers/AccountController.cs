@@ -65,8 +65,13 @@ public partial class AccountController : Controller
 
         var normalizedEmail = model.Email.Trim();
 
-        // Task #8: Nếu cấu hình bắt buộc xác thực email khi đăng nhập
-        if (_securityOptions?.Value.RequireConfirmedEmailOnLogin == true)
+        // Task #8 + No-Code Setting: Kiểm tra cấu hình động bắt buộc xác thực email khi đăng nhập
+        var liveSettings = HttpContext?.RequestServices?.GetService<ISystemSettingsService>();
+        bool requireConfirmedEmail = liveSettings != null
+            ? (await liveSettings.GetEffectiveSettingsAsync()).RequireConfirmedEmailOnLogin
+            : (_securityOptions?.Value.RequireConfirmedEmailOnLogin == true);
+
+        if (requireConfirmedEmail)
         {
             var checkUser = await _userManager.FindByEmailAsync(normalizedEmail);
             if (checkUser != null && !checkUser.EmailConfirmed)
@@ -158,7 +163,10 @@ public partial class AccountController : Controller
             return View(model);
         }
 
-        bool requireEmailConfirm = _securityOptions?.Value.RequireConfirmedEmailOnLogin == true;
+        var liveSettingsSvc = HttpContext?.RequestServices?.GetService<ISystemSettingsService>();
+        bool requireEmailConfirm = liveSettingsSvc != null
+            ? (await liveSettingsSvc.GetEffectiveSettingsAsync()).RequireConfirmedEmailOnLogin
+            : (_securityOptions?.Value.RequireConfirmedEmailOnLogin == true);
 
         var user = new ApplicationUser
         {

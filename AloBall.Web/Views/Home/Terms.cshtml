@@ -1,12 +1,12 @@
-@inject Microsoft.Extensions.Options.IOptions<AloBall.Web.Security.LegalEntityOptions> LegalOptions
+@inject AloBall.Web.Security.ISystemSettingsService SettingsService
 @{
     ViewData["Title"] = "Điều khoản Sử dụng Dịch vụ";
-    var legal = LegalOptions.Value;
+    var legal = await SettingsService.GetEffectiveSettingsAsync();
 }
 
 <header class="page-heading">
     <div>
-        <span class="eyebrow">THỎA THUẬN NGƯỜI DÙNG · PHIÊN BẢN 2026-12-01</span>
+        <span class="eyebrow">THỎA THUẬN NGƯỜI DÙNG · PHIÊN BẢN @legal.CurrentPolicyVersion</span>
         <h1>Điều khoản Sử dụng Dịch vụ AloBall</h1>
         <p>Thỏa thuận ràng buộc pháp lý giữa bạn và đơn vị vận hành nền tảng AloBall khi sử dụng dịch vụ tại Việt Nam.</p>
     </div>

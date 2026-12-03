@@ -1,6 +1,6 @@
-@inject Microsoft.Extensions.Options.IOptions<AloBall.Web.Security.LegalEntityOptions> LegalOptions
+@inject AloBall.Web.Security.ISystemSettingsService SettingsService
 @{
-    var legal = LegalOptions.Value;
+    var legal = await SettingsService.GetEffectiveSettingsAsync();
 }
 <!DOCTYPE html>
 <html lang="vi" data-theme="dark">
@@ -50,8 +50,14 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
     <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
 </head>
-<body class="lp">
+    <body class="lp">
     <script>document.documentElement.classList.add('js')</script>
+    @if (legal.BannerEnabled && !string.IsNullOrWhiteSpace(legal.BannerText))
+    {
+        <div style="background:#064E3B;color:#ECFDF5;font-size:13px;font-weight:600;text-align:center;padding:8px 16px;border-bottom:1px solid rgba(110,231,183,.3);">
+            @legal.BannerText
+        </div>
+    }
     <div class="lp-progressbar" aria-hidden="true"></div>
     <a class="lp-skip" href="#main-content">Bỏ qua điều hướng</a>
     <header class="lp-nav" id="lpNav">

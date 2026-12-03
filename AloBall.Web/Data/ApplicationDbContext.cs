@@ -80,6 +80,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataPro
     public DbSet<PhoneOtpChallenge> PhoneOtpChallenges => Set<PhoneOtpChallenge>();
     public DbSet<ContentViolationReport> ContentViolationReports => Set<ContentViolationReport>();
 
+    // AloBall Command Studio (No-Code Settings, Dynamic Moderation & Immutable Admin Audit)
+    public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+    public DbSet<DynamicBannedKeyword> DynamicBannedKeywords => Set<DynamicBannedKeyword>();
+    public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -525,6 +530,27 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataPro
             entity.HasOne(r => r.ReporterUser).WithMany().HasForeignKey(r => r.ReporterUserId).OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(r => new { r.Status, r.CreatedAtUtc });
             entity.HasIndex(r => new { r.TargetType, r.TargetId });
+        });
+
+        // AloBall Command Studio tables
+        builder.Entity<SystemSetting>(entity =>
+        {
+            entity.HasKey(s => s.Key);
+            entity.HasIndex(s => s.Group);
+        });
+
+        builder.Entity<DynamicBannedKeyword>(entity =>
+        {
+            entity.HasIndex(k => k.NormalizedKeyword).IsUnique();
+            entity.HasIndex(k => k.IsActive);
+        });
+
+        builder.Entity<AdminAuditLog>(entity =>
+        {
+            entity.HasIndex(a => a.CreatedAtUtc);
+            entity.HasIndex(a => a.ActorUserId);
+            entity.HasIndex(a => a.Action);
+            entity.HasIndex(a => new { a.TargetType, a.TargetId });
         });
     }
 }

@@ -1,12 +1,12 @@
-@inject Microsoft.Extensions.Options.IOptions<AloBall.Web.Security.LegalEntityOptions> LegalOptions
+@inject AloBall.Web.Security.ISystemSettingsService SettingsService
 @{
     ViewData["Title"] = "Chính sách Bảo vệ Dữ liệu Cá nhân & Quyền riêng tư";
-    var legal = LegalOptions.Value;
+    var legal = await SettingsService.GetEffectiveSettingsAsync();
 }
 
 <header class="page-heading">
     <div>
-        <span class="eyebrow">PHÁP LÝ &amp; BẢO VỆ DỮ LIỆU CÁ NHÂN · PHIÊN BẢN 2026-12-01</span>
+        <span class="eyebrow">PHÁP LÝ &amp; BẢO VỆ DỮ LIỆU CÁ NHÂN · PHIÊN BẢN @legal.CurrentPolicyVersion</span>
         <h1>Chính sách Bảo vệ Dữ liệu Cá nhân</h1>
         <p>Ban hành tuân thủ Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 13/2023/NĐ-CP của Chính phủ Việt Nam.</p>
     </div>

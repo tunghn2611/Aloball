@@ -82,7 +82,7 @@ public class ModerationController : Controller
         string? adminNote)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanModerateContentAsync(user.Id))
             return Forbid();
 
         var (success, message) = await _moderation.ResolveReportAsync(reportId, user.Id, status, adminNote);

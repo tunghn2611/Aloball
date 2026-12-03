@@ -15,7 +15,7 @@ public partial class AdminController
     public async Task<IActionResult> RefereeRequests(RefereeRequestStatus? status = null, string? search = null)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         ViewBag.CurrentStatus = status;
@@ -36,7 +36,7 @@ public partial class AdminController
     public async Task<IActionResult> RefereeRequestDetails(Guid id)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         var req = await _refereeService.GetRequestDetailsAsync(id, user.Id, true);
@@ -58,7 +58,7 @@ public partial class AdminController
     public async Task<IActionResult> SubmitProposal(SubmitRefereeProposalViewModel model)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         if (!ModelState.IsValid)
@@ -91,7 +91,7 @@ public partial class AdminController
     public async Task<IActionResult> MarkUnableToFulfill(Guid requestId, string? reason)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         try
@@ -112,7 +112,7 @@ public partial class AdminController
     public async Task<IActionResult> CompleteRefereeRequest(Guid requestId)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         try
@@ -136,7 +136,7 @@ public partial class AdminController
     public async Task<IActionResult> Referees()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         var referees = await _refereeService.GetAllRefereesAsync();
@@ -147,7 +147,7 @@ public partial class AdminController
     public async Task<IActionResult> CreateReferee()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         return View("RefereeForm", new RefereeFormViewModel());
@@ -158,7 +158,7 @@ public partial class AdminController
     public async Task<IActionResult> CreateReferee(RefereeFormViewModel model)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         if (!ModelState.IsValid)
@@ -194,7 +194,7 @@ public partial class AdminController
     public async Task<IActionResult> EditReferee(Guid id)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         var referee = await _refereeService.GetRefereeByIdAsync(id);
@@ -220,7 +220,7 @@ public partial class AdminController
     public async Task<IActionResult> EditReferee(RefereeFormViewModel model)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         if (!model.Id.HasValue) return BadRequest();
@@ -260,7 +260,7 @@ public partial class AdminController
     public async Task<IActionResult> ToggleRefereeStatus(Guid id)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || !await _auth.IsPlatformAdminAsync(user.Id))
+        if (user == null || !await _auth.CanManageOperationsAsync(user.Id))
             return Forbid();
 
         var result = await _refereeService.ToggleRefereeStatusAsync(id, user.Id);

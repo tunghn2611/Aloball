@@ -37,6 +37,7 @@ public sealed partial class PhoneOtpService : IPhoneOtpService
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IHostEnvironment _env;
     private readonly ILogger<PhoneOtpService> _logger;
+    private readonly ISystemSettingsService? _settingsService;
 
     public PhoneOtpService(
         ApplicationDbContext db,
@@ -44,7 +45,8 @@ public sealed partial class PhoneOtpService : IPhoneOtpService
         IOptions<SecurityOptions> securityOptions,
         IHttpClientFactory httpClientFactory,
         IHostEnvironment env,
-        ILogger<PhoneOtpService> logger)
+        ILogger<PhoneOtpService> logger,
+        ISystemSettingsService? settingsService = null)
     {
         _db = db;
         _otpOptions = otpOptions.Value;
@@ -52,6 +54,7 @@ public sealed partial class PhoneOtpService : IPhoneOtpService
         _httpClientFactory = httpClientFactory;
         _env = env;
         _logger = logger;
+        _settingsService = settingsService;
     }
 
     public static string? NormalizeVietnamMobile(string? rawPhone)
@@ -221,7 +224,14 @@ public sealed partial class PhoneOtpService : IPhoneOtpService
 
     public async Task<(bool Allowed, string? Reason)> CheckPublicPostingEligibilityAsync(string userId, CancellationToken ct = default)
     {
-        if (!_securityOptions.RequireVerifiedPhoneForPublicPosts)
+        bool requirePhone = _securityOptions.RequireVerifiedPhoneForPublicPosts;
+        if (_settingsService != null)
+        {
+            var effective = await _settingsService.GetEffectiveSettingsAsync(ct);
+            requirePhone = effective.RequireVerifiedPhoneForPublicPosts;
+        }
+
+        if (!requirePhone)
             return (true, null);
 
         var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);

@@ -1,12 +1,12 @@
-@inject Microsoft.Extensions.Options.IOptions<AloBall.Web.Security.LegalEntityOptions> LegalOptions
+@inject AloBall.Web.Security.ISystemSettingsService SettingsService
 @{
     ViewData["Title"] = "Tuyên bố Miễn trừ Trách nhiệm & Báo cáo Vi phạm";
-    var legal = LegalOptions.Value;
+    var legal = await SettingsService.GetEffectiveSettingsAsync();
 }
 
 <header class="page-heading">
     <div>
-        <span class="eyebrow">AN TOÀN SÂN CỎ &amp; GIỚI HẠN PHÁP LÝ · PHIÊN BẢN 2026-12-01</span>
+        <span class="eyebrow">AN TOÀN SÂN CỎ &amp; GIỚI HẠN PHÁP LÝ · PHIÊN BẢN @legal.CurrentPolicyVersion</span>
         <h1>Tuyên bố Miễn trừ Trách nhiệm</h1>
         <p>Phân định rõ phạm vi trách nhiệm của nền tảng công nghệ AloBall đối với hoạt động thi đấu thực tế, tài chính nội bộ và đối tác bên thứ ba.</p>
     </div>

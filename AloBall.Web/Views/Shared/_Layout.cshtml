@@ -1,9 +1,12 @@
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
-@inject Microsoft.Extensions.Options.IOptions<AloBall.Web.Security.LegalEntityOptions> LegalEntityOptionsAccessor
+@inject AloBall.Web.Security.ISystemSettingsService SettingsService
+@inject AloBall.Web.Services.ITeamAuthorizationService TeamAuth
 @{
     var csrfTokens = Antiforgery.GetAndStoreTokens(Context);
-    var legalEntity = LegalEntityOptionsAccessor.Value;
+    var liveSettings = await SettingsService.GetEffectiveSettingsAsync();
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var hasAdminAccess = !string.IsNullOrEmpty(currentUserId) && await TeamAuth.HasAdminPortalAccessAsync(currentUserId);
     var section = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
     var sectionName = section switch { "Teams" => "Đội bóng", "Matches" => "Thi đấu", "Attendance" => "Sinh hoạt", "FireKeeping" => "Giữ Lửa", "Matchmaking" => "Kết nối", "LoanMarket" => "Mượn cầu thủ", "Concierge" => "Thi đấu trọn gói", "Leaderboard" => "Bảng xếp hạng", "Tournaments" => "Giải đấu", "PartnerPortal" => "Đối tác B2B", "Account" => "Tài khoản", "Admin" => "Quản trị", "Sheets" => "Dữ liệu đội", "Contact" => "Đặt sân & Trọng tài", _ => "Khám phá" };
@@ -206,9 +209,8 @@
                             <li><span class="dropdown-header">@User.Identity.Name</span></li>
                             <li><a class="dropdown-item" asp-controller="Teams" asp-action="Index"><i class="bi bi-shield-check me-2"></i>Đội của tôi</a></li>
                             <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person-badge me-2"></i>Hồ sơ cá nhân</a></li>
-                            @if ((HostEnvironment.EnvironmentName == "Development" && string.Equals(User.Identity.Name, "admin@aloball.vn", StringComparison.OrdinalIgnoreCase)) || User.IsInRole("PlatformAdmin") || User.IsInRole("Admin") || User.HasClaim("PlatformAdmin", "true")) {
-                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="bi bi-sliders me-2"></i>Quản trị hệ thống</a></li>
-                                <li><a class="dropdown-item" asp-controller="Admin" asp-action="CoinDistribution"><i class="bi bi-coin text-warning me-2"></i>Phân phối AB Coin</a></li>
+                            @if (hasAdminAccess) {
+                                <li><a class="dropdown-item fw-semibold" asp-controller="Admin" asp-action="Dashboard"><i class="bi bi-speedometer2 text-success me-2"></i>AloBall Command Studio</a></li>
                             }
                             <li><hr class="dropdown-divider" /></li>
                             <li><form asp-controller="Account" asp-action="Logout" method="post"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button></form></li>
@@ -219,6 +221,13 @@
                 }
             </div>
         </header>
+        @if (liveSettings.BannerEnabled && !string.IsNullOrWhiteSpace(liveSettings.BannerText))
+        {
+            var bannerClass = liveSettings.BannerType == "warning" ? "alert-warning" : (liveSettings.BannerType == "success" ? "alert-success" : "alert-info");
+            <div class="alert @bannerClass rounded-0 border-0 border-bottom mb-0 py-2 px-3 small text-center fw-semibold" role="status">
+                <i class="bi bi-megaphone-fill me-2"></i>@liveSettings.BannerText
+            </div>
+        }
         <main id="main-content" class="arena-content">
             @if (TempData["Success"] != null) { <div class="alert alert-success alert-dismissible fade show" role="status"><i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button></div> }
             @if (TempData["Error"] != null) { <div class="alert alert-danger alert-dismissible fade show" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button></div> }
@@ -232,7 +241,7 @@
             <a asp-controller="Home" asp-action="Terms">Điều khoản sử dụng</a>
             <a asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
             <a asp-controller="Home" asp-action="Disclaimer">Miễn trừ trách nhiệm</a>
-            <small>© @DateTime.Now.Year @legalEntity.EntityName · MST: @legalEntity.TaxCode · DPO: @legalEntity.PrivacyEmail</small>
+            <small>© @DateTime.Now.Year @liveSettings.EntityName · MST: @liveSettings.TaxCode · DPO: @liveSettings.PrivacyEmail</small>
         </footer>
     </div>
     <nav class="ab-mobile-bottom-nav" aria-label="Điều hướng nhanh trên di động">

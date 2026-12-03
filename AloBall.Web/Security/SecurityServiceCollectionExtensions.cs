@@ -81,12 +81,15 @@ public static class SecurityServiceCollectionExtensions
             }
         }
 
-        // 1. Audit Logger, Compliance Services & Hardened Image Proxy HttpClient (DNS-pinning + no auto-redirect)
+        // 1. Audit Logger, Compliance Services, No-Code Settings & Hardened Image Proxy HttpClient
+        services.AddMemoryCache();
         services.AddSingleton<ISecurityAuditLogger, SecurityAuditLogger>();
         services.AddHttpClient(SafeImageProxyService.NamedClientName)
             .ConfigurePrimaryHttpMessageHandler(SafeImageProxyService.CreateHardenedHandler);
         services.AddScoped<ISafeImageProxyService, SafeImageProxyService>();
         services.AddScoped<ISecurityEmailSender, SecurityEmailSender>();
+        services.AddScoped<ISystemSettingsService, SystemSettingsService>();
+        services.AddScoped<IAdminAuditService, AdminAuditService>();
         services.AddScoped<IPhoneOtpService, PhoneOtpService>();
         services.AddScoped<IPolicyConsentService, PolicyConsentService>();
         services.AddScoped<IContentModerationService, ContentModerationService>();
@@ -286,6 +289,12 @@ public static class SecurityServiceCollectionExtensions
     public static WebApplication UseAloBallRateLimiting(this WebApplication app)
     {
         app.UseRateLimiter();
+        return app;
+    }
+
+    public static WebApplication UseAloBallMaintenanceMode(this WebApplication app)
+    {
+        app.UseMiddleware<MaintenanceModeMiddleware>();
         return app;
     }
 }

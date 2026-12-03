@@ -26,11 +26,16 @@ public sealed class PolicyConsentService : IPolicyConsentService
 {
     private readonly ApplicationDbContext _db;
     private readonly SecurityOptions _options;
+    private readonly ISystemSettingsService? _settingsService;
 
-    public PolicyConsentService(ApplicationDbContext db, IOptions<SecurityOptions> options)
+    public PolicyConsentService(
+        ApplicationDbContext db,
+        IOptions<SecurityOptions> options,
+        ISystemSettingsService? settingsService = null)
     {
         _db = db;
         _options = options.Value;
+        _settingsService = settingsService;
     }
 
     public static string HashClientIp(string? ip)
@@ -49,11 +54,18 @@ public sealed class PolicyConsentService : IPolicyConsentService
     {
         var ip = InputSecurityHelper.GetClientIp(httpContext);
         var ua = InputSecurityHelper.SanitizeLogValue(httpContext?.Request?.Headers.UserAgent.ToString(), 250);
+        var effectiveVersion = policyVersion;
+        if (string.IsNullOrWhiteSpace(effectiveVersion))
+        {
+            effectiveVersion = _settingsService != null
+                ? (await _settingsService.GetEffectiveSettingsAsync(ct)).CurrentPolicyVersion
+                : _options.CurrentPolicyVersion;
+        }
 
         var consent = new UserPolicyConsent
         {
             UserId = userId,
-            PolicyVersion = string.IsNullOrWhiteSpace(policyVersion) ? _options.CurrentPolicyVersion : policyVersion.Trim(),
+            PolicyVersion = effectiveVersion.Trim(),
             ConsentScope = string.IsNullOrWhiteSpace(consentScope) ? "Terms,Privacy,Disclaimer" : consentScope.Trim(),
             AcceptedAtUtc = DateTime.UtcNow,
             ClientIpHash = HashClientIp(ip),

@@ -1,5 +1,6 @@
 ﻿using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using System.Security.Claims;
@@ -9,6 +10,12 @@ namespace AloBall.Web.Services;
 public interface ITeamAuthorizationService
 {
     Task<bool> IsPlatformAdminAsync(string userId);
+    Task<string?> GetHighestAdminRoleAsync(string userId);
+    Task<bool> IsSuperAdminAsync(string userId);
+    Task<bool> HasAdminPortalAccessAsync(string userId);
+    Task<bool> CanManageOperationsAsync(string userId);
+    Task<bool> CanModerateContentAsync(string userId);
+
     Task<TeamRole?> GetUserRoleInTeamAsync(Guid teamId, string userId);
     Task<bool> HasManagerAccessAsync(Guid teamId, string userId);
     Task<bool> HasMemberAccessAsync(Guid teamId, string userId);
@@ -27,40 +34,98 @@ public class TeamAuthorizationService : ITeamAuthorizationService
         _environment = environment;
     }
 
-    public async Task<bool> IsPlatformAdminAsync(string userId)
+    public async Task<string?> GetHighestAdminRoleAsync(string userId)
     {
-        if (string.IsNullOrWhiteSpace(userId)) return false;
+        if (string.IsNullOrWhiteSpace(userId)) return null;
 
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId);
-        if (user == null) return false;
+        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null) return null;
 
-        // 1. Chỉ cho phép tài khoản dev shortcut trong môi trường Development
+        // 1. Development-only shortcut for seeded admin@aloball.vn
         if (_environment == null || _environment.IsDevelopment())
         {
             if (user.UserName?.Equals("admin@aloball.vn", StringComparison.OrdinalIgnoreCase) == true)
-                return true;
+                return AdminRoles.SuperAdmin;
         }
 
-        // 2. Trong môi trường Production (hoặc bất kỳ môi trường nào ngoài Development):
-        // Phải dựa hoàn toàn vào dữ liệu quyền đã được lưu trữ bền vững (persisted Identity roles & claims)
-        // Tuyệt đối không dựa vào email shortcut hay biến môi trường động trên mỗi request.
-        
-        // Kiểm tra UserClaims của ASP.NET Core Identity
-        var hasAdminClaim = await _db.UserClaims
-            .AnyAsync(c => c.UserId == userId && (c.ClaimType == "PlatformAdmin" || (c.ClaimType == ClaimTypes.Role && c.ClaimValue == "PlatformAdmin")));
-        if (hasAdminClaim) return true;
+        // 2. Gather persisted ASP.NET Core Identity Roles & Claims
+        var roleNames = await (
+            from ur in _db.UserRoles.AsNoTracking()
+            join r in _db.Roles.AsNoTracking() on ur.RoleId equals r.Id
+            where ur.UserId == userId && r.Name != null
+            select r.Name!
+        ).ToListAsync();
 
-        // Kiểm tra UserRoles của ASP.NET Core Identity
-        var adminRoleIds = await _db.Roles
-            .Where(r => r.Name == "PlatformAdmin" || r.Name == "Admin")
-            .Select(r => r.Id)
+        var claims = await _db.UserClaims.AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .Select(c => new { c.ClaimType, c.ClaimValue })
             .ToListAsync();
-        if (adminRoleIds.Count > 0 && await _db.UserRoles.AnyAsync(ur => ur.UserId == userId && adminRoleIds.Contains(ur.RoleId)))
+
+        var candidates = new List<string>(roleNames);
+        foreach (var c in claims)
         {
-            return true;
+            if (string.Equals(c.ClaimType, AdminRoles.SuperAdmin, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(c.ClaimValue, "true", StringComparison.OrdinalIgnoreCase))
+            {
+                candidates.Add(AdminRoles.SuperAdmin);
+            }
+            else if (string.Equals(c.ClaimType, AdminRoles.PlatformAdmin, StringComparison.OrdinalIgnoreCase) &&
+                     string.Equals(c.ClaimValue, "true", StringComparison.OrdinalIgnoreCase))
+            {
+                candidates.Add(AdminRoles.PlatformAdmin);
+            }
+            else if (string.Equals(c.ClaimType, ClaimTypes.Role, StringComparison.OrdinalIgnoreCase) &&
+                     !string.IsNullOrWhiteSpace(c.ClaimValue))
+            {
+                candidates.Add(c.ClaimValue);
+            }
         }
 
-        return false;
+        // Resolve highest privilege tier (SuperAdmin > PlatformAdmin > OperationsMod/ContentModerator)
+        if (candidates.Any(r => r.Equals(AdminRoles.SuperAdmin, StringComparison.OrdinalIgnoreCase)))
+            return AdminRoles.SuperAdmin;
+
+        if (candidates.Any(r => r.Equals(AdminRoles.PlatformAdmin, StringComparison.OrdinalIgnoreCase) ||
+                                r.Equals(AdminRoles.LegacyAdmin, StringComparison.OrdinalIgnoreCase)))
+            return AdminRoles.PlatformAdmin;
+
+        if (candidates.Any(r => r.Equals(AdminRoles.OperationsMod, StringComparison.OrdinalIgnoreCase)))
+            return AdminRoles.OperationsMod;
+
+        if (candidates.Any(r => r.Equals(AdminRoles.ContentModerator, StringComparison.OrdinalIgnoreCase)))
+            return AdminRoles.ContentModerator;
+
+        return null;
+    }
+
+    public async Task<bool> IsPlatformAdminAsync(string userId)
+    {
+        var role = await GetHighestAdminRoleAsync(userId);
+        return role is AdminRoles.SuperAdmin or AdminRoles.PlatformAdmin;
+    }
+
+    public async Task<bool> IsSuperAdminAsync(string userId)
+    {
+        var role = await GetHighestAdminRoleAsync(userId);
+        return role == AdminRoles.SuperAdmin;
+    }
+
+    public async Task<bool> HasAdminPortalAccessAsync(string userId)
+    {
+        var role = await GetHighestAdminRoleAsync(userId);
+        return AdminRoles.CanAccessPortal(role);
+    }
+
+    public async Task<bool> CanManageOperationsAsync(string userId)
+    {
+        var role = await GetHighestAdminRoleAsync(userId);
+        return AdminRoles.CanManageOperations(role);
+    }
+
+    public async Task<bool> CanModerateContentAsync(string userId)
+    {
+        var role = await GetHighestAdminRoleAsync(userId);
+        return AdminRoles.CanModerateContent(role);
     }
 
     public async Task<TeamRole?> GetUserRoleInTeamAsync(Guid teamId, string userId)
