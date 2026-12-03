@@ -51,6 +51,12 @@ public class HomeController : Controller
             .Take(6)
             .ToListAsync();
 
+        var webRoot = (_env as IWebHostEnvironment)?.WebRootPath;
+        foreach (var t in publicTeams)
+        {
+            t.LogoUrl = AloBall.Web.Services.AloballStarsService.ResolveSafeLogoUrl(t.LogoUrl, webRoot);
+        }
+
         // 2. Chỉ lấy các tin tìm đối đang Mở và từ đội KHÔNG bị hạn chế (Blacklist)
         var recentPostsRaw = await _db.MatchmakingPosts
             .AsNoTracking()

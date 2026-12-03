@@ -1281,6 +1281,13 @@
   background-position: right 0.75rem center !important;
   background-size: 14px 10px !important;
   padding-right: 2.25rem !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.arena-app select.form-select::picker-icon,
+.arena-app .form-select::picker-icon {
+  display: none !important;
 }
 [data-theme="light"] .arena-app select.form-select,
 [data-theme="light"] .arena-app .form-select {

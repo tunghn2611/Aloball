@@ -24,10 +24,26 @@ public class AloballStarsService : IAloballStarsService
     public const int MaxRankedMatchesPerPairPerMonth = 2;
 
     private readonly ApplicationDbContext _db;
+    private readonly IWebHostEnvironment? _env;
 
-    public AloballStarsService(ApplicationDbContext db)
+    public AloballStarsService(ApplicationDbContext db, IWebHostEnvironment? env = null)
     {
         _db = db;
+        _env = env;
+    }
+
+    internal static string? ResolveSafeLogoUrl(string? logoUrl, string? webRootPath)
+    {
+        if (string.IsNullOrWhiteSpace(logoUrl)) return null;
+        var trimmed = logoUrl.Trim();
+        // Prevent 404 console errors for ephemeral /uploads/ files missing after container redeploy
+        if (trimmed.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(webRootPath))
+        {
+            var rel = trimmed.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+            var fullPath = Path.Combine(webRootPath, rel);
+            if (!File.Exists(fullPath)) return null;
+        }
+        return trimmed;
     }
 
     public async Task<Dictionary<Guid, int>> ComputeTeamStarsMapAsync(IEnumerable<Guid> teamIds)
@@ -98,7 +114,7 @@ public class AloballStarsService : IAloballStarsService
                 TeamId = t.Id,
                 TeamName = t.Name,
                 TeamSlug = t.Slug,
-                LogoUrl = t.LogoUrl,
+                LogoUrl = ResolveSafeLogoUrl(t.LogoUrl, _env?.WebRootPath),
                 Region = t.ActivityArea ?? "Chưa cập nhật",
                 PlanTier = t.PlanTier,
                 IsPaidPlanActive = t.IsPaidPlanActive,
