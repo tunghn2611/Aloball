@@ -25,9 +25,9 @@
 
         <!-- 10-second Passwordless Email OTP Quick Bar (works live with zero password friction) -->
         <div class="ab-otp-quickbox mb-3">
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                 <span class="small fw-bold text-success"><i class="bi bi-lightning-charge-fill me-1"></i>Vào sân 10 giây bằng mã OTP Email</span>
-                <span class="badge bg-success-subtle text-success border border-success-subtle">Không cần mật khẩu</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Không mật khẩu</span>
             </div>
             <form asp-action="RequestEmailOtp" method="post" class="d-flex gap-2">
                 @Html.AntiForgeryToken()

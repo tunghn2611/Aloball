@@ -479,8 +479,13 @@
             else
             {
                 <div class="row g-4" id="partnerVenueGrid">
+                    @{ int venueIdx = 0; }
                     @foreach (var v in venues)
                     {
+                        venueIdx++;
+                        var fallbackCover = $"/media/brand/pitch-cover-{((venueIdx - 1) % 3) + 1}.svg";
+                        var useCustomImg = !string.IsNullOrWhiteSpace(v.ImageUrl)
+                            && !v.ImageUrl.Contains("images.unsplash.com", StringComparison.OrdinalIgnoreCase);
                         var markerInfo = venueMapById.GetValueOrDefault(v.Id) ?? PitchGeoResolver.ToMapMarker(v);
                         var latInvariant = markerInfo.Lat.ToString("F6", CultureInfo.InvariantCulture);
                         var lngInvariant = markerInfo.Lng.ToString("F6", CultureInfo.InvariantCulture);
@@ -493,29 +498,20 @@
 
                         <div class="col-12 col-md-6 js-venue-card-col" data-venue-id="@v.Id" data-lat="@latInvariant" data-lng="@lngInvariant">
                             <div class="arena-card h-100 p-0 overflow-hidden d-flex flex-column border shadow-sm venue-card-pro">
-                                @if (!string.IsNullOrWhiteSpace(v.ImageUrl))
-                                {
-                                    <div style="height: 175px; background: url('@v.ImageUrl') center/cover no-repeat; position: relative;">
-                                        <span class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-2">
-                                            <i class="bi bi-geo-alt me-1"></i> @v.District, @v.City
-                                        </span>
-                                        <span class="badge bg-success position-absolute top-0 end-0 m-2">
-                                            @v.TotalPitches sân con
-                                        </span>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <div class="bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center text-muted position-relative" style="height: 175px;">
-                                        <i class="bi bi-image fs-1"></i>
-                                        <span class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-2">
-                                            <i class="bi bi-geo-alt me-1"></i> @v.District, @v.City
-                                        </span>
-                                        <span class="badge bg-success position-absolute top-0 end-0 m-2">
-                                            @v.TotalPitches sân con
-                                        </span>
-                                    </div>
-                                }
+                                <div class="position-relative overflow-hidden" style="height: 175px; background: #06281E;">
+                                    <img src="@(useCustomImg ? v.ImageUrl : fallbackCover)"
+                                         alt="@v.Name"
+                                         loading="lazy"
+                                         class="w-100 h-100"
+                                         style="object-fit: cover; display: block;"
+                                         onerror="this.onerror=null;this.src='@fallbackCover';" />
+                                    <span class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-2">
+                                        <i class="bi bi-geo-alt me-1"></i> @v.District, @v.City
+                                    </span>
+                                    <span class="badge bg-success position-absolute top-0 end-0 m-2">
+                                        @v.TotalPitches sân con
+                                    </span>
+                                </div>
 
                                 <div class="p-3 d-flex flex-column flex-grow-1">
                                     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">

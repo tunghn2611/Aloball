@@ -644,7 +644,9 @@
 
             drawUserAndRings(true);
             renderMarkers();
-            fetchNearbyOsmPitches(lat, lng);
+            if (state.sourceFilter === 'osm') {
+                fetchNearbyOsmPitches(lat, lng);
+            }
         }
 
         function selectRadius(km, shouldFit) {
@@ -676,7 +678,6 @@
                     if (!userTriggered) {
                         drawUserAndRings(true);
                         renderMarkers();
-                        fetchNearbyOsmPitches(state.userLat, state.userLng);
                     }
                 },
                 { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
@@ -1168,6 +1169,9 @@
                 document.querySelectorAll('.js-radar-source').forEach(function (b) {
                     b.classList.toggle('active', b === btn);
                 });
+                if (state.sourceFilter === 'osm') {
+                    fetchNearbyOsmPitches(state.userLat, state.userLng);
+                }
                 renderMarkers();
             });
         });

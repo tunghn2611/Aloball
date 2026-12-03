@@ -232,8 +232,17 @@
         const outBreakdown = document.getElementById('abSplitBreakdown');
         const qrBox = document.getElementById('abSplitQrBox');
         const qrImg = document.getElementById('abSplitQrImg');
+        const qrBankSummary = document.getElementById('abSplitBankSummary');
+        const qrOpenLink = document.getElementById('abSplitQrOpenLink');
         const qrPlaceholder = document.getElementById('abSplitQrPlaceholder');
         const copyBtn = document.getElementById('abSplitCopyZalo');
+
+        qrImg?.addEventListener('error', () => {
+            qrImg.classList.add('d-none');
+        });
+        qrImg?.addEventListener('load', () => {
+            qrImg.classList.remove('d-none');
+        });
 
         try {
             const savedBank = localStorage.getItem('ab_split_bank');
@@ -278,7 +287,14 @@
                 outBreakdown.textContent = 'Tổng đội trả: ' + fmtVnd(s.teamTotal) + ' (' + s.ratio + '%) · Chia ' + s.players + ' người';
             }
             if (s.qrUrl && qrBox && qrImg && qrPlaceholder) {
-                if (qrImg.getAttribute('src') !== s.qrUrl) qrImg.setAttribute('src', s.qrUrl);
+                if (qrImg.getAttribute('src') !== s.qrUrl) {
+                    qrImg.classList.remove('d-none');
+                    qrImg.setAttribute('src', s.qrUrl);
+                }
+                if (qrBankSummary) {
+                    qrBankSummary.textContent = s.bank + ' · ' + s.acc + (s.holder ? ' (' + s.holder + ')' : '') + ' · ' + fmtVnd(s.perPerson);
+                }
+                if (qrOpenLink) qrOpenLink.setAttribute('href', s.qrUrl);
                 qrBox.classList.remove('d-none');
                 qrPlaceholder.classList.add('d-none');
             } else if (qrBox && qrPlaceholder) {
