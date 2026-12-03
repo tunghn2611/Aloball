@@ -622,4 +622,52 @@ public class SecurityComplianceTasksTests
             Assert.Contains("rel=\"noopener noreferrer\"", link.Value, StringComparison.OrdinalIgnoreCase);
         }
     }
+
+    [Fact]
+    public void Task08_SecurityEmailSender_AutoDetectsSmtpAndResendEnvVars_AndNormalizesGmailAppPassword()
+    {
+        var defaults = new EmailDeliveryOptions();
+
+        // 1. No env vars -> safe LogFallback
+        var none = SecurityEmailSender.ResolveConfig(defaults, _ => null);
+        Assert.Equal("LogFallback", none.ActiveProvider);
+
+        // 2. Gmail SMTP env vars auto-activate SMTP, default FromAddress to SMTP_USER, and normalize 16-char spaced App Password
+        var gmailEnv = new Dictionary<string, string?>
+        {
+            ["SMTP_HOST"] = "smtp.gmail.com",
+            ["SMTP_PORT"] = "587",
+            ["SMTP_USER"] = "owner@gmail.com",
+            ["SMTP_PASSWORD"] = "abcd efgh ijkl mnop"
+        };
+        var gmailCfg = SecurityEmailSender.ResolveConfig(defaults, k => gmailEnv.GetValueOrDefault(k));
+        Assert.Equal("Smtp", gmailCfg.ActiveProvider);
+        Assert.Equal("smtp.gmail.com", gmailCfg.SmtpHost);
+        Assert.Equal(587, gmailCfg.SmtpPort);
+        Assert.Equal("owner@gmail.com", gmailCfg.FromAddress);
+        Assert.Equal("abcdefghijklmnop", gmailCfg.SmtpPassword);
+        Assert.True(gmailCfg.SmtpEnableSsl);
+
+        // 3. Resend API key auto-activates Resend and honors custom EMAIL_FROM_ADDRESS/EMAIL_FROM_NAME
+        var resendEnv = new Dictionary<string, string?>
+        {
+            ["RESEND_API_KEY"] = "re_test_123456",
+            ["EMAIL_FROM_ADDRESS"] = "onboarding@resend.dev",
+            ["EMAIL_FROM_NAME"] = "AloBall Live"
+        };
+        var resendCfg = SecurityEmailSender.ResolveConfig(defaults, k => resendEnv.GetValueOrDefault(k));
+        Assert.Equal("Resend", resendCfg.ActiveProvider);
+        Assert.Equal("onboarding@resend.dev", resendCfg.FromAddress);
+        Assert.Equal("AloBall Live", resendCfg.FromName);
+
+        // 4. Explicit EMAIL_PROVIDER=Disabled overrides present credentials safely
+        var disabledEnv = new Dictionary<string, string?>
+        {
+            ["EMAIL_PROVIDER"] = "Disabled",
+            ["RESEND_API_KEY"] = "re_test_123456",
+            ["SMTP_HOST"] = "smtp.gmail.com"
+        };
+        var disabledCfg = SecurityEmailSender.ResolveConfig(defaults, k => disabledEnv.GetValueOrDefault(k));
+        Assert.Equal("LogFallback", disabledCfg.ActiveProvider);
+    }
 }

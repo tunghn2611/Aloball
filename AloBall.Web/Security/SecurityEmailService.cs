@@ -9,6 +9,17 @@ namespace AloBall.Web.Security;
 
 public sealed record EmailSendResult(bool SentViaExternalProvider, string ProviderUsed, string? DevPreviewNote = null);
 
+public sealed record ResolvedEmailConfig(
+    string ActiveProvider,
+    string FromAddress,
+    string FromName,
+    string? ResendApiKey,
+    string? SmtpHost,
+    int SmtpPort,
+    string? SmtpUser,
+    string? SmtpPassword,
+    bool SmtpEnableSsl);
+
 public interface ISecurityEmailSender
 {
     Task<EmailSendResult> SendEmailAsync(string toEmail, string subject, string htmlBody, string plainTextBody, CancellationToken ct = default);
@@ -16,10 +27,13 @@ public interface ISecurityEmailSender
 
 /// <summary>
 /// Pluggable transactional security email sender for Email Verification & Password Reset (Task #8).
-/// Supports Resend HTTP API, SMTP, and safe LogFallback in Development/Staging when no credentials are configured.
+/// Auto-activates Resend HTTP API or SMTP as soon as RESEND_API_KEY or SMTP_HOST environment variables
+/// (or AloBall:Email configuration) are present; falls back safely to LogFallback otherwise.
 /// </summary>
 public sealed class SecurityEmailSender : ISecurityEmailSender
 {
+    private const string DefaultFromAddress = "no-reply@aloball.vn";
+
     private readonly EmailDeliveryOptions _options;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<SecurityEmailSender> _logger;
@@ -37,6 +51,112 @@ public sealed class SecurityEmailSender : ISecurityEmailSender
         _env = env;
     }
 
+    public ResolvedEmailConfig ResolveConfig() => ResolveConfig(_options, Environment.GetEnvironmentVariable);
+
+    public static ResolvedEmailConfig ResolveConfig(
+        EmailDeliveryOptions options,
+        Func<string, string?> getEnv)
+    {
+        string? Read(string? optVal, string envKey) =>
+            !string.IsNullOrWhiteSpace(optVal) ? optVal.Trim() : getEnv(envKey)?.Trim();
+
+        var explicitProvider = (getEnv("EMAIL_PROVIDER") ?? options.Provider ?? "LogFallback").Trim();
+        var resendKey = Read(options.ResendApiKey, "RESEND_API_KEY");
+        var smtpHost = Read(options.SmtpHost, "SMTP_HOST");
+        var smtpUser = Read(options.SmtpUser, "SMTP_USER");
+        var smtpPassRaw = Read(options.SmtpPassword, "SMTP_PASSWORD");
+
+        // Normalize Gmail App Passwords copy-pasted as "xxxx xxxx xxxx xxxx"
+        var smtpPass = NormalizeSmtpPassword(smtpHost, smtpPassRaw);
+
+        int smtpPort = options.SmtpPort is >= 1 and <= 65535 ? options.SmtpPort : 587;
+        var envPort = getEnv("SMTP_PORT")?.Trim();
+        if (!string.IsNullOrWhiteSpace(envPort) && int.TryParse(envPort, out var parsedPort) && parsedPort is >= 1 and <= 65535)
+        {
+            smtpPort = parsedPort;
+        }
+
+        bool smtpSsl = options.SmtpEnableSsl;
+        var envSsl = getEnv("SMTP_ENABLE_SSL")?.Trim();
+        if (!string.IsNullOrWhiteSpace(envSsl) && bool.TryParse(envSsl, out var parsedSsl))
+        {
+            smtpSsl = parsedSsl;
+        }
+
+        var fromName = !string.IsNullOrWhiteSpace(getEnv("EMAIL_FROM_NAME"))
+            ? getEnv("EMAIL_FROM_NAME")!.Trim()
+            : (!string.IsNullOrWhiteSpace(options.FromName) ? options.FromName.Trim() : "AloBall Security");
+
+        var envFromAddr = getEnv("EMAIL_FROM_ADDRESS")?.Trim();
+        var configuredFromAddr = !string.IsNullOrWhiteSpace(envFromAddr)
+            ? envFromAddr
+            : (!string.IsNullOrWhiteSpace(options.FromAddress) ? options.FromAddress.Trim() : DefaultFromAddress);
+
+        // Decide active provider:
+        // - Disabled/None forces LogFallback
+        // - Explicit "Smtp" or "Resend" is respected when its credentials exist
+        // - Default "LogFallback"/"Auto" auto-activates Resend or SMTP when env credentials are provided
+        string activeProvider = "LogFallback";
+        if (!string.Equals(explicitProvider, "Disabled", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(explicitProvider, "None", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.Equals(explicitProvider, "Smtp", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(smtpHost))
+            {
+                activeProvider = "Smtp";
+            }
+            else if (string.Equals(explicitProvider, "Resend", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(resendKey))
+            {
+                activeProvider = "Resend";
+            }
+            else if (!string.IsNullOrWhiteSpace(resendKey))
+            {
+                activeProvider = "Resend";
+            }
+            else if (!string.IsNullOrWhiteSpace(smtpHost))
+            {
+                activeProvider = "Smtp";
+            }
+        }
+
+        // For Gmail/SMTP: if EMAIL_FROM_ADDRESS wasn't explicitly overridden, default FromAddress to SMTP_USER
+        // so Gmail accepts & delivers the message cleanly without sender mismatch rejections.
+        var finalFromAddress = configuredFromAddr;
+        if (activeProvider == "Smtp" &&
+            string.IsNullOrWhiteSpace(envFromAddr) &&
+            string.Equals(configuredFromAddr, DefaultFromAddress, StringComparison.OrdinalIgnoreCase) &&
+            !string.IsNullOrWhiteSpace(smtpUser) &&
+            smtpUser.Contains('@'))
+        {
+            finalFromAddress = smtpUser;
+        }
+
+        return new ResolvedEmailConfig(
+            activeProvider,
+            finalFromAddress,
+            fromName,
+            resendKey,
+            smtpHost,
+            smtpPort,
+            smtpUser,
+            smtpPass,
+            smtpSsl);
+    }
+
+    private static string? NormalizeSmtpPassword(string? smtpHost, string? password)
+    {
+        if (string.IsNullOrWhiteSpace(password)) return password;
+        if (!string.IsNullOrWhiteSpace(smtpHost) &&
+            smtpHost.Contains("gmail", StringComparison.OrdinalIgnoreCase))
+        {
+            var parts = password.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 4 && parts.All(p => p.Length == 4))
+            {
+                return string.Concat(parts);
+            }
+        }
+        return password;
+    }
+
     public async Task<EmailSendResult> SendEmailAsync(
         string toEmail,
         string subject,
@@ -44,66 +164,98 @@ public sealed class SecurityEmailSender : ISecurityEmailSender
         string plainTextBody,
         CancellationToken ct = default)
     {
-        var resendKey = !string.IsNullOrWhiteSpace(_options.ResendApiKey)
-            ? _options.ResendApiKey
-            : Environment.GetEnvironmentVariable("RESEND_API_KEY");
+        var cfg = ResolveConfig();
 
-        if (string.Equals(_options.Provider, "Resend", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(resendKey))
+        if (cfg.ActiveProvider == "Resend" && !string.IsNullOrWhiteSpace(cfg.ResendApiKey))
         {
-            var client = _httpClientFactory.CreateClient();
-            client.Timeout = TimeSpan.FromSeconds(10);
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(10);
 
-            using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.resend.com/emails");
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", resendKey);
-            var payload = new
-            {
-                from = $"{_options.FromName} <{_options.FromAddress}>",
-                to = new[] { toEmail },
-                subject,
-                html = htmlBody,
-                text = plainTextBody
-            };
-            req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-            using var res = await client.SendAsync(req, ct);
-            if (res.IsSuccessStatusCode)
-            {
-                return new EmailSendResult(true, "Resend");
+                using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.resend.com/emails");
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", cfg.ResendApiKey);
+                var payload = new
+                {
+                    from = $"{cfg.FromName} <{cfg.FromAddress}>",
+                    to = new[] { toEmail },
+                    subject,
+                    html = htmlBody,
+                    text = plainTextBody
+                };
+                req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                using var res = await client.SendAsync(req, ct);
+                if (res.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation(
+                        "[SECURITY_EMAIL_SENT] Provider=Resend To={To} Subject={Subject}",
+                        InputSecurityHelper.SanitizeLogValue(toEmail, 128),
+                        InputSecurityHelper.SanitizeLogValue(subject, 160));
+                    return new EmailSendResult(true, "Resend");
+                }
+                _logger.LogWarning(
+                    "Resend email delivery failed with HTTP status {StatusCode} (From={From}); falling back to secure log.",
+                    (int)res.StatusCode,
+                    InputSecurityHelper.SanitizeLogValue(cfg.FromAddress, 128));
             }
-            _logger.LogWarning("Resend email delivery failed with status {StatusCode}; falling back to secure log.", (int)res.StatusCode);
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Resend email delivery threw an exception; falling back to secure log.");
+            }
         }
 
-        var smtpHost = !string.IsNullOrWhiteSpace(_options.SmtpHost)
-            ? _options.SmtpHost
-            : Environment.GetEnvironmentVariable("SMTP_HOST");
-
-        if (string.Equals(_options.Provider, "Smtp", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(smtpHost))
+        if (cfg.ActiveProvider == "Smtp" && !string.IsNullOrWhiteSpace(cfg.SmtpHost))
         {
-            var smtpUser = _options.SmtpUser ?? Environment.GetEnvironmentVariable("SMTP_USER");
-            var smtpPass = _options.SmtpPassword ?? Environment.GetEnvironmentVariable("SMTP_PASSWORD");
-
-            using var msg = new MailMessage
+            try
             {
-                From = new MailAddress(_options.FromAddress, _options.FromName),
-                Subject = subject,
-                Body = htmlBody,
-                IsBodyHtml = true
-            };
-            msg.To.Add(toEmail);
+                using var msg = new MailMessage
+                {
+                    From = new MailAddress(cfg.FromAddress, cfg.FromName, Encoding.UTF8),
+                    Subject = subject,
+                    SubjectEncoding = Encoding.UTF8,
+                    BodyEncoding = Encoding.UTF8,
+                    Body = plainTextBody,
+                    IsBodyHtml = false
+                };
+                msg.To.Add(toEmail);
+                msg.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(plainTextBody, Encoding.UTF8, "text/plain"));
+                msg.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(htmlBody, Encoding.UTF8, "text/html"));
 
-            using var smtp = new SmtpClient(smtpHost, _options.SmtpPort)
+                using var smtp = new SmtpClient(cfg.SmtpHost, cfg.SmtpPort)
+                {
+                    DeliveryMethod = SmtpDeliveryMethod.Network,
+                    EnableSsl = cfg.SmtpEnableSsl,
+                    Timeout = 10_000,
+                    UseDefaultCredentials = string.IsNullOrWhiteSpace(cfg.SmtpUser)
+                };
+                if (!string.IsNullOrWhiteSpace(cfg.SmtpUser))
+                {
+                    smtp.Credentials = new NetworkCredential(cfg.SmtpUser, cfg.SmtpPassword);
+                }
+
+                await smtp.SendMailAsync(msg, ct);
+                _logger.LogInformation(
+                    "[SECURITY_EMAIL_SENT] Provider=Smtp Host={Host}:{Port} To={To} Subject={Subject}",
+                    InputSecurityHelper.SanitizeLogValue(cfg.SmtpHost, 128),
+                    cfg.SmtpPort,
+                    InputSecurityHelper.SanitizeLogValue(toEmail, 128),
+                    InputSecurityHelper.SanitizeLogValue(subject, 160));
+                return new EmailSendResult(true, "Smtp");
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                EnableSsl = _options.SmtpEnableSsl,
-                Credentials = !string.IsNullOrWhiteSpace(smtpUser)
-                    ? new NetworkCredential(smtpUser, smtpPass)
-                    : CredentialCache.DefaultNetworkCredentials
-            };
-            await smtp.SendMailAsync(msg, ct);
-            return new EmailSendResult(true, "Smtp");
+                _logger.LogWarning(
+                    ex,
+                    "SMTP email delivery failed via {Host}:{Port} (From={From}); falling back to secure log.",
+                    InputSecurityHelper.SanitizeLogValue(cfg.SmtpHost, 128),
+                    cfg.SmtpPort,
+                    InputSecurityHelper.SanitizeLogValue(cfg.FromAddress, 128));
+            }
         }
 
-        // Safe LogFallback when external SMTP/Resend keys are not yet configured
+        // Safe LogFallback when external SMTP/Resend keys are not yet configured or delivery failed
         _logger.LogInformation(
-            "[SECURITY_EMAIL_FALLBACK] To={To} Subject={Subject} (Configure AloBall:Email or RESEND_API_KEY/SMTP_HOST for live delivery)",
+            "[SECURITY_EMAIL_FALLBACK] To={To} Subject={Subject} (Configure RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASSWORD for live delivery)",
             InputSecurityHelper.SanitizeLogValue(toEmail, 128),
             InputSecurityHelper.SanitizeLogValue(subject, 160));
 
