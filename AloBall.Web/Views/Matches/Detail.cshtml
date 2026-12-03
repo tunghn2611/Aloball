@@ -368,7 +368,7 @@
             <div class="scoreboard-teams">
                 <div>
                     <span class="scoreboard-crest"><i class="bi bi-shield-shaded"></i></span>
-                    <h2>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên A" : Model.TeamA.Name)</h2>
+                    <h2>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên A" : Model.TeamA?.Name ?? "Đội A")</h2>
                     <span class="small">CHỦ NHÀ</span>
                 </div>
                 <div class="scoreboard-result">
@@ -405,7 +405,7 @@
                 @if (Model.Category != AloBall.Web.Data.Entities.MatchCategory.Internal && Model.TeamB != null)
                 {
                     <span class="badge @(Model.ConfirmedByTeamA ? "bg-success-subtle text-success border border-success" : "bg-light text-muted border") px-2 py-1">
-                        <i class="bi @(Model.ConfirmedByTeamA ? "bi-check-circle-fill text-success" : "bi-clock") me-1"></i> @Model.TeamA.Name: @(Model.ConfirmedByTeamA ? "Đã xác nhận" : "Chưa xác nhận")
+                        <i class="bi @(Model.ConfirmedByTeamA ? "bi-check-circle-fill text-success" : "bi-clock") me-1"></i> @(Model.TeamA?.Name ?? "Đội A"): @(Model.ConfirmedByTeamA ? "Đã xác nhận" : "Chưa xác nhận")
                     </span>
                     <span class="badge @(Model.ConfirmedByTeamB ? "bg-success-subtle text-success border border-success" : "bg-light text-muted border") px-2 py-1">
                         <i class="bi @(Model.ConfirmedByTeamB ? "bi-check-circle-fill text-success" : "bi-clock") me-1"></i> @Model.TeamB.Name: @(Model.ConfirmedByTeamB ? "Đã xác nhận" : "Chưa xác nhận")
@@ -427,7 +427,7 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@Model.Id" />
                             <button type="submit" class="btn btn-sm btn-success fw-bold px-3 shadow-sm">
-                                <i class="bi bi-check2-circle me-1"></i> @Model.TeamA.Name: Xác nhận tỉ số
+                                <i class="bi bi-check2-circle me-1"></i> @(Model.TeamA?.Name ?? "Đội A"): Xác nhận tỉ số
                             </button>
                         </form>
                     }
@@ -515,7 +515,7 @@
                         <div class="mb-2">
                             <select name="recordId" class="form-select form-select-sm" required style="min-height: 44px; font-weight: 500;">
                                 <option value="" selected disabled>-- Chọn tên của bạn trong danh sách --</option>
-                                @foreach (var r in attendanceSession.Records.OrderBy(r => r.Player.KitNumber ?? 999).ThenBy(r => r.Player.FullName))
+                                @foreach (var r in (attendanceSession?.Records ?? Enumerable.Empty<AloBall.Web.Data.Entities.AttendanceRecord>()).OrderBy(r => r.Player.KitNumber ?? 999).ThenBy(r => r.Player.FullName))
                                 {
                                     string statusLabel = r.Response switch
                                     {
@@ -842,7 +842,7 @@
                                 {
                                     if (Model.ScoreA > Model.ScoreB)
                                     {
-                                        <span class="text-success"><i class="bi bi-award-fill me-1"></i>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên A" : Model.TeamA.Name) thắng (@Model.ScoreA - @Model.ScoreB)</span>
+                                        <span class="text-success"><i class="bi bi-award-fill me-1"></i>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên A" : Model.TeamA?.Name ?? "Đội A") thắng (@Model.ScoreA - @Model.ScoreB)</span>
                                     }
                                     else if (Model.ScoreB > Model.ScoreA)
                                     {
@@ -858,7 +858,7 @@
                     </div>
                     <div class="col-12 col-md-6">
                         <div class="p-2 bg-white rounded border text-center">
-                            <span class="small text-muted d-block">Phong độ chính thức của @Model.TeamA.Name:</span>
+                            <span class="small text-muted d-block">Phong độ chính thức của @(Model.TeamA?.Name ?? "Đội A"):</span>
                             <div class="fw-bold fs-6 text-dark">
                                 <span class="text-success">@teamAWins Thắng</span> · 
                                 <span class="text-primary">@teamADraws Hòa</span> · 
@@ -879,7 +879,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="matchId" value="@Model.Id" />
                     <div class="col-4">
-                        <label class="small text-muted">Bàn thắng @Model.TeamA.Name</label>
+                        <label class="small text-muted">Bàn thắng @(Model.TeamA?.Name ?? "Đội A")</label>
                         <input type="number" name="scoreA" class="form-control text-center fw-bold" value="@(Model.ScoreA ?? 0)" min="0" required />
                     </div>
                     <div class="col-4">
@@ -930,11 +930,11 @@
                                     <input type="hidden" name="teamId" value="@Model.TeamAId" />
 
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <label class="fw-bold small text-dark">Cầu thủ @Model.TeamA.Name ra sân:</label>
+                                        <label class="fw-bold small text-dark">Cầu thủ @(Model.TeamA?.Name ?? "Đội A") ra sân:</label>
                                         <button type="submit" class="btn btn-arena-outline btn-sm py-1 px-2">Lưu đội hình</button>
                                     </div>
                                     <div class="row g-2" style="max-height: 220px; overflow-y: auto;">
-                                        @foreach (var p in Model.TeamA.Players.Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
+                                        @foreach (var p in (Model.TeamA?.Players ?? Enumerable.Empty<AloBall.Web.Data.Entities.Player>()).Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
                                         {
                                             bool isPlaying = Model.Lineups.Any(l => l.TeamId == Model.TeamAId && l.PlayerId == p.Id);
                                             <div class="col-12">
@@ -951,7 +951,7 @@
                             }
                             else
                             {
-                                <div class="fw-bold small text-dark mb-2">Đội hình @Model.TeamA.Name:</div>
+                                <div class="fw-bold small text-dark mb-2">Đội hình @(Model.TeamA?.Name ?? "Đội A"):</div>
                                 <div class="small text-muted">
                                     @{
                                         var teamAPlayers = Model.Lineups.Where(l => l.TeamId == Model.TeamAId).Select(l => l.Player).ToList();
@@ -1053,7 +1053,7 @@
                         {
                             <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
                                 <div>
-                                    <span class="badge bg-primary me-1">⚽ @(ge.TeamId == Model.TeamAId ? Model.TeamA.Name : (Model.TeamB?.Name ?? "Khách"))</span>
+                                    <span class="badge bg-primary me-1">⚽ @(ge.TeamId == Model.TeamAId ? Model.TeamA?.Name ?? "Đội A" : (Model.TeamB?.Name ?? "Khách"))</span>
                                     <strong>@ge.Scorer.FullName</strong>
                                     @if (ge.Assist != null)
                                     {
@@ -1081,7 +1081,7 @@
                 @if (isManagerA)
                 {
                     <div class="p-2 bg-white border rounded-2 mb-2">
-                        <span class="small fw-bold text-dark d-block mb-1">Ghi nhận bàn thắng cho @Model.TeamA.Name:</span>
+                        <span class="small fw-bold text-dark d-block mb-1">Ghi nhận bàn thắng cho @(Model.TeamA?.Name ?? "Đội A"):</span>
                         <form asp-action="AddGoalEvent" method="post" class="row g-2 align-items-end">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@Model.Id" />
@@ -1091,7 +1091,7 @@
                                 <label class="small text-muted fw-semibold">Cầu thủ ghi bàn (+3 AB)</label>
                                 <select name="scorerPlayerId" class="form-select form-select-sm" required style="min-height: 40px;">
                                     <option value="">-- Chọn cầu thủ ghi bàn --</option>
-                                    @foreach (var p in Model.TeamA.Players.Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
+                                    @foreach (var p in (Model.TeamA?.Players ?? Enumerable.Empty<AloBall.Web.Data.Entities.Player>()).Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
                                     {
                                         <option value="@p.Id">#@(p.KitNumber?.ToString() ?? "-") @p.FullName</option>
                                     }
@@ -1101,14 +1101,14 @@
                                 <label class="small text-muted fw-semibold">Kiến tạo (+1 AB)</label>
                                 <select name="assistPlayerId" class="form-select form-select-sm" style="min-height: 40px;">
                                     <option value="">-- Không có kiến tạo --</option>
-                                    @foreach (var p in Model.TeamA.Players.Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
+                                    @foreach (var p in (Model.TeamA?.Players ?? Enumerable.Empty<AloBall.Web.Data.Entities.Player>()).Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
                                     {
                                         <option value="@p.Id">#@(p.KitNumber?.ToString() ?? "-") @p.FullName</option>
                                     }
                                 </select>
                             </div>
                             <div class="col-12 col-md-3">
-                                <button type="submit" class="btn btn-arena-primary btn-sm w-100 fw-bold" style="min-height: 40px;">+ Thêm Bàn (@Model.TeamA.Name)</button>
+                                <button type="submit" class="btn btn-arena-primary btn-sm w-100 fw-bold" style="min-height: 40px;">+ Thêm Bàn (@(Model.TeamA?.Name ?? "Đội A"))</button>
                             </div>
                         </form>
                     </div>
@@ -1196,7 +1196,7 @@
                                 {
                                     foreach (var p in (Model.TeamA?.Players ?? Enumerable.Empty<AloBall.Web.Data.Entities.Player>()).Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
                                     {
-                                        <option value="@p.Id" data-team="@Model.TeamAId">[@Model.TeamA.Name] #@(p.KitNumber?.ToString() ?? "-") @p.FullName</option>
+                                        <option value="@p.Id" data-team="@Model.TeamAId">[@(Model.TeamA?.Name ?? "Đội A")] #@(p.KitNumber?.ToString() ?? "-") @p.FullName</option>
                                     }
                                 }
                                 @if (isManagerB && Model.TeamB != null)
@@ -1232,7 +1232,7 @@
         @if (canReview)
         {
             var myTeamId = isManagerA ? Model.TeamAId : Model.TeamBId!.Value;
-            var opponentName = isManagerA ? (Model.TeamB?.Name ?? "Đối thủ") : Model.TeamA.Name;
+            var opponentName = isManagerA ? (Model.TeamB?.Name ?? "Đối thủ") : Model.TeamA?.Name ?? "Đội A";
 
             <div class="arena-card p-3 mb-3">
                 <h6 class="fw-bold text-dark mb-2"><i class="bi bi-star-half text-warning me-2"></i>Đánh giá đối thủ (@opponentName)</h6>
@@ -1294,7 +1294,7 @@
                     @foreach (var side in new[] { "A", "B" })
                     {
                         <div class="col-md-6">
-                            <strong>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên " + side : side == "A" ? Model.TeamA.Name : Model.TeamB?.Name ?? Model.TeamBExternalName)</strong>
+                            <strong>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên " + side : side == "A" ? Model.TeamA?.Name ?? "Đội A" : Model.TeamB?.Name ?? Model.TeamBExternalName)</strong>
                             <ul class="list-unstyled mt-3">
                                 @foreach (var lineup in Model.Lineups.Where(l => l.TeamSide == side))
                                 {

@@ -1962,3 +1962,9 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0 7px;
     font-size: 12px;
 }
+
+.arena-app .is-submitting {
+    opacity: 0.72 !important;
+    cursor: wait !important;
+    pointer-events: none !important;
+}

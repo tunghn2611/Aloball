@@ -115,7 +115,7 @@
                     <div class="warning-icon">⚠️</div>
                     <div>
                         <div class="warning-title">Cảnh báo phong cách thi đấu</div>
-                        <p class="warning-desc">@Model.Name có tỷ lệ <strong>Đá rát – quyết liệt @profileTeamVibe.HardTacklePercentage%</strong>, không thật sự phù hợp với đội <strong>Đá dưỡng sinh</strong>. Hãy thống nhất luật chơi trước khi mời giao hữu.</p>
+                        <p class="warning-desc">@Model.Name có tỷ lệ <strong>Đá rát – quyết liệt @(profileTeamVibe?.HardTacklePercentage ?? 0)%</strong>, không thật sự phù hợp với đội <strong>Đá dưỡng sinh</strong>. Hãy thống nhất luật chơi trước khi mời giao hữu.</p>
                     </div>
                 </div>
             }

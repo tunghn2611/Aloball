@@ -419,7 +419,7 @@
         document.addEventListener('DOMContentLoaded', function () {
             var myTeamId = '@(Model.SelectedMyTeamId?.ToString() ?? "")';
             var modalEl = document.getElementById('h2hModal');
-            var modal = modalEl ? new bootstrap.Modal(modalEl) : null;
+            var modal = modalEl ? bootstrap.Modal.getOrCreateInstance(modalEl) : null;
             var bodyEl = document.getElementById('h2hModalBody');
             var titleEl = document.getElementById('h2hModalTitle');
             var profileBtn = document.getElementById('h2hProfileBtn');

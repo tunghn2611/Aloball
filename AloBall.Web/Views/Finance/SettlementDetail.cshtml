@@ -441,14 +441,14 @@
         document.getElementById('payPlayerName').innerText = name;
         document.getElementById('payAmountInput').value = remaining;
         document.getElementById('payRemainingDisplay').innerText = remaining.toLocaleString('vi-VN') + ' đ';
-        new bootstrap.Modal(document.getElementById('recordPaymentModal')).show();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('recordPaymentModal')).show();
     }
 
     function openAdjustModal(allocId, name, currentAmount) {
         document.getElementById('adjustAllocationId').value = allocId;
         document.getElementById('adjustPlayerName').innerText = name;
         document.getElementById('adjustNewAmountInput').value = currentAmount;
-        new bootstrap.Modal(document.getElementById('adjustAllocationModal')).show();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('adjustAllocationModal')).show();
     }
 
     function openHistoryModal(allocId, name) {
@@ -488,7 +488,7 @@
             container.innerHTML = html;
         }
 
-        new bootstrap.Modal(document.getElementById('historyModal')).show();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('historyModal')).show();
     }
 
     function promptReversePayment(paymentId, amount) {

@@ -904,6 +904,7 @@ public class LoanMarketService : ILoanMarketService
         if (cleanQuick == "tomorrow" && !playDate.HasValue) playDate = CompetitionRules.LocalNow.Date.AddDays(1);
 
         var query = _db.PlayerLoanListings
+            .AsNoTracking()
             .Include(l => l.User)
             .Include(l => l.Player).ThenInclude(p => p!.Team)
             .Include(l => l.Team)
@@ -1224,10 +1225,12 @@ public class LoanMarketService : ILoanMarketService
         if (userIds.Count == 0) return result;
 
         var users = await _db.Users
+            .AsNoTracking()
             .Where(u => userIds.Contains(u.Id))
             .ToListAsync();
 
         var players = await _db.Players
+            .AsNoTracking()
             .Include(p => p.Team)
             .Where(p => p.LinkedUserId != null && userIds.Contains(p.LinkedUserId))
             .OrderByDescending(p => p.IsActive)

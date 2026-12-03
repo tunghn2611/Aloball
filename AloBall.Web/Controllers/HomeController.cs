@@ -43,6 +43,7 @@ public class HomeController : Controller
     {
         // 1. Chỉ lấy các đội bóng đã công khai và đang hoạt động
         var publicTeams = await _db.Teams
+            .AsNoTracking()
             .Include(t => t.Players.Where(p => p.IsActive && p.IsPublicProfile))
             .Where(t => t.IsPublic && !t.IsDraft)
             .OrderByDescending(t => t.CreatedAt)
@@ -51,6 +52,7 @@ public class HomeController : Controller
 
         // 2. Chỉ lấy các tin tìm đối đang Mở và từ đội KHÔNG bị hạn chế (Blacklist)
         var recentPostsRaw = await _db.MatchmakingPosts
+            .AsNoTracking()
             .Include(p => p.Team)
             .Where(p => p.PostType == MatchmakingPostType.Public && p.Status == MatchmakingStatus.Open && !p.Team.IsRestrictedFromMatchmaking)
             .OrderBy(p => p.MatchDate)
@@ -64,6 +66,7 @@ public class HomeController : Controller
 
         // 3. Trận đấu sắp diễn ra (công khai)
         var upcomingMatches = await _db.Matches
+            .AsNoTracking()
             .Include(m => m.TeamA)
             .Include(m => m.TeamB)
             .Where(m => m.IsPublic && m.TeamA.IsPublic && !m.TeamA.IsDraft && (m.TeamB == null || (m.TeamB.IsPublic && !m.TeamB.IsDraft)) && m.Status == MatchStatus.Scheduled && m.MatchDateTime >= DateTime.Today)
@@ -73,6 +76,7 @@ public class HomeController : Controller
 
         // 4. Kết quả gần đây (công khai, hoàn tất)
         var recentCompletedMatches = await _db.Matches
+            .AsNoTracking()
             .Include(m => m.TeamA)
             .Include(m => m.TeamB)
             .Where(m => m.IsPublic && m.TeamA.IsPublic && !m.TeamA.IsDraft && (m.TeamB == null || (m.TeamB.IsPublic && !m.TeamB.IsDraft)) && m.Status == MatchStatus.Completed)

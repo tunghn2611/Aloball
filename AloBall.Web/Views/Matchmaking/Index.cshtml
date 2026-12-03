@@ -409,8 +409,8 @@
             document.querySelectorAll('.js-copy-match-zalo').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     var text = btn.getAttribute('data-zalo-text') || '';
-                    if (!text || !navigator.clipboard) return;
-                    navigator.clipboard.writeText(text).then(function () {
+                    if (!text) return;
+                    (window.aloballCopyText ? window.aloballCopyText(text) : navigator.clipboard.writeText(text)).then(function () {
                         var prev = btn.innerHTML;
                         btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy!';
                         setTimeout(function () { btn.innerHTML = prev; }, 2000);

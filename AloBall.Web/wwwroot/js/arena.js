@@ -110,6 +110,65 @@
         }, 60);
     }, true);
 
+    /* ---- Resilient Clipboard Helper (works in Zalo in-app browser & iOS Safari) ---- */
+    window.aloballCopyText = function (text) {
+        if (!text) return Promise.reject(new Error('Empty text'));
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text).catch(() => fallbackExecCopy(text));
+        }
+        return fallbackExecCopy(text);
+    };
+    function fallbackExecCopy(text) {
+        return new Promise((resolve, reject) => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                if (ok) resolve();
+                else reject(new Error('Copy failed'));
+            } catch (e) {
+                reject(e);
+            }
+        });
+    }
+
+    /* ---- Double-Submit Protection on POST Forms (prevents accidental duplicate submissions on slow 4G) ---- */
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        if ((form.method || '').toLowerCase() !== 'post' || form.hasAttribute('data-no-disable')) return;
+        if (event.defaultPrevented) return;
+        if (form.dataset.submitting === '1') {
+            event.preventDefault();
+            return;
+        }
+        form.dataset.submitting = '1';
+        const btn = event.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+        if (btn && !btn.disabled) {
+            btn.dataset.origDisabled = '0';
+            btn.disabled = true;
+            btn.classList.add('is-submitting');
+            setTimeout(() => {
+                delete form.dataset.submitting;
+                btn.disabled = false;
+                btn.classList.remove('is-submitting');
+            }, 8000);
+        }
+    });
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('form[data-submitting="1"]').forEach(f => delete f.dataset.submitting);
+        document.querySelectorAll('.is-submitting').forEach(b => {
+            b.disabled = false;
+            b.classList.remove('is-submitting');
+        });
+    });
+
     /* ---- Theme toggle ---- */
     document.querySelectorAll('.ab-theme-toggle').forEach(btn => {
         btn.addEventListener('click', () => {

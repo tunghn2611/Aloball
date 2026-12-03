@@ -404,7 +404,7 @@
                                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                                 @if (!string.IsNullOrEmpty(item.TeamSlug))
                                                 {
-                                                    <a href="/doi-bong/@item.TeamSlug" class="fw-bold text-dark text-decoration-none">@item.TeamName</a>
+                                                    <a href="/doi/@item.TeamSlug" class="fw-bold text-dark text-decoration-none">@item.TeamName</a>
                                                 }
                                                 else
                                                 {
@@ -1114,7 +1114,8 @@
                 btn.addEventListener('click', function () {
                     var text = btn.getAttribute('data-zalo-text') || '';
                     if (!text) return;
-                    navigator.clipboard.writeText(text).then(function () {
+                    var copyPromise = window.aloballCopyText ? window.aloballCopyText(text) : navigator.clipboard.writeText(text);
+                    copyPromise.then(function () {
                         var originalHtml = btn.innerHTML;
                         btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy tin nhắn Zalo!';
                         btn.classList.remove('btn-outline-success');
