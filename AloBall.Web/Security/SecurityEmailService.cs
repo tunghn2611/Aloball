@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Mail;
+using System.Net.Mime;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 
 namespace AloBall.Web.Security;
@@ -218,22 +220,58 @@ public sealed class SecurityEmailSender : ISecurityEmailSender
                     IsBodyHtml = false
                 };
                 msg.To.Add(toEmail);
-                msg.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(plainTextBody, Encoding.UTF8, "text/plain"));
-                msg.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(htmlBody, Encoding.UTF8, "text/html"));
+                msg.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(plainTextBody, Encoding.UTF8, MediaTypeNames.Text.Plain));
 
-                using var smtp = new SmtpClient(cfg.SmtpHost, cfg.SmtpPort)
+                var smtpHtmlBody = htmlBody;
+                var logoFilePath = ResolveBrandLogoFilePath();
+                MemoryStream? logoStream = null;
+                LinkedResource? logoResource = null;
+                if (!string.IsNullOrEmpty(logoFilePath) &&
+                    smtpHtmlBody.Contains(AloBallEmailTemplateBuilder.BrandLogoRelativePath, StringComparison.OrdinalIgnoreCase))
                 {
-                    DeliveryMethod = SmtpDeliveryMethod.Network,
-                    EnableSsl = cfg.SmtpEnableSsl,
-                    Timeout = 10_000,
-                    UseDefaultCredentials = string.IsNullOrWhiteSpace(cfg.SmtpUser)
-                };
-                if (!string.IsNullOrWhiteSpace(cfg.SmtpUser))
-                {
-                    smtp.Credentials = new NetworkCredential(cfg.SmtpUser, cfg.SmtpPassword);
+                    smtpHtmlBody = Regex.Replace(
+                        smtpHtmlBody,
+                        @"https?://[^""'\s<>]+" + Regex.Escape(AloBallEmailTemplateBuilder.BrandLogoRelativePath),
+                        $"cid:{AloBallEmailTemplateBuilder.BrandLogoCid}",
+                        RegexOptions.IgnoreCase);
+                    logoStream = new MemoryStream(await File.ReadAllBytesAsync(logoFilePath, ct));
+                    logoResource = new LinkedResource(logoStream, "image/png")
+                    {
+                        ContentId = AloBallEmailTemplateBuilder.BrandLogoCid,
+                        TransferEncoding = TransferEncoding.Base64
+                    };
+                    logoResource.ContentType.Name = "aloball-logo.png";
                 }
 
-                await smtp.SendMailAsync(msg, ct);
+                try
+                {
+                    var htmlView = AlternateView.CreateAlternateViewFromString(smtpHtmlBody, Encoding.UTF8, MediaTypeNames.Text.Html);
+                    if (logoResource != null)
+                    {
+                        htmlView.LinkedResources.Add(logoResource);
+                    }
+                    msg.AlternateViews.Add(htmlView);
+
+                    using var smtp = new SmtpClient(cfg.SmtpHost, cfg.SmtpPort)
+                    {
+                        DeliveryMethod = SmtpDeliveryMethod.Network,
+                        EnableSsl = cfg.SmtpEnableSsl,
+                        Timeout = 10_000,
+                        UseDefaultCredentials = string.IsNullOrWhiteSpace(cfg.SmtpUser)
+                    };
+                    if (!string.IsNullOrWhiteSpace(cfg.SmtpUser))
+                    {
+                        smtp.Credentials = new NetworkCredential(cfg.SmtpUser, cfg.SmtpPassword);
+                    }
+
+                    await smtp.SendMailAsync(msg, ct);
+                }
+                finally
+                {
+                    logoResource?.Dispose();
+                    logoStream?.Dispose();
+                }
+
                 _logger.LogInformation(
                     "[SECURITY_EMAIL_SENT] Provider=Smtp Host={Host}:{Port} To={To} Subject={Subject}",
                     InputSecurityHelper.SanitizeLogValue(cfg.SmtpHost, 128),
@@ -261,5 +299,20 @@ public sealed class SecurityEmailSender : ISecurityEmailSender
 
         string? devNote = _env.IsDevelopment() ? plainTextBody : null;
         return new EmailSendResult(false, "LogFallback", devNote);
+    }
+
+    private string? ResolveBrandLogoFilePath()
+    {
+        var candidates = new[]
+        {
+            Path.Combine(_env.ContentRootPath, "wwwroot", "media", "brand", "aloball-email-logo.png"),
+            Path.Combine(_env.ContentRootPath, "wwwroot", "icon-192.png")
+        };
+
+        foreach (var path in candidates)
+        {
+            if (File.Exists(path)) return path;
+        }
+        return null;
     }
 }

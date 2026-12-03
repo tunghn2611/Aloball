@@ -670,4 +670,52 @@ public class SecurityComplianceTasksTests
         var disabledCfg = SecurityEmailSender.ResolveConfig(defaults, k => disabledEnv.GetValueOrDefault(k));
         Assert.Equal("LogFallback", disabledCfg.ActiveProvider);
     }
+
+    [Fact]
+    public void Task08_AloBallEmailTemplateBuilder_RendersBrandedLogoAndReusableGeneralTemplateCleanly()
+    {
+        var brand = AloBallEmailTemplateBuilder.FromEffectiveSettings(new EffectiveSystemSettings
+        {
+            EntityName = "Đơn vị vận hành nền tảng AloBall Việt Nam (Cập nhật tên Công ty/HKD qua biến môi trường ALOBALL_LEGAL_ENTITY_NAME)",
+            SupportEmail = "support@aloball.vn",
+            PrivacyEmail = "privacy@aloball.vn",
+            Hotline = "Đang cập nhật"
+        });
+
+        Assert.DoesNotContain("ALOBALL_LEGAL_ENTITY_NAME", brand.EntityName);
+        Assert.Equal(string.Empty, brand.Hotline);
+
+        var reset = AloBallEmailTemplateBuilder.BuildPasswordResetEmail(
+            "player@aloball.vn",
+            "Nguyễn Hoàng Tùng",
+            "https://aloball.vercel.app/Account/ResetPassword?code=abc123",
+            "https://aloball.vercel.app",
+            brand);
+
+        Assert.Contains("/media/brand/aloball-email-logo.png", reset.HtmlBody);
+        Assert.Contains("THE FOOTBALL CLUBHOUSE", reset.HtmlBody);
+        Assert.Contains("Nguyễn Hoàng Tùng", reset.HtmlBody);
+        Assert.Contains("Đặt lại mật khẩu ngay", reset.HtmlBody);
+        Assert.Contains("https://aloball.vercel.app/Account/ResetPassword?code=abc123", reset.PlainTextBody);
+        Assert.DoesNotContain("ALOBALL_LEGAL_ENTITY_NAME", reset.HtmlBody);
+
+        var general = AloBallEmailTemplateBuilder.BuildGeneralEmail(
+            subject: "[AloBall] Xác nhận đặt sân thành công",
+            heading: "Đơn đặt sân của bạn đã được xác nhận",
+            recipientName: "Đội trưởng <script>alert(1)</script>",
+            paragraphs: ["Sân bóng đã được giữ chỗ thành công cho trận giao hữu cuối tuần."],
+            baseUrl: "https://aloball.vercel.app",
+            categoryBadge: "ĐẶT SÂN & TRỌNG TÀI",
+            ctaLabel: "Xem chi tiết lịch đấu",
+            ctaUrl: "https://aloball.vercel.app/Teams",
+            metaRows: [new("Sân bóng", "Sân Cỏ Nhân Tạo Mỹ Đình"), new("Khung giờ", "19:30 · Thứ 7")],
+            note: "Vui lòng có mặt trước giờ bóng lăn 15 phút.",
+            brand: brand);
+
+        Assert.Contains("/media/brand/aloball-email-logo.png", general.HtmlBody);
+        Assert.Contains("ĐẶT SÂN &amp; TRỌNG TÀI", general.HtmlBody);
+        Assert.Contains("Sân Cỏ Nhân Tạo Mỹ Đình", general.HtmlBody);
+        Assert.DoesNotContain("<script>", general.HtmlBody);
+        Assert.Contains("Xem chi tiết lịch đấu", general.PlainTextBody);
+    }
 }

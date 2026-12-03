@@ -333,24 +333,19 @@ public partial class AccountController
 
             if (_emailSender != null)
             {
-                var safeResetUrl = System.Net.WebUtility.HtmlEncode(resetUrl);
-                var htmlBody = $"""
-                    <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0b1116;color:#eef3f0;border-radius:14px;border:1px solid #1e2a34">
-                      <div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#34d399;text-transform:uppercase;margin-bottom:8px">ALOBALL SECURITY</div>
-                      <h2 style="margin:0 0 12px;font-size:22px;color:#ffffff">Đặt lại mật khẩu tài khoản</h2>
-                      <p style="margin:0 0 20px;line-height:1.6;color:#cbd5e1">Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản AloBall của bạn. Nhấn nút bên dưới để tạo mật khẩu mới:</p>
-                      <p style="margin:0 0 24px"><a href="{safeResetUrl}" style="display:inline-block;padding:12px 24px;background:#10b981;color:#052e16;font-weight:700;text-decoration:none;border-radius:10px">Đặt lại mật khẩu ngay</a></p>
-                      <p style="margin:0 0 8px;font-size:12px;color:#94a3b8">Nếu nút không hoạt động, hãy sao chép liên kết sau vào trình duyệt:</p>
-                      <p style="margin:0 0 16px;font-size:12px;word-break:break-all;color:#6ee7b7">{safeResetUrl}</p>
-                      <hr style="border:none;border-top:1px solid #1e2a34;margin:16px 0" />
-                      <p style="margin:0;font-size:12px;color:#64748b">Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này. Mật khẩu hiện tại của bạn vẫn an toàn.</p>
-                    </div>
-                    """;
+                var baseUrl = ResolvePublicBaseUrl();
+                var brand = await ResolveEmailBrandContextAsync();
+                var rendered = AloBallEmailTemplateBuilder.BuildPasswordResetEmail(
+                    normalizedEmail,
+                    user.FullName,
+                    resetUrl,
+                    baseUrl,
+                    brand);
                 var sendRes = await _emailSender.SendEmailAsync(
                     normalizedEmail,
-                    "[AloBall] Yêu cầu đặt lại mật khẩu tài khoản",
-                    htmlBody,
-                    $"Yêu cầu đặt lại mật khẩu AloBall.\nMở liên kết sau để đặt mật khẩu mới: {resetUrl}\nNếu bạn không yêu cầu, vui lòng bỏ qua email này.");
+                    rendered.Subject,
+                    rendered.HtmlBody,
+                    rendered.PlainTextBody);
                 devPreview = sendRes.DevPreviewNote;
             }
         }
@@ -478,23 +473,38 @@ public partial class AccountController
             return new EmailSendResult(false, "None", confirmUrl);
         }
 
-        var safeConfirmUrl = System.Net.WebUtility.HtmlEncode(confirmUrl);
-        var htmlBody = $"""
-            <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0b1116;color:#eef3f0;border-radius:14px;border:1px solid #1e2a34">
-              <div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#34d399;text-transform:uppercase;margin-bottom:8px">ALOBALL SECURITY</div>
-              <h2 style="margin:0 0 12px;font-size:22px;color:#ffffff">Xác thực địa chỉ Email</h2>
-              <p style="margin:0 0 20px;line-height:1.6;color:#cbd5e1">Chào mừng bạn gia nhập AloBall! Vui lòng bấm nút bên dưới để xác thực tài khoản Email của bạn:</p>
-              <p style="margin:0 0 24px"><a href="{safeConfirmUrl}" style="display:inline-block;padding:12px 24px;background:#10b981;color:#052e16;font-weight:700;text-decoration:none;border-radius:10px">Xác thực Email ngay</a></p>
-              <p style="margin:0 0 8px;font-size:12px;color:#94a3b8">Hoặc sao chép liên kết sau vào trình duyệt:</p>
-              <p style="margin:0;font-size:12px;word-break:break-all;color:#6ee7b7">{safeConfirmUrl}</p>
-            </div>
-            """;
+        var baseUrl = ResolvePublicBaseUrl();
+        var brand = await ResolveEmailBrandContextAsync();
+        var rendered = AloBallEmailTemplateBuilder.BuildEmailConfirmationEmail(
+            user.Email,
+            user.FullName,
+            confirmUrl,
+            baseUrl,
+            brand);
 
         return await _emailSender.SendEmailAsync(
             user.Email,
-            "[AloBall] Xác thực địa chỉ Email tài khoản của bạn",
-            htmlBody,
-            $"Chào mừng bạn gia nhập AloBall!\nMở liên kết sau để xác thực Email: {confirmUrl}");
+            rendered.Subject,
+            rendered.HtmlBody,
+            rendered.PlainTextBody);
+    }
+
+    private string ResolvePublicBaseUrl()
+    {
+        if (Request != null && Request.Host.HasValue)
+        {
+            var scheme = string.IsNullOrWhiteSpace(Request.Scheme) ? "https" : Request.Scheme;
+            return $"{scheme}://{Request.Host.Value}";
+        }
+        return "https://aloball.vercel.app";
+    }
+
+    private async Task<AloBallEmailBrandContext> ResolveEmailBrandContextAsync()
+    {
+        var settingsSvc = HttpContext?.RequestServices?.GetService<ISystemSettingsService>();
+        if (settingsSvc == null) return new AloBallEmailBrandContext();
+        var effective = await settingsSvc.GetEffectiveSettingsAsync();
+        return AloBallEmailTemplateBuilder.FromEffectiveSettings(effective);
     }
 }
 
