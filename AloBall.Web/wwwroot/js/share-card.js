@@ -233,8 +233,7 @@
                     editMiniFaceBtn.classList.remove('d-none');
                     editMiniFaceBtn.classList.add('d-flex');
                     editMiniFaceBtn.onclick = () => {
-                        modal.hide();
-                        setTimeout(() => {
+                        const openStudio = () => {
                             window.AloBallMiniFace.open({
                                 playerId: data.id,
                                 displayName: data.displayName || data.fullName,
@@ -242,10 +241,17 @@
                                 ovr: data.stats ? data.stats.ovr : 82,
                                 onSaved: (saved) => {
                                     showToast(saved.message || 'Đã cập nhật AloBall MiniFace!');
-                                    setTimeout(() => window.openPlayerCardModal(data.id), 250);
+                                    setTimeout(() => window.openPlayerCardModal(data.id), 320);
                                 }
                             });
-                        }, 180);
+                        };
+                        const shareModalEl = document.getElementById('aloballShareModal');
+                        if (shareModalEl && shareModalEl.classList.contains('show')) {
+                            shareModalEl.addEventListener('hidden.bs.modal', openStudio, { once: true });
+                            modal.hide();
+                        } else {
+                            openStudio();
+                        }
                     };
                 } else {
                     editMiniFaceBtn.classList.add('d-none');

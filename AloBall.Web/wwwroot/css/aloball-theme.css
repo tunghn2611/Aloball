@@ -1856,7 +1856,7 @@ h1, h2, h3, h4, h5, h6 {
     line-height: 1.25;
 }
 .arena-app .nav-group-copy small {
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.3;
 }
 .arena-app .primary-nav .nav-sublink {
@@ -1876,20 +1876,28 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 12px;
 }
 .arena-app .sidebar-quick-grid {
-    gap: 9px;
+    gap: 8px;
 }
 .arena-app .sidebar-quick-tile {
-    min-height: 48px;
-    padding: 10px 11px;
-    gap: 8px;
+    min-height: 46px;
+    padding: 9px 8px;
+    gap: 6px;
     border-radius: 12px;
 }
 .arena-app .sidebar-quick-tile i {
-    font-size: 17px;
+    font-size: 15.5px;
 }
 .arena-app .sidebar-quick-tile span {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
+}
+
+/* Ensure Bootstrap modals & backdrops always layer cleanly above sidebar (1050) & flyouts (1060) */
+.modal-backdrop {
+    z-index: 1080 !important;
+}
+.modal {
+    z-index: 1085 !important;
 }
 .arena-app .sidebar-callout {
     margin-top: 20px;

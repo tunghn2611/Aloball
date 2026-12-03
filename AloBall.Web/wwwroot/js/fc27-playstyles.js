@@ -58,7 +58,7 @@
             document.body.insertAdjacentHTML('beforeend', html);
             el = document.getElementById('fc27PlayStyleModal');
         }
-        return new bootstrap.Modal(el);
+        return bootstrap.Modal.getOrCreateInstance(el);
     }
 
     // 2. Load catalog

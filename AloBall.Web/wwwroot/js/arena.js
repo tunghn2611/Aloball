@@ -94,6 +94,20 @@
     document.querySelectorAll('.modal').forEach(hoistModalToBody);
     document.addEventListener('show.bs.modal', (event) => {
         hoistModalToBody(event.target);
+        // Remove any stale orphaned backdrop left by rapid modal switches
+        if (!document.querySelector('.modal.show')) {
+            document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+        }
+    }, true);
+    document.addEventListener('hidden.bs.modal', () => {
+        setTimeout(() => {
+            if (!document.querySelector('.modal.show')) {
+                document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+                document.body.classList.remove('modal-open');
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+            }
+        }, 60);
     }, true);
 
     /* ---- Theme toggle ---- */
