@@ -1802,3 +1802,155 @@ h1, h2, h3, h4, h5, h6 {
     color: #ffffff;
     flex-shrink: 0;
 }
+
+/* =========================================================================
+   PROPORTIONAL SCALE-UP: SIDEBAR NAVIGATION & CLUB NAVIGATION BAR
+   ========================================================================= */
+@media (min-width: 992px) {
+    .arena-app .arena-sidebar {
+        width: 284px;
+        padding: 24px 18px 20px;
+    }
+    .arena-app .arena-shell {
+        margin-left: 284px;
+    }
+}
+
+.arena-app .arena-brand {
+    font-size: 30px;
+    gap: 13px;
+}
+.arena-app .arena-brand .brand-symbol {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+}
+.arena-app .arena-brand small {
+    font-size: 10.5px;
+    margin-top: 3px;
+}
+.arena-app .sidebar-label {
+    font-size: 11.5px;
+    margin: 22px 6px 10px;
+}
+.arena-app .sidebar-label--sub {
+    margin: 18px 6px 9px;
+}
+.arena-app .primary-nav {
+    gap: 10px;
+}
+.arena-app .nav-group-trigger {
+    min-height: 64px;
+    padding: 12px 14px;
+    gap: 13px;
+    border-radius: 14px;
+}
+.arena-app .nav-group-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+    border-radius: 11px;
+}
+.arena-app .nav-group-copy strong {
+    font-size: 15px;
+    line-height: 1.25;
+}
+.arena-app .nav-group-copy small {
+    font-size: 12px;
+    line-height: 1.3;
+}
+.arena-app .primary-nav .nav-sublink {
+    min-height: 52px;
+    padding: 10px 12px;
+    gap: 12px;
+}
+.arena-app .primary-nav .nav-sublink > i {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+}
+.arena-app .nav-subcopy strong {
+    font-size: 14.5px;
+}
+.arena-app .nav-subcopy small {
+    font-size: 12px;
+}
+.arena-app .sidebar-quick-grid {
+    gap: 9px;
+}
+.arena-app .sidebar-quick-tile {
+    min-height: 48px;
+    padding: 10px 11px;
+    gap: 8px;
+    border-radius: 12px;
+}
+.arena-app .sidebar-quick-tile i {
+    font-size: 17px;
+}
+.arena-app .sidebar-quick-tile span {
+    font-size: 13px;
+    font-weight: 700;
+}
+.arena-app .sidebar-callout {
+    margin-top: 20px;
+    padding: 20px 18px;
+}
+.arena-app .sidebar-callout .eyebrow {
+    font-size: 11px;
+}
+.arena-app .sidebar-callout h2 {
+    font-size: 22px;
+    line-height: 1.24;
+    margin: 10px 0;
+}
+.arena-app .sidebar-callout p {
+    font-size: 13px;
+    line-height: 1.5;
+}
+.arena-app .sidebar-callout a {
+    min-height: 44px;
+    font-size: 13.5px;
+}
+
+/* Club Navigation Bar (Prominent, Crisp, Single-Line Horizontal Scroll on Mobile) */
+.arena-app .club-nav-scroll {
+    gap: 0.6rem;
+    padding: 0.35rem 0 0.65rem;
+    margin-bottom: 1.35rem;
+}
+.arena-app .club-nav-scroll a {
+    min-height: 46px;
+    padding: 0.6rem 1.05rem;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 12px;
+    gap: 0.55rem;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    background: #ffffff;
+    color: #1e293b;
+    transition: all 0.16s ease;
+}
+.arena-app .club-nav-scroll a i {
+    font-size: 1.15rem;
+    color: #059669;
+}
+.arena-app .club-nav-scroll a:hover {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #064e3b;
+}
+.arena-app .club-nav-scroll a.active {
+    background: #064e3b;
+    border-color: #064e3b;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(6, 78, 59, 0.22);
+}
+.arena-app .club-nav-scroll a.active i {
+    color: #34d399;
+}
+.arena-app .club-nav-badge {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    font-size: 12px;
+}

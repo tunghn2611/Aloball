@@ -1257,3 +1257,11 @@
 [data-theme="dark"] .arena-app .combo-booking-box{background:rgba(16,185,129,.1);border-color:rgba(52,211,153,.35)}
 [data-theme="dark"] .arena-app .venue-card-pro h5,
 [data-theme="dark"] .arena-app .referee-dir-card h3{color:#f8fafc!important}
+
+/* Scaled Club Navigation Bar — Dark Mode */
+[data-theme="dark"] .arena-app .club-nav-scroll a{background:rgba(255,255,255,.04)!important;border:1px solid rgba(148,163,184,.2)!important;color:#e2e8f0!important}
+[data-theme="dark"] .arena-app .club-nav-scroll a i{color:#34d399!important}
+[data-theme="dark"] .arena-app .club-nav-scroll a:hover{background:rgba(16,185,129,.14)!important;border-color:rgba(52,211,153,.45)!important;color:#ffffff!important}
+[data-theme="dark"] .arena-app .club-nav-scroll a.active{background:linear-gradient(135deg,rgba(198,255,61,.16),rgba(16,185,129,.18))!important;border-color:rgba(198,255,61,.45)!important;color:#ffffff!important;box-shadow:0 8px 22px -8px rgba(198,255,61,.35)!important}
+[data-theme="dark"] .arena-app .club-nav-scroll a.active i{color:var(--n-lime)!important}
+[data-theme="dark"] .arena-app .sidebar-callout h2{font-size:1.48rem!important;line-height:1.22!important}
