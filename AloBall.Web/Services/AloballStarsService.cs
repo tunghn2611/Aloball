@@ -32,7 +32,7 @@ public class AloballStarsService : IAloballStarsService
         _env = env;
     }
 
-    internal static string? ResolveSafeLogoUrl(string? logoUrl, string? webRootPath)
+    public static string? ResolveSafeLogoUrl(string? logoUrl, string? webRootPath)
     {
         if (string.IsNullOrWhiteSpace(logoUrl)) return null;
         var trimmed = logoUrl.Trim();

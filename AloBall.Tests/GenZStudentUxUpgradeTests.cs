@@ -76,4 +76,21 @@ public class GenZStudentUxUpgradeTests
         Assert.False(items[2].HasConflict);
         Assert.Null(items[2].ConflictNote);
     }
+
+    [Fact]
+    public void ResolveSafeLogoUrl_DropsMissingLocalUploads_PreservesValidExternalAndStatic()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "aloball-logo-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempRoot);
+        try
+        {
+            Assert.Null(AloBall.Web.Services.AloballStarsService.ResolveSafeLogoUrl("/uploads/teams/missing.png", tempRoot));
+            Assert.Equal("https://cdn.example.com/logo.png", AloBall.Web.Services.AloballStarsService.ResolveSafeLogoUrl("https://cdn.example.com/logo.png", tempRoot));
+            Assert.Equal("/images/default-team.png", AloBall.Web.Services.AloballStarsService.ResolveSafeLogoUrl("/images/default-team.png", tempRoot));
+        }
+        finally
+        {
+            Directory.Delete(tempRoot, recursive: true);
+        }
+    }
 }

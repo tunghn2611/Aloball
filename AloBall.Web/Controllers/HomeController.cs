@@ -51,7 +51,9 @@ public class HomeController : Controller
             .Take(6)
             .ToListAsync();
 
-        var webRoot = (_env as IWebHostEnvironment)?.WebRootPath;
+        var webRoot = HttpContext?.RequestServices?.GetService<IWebHostEnvironment>()?.WebRootPath
+            ?? (_env as IWebHostEnvironment)?.WebRootPath
+            ?? (_env?.ContentRootPath is { Length: > 0 } root ? Path.Combine(root, "wwwroot") : null);
         foreach (var t in publicTeams)
         {
             t.LogoUrl = AloBall.Web.Services.AloballStarsService.ResolveSafeLogoUrl(t.LogoUrl, webRoot);
