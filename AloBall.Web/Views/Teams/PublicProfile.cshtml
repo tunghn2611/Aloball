@@ -469,8 +469,8 @@
                                 <th class="ps-3" style="width: 70px;">Số áo</th>
                                 <th>Cầu thủ</th>
                                 <th>Vị trí</th>
-                                <th>Thể hình</th>
-                                <th>Chân thuận</th>
+                                <th class="d-none d-xl-table-cell">Thể hình</th>
+                                <th class="d-none d-xl-table-cell">Chân thuận</th>
                                 <th>Kinh nghiệm</th>
                                 <th class="text-end pe-3">Liên hệ</th>
                             </tr>
@@ -500,7 +500,7 @@
                                         }
                                     </td>
                                     <td><span class="badge bg-light text-dark border">@(p.PublicPosition ? p.Position ?? "Cầu thủ" : "Cầu thủ")</span></td>
-                                    <td class="small text-muted">
+                                    <td class="small text-muted d-none d-xl-table-cell">
                                         @if (p.PublicHeightWeight && (p.HeightCm.HasValue || p.WeightKg.HasValue))
                                         {
                                             @(p.HeightCm.HasValue ? $"{p.HeightCm}cm" : "-") @(p.WeightKg.HasValue ? $"/ {p.WeightKg}kg" : "")
@@ -510,7 +510,7 @@
                                             <span>-</span>
                                         }
                                     </td>
-                                    <td class="small text-muted">
+                                    <td class="small text-muted d-none d-xl-table-cell">
                                         @(p.PublicPreferredFoot && !string.IsNullOrEmpty(p.PreferredFoot) ? p.PreferredFoot : "-")
                                     </td>
                                     <td class="small text-muted">

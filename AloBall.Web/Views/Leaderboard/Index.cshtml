@@ -536,7 +536,7 @@
                             <th>CLB &amp; Khu vực</th>
                             <th class="text-center">Sao Aloball</th>
                             <th class="text-center">Số trận (W-D-L)</th>
-                            <th class="text-center">Phong độ</th>
+                            <th class="text-center d-none d-xl-table-cell">Phong độ</th>
                             <th>Playstyle Vibe</th>
                             <th class="text-center">Uy tín</th>
                             <th class="text-end">Đối đầu</th>
@@ -581,7 +581,7 @@
                                     <div>@row.MatchesPlayed trận (@row.Wins-@row.Draws-@row.Losses)</div>
                                     <div class="text-muted">HS: @(row.GoalDiff >= 0 ? "+" : "")@row.GoalDiff</div>
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center d-none d-xl-table-cell">
                                     @if (!row.RecentForm.Any())
                                     {
                                         <span class="text-muted small">—</span>

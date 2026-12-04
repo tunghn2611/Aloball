@@ -87,6 +87,7 @@
 [data-theme="dark"] .arena-app .nav-group-copy strong,[data-theme="dark"] .arena-app .nav-subcopy strong{color:var(--n-text)!important;font-weight:600}
 [data-theme="dark"] .arena-app .nav-group-copy small,[data-theme="dark"] .arena-app .nav-subcopy small{color:var(--n-dim)!important}
 [data-theme="dark"] .arena-app .nav-group-card{background:var(--n-elev)!important;border:1px solid var(--n-line-2)!important;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)!important;border-radius:18px!important}
+[data-theme="dark"] .arena-app .nav-group-card::before{background:var(--n-elev)!important;border-left-color:var(--n-line-2)!important;border-bottom-color:var(--n-line-2)!important}
 [data-theme="dark"] .arena-app .nav-panel-head span{color:var(--n-lime)!important}
 [data-theme="dark"] .arena-app .sidebar-quick-tile{background:var(--n-glass)!important;border:1px solid var(--n-line)!important;color:var(--n-text-2)!important;border-radius:14px!important}
 [data-theme="dark"] .arena-app .sidebar-quick-tile:hover,[data-theme="dark"] .arena-app .sidebar-quick-tile.active{border-color:rgba(198,255,61,.35)!important;color:var(--n-text)!important}
