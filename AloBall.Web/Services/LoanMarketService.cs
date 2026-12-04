@@ -937,6 +937,11 @@ public class LoanMarketService : ILoanMarketService
             query = query.Where(l => l.FeeType == LoanFeeType.PaidMercenary);
         }
 
+        if (cleanQuick == "nocoin")
+        {
+            query = query.Where(l => l.EscrowAbCoin == 0);
+        }
+
         var rawListings = await query
             .OrderBy(l => l.Status == LoanListingStatus.Open ? 0 : l.Status == LoanListingStatus.Matched ? 1 : 2)
             .ThenBy(l => l.PlayDate)

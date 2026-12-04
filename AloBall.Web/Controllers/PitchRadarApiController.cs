@@ -332,6 +332,66 @@ public sealed class PitchRadarApiController : ControllerBase
         return StatusCode(StatusCodes.Status502BadGateway);
     }
 
+    public sealed class PitchContributionInput
+    {
+        public string PitchName { get; set; } = string.Empty;
+        public string? Province { get; set; }
+        public int? StudentHourlyPriceVnd { get; set; }
+        public string? ContactPhone { get; set; }
+        public bool HasBrightLighting { get; set; }
+        public bool HasWomenLockerRoom { get; set; }
+        public string? Note { get; set; }
+    }
+
+    /// <summary>
+    /// Allows local players &amp; high-school/university teams across all 63 provinces to submit
+    /// indicative pitch prices, owner phone tips, lighting &amp; women's locker room info.
+    /// </summary>
+    [HttpPost("contribute")]
+    public IActionResult ContributePitchInfo([FromBody] PitchContributionInput? input)
+    {
+        if (input == null || string.IsNullOrWhiteSpace(input.PitchName) || input.PitchName.Trim().Length < 2)
+            return BadRequest(new { success = false, message = "Vui lòng chọn sân bóng cần đóng góp thông tin." });
+
+        var cleanName = input.PitchName.Trim();
+        if (cleanName.Length > 150) cleanName = cleanName[..150];
+
+        var cleanProvince = (input.Province ?? string.Empty).Trim();
+        if (cleanProvince.Length > 80) cleanProvince = cleanProvince[..80];
+
+        if (input.StudentHourlyPriceVnd.HasValue && (input.StudentHourlyPriceVnd < 50_000 || input.StudentHourlyPriceVnd > 5_000_000))
+            return BadRequest(new { success = false, message = "Giá tham khảo nên nằm trong khoảng 50.000đ – 5.000.000đ/giờ." });
+
+        var cleanPhone = (input.ContactPhone ?? string.Empty).Trim();
+        if (cleanPhone.Length > 24) cleanPhone = cleanPhone[..24];
+
+        var cleanNote = (input.Note ?? string.Empty).Trim();
+        if (cleanNote.Length > 240) cleanNote = cleanNote[..240];
+
+        var tipKey = $"pitch-tip:{cleanName.ToLowerInvariant()}";
+        var saved = new
+        {
+            pitchName = cleanName,
+            province = cleanProvince,
+            studentHourlyPriceVnd = input.StudentHourlyPriceVnd,
+            contactPhone = cleanPhone,
+            hasBrightLighting = input.HasBrightLighting,
+            hasWomenLockerRoom = input.HasWomenLockerRoom,
+            note = cleanNote,
+            submittedAtUtc = DateTime.UtcNow
+        };
+        _cache.Set(tipKey, saved, TimeSpan.FromDays(7));
+        _logger.LogInformation("Community pitch contribution received for {PitchName} ({Province}), price={Price}",
+            cleanName, cleanProvince, input.StudentHourlyPriceVnd);
+
+        return Ok(new
+        {
+            success = true,
+            message = $"Cảm ơn bạn đã cập nhật thông tin cho {cleanName}! Dữ liệu đã được ghi nhận cho cộng đồng AloBall.",
+            tip = saved
+        });
+    }
+
     private static string? TryReadTag(JsonElement tags, string key)
     {
         if (tags.TryGetProperty(key, out var val) && val.ValueKind == JsonValueKind.String)

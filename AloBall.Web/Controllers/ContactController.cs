@@ -45,7 +45,8 @@ public class ContactController : Controller
         string? district = null,
         string? format = null,
         string? surface = null,
-        decimal? maxPrice = null)
+        decimal? maxPrice = null,
+        string? refTier = null)
     {
         var user = User?.Identity?.IsAuthenticated == true ? await _userManager.GetUserAsync(User) : null;
 
@@ -95,6 +96,32 @@ public class ContactController : Controller
             .ThenBy(r => r.DefaultPriceVND ?? decimal.MaxValue)
             .ThenBy(r => r.Name)
             .ToList();
+        var cleanRefTier = string.IsNullOrWhiteSpace(refTier) ? "all" : refTier.Trim().ToLowerInvariant();
+        if (cleanRefTier == "youth")
+        {
+            publicReferees = publicReferees
+                .Where(r => (r.DefaultPriceVND.HasValue && r.DefaultPriceVND.Value <= 200_000m)
+                    || (r.ExperienceSummary + " " + r.ServiceNotes).Contains("học đường", StringComparison.OrdinalIgnoreCase)
+                    || (r.ExperienceSummary + " " + r.ServiceNotes).Contains("sinh viên", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+        else if (cleanRefTier == "hanoi")
+        {
+            publicReferees = publicReferees
+                .Where(r => (r.ExperienceSummary + " " + r.ServiceNotes).Contains("hà nội", StringComparison.OrdinalIgnoreCase)
+                    || (r.ExperienceSummary + " " + r.ServiceNotes).Contains("cầu giấy", StringComparison.OrdinalIgnoreCase)
+                    || (r.ExperienceSummary + " " + r.ServiceNotes).Contains("miền bắc", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+        else if (cleanRefTier == "hcm")
+        {
+            publicReferees = publicReferees
+                .Where(r => (r.ExperienceSummary + " " + r.ServiceNotes).Contains("hcm", StringComparison.OrdinalIgnoreCase)
+                    || (r.ExperienceSummary + " " + r.ServiceNotes).Contains("sài gòn", StringComparison.OrdinalIgnoreCase)
+                    || (r.ExperienceSummary + " " + r.ServiceNotes).Contains("thủ đức", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+        ViewBag.SelectedRefTier = cleanRefTier;
         ViewBag.PublicReferees = publicReferees;
 
         // Pitch Discovery & Pitch Bookings

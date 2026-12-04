@@ -43,20 +43,104 @@
         border-color: #10B981;
         box-shadow: var(--ab-shadow);
     }
+    .tr-bracket-preview {
+        background: linear-gradient(145deg, #07131A 0%, #0D1F28 100%);
+        border: 1px solid rgba(52, 211, 153, 0.28);
+        border-radius: 16px;
+        padding: 1.15rem 1.25rem;
+        color: #F1F5F9;
+        margin-bottom: 1.25rem;
+    }
+    .tr-bracket-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.85rem;
+        align-items: center;
+    }
+    @@media (max-width: 767.98px) {
+        .tr-bracket-grid { grid-template-columns: 1fr; }
+    }
+    .tr-bmatch {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 0.65rem 0.8rem;
+        font-size: 0.8rem;
+    }
+    .tr-bmatch--final {
+        border-color: rgba(245, 158, 11, 0.55);
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.12));
+    }
+    .tr-bteam {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3px 0;
+    }
+    .tr-bteam strong { color: #34D399; }
 </style>
 
 <section class="tr-hero">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <span class="badge bg-warning text-dark fw-bold mb-2"><i class="bi bi-trophy-fill me-1"></i>GIẢI ĐẤU PHỦI MINI · LEAGUE &amp; CUP</span>
-            <h1 class="h2 fw-bold text-white mb-1"><i class="bi bi-diagram-3-fill text-warning me-2"></i>Giải Đấu Phủi Mini</h1>
-            <p class="text-white-50 mb-0 small">Tạo giải giao hữu lớp đại học hoặc hội bạn trong 30 giây, tự xếp lịch thi đấu, bảng xếp hạng &amp; Vua phá lưới.</p>
+            <span class="badge bg-warning text-dark fw-bold mb-2"><i class="bi bi-trophy-fill me-1"></i>GIẢI ĐẤU MINI · HỌC ĐƯỜNG · PHỦI CUP</span>
+            <h1 class="h2 fw-bold text-white mb-1"><i class="bi bi-diagram-3-fill text-warning me-2"></i>Giải Đấu Phủi &amp; Học Đường</h1>
+            <p class="text-white-50 mb-0 small">Tạo giải liên lớp THPT, sinh viên đại học, giải khối hoặc hội bạn phủi trong 30 giây — tự xếp lịch thi đấu, nhánh loại trực tiếp, BXH &amp; Vua phá lưới.</p>
         </div>
-        <a asp-action="Create" class="btn btn-warning text-dark tr-btn shadow-sm">
-            <i class="bi bi-plus-circle-fill"></i> Tạo giải đấu mới (30s)
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-light tr-btn" data-bs-toggle="collapse" data-bs-target="#trBracketDemoBox" aria-expanded="false">
+                <i class="bi bi-diagram-3"></i> Xem mẫu nhánh đấu
+            </button>
+            <a asp-action="Create" class="btn btn-warning text-dark tr-btn shadow-sm">
+                <i class="bi bi-plus-circle-fill"></i> Tạo giải đấu mới (30s)
+            </a>
+        </div>
     </div>
 </section>
+
+<!-- Interactive Bracket & Standings Preview (no login required — great for school/class captains) -->
+<div class="collapse @(!Model.Tournaments.Any() ? "show" : "")" id="trBracketDemoBox">
+    <section class="tr-bracket-preview" aria-label="Xem trước sơ đồ nhánh loại trực tiếp AloBall">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <span class="badge bg-success-subtle text-success border border-success-subtle me-2">MẪU TRỰC QUAN · TỰ XẾP LỊCH</span>
+                <strong class="small">Sơ đồ Cúp Tứ Hùng Liên Lớp / Hội Bạn (tự động chia nhánh &amp; cập nhật tỷ số)</strong>
+            </div>
+            <span class="small text-white-50">Hỗ trợ 4 · 8 · 16 đội · Chia bảng + Knockout</span>
+        </div>
+        <div class="tr-bracket-grid">
+            <div class="d-grid gap-2">
+                <div class="tr-bmatch">
+                    <div class="small text-warning fw-bold mb-1">BÁN KẾT 1 · 16:30</div>
+                    <div class="tr-bteam"><span>12A3 Phan Huy Chú FC</span><strong>2</strong></div>
+                    <div class="tr-bteam"><span>11D2 Minh Khai FC</span><span>1</span></div>
+                </div>
+                <div class="tr-bmatch">
+                    <div class="small text-warning fw-bold mb-1">BÁN KẾT 2 · 17:45</div>
+                    <div class="tr-bteam"><span>12A1 Nguyễn Gia Thiều</span><strong>3</strong></div>
+                    <div class="tr-bteam"><span>10A9 Trần Phú United</span><span>2</span></div>
+                </div>
+            </div>
+            <div class="tr-bmatch tr-bmatch--final">
+                <div class="small text-warning fw-bold mb-1"><i class="bi bi-trophy-fill me-1"></i>CHUNG KẾT · CHỦ NHẬT 17:00</div>
+                <div class="tr-bteam"><span>12A3 Phan Huy Chú FC</span><strong>VS</strong></div>
+                <div class="tr-bteam"><span>12A1 Nguyễn Gia Thiều</span><span>—</span></div>
+                <div class="small text-white-50 mt-2 pt-2 border-top border-secondary border-opacity-25">
+                    <i class="bi bi-share me-1 text-success"></i>Tự động sinh link công khai gửi nhóm Zalo lớp &amp; tính Vua phá lưới.
+                </div>
+            </div>
+            <div class="tr-bmatch">
+                <div class="small text-success fw-bold mb-1"><i class="bi bi-stars me-1"></i>TÍNH NĂNG TỰ ĐỘNG</div>
+                <ul class="list-unstyled mb-0 small text-white-50 d-grid gap-1">
+                    <li>✓ Mã mời 1 chạm cho đội trưởng đăng ký</li>
+                    <li>✓ Bảng điểm chuẩn (Đ · HS · Thẻ phạt)</li>
+                    <li>✓ Gắn trọng tài &amp; chia lệ phí minh bạch</li>
+                    <li>✓ Xuất lịch thi đấu gửi cả trường xem</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
 
 @if (Model.ManagedTeams.Any())
 {
@@ -87,7 +171,7 @@
 
 <section class="arena-card p-3 mb-4 bg-white">
     <form asp-action="Index" method="get" class="row g-2 align-items-end">
-        <div class="col-12 col-md-5">
+        <div class="col-12 col-md-4">
             <label class="form-label fw-bold mb-1">Khu vực</label>
             <select name="region" class="form-select tr-control">
                 <option value="">Tất cả khu vực</option>
@@ -106,9 +190,9 @@
                 <option value="2" selected="@(Model.StatusFilter == TournamentStatus.Completed)">Đã kết thúc</option>
             </select>
         </div>
-        <div class="col-12 col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-arena-primary tr-btn flex-grow-1"><i class="bi bi-funnel-fill"></i> Lọc giải</button>
-            <a asp-action="Index" class="btn btn-outline-secondary tr-btn">Xóa lọc</a>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-arena-primary tr-btn flex-grow-1 text-nowrap"><i class="bi bi-funnel-fill"></i> Lọc giải</button>
+            <a asp-action="Index" class="btn btn-outline-secondary tr-btn text-nowrap">Xóa lọc</a>
         </div>
     </form>
 </section>

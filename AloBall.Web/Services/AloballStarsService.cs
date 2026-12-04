@@ -96,9 +96,11 @@ public class AloballStarsService : IAloballStarsService
             .OrderBy(r => r)
             .ToList();
 
-        var filteredTeams = string.IsNullOrEmpty(cleanRegion)
+        var filteredTeams = (string.IsNullOrEmpty(cleanRegion)
             ? teams
-            : teams.Where(t => MatchConciergeService.RegionsMatch(t.ActivityArea, cleanRegion)).ToList();
+            : teams.Where(t => MatchConciergeService.RegionsMatch(t.ActivityArea, cleanRegion)))
+            .Where(t => !AloBall.Web.Controllers.HomeController.IsLikelyTestArtifactName(t.Name))
+            .ToList();
 
         var filteredIds = filteredTeams.Select(t => t.Id).ToList();
         var vibesMap = await MatchmakingService.LoadTeamVibesMapAsync(_db, filteredIds);
@@ -166,6 +168,8 @@ public class AloballStarsService : IAloballStarsService
             ? myTeamId.Value
             : managedTeams.FirstOrDefault()?.Id;
 
+        var topPlayers = await BuildTopPlayersAsync(filteredIds);
+
         return new LeaderboardIndexViewModel
         {
             SelectedRegion = cleanRegion,
@@ -179,9 +183,126 @@ public class AloballStarsService : IAloballStarsService
                 TargetMatches = MinRankedMatchesToUnlockRegion
             },
             Standings = rankedRows,
+            TopPlayers = topPlayers,
             ManagedTeams = managedTeams,
             SelectedMyTeamId = selectedMyTeamId
         };
+    }
+
+    private async Task<List<PlayerStarCardDto>> BuildTopPlayersAsync(List<Guid> publicTeamIds)
+    {
+        if (publicTeamIds.Count == 0) return new List<PlayerStarCardDto>();
+
+        var players = await _db.Players
+            .AsNoTracking()
+            .Include(p => p.Team)
+            .Where(p => p.IsActive && p.IsPublicProfile && publicTeamIds.Contains(p.TeamId))
+            .Take(60)
+            .ToListAsync();
+
+        if (players.Count == 0) return new List<PlayerStarCardDto>();
+
+        var playerIds = players.Select(p => p.Id).ToList();
+
+        var abSums = await _db.PlayerAbJournalEntries
+            .AsNoTracking()
+            .Where(e => playerIds.Contains(e.PlayerId))
+            .GroupBy(e => e.PlayerId)
+            .Select(g => new { PlayerId = g.Key, Points = g.Sum(x => x.Points) })
+            .ToDictionaryAsync(x => x.PlayerId, x => x.Points);
+
+        var goalCounts = await _db.MatchGoalEvents
+            .AsNoTracking()
+            .Where(g => playerIds.Contains(g.ScorerPlayerId))
+            .GroupBy(g => g.ScorerPlayerId)
+            .Select(g => new { PlayerId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.PlayerId, x => x.Count);
+
+        var assistCounts = await _db.MatchGoalEvents
+            .AsNoTracking()
+            .Where(g => g.AssistPlayerId.HasValue && playerIds.Contains(g.AssistPlayerId.Value))
+            .GroupBy(g => g.AssistPlayerId!.Value)
+            .Select(g => new { PlayerId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.PlayerId, x => x.Count);
+
+        var awardCounts = await _db.MonthlyFireAwards
+            .AsNoTracking()
+            .Where(a => !a.IsArchived && playerIds.Contains(a.PlayerId))
+            .GroupBy(a => a.PlayerId)
+            .Select(g => new { PlayerId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.PlayerId, x => x.Count);
+
+        var cards = new List<PlayerStarCardDto>();
+        foreach (var p in players)
+        {
+            if (AloBall.Web.Controllers.HomeController.IsLikelyTestArtifactName(p.FullName)) continue;
+
+            int ab = Math.Max(0, abSums.GetValueOrDefault(p.Id, 0));
+            int goals = goalCounts.GetValueOrDefault(p.Id, 0);
+            int assists = assistCounts.GetValueOrDefault(p.Id, 0);
+            int motm = awardCounts.GetValueOrDefault(p.Id, 0);
+
+            string posCode = LoanMarketService.MapToStandardPositionCode(p.StandardPrimaryPosition ?? p.Position);
+            int baseOvr = 72 + Math.Min(15, ab / 15) + Math.Min(6, goals + assists + motm * 2);
+            int ovr = Math.Clamp(baseOvr, 70, 94);
+
+            int pac = Math.Clamp(ovr + (posCode == "FWD" ? 4 : posCode == "GK" ? -6 : 1), 62, 96);
+            int sho = Math.Clamp(ovr + (posCode == "FWD" ? 5 : posCode == "DEF" ? -10 : posCode == "GK" ? -18 : 0), 50, 96);
+            int pas = Math.Clamp(ovr + (posCode == "MID" ? 5 : 0), 60, 95);
+            int dri = Math.Clamp(ovr + (posCode == "FWD" || posCode == "MID" ? 3 : -4), 58, 95);
+            int def = Math.Clamp(ovr + (posCode == "DEF" || posCode == "GK" ? 7 : -14), 48, 95);
+            int phy = Math.Clamp(ovr + (posCode == "DEF" ? 4 : 1), 62, 94);
+
+            string styleBadge = !string.IsNullOrWhiteSpace(p.PlayStyles)
+                ? p.PlayStyles.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "PlayStyle+"
+                : posCode switch
+                {
+                    "GK" => "Phản xạ nhện sắt",
+                    "DEF" => "Lá chắn thép",
+                    "FWD" => "Sát thủ vòng cấm",
+                    _ => "Nhạc trưởng tuyến giữa"
+                };
+
+            string tier = ovr >= 85 ? "gold" : ovr >= 79 ? "motm" : "emerald";
+
+            cards.Add(new PlayerStarCardDto
+            {
+                PlayerId = p.Id,
+                FullName = p.FullName,
+                KitNumber = p.PublicKitNumber ? p.KitNumber : null,
+                PositionCode = posCode,
+                TeamName = p.Team?.Name ?? "CLB AloBall",
+                TeamSlug = p.Team?.Slug ?? "",
+                Region = p.Team?.ActivityArea ?? p.Region ?? "Việt Nam",
+                PhotoUrl = p.PublicPhoto ? ResolveSafeLogoUrl(p.PhotoUrl, _env?.WebRootPath) : null,
+                Ovr = ovr,
+                Pac = pac,
+                Sho = sho,
+                Pas = pas,
+                Dri = dri,
+                Def = def,
+                Phy = phy,
+                AbPoints = ab,
+                Goals = goals,
+                Assists = assists,
+                MotmCount = motm,
+                PlayStyleBadge = styleBadge,
+                CardTier = tier
+            });
+        }
+
+        var ranked = cards
+            .OrderByDescending(c => c.Ovr)
+            .ThenByDescending(c => c.AbPoints)
+            .ThenByDescending(c => c.Goals + c.Assists)
+            .ThenBy(c => c.FullName)
+            .Take(12)
+            .ToList();
+
+        for (int i = 0; i < ranked.Count; i++)
+            ranked[i].Rank = i + 1;
+
+        return ranked;
     }
 
     public async Task<HeadToHeadDto?> GetHeadToHeadAsync(Guid myTeamId, Guid rivalTeamId)

@@ -81,7 +81,7 @@
 
 <nav class="pp-tabs" aria-label="Phân khu Đối tác B2B">
     <a class="pp-tab @(!isRefTab ? "active" : "")" asp-action="Index" asp-route-tab="pitch">
-        <i class="bi bi-lightning-charge-fill"></i> Chủ sân &amp; Flash Deals (@Model.MarketplaceFlashDeals.Count đang mở)
+        <i class="bi bi-fire"></i> Săn Flash Deals &amp; Chủ sân (@Model.MarketplaceFlashDeals.Count suất mở)
     </a>
     <a class="pp-tab @(isRefTab ? "active" : "")" asp-action="Index" asp-route-tab="referee">
         <i class="bi bi-flag-fill"></i> Trọng tài (@Model.UpcomingAssignments.Count sắp tới)
@@ -137,9 +137,14 @@
                                     @if (!string.IsNullOrWhiteSpace(d.FieldCode)) { <span class="badge bg-light text-dark border me-1">@d.FieldCode</span> }
                                     <i class="bi bi-clock-fill text-warning me-1"></i><strong>@d.KickoffAt.ToString("HH:mm · dd/MM/yyyy")</strong> (@d.DurationMinutes')
                                 </div>
-                                <div class="d-flex align-items-baseline gap-2 mb-2">
+                                <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
                                     <strong class="h4 text-success fw-bold mb-0">@d.DealPriceVnd.ToString("N0")đ</strong>
                                     <span class="small text-muted text-decoration-line-through">@d.OriginalPriceVnd.ToString("N0")đ</span>
+                                    @{
+                                        var estPlayers = (d.FieldCode?.Contains("5") == true) ? 10 : 14;
+                                        var perPlayerEst = Math.Ceiling((double)d.DealPriceVnd / estPlayers / 1000.0) * 1000;
+                                    }
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">~@((perPlayerEst / 1000).ToString("0"))k/người</span>
                                 </div>
                                 @if (!string.IsNullOrWhiteSpace(d.Note))
                                 {

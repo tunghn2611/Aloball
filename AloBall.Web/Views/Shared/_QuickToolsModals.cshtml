@@ -13,6 +13,7 @@
             </div>
             <div class="modal-body p-3 p-md-4">
                 <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Mẫu chia sân nhanh">
+                    <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="300000" data-water="50000" data-players="10" data-ratio="100">🎒 Học sinh · Sân 5 (35k)</button>
                     <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="450000" data-water="80000" data-players="10" data-ratio="100">Sân 5 · 10 người</button>
                     <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="650000" data-water="100000" data-players="14" data-ratio="100">Sân 7 · 14 người</button>
                     <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="700000" data-water="100000" data-players="8" data-ratio="50">Đá đối 50/50 · 8 người/đội</button>
@@ -75,21 +76,25 @@
                                 </select>
                             </div>
                             <div class="col-7">
-                                <input id="abSplitAccount" type="text" class="form-control form-control-sm" placeholder="Số tài khoản nhận quỹ..." inputmode="numeric" />
+                                <div class="input-group input-group-sm">
+                                    <input id="abSplitAccount" type="text" class="form-control form-control-sm" placeholder="Nhập STK của thủ quỹ..." inputmode="numeric" autocomplete="off" />
+                                    <button type="button" class="btn btn-outline-secondary" id="abSplitClearAcc" title="Xóa số tài khoản đã lưu" aria-label="Xóa số tài khoản"><i class="bi bi-x-lg"></i></button>
+                                </div>
                             </div>
                             <div class="col-12">
-                                <input id="abSplitHolder" type="text" class="form-control form-control-sm" placeholder="Tên chủ tài khoản (VD: NGUYEN VAN A)" />
+                                <input id="abSplitHolder" type="text" class="form-control form-control-sm" placeholder="Tên chủ tài khoản (VD: NGUYEN MINH QUAN)" autocomplete="off" />
                             </div>
                         </div>
                     </div>
 
                     <div class="col-12 col-lg-5 d-flex flex-column justify-content-between">
                         <div class="ab-split-summary text-center p-3 rounded-4">
-                            <div class="small text-uppercase fw-bold text-success" style="letter-spacing:.08em;">MỖI ANH EM ĐÓNG</div>
+                            <div class="small text-uppercase fw-bold text-success" style="letter-spacing:.08em;">MỖI THÀNH VIÊN ĐÓNG</div>
                             <div class="display-6 fw-bold text-white my-1" id="abSplitPerPerson">54.000đ</div>
                             <div class="small text-white-50 mb-2" id="abSplitBreakdown">Tổng đội trả: 750.000đ · Chia 14 người</div>
                             <div id="abSplitQrBox" class="mt-2 d-none">
-                                <img id="abSplitQrImg" src="" alt="" class="img-fluid rounded-3 bg-white p-1 mb-2" style="max-height:200px;" loading="lazy" />
+                                <img id="abSplitQrImg" src="" alt="Mã VietQR chuyển khoản chia tiền sân" class="img-fluid rounded-3 bg-white p-1 mb-2" style="max-height:200px;" loading="lazy" />
+                                <div id="abSplitQrOfflineHint" class="small text-warning mb-2 d-none"><i class="bi bi-info-circle me-1"></i>Không tải được ảnh QR lúc này — vẫn copy hóa đơn + STK bên dưới để chuyển nhanh!</div>
                                 <div id="abSplitBankSummary" class="small text-white fw-semibold px-2 py-1 rounded-3" style="background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);"></div>
                                 <a id="abSplitQrOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="small text-success text-decoration-none d-inline-block mt-1">
                                     <i class="bi bi-box-arrow-up-right me-1"></i>Mở ảnh VietQR toàn màn hình
@@ -97,7 +102,7 @@
                             </div>
                             <div id="abSplitQrPlaceholder" class="small text-white-50 py-3 px-2 rounded-3 mt-2" style="border:1px dashed rgba(16,185,129,.35);">
                                 <i class="bi bi-qr-code fs-3 d-block text-success mb-1"></i>
-                                Nhập <strong>Số tài khoản</strong> bên trái để hiện mã VietQR điền sẵn đúng số tiền mỗi người!
+                                Nhập <strong>Số tài khoản thủ quỹ</strong> bên trái để hiện mã VietQR điền sẵn đúng số tiền mỗi người (tuyệt đối không dùng STK mẫu).
                             </div>
                         </div>
 
@@ -122,7 +127,7 @@
                 <kbd class="small px-2 py-1 rounded border text-muted d-none d-sm-inline">ESC</kbd>
             </div>
             <div class="p-2" id="abCmdList" role="listbox" aria-label="Lối tắt nhanh AloBall">
-                <div class="px-2 py-1 small fw-bold text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.08em;">Lối tắt phổ biến cho sinh viên</div>
+                <div class="px-2 py-1 small fw-bold text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.08em;">Lối tắt phổ biến trên AloBall</div>
                 <a class="ab-cmd-item" href="/LoanMarket?quickFilter=urgent" data-keywords="da ke muon quan sos hom nay thieu nguoi">
                     <span><i class="bi bi-lightning-charge-fill text-danger me-2"></i><strong>Đá ké SOS hôm nay</strong> <small class="text-muted">Đội thiếu người gọi quân</small></span>
                     <i class="bi bi-arrow-right-short"></i>

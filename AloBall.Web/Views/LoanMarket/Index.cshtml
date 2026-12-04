@@ -259,7 +259,7 @@
             <i class="bi bi-shield-check text-success fs-5 flex-shrink-0"></i>
             <div>
                 <strong>AB Coin là điểm uy tín MIỄN PHÍ (không phải tiền nạp):</strong>
-                Khi nhận kèo đá ké, hệ thống chỉ tạm giữ một ít AB Coin để chống bùng kèo phút chót và <strong>hoàn lại 100% ngay khi bạn ra sân đúng giờ</strong>.
+                Tân binh mới tạo nick có thể nhận ngay các kèo <strong>Tân binh (0 cọc)</strong> để tích điểm uy tín sau trận đầu; với kèo cọc 10 AB Coin, hệ thống chỉ tạm giữ chống bùng kèo và <strong>hoàn lại 100% khi bạn ra sân đúng giờ</strong>.
             </div>
         </div>
         @if (!isAuth)
@@ -322,6 +322,10 @@
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="gk"
            class="qf-chip @(qf == "gk" || Model.Position == "GK" ? "active" : "")">
             🧤 Cần Thủ môn (GK)
+        </a>
+        <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="nocoin"
+           class="qf-chip @(qf == "nocoin" ? "active" : "")">
+            🌱 Tân binh (0 cọc)
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="free"
            class="qf-chip @(qf == "free" || Model.FeeFilter == "split" ? "active" : "")">

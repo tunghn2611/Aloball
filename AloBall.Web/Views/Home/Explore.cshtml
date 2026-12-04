@@ -88,7 +88,7 @@
 
 <section class="mb-4" id="keo-da-ke-nhanh">
     <div class="section-heading">
-        <h2><span class="section-no">00</span>Đội đang thiếu người · Đá ké ngay</h2>
+        <h2><span class="section-no">02</span>Đội đang thiếu người · Đá ké ngay</h2>
         <a asp-controller="LoanMarket" asp-action="Index">Xem sàn Đá ké <i class="bi bi-arrow-up-right"></i></a>
     </div>
     @if (!Model.OpenLoanListings.Any())
@@ -126,7 +126,7 @@
 <div class="discovery-columns">
     <section id="kham-pha-doi">
         <div class="section-heading">
-            <h2><span class="section-no">02</span>Danh bạ CLB tiêu biểu</h2>
+            <h2><span class="section-no">03</span>Danh bạ CLB tiêu biểu</h2>
             <span class="eyebrow">HỒ SƠ CÔNG KHAI</span>
         </div>
         @if(!Model.PublicTeams.Any()) {
@@ -150,7 +150,7 @@
 
     <section>
         <div class="section-heading">
-            <h2><span class="section-no">03</span>Kèo đang mở tìm đối</h2>
+            <h2><span class="section-no">04</span>Kèo đang mở tìm đối</h2>
             <a asp-controller="Matchmaking" asp-action="Index">Xem tất cả <i class="bi bi-arrow-up-right"></i></a>
         </div>
         @if(!Model.RecentPosts.Any()) {

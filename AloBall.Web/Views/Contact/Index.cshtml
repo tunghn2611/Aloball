@@ -327,6 +327,10 @@
            class="qf-chip @(selectedMaxPrice.HasValue && selectedMaxPrice.Value <= 600000 ? "active" : "")">
             <i class="bi bi-tag-fill"></i> Giá ≤ 600k/h
         </a>
+        <a asp-action="Index" asp-route-tab="stadium" asp-route-search="Phòng thay đồ"
+           class="qf-chip @(string.Equals(ViewBag.SelectedSearch as string, "Phòng thay đồ", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            💡 Đèn sáng · Thân thiện đội nữ
+        </a>
         <button type="button" class="qf-chip d-lg-none ms-auto" data-bs-toggle="collapse" data-bs-target="#stadiumFilterCollapse" aria-expanded="@(stadiumFilterCount > 0 ? "true" : "false")">
             <i class="bi bi-sliders"></i> Bộ lọc @(stadiumFilterCount > 0 ? $"({stadiumFilterCount})" : "")
         </button>
@@ -637,10 +641,26 @@ else
     </div>
 
     <!-- Public Privacy-Safe Referee Directory -->
+    var selectedRefTier = ViewBag.SelectedRefTier as string ?? "all";
     <section class="mb-5">
         <div class="section-heading mb-3">
             <h2><i class="bi bi-person-badge text-success me-1"></i> Danh bạ Trọng tài uy tín AloBall</h2>
             <span class="count-tag">@publicReferees.Count trọng tài hoạt động</span>
+        </div>
+
+        <div class="quick-filter-bar mb-3" role="group" aria-label="Lọc trọng tài theo ngân sách và khu vực">
+            <a asp-action="Index" asp-route-tab="referee" class="qf-chip @(selectedRefTier == "all" ? "active" : "")">
+                <i class="bi bi-grid-fill"></i> Tất cả trọng tài
+            </a>
+            <a asp-action="Index" asp-route-tab="referee" asp-route-refTier="youth" class="qf-chip @(selectedRefTier == "youth" ? "active" : "")">
+                🎒 Học đường / Giá mềm (≤ 200k)
+            </a>
+            <a asp-action="Index" asp-route-tab="referee" asp-route-refTier="hanoi" class="qf-chip @(selectedRefTier == "hanoi" ? "active" : "")">
+                📍 Hà Nội
+            </a>
+            <a asp-action="Index" asp-route-tab="referee" asp-route-refTier="hcm" class="qf-chip @(selectedRefTier == "hcm" ? "active" : "")">
+                📍 TP.HCM
+            </a>
         </div>
 
         @if (!publicReferees.Any())
@@ -700,6 +720,12 @@ else
                                 {
                                     <a asp-action="CreateRefereeRequest" asp-route-refereeId="@r.Id" class="btn btn-sm btn-arena-primary">
                                         <i class="bi bi-check2-circle me-1"></i> Chọn trọng tài này
+                                    </a>
+                                }
+                                else if (User.Identity?.IsAuthenticated != true)
+                                {
+                                    <a asp-controller="Account" asp-action="OtpLogin" asp-route-returnUrl="/Contact?tab=referee" class="btn btn-sm btn-outline-success fw-semibold">
+                                        <i class="bi bi-lightning-charge-fill me-1"></i> Đặt trọng tài
                                     </a>
                                 }
                             </div>
@@ -801,6 +827,63 @@ else
             </div>
         }
     </section>
+}
+
+@if (currentTab == "stadium")
+{
+    <!-- Community Pitch Contribution Modal (all 63 provinces: student price, phone, lighting, women's locker) -->
+    <div class="modal fade" id="abPitchContributeModal" tabindex="-1" aria-labelledby="abContribModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white rounded-top-4">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="abContribModalLabel">
+                            <i class="bi bi-geo-alt-fill text-success me-1"></i>Đóng góp thông tin sân cộng đồng
+                        </h5>
+                        <div class="small text-white-50" id="abContribTitlePitch">Cập nhật giá giờ học sinh/sinh viên &amp; tiện ích sân</div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <form id="abPitchContributeForm" class="modal-body p-3 p-md-4">
+                    <input type="hidden" id="abContribPitchName" />
+                    <input type="hidden" id="abContribProvince" />
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label for="abContribPrice" class="form-label small fw-bold mb-1">Giá giờ tham khảo (VNĐ)</label>
+                            <input id="abContribPrice" type="number" class="form-control form-control-sm" placeholder="VD: 300000" min="50000" max="5000000" step="10000" />
+                        </div>
+                        <div class="col-6">
+                            <label for="abContribPhone" class="form-label small fw-bold mb-1">SĐT chủ sân (nếu biết)</label>
+                            <input id="abContribPhone" type="tel" class="form-control form-control-sm" placeholder="09xx xxx xxx" maxlength="20" />
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="abContribLighting" checked />
+                                    <label class="form-check-label small fw-semibold" for="abContribLighting">💡 Đèn sáng &amp; an ninh tốt</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="abContribWomenLocker" />
+                                    <label class="form-check-label small fw-semibold" for="abContribWomenLocker">🚺 Có phòng thay đồ nữ</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="abContribNote" class="form-label small fw-bold mb-1">Ghi chú thêm (khung giờ rẻ cho học sinh/SV)</label>
+                            <input id="abContribNote" type="text" class="form-control form-control-sm" placeholder="VD: Khung 16h30–18h giảm còn 250k/h cho học sinh..." maxlength="220" />
+                        </div>
+                    </div>
+                    <div id="abContribStatus" aria-live="polite"></div>
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Để sau</button>
+                        <button type="submit" class="btn btn-sm btn-arena-primary fw-bold px-3">
+                            <i class="bi bi-send-check me-1"></i>Gửi cập nhật sân
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 }
 
 @section Scripts {

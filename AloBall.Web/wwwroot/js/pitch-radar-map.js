@@ -123,6 +123,7 @@
             userLat: DEFAULT_CENTER.lat,
             userLng: DEFAULT_CENTER.lng,
             hasRealGps: false,
+            userPinnedLocation: false,
             locationLabel: DEFAULT_CENTER.label,
             radiusKm: 15, // 5 | 15 | 30 | 0 (All Vietnam)
             sourceFilter: 'all', // 'all' | 'partner' | 'vn'
@@ -282,19 +283,40 @@
                 '</div></div>';
         }
 
+        function loadSavedPitchTip(name) {
+            try {
+                var mapTips = JSON.parse(localStorage.getItem('ab_pitch_tips') || '{}');
+                return mapTips[normalizeVi(name)] || null;
+            } catch (e) { return null; }
+        }
+
         function buildVnPitchPopup(p, distKm) {
             var gmaps = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.lat + ',' + p.lng);
             var badge = p.isStadium ? '🏟 Sân vận động VN' : '⚽ Sân bóng VN';
+            var tip = loadSavedPitchTip(p.name);
+            var tipHtml = '';
+            if (tip) {
+                var parts = [];
+                if (tip.price) parts.push('💰 ~' + Number(tip.price).toLocaleString('vi-VN') + 'đ/h');
+                if (tip.phone) parts.push('📞 ' + escapeHtml(tip.phone));
+                if (tip.lighting) parts.push('💡 Đèn sáng');
+                if (tip.womenLocker) parts.push('🚺 Phòng thay đồ nữ');
+                if (parts.length) {
+                    tipHtml = '<div style="margin-top:4px;padding:4px 6px;border-radius:6px;background:#ECFDF5;color:#065F46;font-size:0.72rem;font-weight:600;">' + parts.join(' · ') + '</div>';
+                }
+            }
             return '<div class="ab-map-popup">' +
                 '<span class="ab-map-popup__badge ab-map-popup__badge--vn">' + badge + '</span>' +
                 '<h6 class="ab-map-popup__title">' + escapeHtml(p.name) + '</h6>' +
                 '<div class="ab-map-popup__meta">' +
                 '<div>📍 ' + escapeHtml(p.address || 'Việt Nam') + '</div>' +
                 '<div>🌱 ' + escapeHtml(p.surface || 'Cỏ nhân tạo') + ' · Cách tâm <strong>' + distKm + ' km</strong></div>' +
+                tipHtml +
                 '</div>' +
                 '<div class="ab-map-popup__actions">' +
                 '<button type="button" class="ab-map-popup__btn ab-map-popup__btn--primary js-draw-route" data-lat="' + p.lat + '" data-lng="' + p.lng + '" data-name="' + escapeHtml(p.name) + '">Chỉ đường</button>' +
-                '<a href="' + gmaps + '" target="_blank" rel="noopener noreferrer" class="ab-map-popup__btn">Google Maps</a>' +
+                '<a href="' + gmaps + '" target="_blank" rel="noopener noreferrer" class="ab-map-popup__btn">Maps</a>' +
+                '<button type="button" class="ab-map-popup__btn js-contribute-pitch" data-name="' + escapeHtml(p.name) + '" data-address="' + escapeHtml(p.address || '') + '">+ Giá/SĐT</button>' +
                 '</div></div>';
         }
 
@@ -549,7 +571,92 @@
                     if (!isNaN(lat) && !isNaN(lng)) drawRouteTo(lat, lng, btn.getAttribute('data-name') || '');
                 });
             }
+            var contribBtn = el.querySelector('.js-contribute-pitch');
+            if (contribBtn) {
+                contribBtn.addEventListener('click', function () {
+                    var modalEl = document.getElementById('abPitchContributeModal');
+                    if (!modalEl || typeof bootstrap === 'undefined') return;
+                    var pName = contribBtn.getAttribute('data-name') || '';
+                    var pAddr = contribBtn.getAttribute('data-address') || state.locationLabel || '';
+                    var nameInput = document.getElementById('abContribPitchName');
+                    var provInput = document.getElementById('abContribProvince');
+                    var titleLabel = document.getElementById('abContribTitlePitch');
+                    if (nameInput) nameInput.value = pName;
+                    if (provInput) provInput.value = pAddr;
+                    if (titleLabel) titleLabel.textContent = pName;
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                });
+            }
         });
+
+        var contribForm = document.getElementById('abPitchContributeForm');
+        if (contribForm) {
+            contribForm.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                var pitchName = (document.getElementById('abContribPitchName')?.value || '').trim();
+                var province = (document.getElementById('abContribProvince')?.value || '').trim();
+                var priceRaw = (document.getElementById('abContribPrice')?.value || '').trim();
+                var phone = (document.getElementById('abContribPhone')?.value || '').trim();
+                var lighting = Boolean(document.getElementById('abContribLighting')?.checked);
+                var womenLocker = Boolean(document.getElementById('abContribWomenLocker')?.checked);
+                var note = (document.getElementById('abContribNote')?.value || '').trim();
+                var statusEl = document.getElementById('abContribStatus');
+                var payload = {
+                    pitchName: pitchName,
+                    province: province,
+                    studentHourlyPriceVnd: priceRaw ? parseInt(priceRaw, 10) : null,
+                    contactPhone: phone,
+                    hasBrightLighting: lighting,
+                    hasWomenLockerRoom: womenLocker,
+                    note: note
+                };
+                fetch('/api/pitches/contribute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+                .then(function (res) {
+                    if (res.ok && res.body && res.body.success) {
+                        try {
+                            var tips = JSON.parse(localStorage.getItem('ab_pitch_tips') || '{}');
+                            tips[normalizeVi(pitchName)] = {
+                                price: payload.studentHourlyPriceVnd,
+                                phone: phone,
+                                lighting: lighting,
+                                womenLocker: womenLocker
+                            };
+                            localStorage.setItem('ab_pitch_tips', JSON.stringify(tips));
+                        } catch (e) { }
+                        if (typeof window.abShowToast === 'function') {
+                            window.abShowToast(res.body.message || 'Đã ghi nhận thông tin sân!', 'success');
+                        }
+                        if (statusEl) {
+                            statusEl.className = 'small text-success fw-semibold mt-2';
+                            statusEl.textContent = res.body.message;
+                        }
+                        renderMarkers();
+                        setTimeout(function () {
+                            var modalEl = document.getElementById('abPitchContributeModal');
+                            if (modalEl && typeof bootstrap !== 'undefined') {
+                                bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                            }
+                            contribForm.reset();
+                            if (statusEl) statusEl.textContent = '';
+                        }, 850);
+                    } else if (statusEl) {
+                        statusEl.className = 'small text-danger fw-semibold mt-2';
+                        statusEl.textContent = (res.body && res.body.message) || 'Không thể gửi thông tin, vui lòng thử lại.';
+                    }
+                })
+                .catch(function () {
+                    if (statusEl) {
+                        statusEl.className = 'small text-danger fw-semibold mt-2';
+                        statusEl.textContent = 'Mất kết nối tạm thời, vui lòng thử lại.';
+                    }
+                });
+            });
+        }
 
         document.getElementById('btnRadarCloseRoute')?.addEventListener('click', clearRoute);
         document.getElementById('btnMapZoomIn')?.addEventListener('click', function () { map.zoomIn(); });
@@ -562,7 +669,9 @@
 
         document.getElementById('radarProvinceSelect')?.addEventListener('change', function () {
             var val = this.value;
+            state.userPinnedLocation = true;
             if (val === 'all') {
+                state.locationLabel = 'Toàn quốc (63 tỉnh)';
                 selectRadius(0, true);
                 return;
             }
@@ -580,7 +689,11 @@
             btn.addEventListener('click', function () {
                 var r = parseInt(btn.getAttribute('data-radius') || '15', 10);
                 var pSel = document.getElementById('radarProvinceSelect');
-                if (r === 0 && pSel) pSel.value = 'all';
+                if (r === 0) {
+                    state.userPinnedLocation = true;
+                    state.locationLabel = 'Toàn quốc (63 tỉnh)';
+                    if (pSel) pSel.value = 'all';
+                }
                 selectRadius(r, true);
             });
         });
@@ -593,15 +706,19 @@
             });
         });
 
-        // GPS Locate (only prompts cleanly; falls back smoothly without hanging!)
+        // GPS Locate (only prompts cleanly; never overwrites a province/place the user already chose)
         function locateUser(manual) {
             if (!navigator.geolocation) {
                 if (manual) setHud('fallback', 'Trình duyệt không hỗ trợ GPS · Đang xem ' + state.locationLabel);
                 return;
             }
-            if (manual) setHud('loading', 'Đang định vị GPS...');
+            if (manual) {
+                state.userPinnedLocation = false;
+                setHud('loading', 'Đang định vị GPS...');
+            }
             navigator.geolocation.getCurrentPosition(
                 function (pos) {
+                    if (!manual && state.userPinnedLocation) return;
                     var lat = pos.coords.latitude;
                     var lng = pos.coords.longitude;
                     // Only center if inside Vietnam bounds

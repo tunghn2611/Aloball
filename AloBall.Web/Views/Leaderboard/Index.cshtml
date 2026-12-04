@@ -5,6 +5,7 @@
     ViewData["Title"] = "Bảng Xếp Hạng Sao Aloball";
     var prog = Model.RegionProgress;
     bool canShowStandings = prog.IsUnlocked || Model.ShowPreview;
+    bool isPlayersTab = string.Equals(Model.ActiveTab, "players", StringComparison.OrdinalIgnoreCase);
 }
 
 <style>
@@ -121,6 +122,127 @@
     .lb-table-row:hover {
         background-color: #ECFDF5 !important;
     }
+    /* Keep all 8 columns crisp inside 1440px with zero horizontal clipping */
+    .lb-table-compact th,
+    .lb-table-compact td {
+        padding: 0.55rem 0.5rem !important;
+        font-size: 0.82rem;
+        vertical-align: middle;
+    }
+    .lb-table-compact .fc27-vibe-pill {
+        font-size: 0.7rem !important;
+        padding: 0.16rem 0.48rem !important;
+    }
+    .lb-mode-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+        background: #0F172A;
+        padding: 0.4rem;
+        border-radius: 14px;
+        margin-bottom: 1.15rem;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .lb-mode-tab {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #CBD5E1;
+        text-decoration: none;
+        padding: 0.45rem 0.85rem;
+        transition: all 0.16s ease;
+    }
+    .lb-mode-tab:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.06); }
+    .lb-mode-tab.active {
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        color: #FFFFFF;
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+    .lb-player-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+        gap: 1rem;
+    }
+    .lb-fut-card {
+        border-radius: 18px;
+        padding: 1.05rem;
+        color: #F8FAFC;
+        position: relative;
+        overflow: hidden;
+        border: 1.5px solid rgba(52, 211, 153, 0.4);
+        background: linear-gradient(155deg, #071A14 0%, #0F172A 55%, #064E3B 100%);
+        box-shadow: 0 12px 28px rgba(2, 6, 23, 0.28);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.7rem;
+    }
+    .lb-fut-card.tier-gold {
+        border-color: rgba(245, 158, 11, 0.72);
+        background: linear-gradient(155deg, #1C1304 0%, #0F172A 52%, #78350F 100%);
+    }
+    .lb-fut-card.tier-motm {
+        border-color: rgba(198, 255, 61, 0.55);
+        background: linear-gradient(155deg, #06281E 0%, #0F172A 55%, #115E59 100%);
+    }
+    .lb-fut-ovr {
+        font-size: 2rem;
+        font-weight: 900;
+        line-height: 1;
+        color: #FDE68A;
+    }
+    .lb-fut-pos {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #FFFFFF;
+        margin-top: 4px;
+    }
+    .lb-fut-avatar {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2.5px solid rgba(253, 230, 138, 0.7);
+        background: rgba(16, 185, 129, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.45rem;
+        font-weight: 900;
+        color: #F8FAFC;
+        flex-shrink: 0;
+    }
+    .lb-fut-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 8px;
+        text-align: center;
+        font-size: 0.72rem;
+    }
+    .lb-fut-stats b {
+        display: block;
+        font-size: 0.95rem;
+        color: #FFFFFF;
+        line-height: 1.1;
+    }
+    .lb-fut-stats span { color: #94A3B8; font-weight: 700; }
+    @@media (max-width: 575.98px) {
+        .lb-mode-tabs { grid-template-columns: 1fr; }
+    }
 </style>
 
 <div class="container-fluid py-3">
@@ -143,8 +265,31 @@
         </div>
     </div>
 
+    <!-- 2-Tab Mode Switcher: Club Stars vs Individual Miniface Player Cards -->
+    <nav class="lb-mode-tabs" aria-label="Chuyển đổi bảng xếp hạng">
+        <a class="lb-mode-tab @(!isPlayersTab ? "active" : "")"
+           asp-controller="Leaderboard" asp-action="Index"
+           asp-route-tab="clubs"
+           asp-route-region="@Model.SelectedRegion"
+           asp-route-onlyRanked="@Model.OnlyRankedMatches"
+           asp-route-preview="@Model.ShowPreview"
+           asp-route-myTeamId="@Model.SelectedMyTeamId">
+            <i class="bi bi-shield-fill-check"></i> BXH Câu Lạc Bộ (@Model.Standings.Count)
+        </a>
+        <a class="lb-mode-tab @(isPlayersTab ? "active" : "")"
+           asp-controller="Leaderboard" asp-action="Index"
+           asp-route-tab="players"
+           asp-route-region="@Model.SelectedRegion"
+           asp-route-onlyRanked="@Model.OnlyRankedMatches"
+           asp-route-preview="@Model.ShowPreview"
+           asp-route-myTeamId="@Model.SelectedMyTeamId">
+            <i class="bi bi-person-badge-fill"></i> BXH Cầu Thủ &amp; Thẻ Miniface (@Model.TopPlayers.Count)
+        </a>
+    </nav>
+
     <!-- Filter Bar -->
     <form method="get" asp-controller="Leaderboard" asp-action="Index" class="lb-filter-bar">
+        <input type="hidden" name="tab" value="@Model.ActiveTab" />
         <input type="hidden" name="preview" value="@Model.ShowPreview.ToString().ToLowerInvariant()" />
         <div class="row g-2 align-items-center">
             <div class="col-12 col-md-4">
@@ -216,7 +361,101 @@
         </div>
     }
 
-    @if (!canShowStandings)
+    @if (isPlayersTab)
+    {
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Top Cầu Thủ &amp; Thẻ Miniface AloBall</h2>
+                <div class="small text-muted">Bấm <strong>Tải Story 9:16</strong> trên bất kỳ thẻ nào để lưu ảnh PNG siêu nét đăng Instagram Story, TikTok hoặc nhóm Zalo lớp!</div>
+            </div>
+            <a asp-controller="Teams" asp-action="Create" class="btn btn-sm btn-arena-primary fw-bold">
+                <i class="bi bi-person-plus-fill me-1"></i>Tạo thẻ của bạn
+            </a>
+        </div>
+
+        @if (!Model.TopPlayers.Any())
+        {
+            <div class="bg-white rounded-4 border p-5 text-center">
+                <i class="bi bi-person-badge display-5 text-success"></i>
+                <h3 class="h5 fw-bold mt-3">Chưa có hồ sơ cầu thủ công khai ở khu vực này</h3>
+                <p class="small text-muted mb-3">Thử chọn “Tất cả khu vực” hoặc tạo CLB để mở khóa thẻ Miniface OVR cho cả đội.</p>
+                <a asp-action="Index" asp-route-tab="players" class="btn btn-success fw-bold">Xem tất cả cầu thủ</a>
+            </div>
+        }
+        else
+        {
+            <div class="lb-player-grid">
+                @foreach (var pl in Model.TopPlayers)
+                {
+                    var initials = string.IsNullOrWhiteSpace(pl.FullName)
+                        ? "AB"
+                        : string.Concat(pl.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(w => char.ToUpperInvariant(w[0])));
+                    <article class="lb-fut-card tier-@pl.CardTier">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <span class="badge bg-dark bg-opacity-75 border border-warning border-opacity-50 text-warning mb-1">#@pl.Rank · @pl.AbPoints AB</span>
+                                    <div class="lb-fut-ovr">@pl.Ovr</div>
+                                    <span class="lb-fut-pos">@pl.PositionCode @(pl.KitNumber.HasValue ? $"· #{pl.KitNumber}" : "")</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(pl.PhotoUrl))
+                                {
+                                    <img src="@pl.PhotoUrl" alt="@pl.FullName" data-monogram="@initials" class="lb-fut-avatar js-fallback-logo" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="lb-fut-avatar">@initials</div>
+                                }
+                            </div>
+                            <h3 class="h6 fw-bold text-white mb-0 text-truncate">@pl.FullName</h3>
+                            <div class="small text-white-50 text-truncate mb-2">
+                                <i class="bi bi-shield-fill text-success me-1"></i>@pl.TeamName · @pl.Region
+                            </div>
+                            <div class="lb-fut-stats mb-2">
+                                <div><b>@pl.Pac</b><span>PAC</span></div>
+                                <div><b>@pl.Sho</b><span>SHO</span></div>
+                                <div><b>@pl.Pas</b><span>PAS</span></div>
+                                <div><b>@pl.Dri</b><span>DRI</span></div>
+                                <div><b>@pl.Def</b><span>DEF</span></div>
+                                <div><b>@pl.Phy</b><span>PHY</span></div>
+                            </div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 small">
+                                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50">⚡ @pl.PlayStyleBadge</span>
+                                <span class="text-white-50">@pl.Goals bàn · @pl.Assists KT</span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 pt-2 border-top border-white border-opacity-10">
+                            <button type="button"
+                                    class="btn btn-sm btn-warning text-dark fw-bold flex-grow-1 js-export-story-card"
+                                    data-name="@pl.FullName"
+                                    data-team="@pl.TeamName"
+                                    data-region="@pl.Region"
+                                    data-pos="@pl.PositionCode"
+                                    data-ovr="@pl.Ovr"
+                                    data-pac="@pl.Pac"
+                                    data-sho="@pl.Sho"
+                                    data-pas="@pl.Pas"
+                                    data-dri="@pl.Dri"
+                                    data-def="@pl.Def"
+                                    data-phy="@pl.Phy"
+                                    data-style="@pl.PlayStyleBadge"
+                                    data-ab="@pl.AbPoints"
+                                    data-rank="@pl.Rank">
+                                <i class="bi bi-download me-1"></i>Tải Story 9:16
+                            </button>
+                            @if (!string.IsNullOrWhiteSpace(pl.TeamSlug))
+                            {
+                                <a href="/doi/@pl.TeamSlug" class="btn btn-sm btn-outline-light" title="Xem hồ sơ CLB">
+                                    <i class="bi bi-arrow-up-right"></i>
+                                </a>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    }
+    else if (!canShowStandings)
     {
         <div class="bg-white rounded-4 border p-5 text-center">
             <i class="bi bi-hourglass-split display-5 text-success"></i>
@@ -378,8 +617,8 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <button type="button" class="btn btn-sm btn-outline-success fw-bold" style="min-height: 44px;">
-                                        <i class="bi bi-bar-chart-line me-1"></i> H2H
+                                    <button type="button" class="btn btn-sm btn-outline-success fw-bold px-2 py-1 text-nowrap">
+                                        <i class="bi bi-bar-chart-line me-1"></i>H2H
                                     </button>
                                 </td>
                             </tr>
@@ -497,6 +736,136 @@
                         .catch(function () {
                             bodyEl.innerHTML = '<div class="alert alert-danger mb-0">Không thể tải dữ liệu đối đầu.</div>';
                         });
+                });
+            });
+
+            // 1-Click 9:16 Story PNG Generator for Miniface Player Cards (Instagram / TikTok / Zalo)
+            document.querySelectorAll('.js-export-story-card').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var name = btn.getAttribute('data-name') || 'Cầu thủ AloBall';
+                    var team = btn.getAttribute('data-team') || 'CLB AloBall';
+                    var region = btn.getAttribute('data-region') || 'Việt Nam';
+                    var pos = btn.getAttribute('data-pos') || 'MID';
+                    var ovr = btn.getAttribute('data-ovr') || '80';
+                    var style = btn.getAttribute('data-style') || 'PlayStyle+';
+                    var ab = btn.getAttribute('data-ab') || '0';
+                    var rank = btn.getAttribute('data-rank') || '1';
+                    var stats = [
+                        ['PAC', btn.getAttribute('data-pac') || '78'],
+                        ['SHO', btn.getAttribute('data-sho') || '75'],
+                        ['PAS', btn.getAttribute('data-pas') || '77'],
+                        ['DRI', btn.getAttribute('data-dri') || '76'],
+                        ['DEF', btn.getAttribute('data-def') || '68'],
+                        ['PHY', btn.getAttribute('data-phy') || '74']
+                    ];
+
+                    var canvas = document.createElement('canvas');
+                    canvas.width = 1080;
+                    canvas.height = 1920;
+                    var ctx = canvas.getContext('2d');
+                    if (!ctx) return;
+
+                    var bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+                    bg.addColorStop(0, '#04140F');
+                    bg.addColorStop(0.5, '#091A24');
+                    bg.addColorStop(1, '#063B2B');
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, 1080, 1920);
+
+                    // Pitch glow circles
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.16)';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.arc(540, 960, 420, 0, Math.PI * 2); ctx.stroke();
+                    ctx.strokeRect(80, 110, 920, 1700);
+
+                    // Top Brand Header
+                    ctx.fillStyle = '#34D399';
+                    ctx.font = '800 44px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('ALOBALL® · PLAYER CARD 2026', 540, 210);
+                    ctx.fillStyle = '#FDE68A';
+                    ctx.font = '700 32px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText('TOP #' + rank + ' · ' + ab + ' AB COIN UY TÍN', 540, 270);
+
+                    // Shield Card Container
+                    var cardGrad = ctx.createLinearGradient(150, 340, 930, 1520);
+                    cardGrad.addColorStop(0, '#0F2E24');
+                    cardGrad.addColorStop(0.5, '#111C2D');
+                    cardGrad.addColorStop(1, '#4A2C06');
+                    ctx.fillStyle = cardGrad;
+                    ctx.strokeStyle = '#F59E0B';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.roundRect(150, 340, 780, 1180, 44);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // OVR + Position
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#FDE68A';
+                    ctx.font = '900 170px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText(ovr, 215, 535);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '800 54px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText(pos, 225, 605);
+
+                    // Player Monogram Badge
+                    var initials = name.trim().split(/\s+/).slice(-2).map(function (w) { return (w[0] || '').toUpperCase(); }).join('') || 'AB';
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+                    ctx.strokeStyle = '#FDE68A';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath(); ctx.arc(695, 520, 130, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.textAlign = 'center';
+                    ctx.font = '900 100px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText(initials, 695, 555);
+
+                    // Name & Club
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '900 66px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText(name.slice(0, 24), 540, 780);
+                    ctx.fillStyle = '#6EE7B7';
+                    ctx.font = '700 36px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText(team.slice(0, 32) + ' · ' + region.slice(0, 24), 540, 845);
+
+                    // PlayStyle Pill
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+                    ctx.beginPath(); ctx.roundRect(240, 890, 600, 72, 36); ctx.fill();
+                    ctx.fillStyle = '#FDE68A';
+                    ctx.font = '800 34px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText('⚡ ' + style.slice(0, 28), 540, 938);
+
+                    // 6 Stats Grid (2 rows x 3 cols)
+                    stats.forEach(function (st, idx) {
+                        var col = idx % 3;
+                        var row = Math.floor(idx / 3);
+                        var cx = 290 + col * 250;
+                        var cy = 1105 + row * 195;
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                        ctx.beginPath(); ctx.roundRect(cx - 95, cy - 85, 190, 150, 24); ctx.fill();
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = '900 68px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                        ctx.fillText(st[1], cx, cy);
+                        ctx.fillStyle = '#94A3B8';
+                        ctx.font = '800 30px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                        ctx.fillText(st[0], cx, cy + 46);
+                    });
+
+                    // Footer CTA
+                    ctx.fillStyle = '#E2E8F0';
+                    ctx.font = '700 34px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText('Tạo thẻ cầu thủ & chia tiền sân VietQR miễn phí tại', 540, 1650);
+                    ctx.fillStyle = '#C6FF3D';
+                    ctx.font = '900 44px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.fillText('aloball.vercel.app', 540, 1715);
+
+                    var link = document.createElement('a');
+                    link.download = 'aloball-story-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    if (typeof window.abShowToast === 'function') {
+                        window.abShowToast('Đã tải ảnh Story 9:16 của ' + name + '! Đăng ngay lên TikTok/IG nhé.', 'success');
+                    }
                 });
             });
         });

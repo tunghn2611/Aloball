@@ -1596,7 +1596,7 @@ public static class DbInitializer
                 PitchType = "7 người",
                 DesiredLevel = "Trung bình - Khá",
                 CostSharing = "50-50 (Chia đôi tiền sân)",
-                Notes = "Cần tìm đối tác giao lưu văn minh, không chơi xấu, sau trận giao lưu bia cỏ.",
+                Notes = "Cần tìm đối tác giao lưu văn minh, không chơi xấu, ưu tiên fair-play & giữ chân nhau.",
                 Status = MatchmakingStatus.Open
             });
         }
@@ -2520,6 +2520,330 @@ public static class DbInitializer
         {
             expiredMatches[i].MatchDateTime = localToday.AddDays(i + 1).AddHours(19).AddMinutes(30);
             updated++;
+        }
+
+        // 5. Harmonize legacy adult-only demo copy ("bia cỏ") on demo posts
+        var legacyDemoPosts = await db.MatchmakingPosts
+            .Where(p => demoTeamIds.Contains(p.TeamId) && p.Notes != null && p.Notes.Contains("bia cỏ"))
+            .ToListAsync();
+        foreach (var lp in legacyDemoPosts)
+        {
+            lp.Notes = "Cần tìm đối giao lưu văn minh, ưu tiên fair-play & giữ chân nhau.";
+            updated++;
+        }
+
+        // 6. Ensure inclusive afternoon student (U18/SV) & women's friendly demo posts exist when demo teams are present
+        var demoTeamsMap = await db.Teams
+            .AsNoTracking()
+            .Where(t => DemoSeedTeamSlugs.Contains(t.Slug))
+            .ToDictionaryAsync(t => t.Slug.ToLowerInvariant(), t => t);
+
+        if (demoTeamsMap.TryGetValue("bach-khoa-fc", out var bkTeam))
+        {
+            bool hasSchoolPost = await db.MatchmakingPosts.AnyAsync(p =>
+                p.Status == MatchmakingStatus.Open
+                && p.TeamId == bkTeam.Id
+                && p.DesiredLevel.Contains("Học đường"));
+            if (!hasSchoolPost)
+            {
+                db.MatchmakingPosts.Add(new MatchmakingPost
+                {
+                    TeamId = bkTeam.Id,
+                    PostType = MatchmakingPostType.Public,
+                    Status = MatchmakingStatus.Open,
+                    MatchDate = localToday.AddDays(1),
+                    StartTime = new TimeSpan(16, 30, 0),
+                    EndTime = new TimeSpan(18, 0, 0),
+                    Area = "Hai Bà Trưng, Hà Nội",
+                    PitchName = "Sân vận động Bách Khoa",
+                    PitchType = "7 người",
+                    PitchArrangement = PitchArrangement.HomePitch,
+                    DesiredLevel = "Học đường (THPT / Sinh viên)",
+                    CostSharing = "50/50 (~35k/người)",
+                    Notes = "Giao lưu học sinh THPT & sinh viên khung chiều sau tan học, vui vẻ an toàn, không đá rát.",
+                    CreatedAt = DateTime.UtcNow
+                });
+                updated++;
+            }
+        }
+
+        if (demoTeamsMap.TryGetValue("saigon-united-fc", out var sgTeam))
+        {
+            bool hasWomenPost = await db.MatchmakingPosts.AnyAsync(p =>
+                p.Status == MatchmakingStatus.Open
+                && p.TeamId == sgTeam.Id
+                && p.DesiredLevel.Contains("nữ"));
+            if (!hasWomenPost)
+            {
+                db.MatchmakingPosts.Add(new MatchmakingPost
+                {
+                    TeamId = sgTeam.Id,
+                    PostType = MatchmakingPostType.Public,
+                    Status = MatchmakingStatus.Open,
+                    MatchDate = localToday.AddDays(2),
+                    StartTime = new TimeSpan(17, 0, 0),
+                    EndTime = new TimeSpan(18, 30, 0),
+                    Area = "Quận 7, TP.HCM",
+                    PitchName = "Sân bóng Phú Mỹ Hưng Sport",
+                    PitchType = "5 người",
+                    PitchArrangement = PitchArrangement.HomePitch,
+                    DesiredLevel = "Bóng đá nữ / Giao hữu nhẹ",
+                    CostSharing = "50/50 (~30k/người)",
+                    Notes = "Kèo giao hữu đội bóng đá nữ & hỗn hợp văn minh, sân đèn sáng, có phòng thay đồ nữ riêng.",
+                    CreatedAt = DateTime.UtcNow
+                });
+                updated++;
+            }
+        }
+
+        // 7. Ensure budget-friendly Youth/Student Referee tier exists (<= 200k/match) in HN & HCM
+        bool hasAnyReferees = await db.Referees.AnyAsync();
+        if (hasAnyReferees && !await db.Referees.AnyAsync(r => r.IsActive && r.DefaultPriceVND <= 200_000m))
+        {
+            db.Referees.AddRange(
+                new Referee
+                {
+                    Name = "Nguyễn Hữu Khoa (Trọng tài Trẻ)",
+                    ContactInfo = "0936.150.150 - khoa.youthref@aloball.vn",
+                    ExperienceSummary = "Sinh viên ĐH TDTT Bắc Ninh, chuyên bắt giải học đường THPT & sinh viên Hà Nội.",
+                    SupportedFormats = "5 người, 7 người",
+                    ServiceNotes = "Gói học đường thân thiện, nhiệt tình, giải thích luật rõ cho các đội trẻ tại Hà Nội.",
+                    DefaultPriceVND = 150_000m,
+                    IsActive = true,
+                    IsAvailable = true
+                },
+                new Referee
+                {
+                    Name = "Phạm Gia Bảo (Trọng tài Trẻ HCM)",
+                    ContactInfo = "0938.160.160 - bao.youthref@aloball.vn",
+                    ExperienceSummary = "Trọng tài phong trào trẻ TP.HCM, chuyên giải bóng đá học sinh THPT & sinh viên Sài Gòn.",
+                    SupportedFormats = "5 người, 7 người",
+                    ServiceNotes = "Bắt công tâm, giá mềm cho học sinh/sinh viên khu vực TP.HCM & Thủ Đức.",
+                    DefaultPriceVND = 160_000m,
+                    IsActive = true,
+                    IsAvailable = true
+                });
+            updated += 2;
+        }
+
+        // 8. Ensure at least 3 LIVE active Flash Deals exist (including afternoon student/high-school happy-hour deal!)
+        int activeDealCount = await db.PitchFlashDeals.CountAsync(d =>
+            d.Status == PitchFlashDealStatus.Active && d.KickoffAt >= localNow.AddMinutes(-15));
+        if (activeDealCount == 0)
+        {
+            var organizerUserId = await db.Users
+                .AsNoTracking()
+                .Where(u => DemoSeedUserIds.Contains(u.Id))
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync();
+            var activeVenues = await db.PitchVenues
+                .AsNoTracking()
+                .Where(v => v.IsActive)
+                .OrderBy(v => v.City)
+                .ThenBy(v => v.Name)
+                .ToListAsync();
+
+            if (!string.IsNullOrEmpty(organizerUserId) && activeVenues.Count > 0)
+            {
+                var hnVenue = activeVenues.FirstOrDefault(v => v.City.Contains("Hà Nội")) ?? activeVenues[0];
+                var hcmVenue = activeVenues.FirstOrDefault(v => v.City.Contains("HCM")) ?? activeVenues[^1];
+                var afternoonSlot = localNow.Hour < 15
+                    ? localToday.AddHours(16).AddMinutes(30)
+                    : localToday.AddDays(1).AddHours(16).AddMinutes(30);
+                var eveningSlot = localNow.Hour < 19
+                    ? localToday.AddHours(20)
+                    : localToday.AddDays(1).AddHours(19).AddMinutes(30);
+
+                db.PitchFlashDeals.AddRange(
+                    new PitchFlashDeal
+                    {
+                        PitchId = hnVenue.Id,
+                        FieldCode = "Sân 5 · Giờ Học Đường",
+                        Region = $"{hnVenue.District}, {hnVenue.City}",
+                        KickoffAt = afternoonSlot,
+                        DurationMinutes = 90,
+                        OriginalPriceVnd = 500_000m,
+                        DealPriceVnd = 280_000m,
+                        DiscountPercent = 44,
+                        Note = "Ưu đãi chiều tan học cho học sinh THPT & sinh viên (~28k/người), tặng kèm nước mát.",
+                        Status = PitchFlashDealStatus.Active,
+                        CreatedByUserId = organizerUserId,
+                        CreatedAt = DateTime.UtcNow
+                    },
+                    new PitchFlashDeal
+                    {
+                        PitchId = hnVenue.Id,
+                        FieldCode = "Sân 7 · Số 2",
+                        Region = $"{hnVenue.District}, {hnVenue.City}",
+                        KickoffAt = eveningSlot,
+                        DurationMinutes = 90,
+                        OriginalPriceVnd = 700_000m,
+                        DealPriceVnd = 450_000m,
+                        DiscountPercent = 36,
+                        Note = "Suất vừa hủy kèo giờ chót, miễn phí áo bib + bóng thi đấu.",
+                        Status = PitchFlashDealStatus.Active,
+                        CreatedByUserId = organizerUserId,
+                        CreatedAt = DateTime.UtcNow
+                    },
+                    new PitchFlashDeal
+                    {
+                        PitchId = hcmVenue.Id,
+                        FieldCode = "Sân 7 · A1",
+                        Region = $"{hcmVenue.District}, {hcmVenue.City}",
+                        KickoffAt = eveningSlot.AddHours(1),
+                        DurationMinutes = 90,
+                        OriginalPriceVnd = 650_000m,
+                        DealPriceVnd = 390_000m,
+                        DiscountPercent = 40,
+                        Note = "Giảm 40% giờ vàng cho đội chốt nhanh trên AloBall.",
+                        Status = PitchFlashDealStatus.Active,
+                        CreatedByUserId = organizerUserId,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                updated += 3;
+            }
+        }
+
+        // 9. Ensure 2 live/upcoming Tournaments exist on Production so /Tournaments is never an empty shell
+        if (!await db.Tournaments.AnyAsync() && demoTeamsMap.Count >= 4)
+        {
+            var organizerUserId = await db.Users
+                .AsNoTracking()
+                .Where(u => DemoSeedUserIds.Contains(u.Id))
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync();
+
+            if (!string.IsNullOrEmpty(organizerUserId))
+            {
+                var hnTeams = new[] { "klb-fc", "bach-khoa-fc", "phoenix-fc", "sao-vang-fc" }
+                    .Where(demoTeamsMap.ContainsKey)
+                    .Select(k => demoTeamsMap[k])
+                    .ToList();
+
+                if (hnTeams.Count >= 4)
+                {
+                    var schoolCup = new Tournament
+                    {
+                        Name = "Cúp Tứ Hùng Học Đường & Sinh Viên 2026",
+                        OrganizerUserId = organizerUserId,
+                        Region = "Cầu Giấy, Hà Nội",
+                        Format = TournamentFormat.RoundRobinLeague,
+                        StartDate = localToday.AddDays(-2),
+                        PitchVenue = "Sân bóng Thành Phát · Hoàng Minh Giám",
+                        EntryFeeVnd = 200_000m,
+                        Status = TournamentStatus.Ongoing,
+                        InviteCode = "ABHS2026",
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    db.Tournaments.Add(schoolCup);
+
+                    int seedOrder = 1;
+                    int[] pts = [6, 4, 1, 0];
+                    int[] w = [2, 1, 0, 0];
+                    int[] dr = [0, 1, 1, 0];
+                    int[] l = [0, 0, 1, 2];
+                    int[] gf = [7, 5, 3, 2];
+                    int[] ga = [2, 3, 5, 7];
+                    for (int idx = 0; idx < 4; idx++)
+                    {
+                        var tm = hnTeams[idx];
+                        db.TournamentTeams.Add(new TournamentTeam
+                        {
+                            TournamentId = schoolCup.Id,
+                            TeamId = tm.Id,
+                            GroupName = "Bảng A",
+                            SeedOrder = seedOrder++,
+                            JoinedAt = DateTime.UtcNow
+                        });
+                        db.TournamentStandings.Add(new TournamentStanding
+                        {
+                            TournamentId = schoolCup.Id,
+                            TeamId = tm.Id,
+                            GroupName = "Bảng A",
+                            Rank = idx + 1,
+                            Played = 2,
+                            Wins = w[idx],
+                            Draws = dr[idx],
+                            Losses = l[idx],
+                            GoalsFor = gf[idx],
+                            GoalsAgainst = ga[idx],
+                            GoalDiff = gf[idx] - ga[idx],
+                            Points = pts[idx],
+                            UpdatedAt = DateTime.UtcNow
+                        });
+                    }
+                    updated++;
+                }
+
+                var sgTeams = new[] { "saigon-united-fc", "thu-duc-warriors-fc", "binh-thanh-phui-fc" }
+                    .Where(demoTeamsMap.ContainsKey)
+                    .Select(k => demoTeamsMap[k])
+                    .ToList();
+                if (sgTeams.Count >= 2)
+                {
+                    var sgCup = new Tournament
+                    {
+                        Name = "Giải Giao Hữu Phủi Cuối Tuần Sài Gòn",
+                        OrganizerUserId = organizerUserId,
+                        Region = "Quận 7, TP.HCM",
+                        Format = TournamentFormat.KnockoutCup,
+                        StartDate = localToday.AddDays(5),
+                        PitchVenue = "Sân bóng Phú Mỹ Hưng Sport",
+                        EntryFeeVnd = 300_000m,
+                        Status = TournamentStatus.Registration,
+                        InviteCode = "ABSG2026",
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    db.Tournaments.Add(sgCup);
+                    int so = 1;
+                    foreach (var tm in sgTeams)
+                    {
+                        db.TournamentTeams.Add(new TournamentTeam
+                        {
+                            TournamentId = sgCup.Id,
+                            TeamId = tm.Id,
+                            SeedOrder = so++,
+                            JoinedAt = DateTime.UtcNow
+                        });
+                    }
+                    updated++;
+                }
+            }
+        }
+
+        // 10. Ensure at least 1 newcomer-friendly 0-escrow GK Loan Listing is open
+        bool hasZeroEscrowLoan = await db.PlayerLoanListings.AnyAsync(l =>
+            l.ListingType == LoanListingType.TeamRecruiting
+            && l.Status == LoanListingStatus.Open
+            && l.EscrowAbCoin == 0);
+        if (!hasZeroEscrowLoan && demoTeamsMap.TryGetValue("bach-khoa-fc", out var gkTeam))
+        {
+            var gkOwnerId = await db.Users
+                .AsNoTracking()
+                .Where(u => DemoSeedUserIds.Contains(u.Id))
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync();
+            if (!string.IsNullOrEmpty(gkOwnerId))
+            {
+                db.PlayerLoanListings.Add(new PlayerLoanListing
+                {
+                    ListingType = LoanListingType.TeamRecruiting,
+                    UserId = gkOwnerId,
+                    TeamId = gkTeam.Id,
+                    Region = "Hai Bà Trưng, Hà Nội",
+                    PitchName = "Sân vận động Bách Khoa",
+                    PlayDate = localToday.AddDays(1),
+                    TimeSlot = "16:30 - 18:00",
+                    PositionsNeeded = "GK",
+                    FeeType = LoanFeeType.SplitPitch,
+                    LoanFeeAmount = 0m,
+                    EscrowAbCoin = 0,
+                    Notes = "Cần 1 thủ môn học sinh/sinh viên bắt kèo chiều (miễn phí tiền sân, 0 cọc AB Coin cho tân binh).",
+                    Status = LoanListingStatus.Open,
+                    CreatedAt = DateTime.UtcNow
+                });
+                updated++;
+            }
         }
 
         if (updated > 0)

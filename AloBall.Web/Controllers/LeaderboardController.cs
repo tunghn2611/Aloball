@@ -33,10 +33,12 @@ public class LeaderboardController : Controller
         string? region = null,
         bool onlyRanked = true,
         bool preview = false,
-        Guid? myTeamId = null)
+        Guid? myTeamId = null,
+        string? tab = "clubs")
     {
         var user = User?.Identity?.IsAuthenticated == true ? await _userManager.GetUserAsync(User) : null;
         var vm = await _stars.BuildLeaderboardAsync(region, onlyRanked, preview, user?.Id, myTeamId);
+        vm.ActiveTab = string.Equals(tab, "players", StringComparison.OrdinalIgnoreCase) ? "players" : "clubs";
         return View(vm);
     }
 

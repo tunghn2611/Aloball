@@ -229,14 +229,11 @@
 [data-theme="dark"] .arena-app .tooltip-inner{background:#000;color:var(--n-text)}
 [data-theme="dark"] .arena-app img.rounded-circle{box-shadow:0 0 0 2px var(--n-line-2)}
 
-/* ---------- Page entrance ---------- */
+/* ---------- Page entrance (instant crispness, never dimmed or blank) ---------- */
 @media(prefers-reduced-motion:no-preference){
-  .arena-app .arena-content>*{animation:nRise .7s var(--n-ease) both}
-  .arena-app .arena-content>*:nth-child(2){animation-delay:.05s}
-  .arena-app .arena-content>*:nth-child(3){animation-delay:.1s}
-  .arena-app .arena-content>*:nth-child(n+4){animation-delay:.15s}
+  .arena-app .arena-content>*{animation:nRise .18s ease-out both}
 }
-@keyframes nRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes nRise{from{opacity:.96;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){[data-theme="dark"] body.arena-app::before{animation:none}}
 
 
@@ -1368,7 +1365,7 @@
   }
 }
 
-/* 3. Mobile Sidebar Drawer: never overlap CTA with pulse/footer */
+/* 3. Mobile Sidebar Drawer: never overlap close X with brand or clip CTA */
 @media (max-width: 991.98px) {
   .arena-app .arena-sidebar {
     display: flex !important;
@@ -1376,6 +1373,21 @@
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 28px !important;
+  }
+  .arena-app .arena-sidebar .arena-brand {
+    padding-right: 48px !important;
+    min-width: 0 !important;
+  }
+  .arena-app .arena-sidebar .sidebar-close {
+    position: absolute !important;
+    top: 14px !important;
+    right: 12px !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    z-index: 25 !important;
   }
   .arena-app .arena-sidebar > * {
     flex-shrink: 0 !important;
@@ -1827,11 +1839,19 @@
   opacity: 1;
 }
 
-/* Compact Sidebar Callout */
+/* Compact Sidebar Callout & safe scrolling on short laptop viewports */
+.arena-app .arena-sidebar {
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+}
 .arena-app .sidebar-callout {
-  padding: 14px !important;
+  padding: 13px 14px !important;
+  overflow: visible !important;
 }
 .arena-app .sidebar-callout h2 {
-  font-size: 1.05rem !important;
-  line-height: 1.28 !important;
+  font-size: 1.02rem !important;
+  line-height: 1.26 !important;
+}
+.arena-app .sidebar-callout p {
+  margin-bottom: 10px !important;
 }

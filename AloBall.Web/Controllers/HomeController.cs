@@ -39,17 +39,36 @@ public class HomeController : Controller
         return View();
     }
 
+    [HttpGet("Home/Explore")]
+    public IActionResult ExploreLegacyRedirect()
+    {
+        return Redirect("/kham-pha");
+    }
+
+    internal static bool IsLikelyTestArtifactName(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        var norm = text.Trim().ToLowerInvariant();
+        return norm == "abc" || norm == "test" || norm == "123" || norm == "asdf"
+            || norm.Contains("đọi bóng test") || norm.Contains("đội bóng test") || norm.Contains("team test");
+    }
+
     [HttpGet("kham-pha")]
     public async Task<IActionResult> Explore()
     {
-        // 1. Chỉ lấy các đội bóng đã công khai và đang hoạt động
-        var publicTeams = await _db.Teams
+        // 1. Chỉ lấy các đội bóng đã công khai và đang hoạt động (ẩn tên test rác ở danh bạ cộng đồng)
+        var publicTeamsRaw = await _db.Teams
             .AsNoTracking()
             .Include(t => t.Players.Where(p => p.IsActive && p.IsPublicProfile))
             .Where(t => t.IsPublic && !t.IsDraft)
             .OrderByDescending(t => t.CreatedAt)
-            .Take(6)
+            .Take(16)
             .ToListAsync();
+
+        var publicTeams = publicTeamsRaw
+            .Where(t => !IsLikelyTestArtifactName(t.Name))
+            .Take(6)
+            .ToList();
 
         var webRoot = HttpContext?.RequestServices?.GetService<IWebHostEnvironment>()?.WebRootPath
             ?? (_env as IWebHostEnvironment)?.WebRootPath
@@ -65,33 +84,45 @@ public class HomeController : Controller
             .Include(p => p.Team)
             .Where(p => p.PostType == MatchmakingPostType.Public && p.Status == MatchmakingStatus.Open && !p.Team.IsRestrictedFromMatchmaking)
             .OrderBy(p => p.MatchDate)
-            .Take(6)
+            .Take(12)
             .ToListAsync();
 
         var recentPosts = recentPostsRaw
+            .Where(p => !IsLikelyTestArtifactName(p.Team?.Name) && !IsLikelyTestArtifactName(p.PitchName))
             .OrderBy(p => p.MatchDate)
             .ThenBy(p => p.StartTime)
+            .Take(6)
             .ToList();
 
         // 3. Trận đấu sắp diễn ra (công khai)
-        var upcomingMatches = await _db.Matches
+        var upcomingMatchesRaw = await _db.Matches
             .AsNoTracking()
             .Include(m => m.TeamA)
             .Include(m => m.TeamB)
             .Where(m => m.IsPublic && m.TeamA.IsPublic && !m.TeamA.IsDraft && (m.TeamB == null || (m.TeamB.IsPublic && !m.TeamB.IsDraft)) && m.Status == MatchStatus.Scheduled && m.MatchDateTime >= DateTime.Today)
             .OrderBy(m => m.MatchDateTime)
-            .Take(4)
+            .Take(10)
             .ToListAsync();
 
+        var upcomingMatches = upcomingMatchesRaw
+            .Where(m => !IsLikelyTestArtifactName(m.PitchName) && !IsLikelyTestArtifactName(m.TeamA?.Name))
+            .Take(4)
+            .ToList();
+
         // 4. Kết quả gần đây (công khai, hoàn tất)
-        var recentCompletedMatches = await _db.Matches
+        var recentCompletedRaw = await _db.Matches
             .AsNoTracking()
             .Include(m => m.TeamA)
             .Include(m => m.TeamB)
             .Where(m => m.IsPublic && m.TeamA.IsPublic && !m.TeamA.IsDraft && (m.TeamB == null || (m.TeamB.IsPublic && !m.TeamB.IsDraft)) && m.Status == MatchStatus.Completed)
             .OrderByDescending(m => m.MatchDateTime)
-            .Take(4)
+            .Take(10)
             .ToListAsync();
+
+        var recentCompletedMatches = recentCompletedRaw
+            .Where(m => !IsLikelyTestArtifactName(m.PitchName) && !IsLikelyTestArtifactName(m.TeamA?.Name))
+            .Take(4)
+            .ToList();
 
         // 5. Kèo đá ké / Đội đang thiếu người (LoanMarket)
         var openLoanListings = await _db.PlayerLoanListings

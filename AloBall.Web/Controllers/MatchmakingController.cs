@@ -100,6 +100,34 @@ public class MatchmakingController : Controller
                 .Where(p => p.MatchDate.DayOfWeek == DayOfWeek.Saturday || p.MatchDate.DayOfWeek == DayOfWeek.Sunday)
                 .ToList();
         }
+        else if (cleanQuick == "afternoon")
+        {
+            rawPosts = rawPosts
+                .Where(p => p.StartTime >= new TimeSpan(15, 30, 0) && p.StartTime <= new TimeSpan(18, 45, 0))
+                .ToList();
+        }
+        else if (cleanQuick == "school")
+        {
+            rawPosts = rawPosts
+                .Where(p =>
+                {
+                    var blob = $"{p.DesiredLevel} {p.Notes} {p.Team?.Name} {p.Team?.Description} {p.PitchName}".ToLowerInvariant();
+                    return blob.Contains("học đường") || blob.Contains("thpt") || blob.Contains("học sinh")
+                        || blob.Contains("sinh viên") || blob.Contains("u18") || blob.Contains("đại học")
+                        || (p.StartTime >= new TimeSpan(15, 30, 0) && p.StartTime <= new TimeSpan(18, 30, 0));
+                })
+                .ToList();
+        }
+        else if (cleanQuick == "women")
+        {
+            rawPosts = rawPosts
+                .Where(p =>
+                {
+                    var blob = $"{p.DesiredLevel} {p.Notes} {p.Team?.Name} {p.Team?.Description}".ToLowerInvariant();
+                    return blob.Contains("bóng đá nữ") || blob.Contains("đội nữ") || blob.Contains("nữ") || blob.Contains("hỗn hợp");
+                })
+                .ToList();
+        }
 
         var user = User != null ? await _userManager.GetUserAsync(User) : null;
         List<Team> managedTeams = new();

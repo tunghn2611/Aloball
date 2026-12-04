@@ -237,21 +237,41 @@
         const qrPlaceholder = document.getElementById('abSplitQrPlaceholder');
         const copyBtn = document.getElementById('abSplitCopyZalo');
 
+        const qrOfflineHint = document.getElementById('abSplitQrOfflineHint');
+        const clearAccBtn = document.getElementById('abSplitClearAcc');
+        const DUMMY_TEST_ACCOUNTS = new Set(['0987654321', '0123456789', '1234567890', '0000000000', '1111111111', '9999999999']);
+
         qrImg?.addEventListener('error', () => {
             qrImg.classList.add('d-none');
+            qrOfflineHint?.classList.remove('d-none');
         });
         qrImg?.addEventListener('load', () => {
             qrImg.classList.remove('d-none');
+            qrOfflineHint?.classList.add('d-none');
         });
 
         try {
             const savedBank = localStorage.getItem('ab_split_bank');
-            const savedAcc = localStorage.getItem('ab_split_acc');
+            const savedAcc = (localStorage.getItem('ab_split_acc') || '').trim();
             const savedHolder = localStorage.getItem('ab_split_holder');
             if (savedBank && elBank) elBank.value = savedBank;
-            if (savedAcc && elAcc) elAcc.value = savedAcc;
+            if (savedAcc && !DUMMY_TEST_ACCOUNTS.has(savedAcc) && elAcc) {
+                elAcc.value = savedAcc;
+            } else if (DUMMY_TEST_ACCOUNTS.has(savedAcc)) {
+                localStorage.removeItem('ab_split_acc');
+            }
             if (savedHolder && elHolder) elHolder.value = savedHolder;
         } catch { }
+
+        clearAccBtn?.addEventListener('click', () => {
+            if (elAcc) elAcc.value = '';
+            if (elHolder) elHolder.value = '';
+            try {
+                localStorage.removeItem('ab_split_acc');
+                localStorage.removeItem('ab_split_holder');
+            } catch { }
+            render();
+        });
 
         function fmtVnd(n) {
             return Math.round(n).toLocaleString('vi-VN') + 'đ';
@@ -303,7 +323,10 @@
             }
             try {
                 if (elBank) localStorage.setItem('ab_split_bank', s.bank);
-                if (elAcc) localStorage.setItem('ab_split_acc', s.acc);
+                if (elAcc) {
+                    if (s.acc && !DUMMY_TEST_ACCOUNTS.has(s.acc)) localStorage.setItem('ab_split_acc', s.acc);
+                    else localStorage.removeItem('ab_split_acc');
+                }
                 if (elHolder) localStorage.setItem('ab_split_holder', s.holder);
             } catch { }
         }

@@ -393,6 +393,70 @@ public class GenZStudentUxUpgradeTests
         Assert.Equal(HttpStatusCode.BadRequest, badTileZoom.StatusCode);
     }
 
+    [Fact]
+    public async Task HighSchooler10PersonaUpgrades_WorkEndToEnd()
+    {
+        using var app = new RequirementsWebFactory();
+        await app.Seed();
+        using var guest = app.Client(null);
+
+        // 1. /Home/Explore redirects cleanly to /kham-pha (zero 404) & sequential numbering 01-04
+        var legacyRes = await guest.GetAsync("/Home/Explore");
+        Assert.Equal(HttpStatusCode.Redirect, legacyRes.StatusCode);
+        Assert.Equal("/kham-pha", legacyRes.Headers.Location?.ToString());
+
+        var exploreHtml = await guest.GetStringAsync("/kham-pha");
+        Assert.Contains(">01<", exploreHtml);
+        Assert.Contains(">02<", exploreHtml);
+        Assert.Contains(">03<", exploreHtml);
+        Assert.Contains(">04<", exploreHtml);
+        Assert.DoesNotContain(">00<", exploreHtml);
+
+        // 2. Inclusive Matchmaking quick filters: afternoon, school, women
+        var mmSchool = await guest.GetStringAsync("/Matchmaking?quick=school");
+        Assert.Contains("Chiều tan học", mmSchool);
+        Assert.Contains("Học đường (U18/SV)", mmSchool);
+        Assert.Contains("Bóng đá nữ", mmSchool);
+        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync("/Matchmaking?quick=women")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync("/Matchmaking?quick=afternoon")).StatusCode);
+
+        // 3. LoanMarket newcomer zero-escrow quick filter & AB Coin clarity
+        var loanHtml = await guest.GetStringAsync("/LoanMarket?quickFilter=nocoin");
+        Assert.Contains("Tân binh (0 cọc)", loanHtml);
+
+        // 4. Tournaments guest-visible bracket preview
+        var trHtml = await guest.GetStringAsync("/Tournaments");
+        Assert.Contains("trBracketDemoBox", trHtml);
+        Assert.Contains("Xem mẫu nhánh đấu", trHtml);
+
+        // 5. Leaderboard Miniface player tab & 9:16 Story PNG exporter
+        var lbPlayers = await guest.GetStringAsync("/Leaderboard?tab=players");
+        Assert.Contains("BXH Cầu Thủ &amp; Thẻ Miniface", lbPlayers);
+        Assert.Contains("js-export-story-card", lbPlayers);
+        Assert.Contains("Tải Story 9:16", lbPlayers);
+
+        // 6. Referee budget/city filter & Contact community pitch contribution API
+        var refHtml = await guest.GetStringAsync("/Contact?tab=referee&refTier=youth");
+        Assert.Contains("Học đường / Giá mềm", refHtml);
+
+        var badContrib = await guest.PostAsync("/api/pitches/contribute",
+            new StringContent("{\"pitchName\":\"\"}", System.Text.Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.BadRequest, badContrib.StatusCode);
+
+        var okContrib = await guest.PostAsync("/api/pitches/contribute",
+            new StringContent("{\"pitchName\":\"Sân bóng Trường Thi\",\"province\":\"Nghệ An\",\"studentHourlyPriceVnd\":250000,\"hasBrightLighting\":true,\"hasWomenLockerRoom\":true}",
+                System.Text.Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.OK, okContrib.StatusCode);
+        var okContribBody = await okContrib.Content.ReadAsStringAsync();
+        Assert.Contains("\"success\":true", okContribBody);
+
+        // 7. Expanded 63-province nationwide pitch catalog (>= 400 pitches)
+        var jsonText = await guest.GetStringAsync("/data/vietnam-pitches.json");
+        using var doc = System.Text.Json.JsonDocument.Parse(jsonText);
+        Assert.Equal(63, doc.RootElement.GetProperty("provinces").GetArrayLength());
+        Assert.True(doc.RootElement.GetProperty("pitches").GetArrayLength() >= 400);
+    }
+
     private static string ExtractCsrfToken(string html)
     {
         var m = System.Text.RegularExpressions.Regex.Match(html, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""");

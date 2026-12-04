@@ -10,11 +10,12 @@
             <a href="/" class="auth-back-link"><i class="bi bi-arrow-left"></i> Về trang giới thiệu AloBall</a>
             <div class="mt-2"><span class="eyebrow">⚡ WELCOME TO THE CLUB</span></div>
             <h1>Đồng đội<br />đang <em>chờ bạn.</em></h1>
-            <p>Một tài khoản duy nhất để đá cùng đội lớp, đội bạn bè, nhận kèo đá ké quanh khu vực và chia tiền sân VietQR.</p>
+            <p>Một tài khoản duy nhất cho đội lớp THPT, đội sinh viên, CLB phủi &amp; bóng đá nữ — nhận kèo đá ké quanh khu vực và chia tiền sân VietQR.</p>
         </div>
         <div class="d-flex flex-wrap gap-3 small text-light opacity-75">
             <span>✓ Miễn phí cho CLB &amp; cầu thủ lẻ</span>
             <span>✓ 1 chạm điểm danh Zalo</span>
+            <span>✓ Tân binh có kèo 0 cọc AB Coin</span>
         </div>
         <span class="auth-mark" aria-hidden="true">AB.</span>
     </section>
@@ -32,9 +33,12 @@
             <form asp-action="RequestEmailOtp" method="post" class="d-flex gap-2">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-                <input name="email" type="email" class="form-control form-control-sm" placeholder="Nhập email nhận mã 6 số..." autocomplete="email" required />
+                <input name="email" type="email" class="form-control form-control-sm" placeholder="Nhập Gmail trên điện thoại để nhận mã 6 số..." autocomplete="email" required />
                 <button type="submit" class="btn btn-success btn-sm fw-bold text-nowrap px-3">Gửi mã OTP</button>
             </form>
+            <div class="small text-muted mt-2" style="font-size:0.74rem;">
+                <i class="bi bi-phone me-1 text-success"></i>Dùng Gmail sẵn trên máy (hoặc email trường) · Tự tạo nick nếu bạn là người mới, không cần nhớ mật khẩu.
+            </div>
         </div>
 
         @if (googleAuthEnabled)
@@ -76,7 +80,10 @@
             <button type="submit" class="btn btn-arena-primary">Vào sân cùng AloBall <i class="bi bi-arrow-right"></i></button>
         </form>
         <div class="auth-switch">Mới đến với AloBall? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Tạo tài khoản miễn phí</a></div>
-        <div class="text-center mt-2"><a asp-controller="LoanMarket" asp-action="Index" class="small text-muted text-decoration-none">Chưa muốn đăng nhập? Xem kèo đá ké đang mở →</a></div>
+        <div class="text-center mt-2 d-flex flex-wrap justify-content-center gap-3">
+            <a asp-controller="LoanMarket" asp-action="Index" class="small text-muted text-decoration-none">Xem kèo đá ké →</a>
+            <a asp-controller="Contact" asp-action="Index" class="small text-muted text-decoration-none">Xem bản đồ 63 tỉnh (không cần đăng nhập) →</a>
+        </div>
         @if(HostEnvironment.EnvironmentName == "Development") {
         <details class="demo-accounts"><summary>Tài khoản dùng thử trong môi trường phát triển</summary><p>Lãnh đội: <code>owner@klbfc.vn</code> · Mật khẩu: <code>Owner@123456</code></p><p>Thành viên: <code>member@klbfc.vn</code> · Mật khẩu: <code>Member@123456</code></p></details>
         }
