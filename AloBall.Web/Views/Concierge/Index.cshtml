@@ -73,6 +73,7 @@
         text-overflow: clip !important;
         text-align: left;
         line-height: 1.3;
+        font-size: 0.72rem;
     }
     .cg-estimator-total {
         background: linear-gradient(135deg, #064E3B 0%, #0F172A 100%);
@@ -260,31 +261,31 @@
                     <span><i class="bi bi-receipt text-success me-1"></i>Có biên nhận quỹ đội / công ty</span>
                 </div>
             </div>
-            <div class="row g-3 align-items-center">
-                <div class="col-12 col-lg-7">
+            <div class="row g-3 align-items-stretch">
+                <div class="col-12 col-xl-7">
                     <div class="row g-2">
-                        <div class="col-12 col-sm-6 col-md-4">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label small fw-bold mb-1" for="cgEstPitch">Loại sân</label>
                             <select id="cgEstPitch" class="form-select form-select-sm">
-                                <option value="7" selected>Sân 7 (14 người)</option>
-                                <option value="5">Sân 5 (10 người)</option>
+                                <option value="7" selected>Sân 7 · 14 người</option>
+                                <option value="5">Sân 5 · 10 người</option>
                             </select>
                         </div>
-                        <div class="col-12 col-sm-6 col-md-4">
-                            <label class="form-label small fw-bold mb-1" for="cgEstSlot">Khung giờ</label>
-                            <select id="cgEstSlot" class="form-select form-select-sm">
-                                <option value="evening" selected>Sau giờ làm (18h30–22h)</option>
-                                <option value="afternoon">Chiều học đường (16h–18h30)</option>
-                                <option value="weekend">Cuối tuần (Sáng / Chiều)</option>
-                            </select>
-                        </div>
-                        <div class="col-12 col-md-4">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label small fw-bold mb-1" for="cgEstCity">Khu vực</label>
                             <select id="cgEstCity" class="form-select form-select-sm">
-                                <option value="Hà Nội" selected>Hà Nội (Cầu Giấy, Mỹ Đình...)</option>
-                                <option value="TP.HCM">TP.HCM (Q7, Bình Thạnh, Thủ Đức...)</option>
+                                <option value="Hà Nội" selected>Hà Nội</option>
+                                <option value="TP.HCM">TP.HCM</option>
                                 <option value="Đà Nẵng">Đà Nẵng</option>
                                 <option value="Tỉnh/TP khác">Tỉnh/TP khác (63 tỉnh)</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold mb-1" for="cgEstSlot">Khung giờ thi đấu</label>
+                            <select id="cgEstSlot" class="form-select form-select-sm">
+                                <option value="evening" selected>Sau giờ làm · 18h30–22h</option>
+                                <option value="afternoon">Chiều học đường · 16h–18h30</option>
+                                <option value="weekend">Cuối tuần · Sáng / Chiều</option>
                             </select>
                         </div>
                         <div class="col-12 d-flex flex-wrap gap-3 pt-1">
@@ -299,16 +300,16 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-12 col-lg-5">
-                    <div class="cg-estimator-total">
-                        <div class="d-flex justify-content-between align-items-baseline mb-1">
-                            <span class="small text-white-50">Dự toán mỗi người:</span>
-                            <strong class="fs-4 text-warning" id="cgEstPerPlayer">~82.000đ/người</strong>
+                <div class="col-12 col-xl-5">
+                    <div class="cg-estimator-total h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="small text-white-50 mb-1">Dự toán mỗi người</div>
+                            <div class="fs-4 fw-bold text-warning lh-sm mb-1" id="cgEstPerPlayer">~83.000đ/người</div>
+                            <div class="small text-white-50 mb-3" id="cgEstBreakdown">Tổng trận ~1.150.000đ (Sân 7 + Nước + Trọng tài) · 14 cầu thủ</div>
                         </div>
-                        <div class="small text-white-50 mb-3" id="cgEstBreakdown">Tổng trận ~1.150.000đ (Sân 7 + Nước + Trọng tài) · 14 cầu thủ</div>
                         <div class="d-grid gap-2">
                             <button type="button" class="btn btn-warning text-dark fw-bold btn-sm py-2" id="cgEstCopyZalo">
-                                <i class="bi bi-clipboard-check me-1"></i>Copy bản dự toán &amp; yêu cầu gửi Zalo
+                                <i class="bi bi-clipboard-check me-1"></i>Copy dự toán &amp; gửi Zalo
                             </button>
                             <div class="d-flex gap-2">
                                 <button type="button" class="btn btn-outline-light btn-sm flex-grow-1" data-bs-toggle="modal" data-bs-target="#abQuickSplitModal">

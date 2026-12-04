@@ -318,6 +318,7 @@
                 qrBox.classList.remove('d-none');
                 qrPlaceholder.classList.add('d-none');
             } else if (qrBox && qrPlaceholder) {
+                qrImg?.removeAttribute('src');
                 qrBox.classList.add('d-none');
                 qrPlaceholder.classList.remove('d-none');
             }
@@ -347,12 +348,15 @@
             render();
         });
 
-        modalEl.querySelectorAll('.js-split-preset').forEach(btn => {
+        const presetBtns = [...modalEl.querySelectorAll('.js-split-preset')];
+        presetBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 if (elPitch) elPitch.value = btn.getAttribute('data-pitch') || '650000';
                 if (elWater) elWater.value = btn.getAttribute('data-water') || '100000';
+                if (elRef) elRef.value = '0';
                 if (elPlayers) elPlayers.value = btn.getAttribute('data-players') || '14';
                 if (elRatio) elRatio.value = btn.getAttribute('data-ratio') || '100';
+                presetBtns.forEach(b => b.classList.toggle('active', b === btn));
                 render();
             });
         });

@@ -532,14 +532,14 @@
                 <table class="table table-hover align-middle mb-0 lb-table-compact">
                     <thead class="table-dark">
                         <tr>
-                            <th style="width: 46px;" class="text-center">#</th>
+                            <th style="width: 40px;" class="text-center">#</th>
                             <th>CLB &amp; Khu vực</th>
-                            <th class="text-center">Sao Aloball</th>
-                            <th class="text-center">Số trận (W-D-L)</th>
-                            <th class="text-center d-none d-xl-table-cell">Phong độ</th>
-                            <th>Playstyle Vibe</th>
-                            <th class="text-center">Uy tín</th>
-                            <th class="text-end">Đối đầu</th>
+                            <th class="text-center">Sao</th>
+                            <th class="text-center d-none d-md-table-cell">Trận (W-D-L)</th>
+                            <th class="text-center d-none d-xxl-table-cell">Phong độ</th>
+                            <th class="d-none d-lg-table-cell">Playstyle Vibe</th>
+                            <th class="text-center d-none d-sm-table-cell">Uy tín</th>
+                            <th class="text-end">H2H</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -577,11 +577,11 @@
                                 <td class="text-center">
                                     <span class="lb-star-pill"><i class="bi bi-star-fill"></i> @row.AloballStars</span>
                                 </td>
-                                <td class="text-center fw-semibold small">
+                                <td class="text-center fw-semibold small d-none d-md-table-cell">
                                     <div>@row.MatchesPlayed trận (@row.Wins-@row.Draws-@row.Losses)</div>
                                     <div class="text-muted">HS: @(row.GoalDiff >= 0 ? "+" : "")@row.GoalDiff</div>
                                 </td>
-                                <td class="text-center d-none d-xl-table-cell">
+                                <td class="text-center d-none d-xxl-table-cell">
                                     @if (!row.RecentForm.Any())
                                     {
                                         <span class="text-muted small">—</span>
@@ -596,7 +596,7 @@
                                         </div>
                                     }
                                 </td>
-                                <td>
+                                <td class="d-none d-lg-table-cell">
                                     @if (row.TopVibes.Any())
                                     {
                                         <div class="d-flex flex-wrap gap-1">
@@ -611,7 +611,7 @@
                                         <span class="text-muted small">Chưa đủ đánh giá</span>
                                     }
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center d-none d-sm-table-cell">
                                     <span class="badge bg-light text-dark border px-2 py-1">
                                         <i class="bi bi-star-fill text-warning me-1"></i>@row.AverageRating.ToString("0.0")
                                     </span>

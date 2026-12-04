@@ -78,7 +78,8 @@ body.lp{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.7 "
 .lp-drawer>a:not(.lp-btn){min-height:48px;display:flex;align-items:center;padding:0 12px;font-weight:600;border-radius:14px}
 .lp-drawer>a:not(.lp-btn):hover{background:var(--surface-2)}
 @keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}}
-@media(min-width:900px){.lp-nav__links,.lp-nav__cta{display:flex}.lp-burger,.lp-drawer{display:none!important}}
+@media(min-width:1080px){.lp-nav__links,.lp-nav__cta{display:flex}.lp-burger,.lp-drawer{display:none!important}}
+@media(min-width:1080px) and (max-width:1240px){.lp-nav__links a{padding:0 10px;font-size:.88rem}.lp-nav__bar{gap:10px;padding:0 12px 0 16px}.lp-nav__cta .lp-btn{padding:0 14px;font-size:.86rem}}
 
 /* ---------- Hero ---------- */
 .lp-hero{position:relative;overflow:hidden;isolation:isolate;min-height:min(100svh,880px);display:flex;flex-direction:column;padding-top:calc(var(--lp-nav-h) + 18px);background:radial-gradient(1200px 700px at 75% 20%,rgba(16,185,129,.16),transparent 60%),radial-gradient(800px 500px at 0% 100%,rgba(198,255,61,.06),transparent 60%),var(--bg)}

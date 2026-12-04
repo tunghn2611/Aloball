@@ -43,7 +43,10 @@
                 panels[n].hidden = !on;
                 panels[n].classList.toggle('is-active', on);
             });
-            if (restart && vids[i] && vids[i].readyState >= 1) { try { vids[i].currentTime = 0; } catch (_) {} }
+            if (vids[i]) {
+                load(vids[i]);
+                if (restart && vids[i].readyState >= 1) { try { vids[i].currentTime = 0; } catch (_) {} }
+            }
             if (bar) bar.style.transform = 'scaleX(0)';
             play();
         };

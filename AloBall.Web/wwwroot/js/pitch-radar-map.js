@@ -559,33 +559,34 @@
                 });
         }
 
-        // Bindings
-        map.on('popupopen', function (e) {
-            var el = e.popup && e.popup.getElement ? e.popup.getElement() : null;
-            if (!el) return;
-            var btn = el.querySelector('.js-draw-route');
-            if (btn) {
-                btn.addEventListener('click', function () {
-                    var lat = parseFloat(btn.getAttribute('data-lat'));
-                    var lng = parseFloat(btn.getAttribute('data-lng'));
-                    if (!isNaN(lat) && !isNaN(lng)) drawRouteTo(lat, lng, btn.getAttribute('data-name') || '');
-                });
+        // Document-level delegation for Leaflet popup actions (never lost on re-render or spiderfy)
+        document.addEventListener('click', function (ev) {
+            var routeBtn = ev.target && ev.target.closest ? ev.target.closest('.js-draw-route') : null;
+            if (routeBtn && routeBtn.closest('#aloballPitchRadarMap')) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                var lat = parseFloat(routeBtn.getAttribute('data-lat'));
+                var lng = parseFloat(routeBtn.getAttribute('data-lng'));
+                if (!isNaN(lat) && !isNaN(lng)) drawRouteTo(lat, lng, routeBtn.getAttribute('data-name') || '');
+                return;
             }
-            var contribBtn = el.querySelector('.js-contribute-pitch');
+            var contribBtn = ev.target && ev.target.closest ? ev.target.closest('.js-contribute-pitch') : null;
             if (contribBtn) {
-                contribBtn.addEventListener('click', function () {
-                    var modalEl = document.getElementById('abPitchContributeModal');
-                    if (!modalEl || typeof bootstrap === 'undefined') return;
-                    var pName = contribBtn.getAttribute('data-name') || '';
-                    var pAddr = contribBtn.getAttribute('data-address') || state.locationLabel || '';
-                    var nameInput = document.getElementById('abContribPitchName');
-                    var provInput = document.getElementById('abContribProvince');
-                    var titleLabel = document.getElementById('abContribTitlePitch');
-                    if (nameInput) nameInput.value = pName;
-                    if (provInput) provInput.value = pAddr;
-                    if (titleLabel) titleLabel.textContent = pName;
+                ev.preventDefault();
+                ev.stopPropagation();
+                var modalEl = document.getElementById('abPitchContributeModal');
+                if (!modalEl) return;
+                var pName = contribBtn.getAttribute('data-name') || '';
+                var pAddr = contribBtn.getAttribute('data-address') || state.locationLabel || '';
+                var nameInput = document.getElementById('abContribPitchName');
+                var provInput = document.getElementById('abContribProvince');
+                var titleLabel = document.getElementById('abContribTitlePitch');
+                if (nameInput) nameInput.value = pName;
+                if (provInput) provInput.value = pAddr;
+                if (titleLabel) titleLabel.textContent = pName;
+                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
                     bootstrap.Modal.getOrCreateInstance(modalEl).show();
-                });
+                }
             }
         });
 
@@ -628,8 +629,8 @@
                             };
                             localStorage.setItem('ab_pitch_tips', JSON.stringify(tips));
                         } catch (e) { }
-                        if (typeof window.abShowToast === 'function') {
-                            window.abShowToast(res.body.message || 'Đã ghi nhận thông tin sân!', 'success');
+                        if (typeof window.aloballToast === 'function') {
+                            window.aloballToast(res.body.message || 'Đã ghi nhận thông tin sân!', 'success');
                         }
                         if (statusEl) {
                             statusEl.className = 'small text-success fw-semibold mt-2';

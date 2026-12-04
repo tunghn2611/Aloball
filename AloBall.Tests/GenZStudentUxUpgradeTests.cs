@@ -499,6 +499,13 @@ public class GenZStudentUxUpgradeTests
         var lbClubs = WebUtility.HtmlDecode(await guest.GetStringAsync("/Leaderboard?tab=clubs&preview=true"));
         Assert.DoesNotMatch(@"lb-star-pill""[^>]*><i class=""bi bi-star-fill""></i>[^<]*★", lbClubs);
         Assert.Contains("text-nowrap", lbClubs);
+
+        // 7. Full-site QA debug regression checks: test player filter, empty-src QR img fixed, referee badge flex-shrink-0, map JS delegation
+        Assert.True(AloBall.Web.Controllers.HomeController.IsLikelyTestArtifactName("Test Trùng Số Áo"));
+        Assert.DoesNotContain("id=\"abSplitQrImg\" src=\"\"", exploreHtml);
+        var mapJs = await guest.GetStringAsync("/js/pitch-radar-map.js");
+        Assert.Contains("closest('.js-contribute-pitch')", mapJs);
+        Assert.DoesNotContain("window.abShowToast", mapJs);
     }
 
     private static string ExtractCsrfToken(string html)

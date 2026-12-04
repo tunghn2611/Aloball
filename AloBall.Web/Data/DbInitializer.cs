@@ -2811,6 +2811,106 @@ public static class DbInitializer
             }
         }
 
+        // 9b. Ensure seeded tournaments ABHS2026 & ABSG2026 have real linked fixtures (never "0/0 trận xong")
+        if (updated > 0)
+        {
+            await db.SaveChangesAsync();
+        }
+        int fixtureAdded = 0;
+        var hsCup = await db.Tournaments
+            .Include(t => t.Teams)
+            .FirstOrDefaultAsync(t => t.InviteCode == "ABHS2026");
+        if (hsCup != null && hsCup.Teams.Count >= 4 && !await db.Matches.AnyAsync(m => m.TournamentId == hsCup.Id))
+        {
+            var ordered = hsCup.Teams.OrderBy(tt => tt.SeedOrder).Select(tt => tt.TeamId).ToList();
+            db.Matches.AddRange(
+                new MatchGame
+                {
+                    Category = MatchCategory.Tournament, Status = MatchStatus.Completed,
+                    TeamAId = ordered[0], TeamBId = ordered[3], ScoreA = 4, ScoreB = 1,
+                    ConfirmedByTeamA = true, ConfirmedByTeamB = true,
+                    TournamentId = hsCup.Id, RoundLabel = "Vòng 1",
+                    MatchDateTime = localToday.AddDays(-2).AddHours(16).AddMinutes(30),
+                    PitchName = hsCup.PitchVenue, PitchType = "7 người",
+                    RsvpToken = Guid.NewGuid().ToString("N")[..8], IsPublic = true,
+                    Notes = $"[{hsCup.Name}] Vòng 1"
+                },
+                new MatchGame
+                {
+                    Category = MatchCategory.Tournament, Status = MatchStatus.Completed,
+                    TeamAId = ordered[1], TeamBId = ordered[2], ScoreA = 2, ScoreB = 2,
+                    ConfirmedByTeamA = true, ConfirmedByTeamB = true,
+                    TournamentId = hsCup.Id, RoundLabel = "Vòng 1",
+                    MatchDateTime = localToday.AddDays(-2).AddHours(17).AddMinutes(45),
+                    PitchName = hsCup.PitchVenue, PitchType = "7 người",
+                    RsvpToken = Guid.NewGuid().ToString("N")[..8], IsPublic = true,
+                    Notes = $"[{hsCup.Name}] Vòng 1"
+                },
+                new MatchGame
+                {
+                    Category = MatchCategory.Tournament, Status = MatchStatus.Completed,
+                    TeamAId = ordered[0], TeamBId = ordered[2], ScoreA = 3, ScoreB = 1,
+                    ConfirmedByTeamA = true, ConfirmedByTeamB = true,
+                    TournamentId = hsCup.Id, RoundLabel = "Vòng 2",
+                    MatchDateTime = localToday.AddDays(-1).AddHours(16).AddMinutes(30),
+                    PitchName = hsCup.PitchVenue, PitchType = "7 người",
+                    RsvpToken = Guid.NewGuid().ToString("N")[..8], IsPublic = true,
+                    Notes = $"[{hsCup.Name}] Vòng 2"
+                },
+                new MatchGame
+                {
+                    Category = MatchCategory.Tournament, Status = MatchStatus.Completed,
+                    TeamAId = ordered[1], TeamBId = ordered[3], ScoreA = 3, ScoreB = 1,
+                    ConfirmedByTeamA = true, ConfirmedByTeamB = true,
+                    TournamentId = hsCup.Id, RoundLabel = "Vòng 2",
+                    MatchDateTime = localToday.AddDays(-1).AddHours(17).AddMinutes(45),
+                    PitchName = hsCup.PitchVenue, PitchType = "7 người",
+                    RsvpToken = Guid.NewGuid().ToString("N")[..8], IsPublic = true,
+                    Notes = $"[{hsCup.Name}] Vòng 2"
+                },
+                new MatchGame
+                {
+                    Category = MatchCategory.Tournament, Status = MatchStatus.Scheduled,
+                    TeamAId = ordered[0], TeamBId = ordered[1],
+                    TournamentId = hsCup.Id, RoundLabel = "Vòng 3 · Tranh cúp",
+                    MatchDateTime = localToday.AddDays(2).AddHours(16).AddMinutes(30),
+                    PitchName = hsCup.PitchVenue, PitchType = "7 người",
+                    RsvpToken = Guid.NewGuid().ToString("N")[..8], IsPublic = true,
+                    Notes = $"[{hsCup.Name}] Vòng 3 · Tranh cúp"
+                },
+                new MatchGame
+                {
+                    Category = MatchCategory.Tournament, Status = MatchStatus.Scheduled,
+                    TeamAId = ordered[2], TeamBId = ordered[3],
+                    TournamentId = hsCup.Id, RoundLabel = "Vòng 3 · Tranh hạng 3",
+                    MatchDateTime = localToday.AddDays(2).AddHours(17).AddMinutes(45),
+                    PitchName = hsCup.PitchVenue, PitchType = "7 người",
+                    RsvpToken = Guid.NewGuid().ToString("N")[..8], IsPublic = true,
+                    Notes = $"[{hsCup.Name}] Vòng 3 · Tranh hạng 3"
+                });
+            fixtureAdded += 6;
+        }
+
+        var sgCupLive = await db.Tournaments
+            .Include(t => t.Teams)
+            .FirstOrDefaultAsync(t => t.InviteCode == "ABSG2026");
+        if (sgCupLive != null && sgCupLive.Teams.Count >= 2 && !await db.Matches.AnyAsync(m => m.TournamentId == sgCupLive.Id))
+        {
+            var sgOrdered = sgCupLive.Teams.OrderBy(tt => tt.SeedOrder).Select(tt => tt.TeamId).ToList();
+            db.Matches.Add(new MatchGame
+            {
+                Category = MatchCategory.Tournament, Status = MatchStatus.Scheduled,
+                TeamAId = sgOrdered[0], TeamBId = sgOrdered[1],
+                TournamentId = sgCupLive.Id, RoundLabel = "Bán kết 1",
+                MatchDateTime = localToday.AddDays(5).AddHours(19),
+                PitchName = sgCupLive.PitchVenue, PitchType = "7 người",
+                RsvpToken = Guid.NewGuid().ToString("N")[..8], IsPublic = true,
+                Notes = $"[{sgCupLive.Name}] Bán kết 1"
+            });
+            fixtureAdded += 1;
+        }
+        updated += fixtureAdded;
+
         // 10. Ensure at least 1 newcomer-friendly 0-escrow GK Loan Listing is open
         bool hasZeroEscrowLoan = await db.PlayerLoanListings.AnyAsync(l =>
             l.ListingType == LoanListingType.TeamRecruiting

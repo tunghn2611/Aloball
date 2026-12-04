@@ -349,15 +349,15 @@
     <form method="get" asp-controller="LoanMarket" asp-action="Index" class="loan-filter-bar">
         <input type="hidden" name="tab" value="@Model.ActiveTab" />
         <div class="row g-2 align-items-end">
-            <div class="col-12 col-md-3">
+            <div class="col-12 col-md-6 col-xl-3">
                 <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-geo-alt me-1"></i>Khu vực</label>
                 <input type="text" name="region" value="@Model.Region" class="form-control" placeholder="VD: Cầu Giấy, Mỹ Đình, Thủ Đức..." />
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-6 col-xl-2">
                 <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-calendar-event me-1"></i>Ngày đá</label>
                 <input type="date" name="playDate" value="@(Model.PlayDate?.ToString("yyyy-MM-dd"))" class="form-control" />
             </div>
-            <div class="col-6 col-md-2">
+            <div class="col-6 col-md-4 col-xl-3">
                 <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-diagram-3 me-1"></i>Vị trí</label>
                 <select name="position" class="form-select">
                     <option value="" selected="@(string.IsNullOrEmpty(Model.Position))">Tất cả vị trí</option>
@@ -367,7 +367,7 @@
                     <option value="FWD" selected="@(Model.Position == "FWD")">Tiền đạo (FWD)</option>
                 </select>
             </div>
-            <div class="col-6 col-md-2">
+            <div class="col-6 col-md-4 col-xl-2">
                 <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-cash-coin me-1"></i>Mức phí</label>
                 <select name="feeFilter" class="form-select">
                     <option value="all" selected="@(Model.FeeFilter == "all")">Tất cả</option>
@@ -375,7 +375,7 @@
                     <option value="paid" selected="@(Model.FeeFilter == "paid")">Có phí tăng cường</option>
                 </select>
             </div>
-            <div class="col-6 col-md-2 d-flex gap-2">
+            <div class="col-6 col-md-4 col-xl-2 d-flex gap-2">
                 <button type="submit" class="btn btn-dark flex-grow-1 loan-action-btn text-nowrap">
                     <i class="bi bi-funnel-fill"></i> Lọc
                 </button>

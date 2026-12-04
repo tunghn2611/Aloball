@@ -61,28 +61,33 @@
     string kitColorText = !string.IsNullOrWhiteSpace(Model.KitColor) ? Model.KitColor : "Đồng phục chính của đội";
     string rsvpUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Matches/Detail/{Model.Id}?token={Model.RsvpToken}";
 
-    var attendingList = attendanceSession?.Records
+    var viCulture = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    var cleanRsvpRecords = (attendanceSession?.Records ?? Enumerable.Empty<AloBall.Web.Data.Entities.AttendanceRecord>())
+        .Where(r => !AloBall.Web.Controllers.HomeController.IsLikelyTestArtifactName(r.Player?.FullName))
+        .ToList();
+
+    var attendingList = cleanRsvpRecords
         .Where(r => r.Response == AloBall.Web.Data.Entities.ResponseStatus.Attending)
         .OrderBy(r => r.Player.KitNumber ?? 999)
         .Select((r, i) => $"{i + 1}. {(r.Player.KitNumber.HasValue ? $"#{r.Player.KitNumber} " : "")}{r.Player.FullName}")
-        .ToList() ?? new List<string>();
+        .ToList();
 
-    var excusedList = attendanceSession?.Records
+    var excusedList = cleanRsvpRecords
         .Where(r => r.Response == AloBall.Web.Data.Entities.ResponseStatus.Excused)
         .OrderBy(r => r.Player.KitNumber ?? 999)
         .Select((r, i) => $"{i + 1}. {(r.Player.KitNumber.HasValue ? $"#{r.Player.KitNumber} " : "")}{r.Player.FullName}")
-        .ToList() ?? new List<string>();
+        .ToList();
 
-    var unansweredList = attendanceSession?.Records
+    var unansweredList = cleanRsvpRecords
         .Where(r => r.Response == AloBall.Web.Data.Entities.ResponseStatus.NotRecorded || r.Response == AloBall.Web.Data.Entities.ResponseStatus.NoResponse)
         .OrderBy(r => r.Player.KitNumber ?? 999)
         .Select((r, i) => $"{i + 1}. {(r.Player.KitNumber.HasValue ? $"#{r.Player.KitNumber} " : "")}{r.Player.FullName}")
-        .ToList() ?? new List<string>();
+        .ToList();
 
     var sbZalo = new System.Text.StringBuilder();
     sbZalo.AppendLine($"📢 THÔNG BÁO LỊCH ĐÁ BÓNG - {teamName.ToUpper()}");
     sbZalo.AppendLine($"⚽ Trận: {teamName} vs {zaloOpponentName}");
-    sbZalo.AppendLine($"⏰ Giờ tập trung: {gatheringDateTime.ToString("HH:mm · dddd dd/MM/yyyy")} (Bóng lăn: {Model.MatchDateTime.ToString("HH:mm")})");
+    sbZalo.AppendLine($"⏰ Giờ tập trung: {gatheringDateTime.ToString("HH:mm · dddd dd/MM/yyyy", viCulture)} (Bóng lăn: {Model.MatchDateTime.ToString("HH:mm")})");
     sbZalo.AppendLine($"🏟 Sân: {Model.PitchName} ({Model.PitchType})");
     sbZalo.AppendLine($"🎽 Màu áo: {kitColorText}");
     sbZalo.AppendLine();
@@ -133,7 +138,7 @@
                 <span class="eyebrow"><i class="bi bi-broadcast me-1"></i>MATCHDAY CENTER</span>
                 <h1 class="h2 mb-1">Trung tâm Ngày thi đấu</h1>
                 <p class="text-muted mb-0">
-                    <i class="bi bi-calendar3 me-1"></i>@Model.MatchDateTime.ToString("dd/MM/yyyy · dddd") · 
+                    <i class="bi bi-calendar3 me-1"></i>@Model.MatchDateTime.ToString("dd/MM/yyyy · dddd", viCulture) · 
                     <i class="bi bi-clock me-1"></i>Tập trung: <strong>@gatheringDateTime.ToString("HH:mm")</strong> (Bóng lăn: <strong>@Model.MatchDateTime.ToString("HH:mm")</strong>) · 
                     <i class="bi bi-geo-alt me-1"></i>@Model.PitchName (@Model.PitchType)
                     @if (!string.IsNullOrWhiteSpace(Model.KitColor))
@@ -515,7 +520,7 @@
                         <div class="mb-2">
                             <select name="recordId" class="form-select form-select-sm" required style="min-height: 44px; font-weight: 500;">
                                 <option value="" selected disabled>-- Chọn tên của bạn trong danh sách --</option>
-                                @foreach (var r in (attendanceSession?.Records ?? Enumerable.Empty<AloBall.Web.Data.Entities.AttendanceRecord>()).OrderBy(r => r.Player.KitNumber ?? 999).ThenBy(r => r.Player.FullName))
+                                @foreach (var r in cleanRsvpRecords.OrderBy(r => r.Player.KitNumber ?? 999).ThenBy(r => r.Player.FullName))
                                 {
                                     string statusLabel = r.Response switch
                                     {

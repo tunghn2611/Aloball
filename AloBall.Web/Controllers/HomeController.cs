@@ -51,6 +51,7 @@ public class HomeController : Controller
         var norm = text.Trim().ToLowerInvariant();
         return norm == "abc" || norm == "test" || norm == "123" || norm == "asdf"
             || norm == "manchester united"
+            || norm.Contains("test trùng") || norm.Contains("test trung")
             || norm.Contains("đọi bóng test") || norm.Contains("đội bóng test") || norm.Contains("team test");
     }
 

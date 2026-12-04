@@ -73,7 +73,18 @@ body.aloball-map-fs-lock {
     border: 1px solid rgba(148, 163, 184, 0.28);
     padding: 0 8px 0 10px;
     gap: 6px;
+    overflow: hidden;
     transition: border-color 0.15s ease;
+}
+[data-theme="dark"] .arena-app .radar-search-inline input[type="text"].radar-search-input,
+[data-theme="light"] .arena-app .radar-search-inline input[type="text"].radar-search-input {
+    border: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
 }
 
 .radar-search-inline:focus-within {

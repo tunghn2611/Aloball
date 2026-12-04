@@ -128,7 +128,7 @@
                 <input type="text"
                        id="radarAddressSearch"
                        class="radar-search-input"
-                       placeholder="Tìm sân bóng, quận/huyện, đường, trường ĐH..."
+                       placeholder="Tìm tên sân, quận/huyện, trường ĐH..."
                        autocomplete="off"
                        aria-label="Tìm địa chỉ hoặc sân bóng trên toàn Việt Nam" />
                 <button type="button" id="btnRadarSearchClear" class="radar-search-clear d-none" title="Xóa từ khóa" aria-label="Xóa">
@@ -683,20 +683,20 @@ else
                         <article class="arena-card p-3 h-100 d-flex flex-column justify-content-between referee-dir-card">
                             <div>
                                 <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="referee-avatar-chip">@refInitials</div>
-                                        <div>
+                                    <div class="d-flex align-items-center gap-2 min-w-0">
+                                        <div class="referee-avatar-chip flex-shrink-0">@refInitials</div>
+                                        <div class="min-w-0">
                                             <h3 class="h6 fw-bold mb-0">@r.Name</h3>
                                             <span class="small text-muted"><i class="bi bi-shield-lock me-1"></i>SĐT mở khóa khi chốt</span>
                                         </div>
                                     </div>
                                     @if (r.IsAvailable)
                                     {
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Sẵn sàng</span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle flex-shrink-0">Sẵn sàng</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary-subtle text-secondary">Đang bận</span>
+                                        <span class="badge bg-secondary-subtle text-secondary flex-shrink-0">Đang bận</span>
                                     }
                                 </div>
 
