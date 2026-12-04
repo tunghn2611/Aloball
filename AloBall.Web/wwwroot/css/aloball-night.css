@@ -1803,6 +1803,8 @@
   border: 1px solid rgba(245, 158, 11, 0.36);
   border-radius: 14px;
   padding: 9px 13px;
+  max-width: 100%;
+  overflow: hidden;
 }
 [data-theme="light"] .ab-flash-strip {
   background: linear-gradient(135deg, #FFFBEB, #ECFDF5);
