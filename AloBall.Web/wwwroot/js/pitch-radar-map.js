@@ -139,24 +139,21 @@
 
         L.control.scale({ metric: true, imperial: false, maxWidth: 110 }).addTo(map);
 
-        // Multi-provider tiles with automatic failover so map is NEVER blank white
+        // Same-origin CDN-cached tile layers (auto Google VN -> Carto -> OSM failover on server)
         var tileLayers = {
-            roadmap: L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=vi&scale=2&x={x}&y={y}&z={z}', {
-                subdomains: ['0', '1', '2', '3'],
+            roadmap: L.tileLayer('/api/pitches/tile/roadmap/{z}/{x}/{y}.png', {
                 maxZoom: 20,
-                attribution: '&copy; Google Maps · AloBall'
+                attribution: '&copy; Google Maps · OpenStreetMap · AloBall'
             }),
-            hybrid: L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=vi&scale=2&x={x}&y={y}&z={z}', {
-                subdomains: ['0', '1', '2', '3'],
+            hybrid: L.tileLayer('/api/pitches/tile/hybrid/{z}/{x}/{y}.png', {
                 maxZoom: 20,
                 attribution: '&copy; Google Satellite · AloBall'
             }),
-            dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                subdomains: 'abcd',
+            dark: L.tileLayer('/api/pitches/tile/dark/{z}/{x}/{y}.png', {
                 maxZoom: 20,
                 attribution: '&copy; OpenStreetMap &copy; CARTO'
             }),
-            osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            osm: L.tileLayer('/api/pitches/tile/osm/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors'
             })
@@ -412,7 +409,7 @@
                 var bucket = groups[p.r] || groups['Miền Bắc'];
                 bucket.push(p);
             });
-            sel.innerHTML = '<option value="all">🇻🇳 Toàn quốc (63 tỉnh)</option>';
+            sel.innerHTML = '<option value="all">Toàn quốc (63 tỉnh)</option>';
             Object.keys(groups).forEach(function (regionName) {
                 if (!groups[regionName].length) return;
                 var og = document.createElement('optgroup');

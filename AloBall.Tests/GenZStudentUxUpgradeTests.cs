@@ -386,6 +386,11 @@ public class GenZStudentUxUpgradeTests
         var emptyGeo = await guest.GetAsync("/api/pitches/geocode?q=a");
         Assert.Equal(HttpStatusCode.OK, emptyGeo.StatusCode);
         Assert.Equal("[]", (await emptyGeo.Content.ReadAsStringAsync()).Trim());
+
+        var badTileStyle = await guest.GetAsync("/api/pitches/tile/evil/10/10/10.png");
+        Assert.Equal(HttpStatusCode.BadRequest, badTileStyle.StatusCode);
+        var badTileZoom = await guest.GetAsync("/api/pitches/tile/roadmap/25/10/10.png");
+        Assert.Equal(HttpStatusCode.BadRequest, badTileZoom.StatusCode);
     }
 
     private static string ExtractCsrfToken(string html)

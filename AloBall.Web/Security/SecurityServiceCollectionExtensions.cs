@@ -263,9 +263,23 @@ public static class SecurityServiceCollectionExtensions
                 if (path.StartsWith("/css/", StringComparison.OrdinalIgnoreCase) ||
                     path.StartsWith("/js/", StringComparison.OrdinalIgnoreCase) ||
                     path.StartsWith("/lib/", StringComparison.OrdinalIgnoreCase) ||
-                    path.StartsWith("/media/", StringComparison.OrdinalIgnoreCase))
+                    path.StartsWith("/media/", StringComparison.OrdinalIgnoreCase) ||
+                    path.StartsWith("/images/", StringComparison.OrdinalIgnoreCase) ||
+                    path.StartsWith("/data/", StringComparison.OrdinalIgnoreCase))
                 {
                     return RateLimitPartition.GetNoLimiter("static");
+                }
+
+                // Map tile bursts use a dedicated generous partition so smooth zooming/panning never starves normal browsing
+                if (path.StartsWith("/api/pitches/tile/", StringComparison.OrdinalIgnoreCase))
+                {
+                    var tileKey = $"maptile:{InputSecurityHelper.GetClientIp(httpContext)}";
+                    return RateLimitPartition.GetFixedWindowLimiter(tileKey, _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 360,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 24
+                    });
                 }
 
                 var key = $"global:{InputSecurityHelper.GetClientIp(httpContext)}";

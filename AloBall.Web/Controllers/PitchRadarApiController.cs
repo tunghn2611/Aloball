@@ -259,6 +259,79 @@ public sealed class PitchRadarApiController : ControllerBase
         return Ok(hits);
     }
 
+    /// <summary>
+    /// Same-origin CDN-cached map tile proxy with automatic Google Vietnam -> Carto -> OSM failover.
+    /// Guarantees crisp map tiles even on strict university Wi-Fi or networks that throttle external tile hosts.
+    /// Hardcoded upstream allowlist + strict zoom/coordinate bounds prevent any SSRF abuse.
+    /// </summary>
+    [HttpGet("tile/{style}/{z:int}/{x:int}/{y:int}.png")]
+    public async Task<IActionResult> Tile(string style, int z, int x, int y, CancellationToken ct = default)
+    {
+        if (z < 4 || z > 20) return BadRequest();
+        int maxIndex = (1 << z) - 1;
+        if (x < 0 || x > maxIndex || y < 0 || y > maxIndex) return BadRequest();
+
+        var cleanStyle = (style ?? "roadmap").Trim().ToLowerInvariant();
+        int sub = Math.Abs(x + y) % 4;
+        char cartoSub = (char)('a' + (Math.Abs(x + y) % 4));
+
+        string[] upstreams = cleanStyle switch
+        {
+            "roadmap" => [
+                $"https://mt{sub}.google.com/vt/lyrs=m&hl=vi&scale=2&x={x}&y={y}&z={z}",
+                $"https://{cartoSub}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+                $"https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            ],
+            "hybrid" => [
+                $"https://mt{sub}.google.com/vt/lyrs=y&hl=vi&scale=2&x={x}&y={y}&z={z}",
+                $"https://mt{sub}.google.com/vt/lyrs=s&hl=vi&x={x}&y={y}&z={z}"
+            ],
+            "dark" => [
+                $"https://{cartoSub}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+                $"https://mt{sub}.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}"
+            ],
+            "osm" => [
+                $"https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                $"https://{cartoSub}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"
+            ],
+            _ => Array.Empty<string>()
+        };
+
+        if (upstreams.Length == 0) return BadRequest();
+
+        foreach (var upstream in upstreams)
+        {
+            try
+            {
+                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
+                var client = _httpClientFactory.CreateClient();
+                using var req = new HttpRequestMessage(HttpMethod.Get, upstream);
+                req.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (compatible; AloBallMap/2.0; +https://aloball.vercel.app)");
+                req.Headers.TryAddWithoutValidation("Accept", "image/avif,image/webp,image/png,image/*;q=0.8");
+
+                using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token);
+                if (!resp.IsSuccessStatusCode) continue;
+
+                var contentType = resp.Content.Headers.ContentType?.MediaType ?? "image/png";
+                if (!contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)) continue;
+
+                var bytes = await resp.Content.ReadAsByteArrayAsync(timeoutCts.Token);
+                if (bytes.Length < 100) continue;
+
+                Response.Headers["Cache-Control"] = "public, max-age=86400";
+                Response.Headers["CDN-Cache-Control"] = "public, s-maxage=604800, stale-while-revalidate=86400";
+                return File(bytes, contentType);
+            }
+            catch (Exception) when (!ct.IsCancellationRequested)
+            {
+                // Fail over silently to next trusted tile upstream
+            }
+        }
+
+        return StatusCode(StatusCodes.Status502BadGateway);
+    }
+
     private static string? TryReadTag(JsonElement tags, string key)
     {
         if (tags.TryGetProperty(key, out var val) && val.ValueKind == JsonValueKind.String)
