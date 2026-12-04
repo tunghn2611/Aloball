@@ -45,7 +45,7 @@ public class MatchmakingController : Controller
             date = CompetitionRules.LocalNow.Date;
         if (cleanQuick == "home" && string.IsNullOrWhiteSpace(arrangement))
             arrangement = "home";
-        if (cleanQuick == "casual")
+        if (cleanQuick == "casual" || cleanQuick == "office")
             hideHardTackle = true;
 
         var query = _db.MatchmakingPosts
@@ -127,6 +127,28 @@ public class MatchmakingController : Controller
                     return blob.Contains("bóng đá nữ") || blob.Contains("đội nữ") || blob.Contains("nữ") || blob.Contains("hỗn hợp");
                 })
                 .ToList();
+        }
+        else if (cleanQuick == "evening")
+        {
+            rawPosts = rawPosts
+                .Where(p => p.StartTime >= new TimeSpan(18, 30, 0) && p.StartTime <= new TimeSpan(22, 30, 0))
+                .ToList();
+        }
+        else if (cleanQuick == "office")
+        {
+            var officeMatches = rawPosts
+                .Where(p =>
+                {
+                    var blob = $"{p.DesiredLevel} {p.Notes} {p.Team?.Name} {p.Team?.Description}".ToLowerInvariant();
+                    return blob.Contains("văn phòng") || blob.Contains("công ty") || blob.Contains("dưỡng sinh")
+                        || blob.Contains("fair-play") || blob.Contains("giao lưu")
+                        || p.StartTime >= new TimeSpan(18, 0, 0);
+                })
+                .ToList();
+            if (officeMatches.Any())
+            {
+                rawPosts = officeMatches;
+            }
         }
 
         var user = User != null ? await _userManager.GetUserAsync(User) : null;

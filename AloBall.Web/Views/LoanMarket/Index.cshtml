@@ -313,7 +313,7 @@
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="urgent"
            class="qf-chip qf-chip-sos @(qf == "urgent" ? "active" : "")">
-            <i class="bi bi-lightning-charge-fill"></i> 🔥 SOS Cần gấp hôm nay
+            <i class="bi bi-fire"></i> SOS Cần gấp hôm nay
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="tomorrow"
            class="qf-chip @(qf == "tomorrow" ? "active" : "")">
@@ -337,7 +337,7 @@
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="toprep"
            class="qf-chip @(qf == "toprep" ? "active" : "")">
-            <i class="bi bi-star-fill text-warning"></i> Uy tín ≥ 4.8★
+            <i class="bi bi-star-fill text-warning"></i> Uy tín ≥ 4.8
         </a>
         <button type="button" class="qf-chip d-md-none ms-auto" data-bs-toggle="collapse" data-bs-target="#loanFilterCollapse" aria-expanded="@(activeFilterCount > 0 ? "true" : "false")">
             <i class="bi bi-sliders"></i> Bộ lọc @(activeFilterCount > 0 ? $"({activeFilterCount})" : "")

@@ -67,6 +67,20 @@
         padding: 1.25rem;
         box-shadow: var(--ab-shadow-sm);
     }
+    .cg-card .badge {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        text-align: left;
+        line-height: 1.3;
+    }
+    .cg-estimator-total {
+        background: linear-gradient(135deg, #064E3B 0%, #0F172A 100%);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+        color: #F8FAFC;
+    }
     .cg-day-pill input { display: none; }
     .cg-day-pill label {
         min-height: 48px;
@@ -189,7 +203,7 @@
                         <span class="badge bg-success-subtle text-success border border-success-subtle mb-2">MIỄN PHÍ MÃI MÃI</span>
                         <h2 class="h5 fw-bold mb-1">AloBall Free · CLB Phủi</h2>
                         <div class="h4 fw-bold text-success mb-2">0đ <small class="fs-6 fw-normal text-muted">/ tháng</small></div>
-                        <p class="small text-muted mb-3">Đủ trọn bộ quản lý cho đội lớp đại học &amp; đội bạn bè.</p>
+                        <p class="small text-muted mb-3">Đủ trọn bộ quản lý cho đội lớp, CLB văn phòng &amp; hội bạn phủi.</p>
                         <ul class="small ps-3 mb-3 text-secondary">
                             <li>Điểm danh Zalo &amp; chia tiền sân VietQR không giới hạn</li>
                             <li>Tự tìm đối giao lưu theo % Cân kèo &amp; gu đá</li>
@@ -222,7 +236,7 @@
                         <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">TRỌN GÓI A–Z + TRỌNG TÀI</span>
                         <h2 class="h5 fw-bold mb-1">Club Pro · Giao Hữu Chuyên Nghiệp</h2>
                         <div class="h4 fw-bold text-success mb-2">~75k–95k <small class="fs-6 fw-normal text-muted">/ người / trận (14 người)</small></div>
-                        <p class="small text-muted mb-3">Phù hợp trận giao lưu khoa/trường hoặc kèo căng cần trọng tài bắt chuẩn mực.</p>
+                        <p class="small text-muted mb-3">Phù hợp trận giao lưu công ty, tiếp đối tác hoặc giải khoa/trường cần trọng tài chuẩn mực.</p>
                         <ul class="small ps-3 mb-3 text-secondary">
                             <li>Bao gồm toàn bộ tiện ích Club Plus</li>
                             <li>Điều phối trọng tài chuyên nghiệp (tính Sao Aloball chuẩn)</li>
@@ -233,9 +247,86 @@
                 </div>
             </div>
         </div>
+        <!-- Guest Quick Budget Estimator & Zalo Consultation Builder (Zero login wall for busy captains/managers) -->
+        <section class="cg-card mb-4" id="cgGuestEstimator" aria-labelledby="cgGuestEstTitle">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">ƯỚC TÍNH NHANH · KHÔNG CẦN ĐĂNG NHẬP</span>
+                    <h3 class="h5 fw-bold mb-0" id="cgGuestEstTitle">Tính nhanh ngân sách trận trọn gói &amp; Copy gửi nhóm Zalo</h3>
+                </div>
+                <div class="d-flex flex-wrap gap-2 small text-muted">
+                    <span><i class="bi bi-shield-check text-success me-1"></i>Không phí ẩn</span>
+                    <span><i class="bi bi-arrow-counterclockwise text-success me-1"></i>Hoàn cọc 100% trước 12h</span>
+                    <span><i class="bi bi-receipt text-success me-1"></i>Có biên nhận quỹ đội / công ty</span>
+                </div>
+            </div>
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-lg-7">
+                    <div class="row g-2">
+                        <div class="col-6 col-md-4">
+                            <label class="form-label small fw-bold mb-1" for="cgEstPitch">Loại sân</label>
+                            <select id="cgEstPitch" class="form-select form-select-sm">
+                                <option value="7" selected>Sân 7 (14 người)</option>
+                                <option value="5">Sân 5 (10 người)</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label class="form-label small fw-bold mb-1" for="cgEstSlot">Khung giờ</label>
+                            <select id="cgEstSlot" class="form-select form-select-sm">
+                                <option value="evening" selected>Sau giờ làm (18h30–22h)</option>
+                                <option value="afternoon">Chiều học đường (16h–18h30)</option>
+                                <option value="weekend">Cuối tuần (Sáng / Chiều)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label small fw-bold mb-1" for="cgEstCity">Khu vực</label>
+                            <select id="cgEstCity" class="form-select form-select-sm">
+                                <option value="Hà Nội" selected>Hà Nội (Cầu Giấy, Mỹ Đình...)</option>
+                                <option value="TP.HCM">TP.HCM (Q7, Bình Thạnh, Thủ Đức...)</option>
+                                <option value="Đà Nẵng">Đà Nẵng</option>
+                                <option value="Tỉnh/TP khác">Tỉnh/TP khác (63 tỉnh)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-3 pt-1">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="cgEstRef" checked />
+                                <label class="form-check-label small fw-semibold" for="cgEstRef">Kèm Trọng tài Pro (+300k/trận)</label>
+                            </div>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="cgEstReceipt" />
+                                <label class="form-check-label small fw-semibold" for="cgEstReceipt">Cần biên nhận điện tử cho thủ quỹ / tiếp đối tác</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <div class="cg-estimator-total">
+                        <div class="d-flex justify-content-between align-items-baseline mb-1">
+                            <span class="small text-white-50">Dự toán mỗi người:</span>
+                            <strong class="fs-4 text-warning" id="cgEstPerPlayer">~82.000đ/người</strong>
+                        </div>
+                        <div class="small text-white-50 mb-3" id="cgEstBreakdown">Tổng trận ~1.150.000đ (Sân 7 + Nước + Trọng tài) · 14 cầu thủ</div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-warning text-dark fw-bold btn-sm py-2" id="cgEstCopyZalo">
+                                <i class="bi bi-clipboard-check me-1"></i>Copy bản dự toán &amp; yêu cầu gửi Zalo
+                            </button>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-light btn-sm flex-grow-1" data-bs-toggle="modal" data-bs-target="#abQuickSplitModal">
+                                    <i class="bi bi-qr-code-scan me-1"></i>Thử Chia VietQR
+                                </button>
+                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Concierge" class="btn btn-success btn-sm flex-grow-1 fw-bold">
+                                    Đặt lịch ngay →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <div class="cg-card text-center py-4">
-            <h3 class="h6 fw-bold mb-1">Bạn là thành viên hay Đội trưởng?</h3>
-            <p class="text-muted small mb-3">Chia sẻ trang này vào nhóm Zalo lớp để cả đội cùng xem chi phí chia đầu người, hoặc đăng nhập để đặt lịch ngay.</p>
+            <h3 class="h6 fw-bold mb-1">Bạn là Thủ quỹ, Đội trưởng văn phòng hay Lớp trưởng?</h3>
+            <p class="text-muted small mb-3">Copy dự toán phía trên gửi nhóm Zalo đội để chốt ngân sách trước, hoặc đăng nhập 10 giây (OTP Email) để đặt lịch tự động hàng tuần.</p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
                 <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Concierge" class="btn btn-success cg-btn">Đăng nhập đặt lịch trọn gói</a>
                 <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-outline-success cg-btn">Tìm kèo đá ké trước</a>
@@ -657,6 +748,55 @@
                     });
                 });
             });
+
+            var estPitch = document.getElementById('cgEstPitch');
+            var estSlot = document.getElementById('cgEstSlot');
+            var estCity = document.getElementById('cgEstCity');
+            var estRef = document.getElementById('cgEstRef');
+            var estReceipt = document.getElementById('cgEstReceipt');
+            var estPerEl = document.getElementById('cgEstPerPlayer');
+            var estBreakEl = document.getElementById('cgEstBreakdown');
+            var estCopyBtn = document.getElementById('cgEstCopyZalo');
+            function calcConciergeEst() {
+                if (!estPitch || !estPerEl) return null;
+                var is7 = estPitch.value === '7';
+                var players = is7 ? 14 : 10;
+                var pitchFee = is7
+                    ? (estSlot.value === 'afternoon' ? 500000 : estSlot.value === 'weekend' ? 650000 : 750000)
+                    : (estSlot.value === 'afternoon' ? 300000 : estSlot.value === 'weekend' ? 420000 : 480000);
+                var waterFee = is7 ? 100000 : 60000;
+                var refFee = estRef && estRef.checked ? (estSlot.value === 'afternoon' ? 160000 : 300000) : 0;
+                var total = pitchFee + waterFee + refFee;
+                var per = Math.ceil(total / players / 1000) * 1000;
+                estPerEl.textContent = '~' + per.toLocaleString('vi-VN') + 'đ/người';
+                var items = (is7 ? 'Sân 7' : 'Sân 5') + ' + Nước' + (refFee > 0 ? ' + Trọng tài' : '');
+                estBreakEl.textContent = 'Tổng trận ~' + total.toLocaleString('vi-VN') + 'đ (' + items + ') · ' + players + ' cầu thủ';
+                return { is7: is7, players: players, total: total, per: per, refFee: refFee };
+            }
+            [estPitch, estSlot, estCity, estRef, estReceipt].forEach(function (el) {
+                if (el) el.addEventListener('change', calcConciergeEst);
+            });
+            calcConciergeEst();
+            if (estCopyBtn) {
+                estCopyBtn.addEventListener('click', function () {
+                    var res = calcConciergeEst();
+                    if (!res) return;
+                    var slotLabel = estSlot.options[estSlot.selectedIndex].text;
+                    var msg = '⚽ [ALOBALL TRỌN GÓI A-Z] DỰ TOÁN & YÊU CẦU TƯ VẤN\n'
+                        + '📍 Khu vực: ' + estCity.value + ' · ' + (res.is7 ? 'Sân 7 (14 người)' : 'Sân 5 (10 người)') + '\n'
+                        + '🗓 Khung giờ: ' + slotLabel + '\n'
+                        + '👨‍⚖️ Trọng tài: ' + (res.refFee > 0 ? 'Có trọng tài AloBall' : 'Không cần trọng tài') + '\n'
+                        + (estReceipt && estReceipt.checked ? '🧾 Yêu cầu: Xuất biên nhận điện tử cho thủ quỹ / đối tác\n' : '')
+                        + '💰 Dự toán: ~' + res.total.toLocaleString('vi-VN') + 'đ (~' + res.per.toLocaleString('vi-VN') + 'đ/người)\n'
+                        + '👉 Xem gói & đặt lịch tại: ' + window.location.origin + '/Concierge';
+                    (window.aloballCopyText ? window.aloballCopyText(msg) : navigator.clipboard.writeText(msg)).then(function () {
+                        if (window.aloballToast) window.aloballToast('Đã copy dự toán trọn gói gửi nhóm Zalo!', 'success');
+                        var old = estCopyBtn.innerHTML;
+                        estCopyBtn.innerHTML = '<i class="bi bi-check2-all me-1"></i>Đã copy dự toán gửi Zalo!';
+                        setTimeout(function () { estCopyBtn.innerHTML = old; }, 2200);
+                    });
+                });
+            }
         });
     </script>
 }

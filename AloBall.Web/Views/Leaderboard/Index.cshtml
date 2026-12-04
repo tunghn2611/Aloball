@@ -320,7 +320,7 @@
                 </div>
             </div>
             <div class="col-12 col-md-2">
-                <button type="submit" class="btn btn-dark w-100 lb-control fw-bold">
+                <button type="submit" class="btn btn-dark w-100 lb-control fw-bold text-nowrap">
                     <i class="bi bi-funnel-fill me-1"></i> Lọc BXH
                 </button>
             </div>
@@ -493,7 +493,7 @@
                          data-rival-slug="@top.TeamSlug">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <div class="lb-rank-medal">#@top.Rank</div>
-                            <span class="lb-star-pill"><i class="bi bi-star-fill"></i> @top.AloballStars ★</span>
+                            <span class="lb-star-pill"><i class="bi bi-star-fill"></i> @top.AloballStars</span>
                         </div>
                         <div class="d-flex align-items-center gap-2 mb-2">
                             @if (!string.IsNullOrEmpty(top.LogoUrl))
@@ -575,7 +575,7 @@
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="lb-star-pill"><i class="bi bi-star-fill"></i> @row.AloballStars ★</span>
+                                    <span class="lb-star-pill"><i class="bi bi-star-fill"></i> @row.AloballStars</span>
                                 </td>
                                 <td class="text-center fw-semibold small">
                                     <div>@row.MatchesPlayed trận (@row.Wins-@row.Draws-@row.Losses)</div>

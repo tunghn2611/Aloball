@@ -1851,11 +1851,7 @@
   opacity: 1;
 }
 
-/* Compact Sidebar Callout & safe scrolling on short laptop viewports */
-.arena-app .arena-sidebar {
-  overflow-y: auto !important;
-  scrollbar-width: thin;
-}
+/* Compact Sidebar Callout & unclipped Desktop Flyouts + safe Mobile/Short scrolling */
 .arena-app .sidebar-callout {
   padding: 13px 14px !important;
   overflow: visible !important;
@@ -1866,4 +1862,105 @@
 }
 .arena-app .sidebar-callout p {
   margin-bottom: 10px !important;
+}
+@media (max-width: 991.98px), (max-height: 699.98px) {
+  .arena-app .arena-sidebar {
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+  }
+}
+@media (min-width: 992px) and (min-height: 700px) {
+  .arena-app .arena-sidebar {
+    overflow: visible !important;
+    z-index: 1055 !important;
+    padding: 15px 14px 12px !important;
+  }
+  .arena-app .arena-sidebar .sidebar-label {
+    margin: 12px 6px 6px !important;
+  }
+  .arena-app .arena-sidebar .sidebar-label--sub {
+    margin: 10px 6px 6px !important;
+  }
+  .arena-app .arena-sidebar .nav-group-trigger {
+    min-height: 48px !important;
+    padding: 7px 9px !important;
+  }
+  .arena-app .arena-sidebar .nav-group-panel {
+    z-index: 1090 !important;
+  }
+  .arena-app .arena-sidebar .sidebar-quick-tile {
+    min-height: 36px !important;
+    padding: 6px 8px !important;
+  }
+  .arena-app .arena-sidebar .sidebar-callout {
+    margin-top: 10px !important;
+    padding: 11px 12px !important;
+    overflow: visible !important;
+  }
+  .arena-app .arena-sidebar .sidebar-callout h2 {
+    font-size: 0.96rem !important;
+    line-height: 1.24 !important;
+    margin: 4px 0 4px !important;
+  }
+  .arena-app .arena-sidebar .sidebar-callout p {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    margin-bottom: 8px !important;
+  }
+  .arena-app .arena-sidebar .sidebar-callout a {
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+  }
+  .arena-app .arena-sidebar .sidebar-pulse {
+    margin-top: 7px !important;
+    padding: 6px 9px !important;
+  }
+  .arena-app .arena-sidebar .sidebar-foot {
+    padding-top: 8px !important;
+  }
+}
+
+/* 9. Office Laptop (1280x800) Ergonomics — Uncramped Matchmaking Cards, Leaderboard & Club Roster */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .arena-app .market-layout {
+    grid-template-columns: 238px minmax(0, 1fr) !important;
+    gap: 18px !important;
+  }
+  .arena-app .invitation-card {
+    flex-wrap: wrap !important;
+    padding: 18px !important;
+    gap: 14px !important;
+  }
+  .arena-app .invitation-date {
+    min-width: 64px !important;
+    padding-right: 14px !important;
+  }
+  .arena-app .invitation-main {
+    flex: 1 1 360px !important;
+    min-width: 0 !important;
+  }
+  .arena-app .invitation-actions-col {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    padding-top: 10px !important;
+    border-top: 1px solid var(--n-line, #E2E8F0) !important;
+  }
+  .arena-app .invitation-actions-col .btn {
+    flex: 0 1 auto !important;
+    min-height: 38px !important;
+    padding: 6px 14px !important;
+  }
+  .arena-app .lb-table-compact th,
+  .arena-app .lb-table-compact td {
+    padding: 7px 6px !important;
+    font-size: 0.78rem !important;
+  }
+  .arena-app .public-roster-table th,
+  .arena-app .public-roster-table td {
+    padding: 8px 6px !important;
+    font-size: 0.8rem !important;
+  }
 }

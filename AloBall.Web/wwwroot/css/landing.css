@@ -339,7 +339,7 @@ body.lp{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.7 "
 @media(min-width:700px){.lp-footer__grid{grid-template-columns:1fr 2fr;align-items:center}.lp-footer nav{justify-content:flex-end}}
 
 /* ---------- Reveal ---------- */
-.js [data-reveal]{opacity:0;transform:translateY(28px);filter:blur(6px);transition:opacity 1s var(--ease) var(--d,0s),transform 1s var(--ease) var(--d,0s),filter 1s var(--ease) var(--d,0s)}
+.js [data-reveal]{opacity:.92;transform:translateY(10px);filter:none;transition:opacity .32s var(--ease),transform .32s var(--ease)}
 .js .lp-line[data-reveal]{opacity:1;filter:none;transform:none}
 .js .lp-line[data-reveal]>span{transform:translateY(105%);transition:transform 1.1s var(--ease) var(--d,0s)}
 .js [data-reveal].is-in{opacity:1;transform:none;filter:none}

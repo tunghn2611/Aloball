@@ -1,4 +1,4 @@
-﻿@model AloBall.Web.Data.Entities.Team
+@model AloBall.Web.Data.Entities.Team
 @{
     ViewData["Title"] = $"{Model.Name} - Hồ sơ công khai CLB";
     var upcomingMatches = ViewBag.UpcomingMatches as IEnumerable<AloBall.Web.Data.Entities.MatchGame> ?? Enumerable.Empty<AloBall.Web.Data.Entities.MatchGame>();
@@ -168,9 +168,9 @@
             <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
                 <i class="bi bi-graph-up-arrow text-primary me-1"></i>Tỉ lệ thắng
             </span>
-            <div class="d-flex align-items-baseline gap-2">
+            <div class="d-flex align-items-baseline flex-wrap gap-2">
                 <span class="fs-3 fw-bold text-primary">@reputationStats.WinPercentage.ToString("0.0")%</span>
-                <span class="badge @(reputationStats.GoalDifference > 0 ? "bg-success" : (reputationStats.GoalDifference == 0 ? "bg-secondary" : "bg-danger"))">
+                <span class="badge flex-shrink-0 @(reputationStats.GoalDifference > 0 ? "bg-success" : (reputationStats.GoalDifference == 0 ? "bg-secondary" : "bg-danger"))">
                     HS: @(reputationStats.GoalDifference > 0 ? $"+{reputationStats.GoalDifference}" : reputationStats.GoalDifference.ToString())
                 </span>
             </div>
@@ -290,15 +290,15 @@
                         int opScore = m.TeamAId == Model.Id ? (m.ScoreB ?? 0) : (m.ScoreA ?? 0);
                         string badgeClass = myScore > opScore ? "bg-success" : (myScore == opScore ? "bg-secondary" : "bg-danger");
 
-                        <div class="p-3 border rounded-3 bg-white d-flex justify-content-between align-items-center">
-                            <div>
+                        <div class="p-3 border rounded-3 bg-white d-flex justify-content-between align-items-center gap-2">
+                            <div class="min-w-0">
                                 <small class="text-muted d-block">@m.MatchDateTime.ToString("dd/MM/yyyy") - @m.PitchName</small>
                                 <span class="fw-bold text-dark">vs @opponentName</span>
                                 <small class="d-block mt-1">
                                     @(m.ConfirmedByTeamA && m.ConfirmedByTeamB ? "✓ Đã đối soát 2 đội" : "Tự khai báo")
                                 </small>
                             </div>
-                            <span class="badge @badgeClass fs-6 px-3 py-2 text-white">
+                            <span class="badge @badgeClass fs-6 px-3 py-2 text-white flex-shrink-0">
                                 @myScore - @opScore
                             </span>
                         </div>
@@ -463,7 +463,7 @@
             <!-- 1. View Mode: Details (Bảng chi tiết Table) -->
             <div class="roster-details-table arena-card overflow-hidden">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 public-roster-table">
                         <thead class="bg-light">
                             <tr class="small text-muted text-uppercase">
                                 <th class="ps-3" style="width: 70px;">Số áo</th>

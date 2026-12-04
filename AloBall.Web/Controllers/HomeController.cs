@@ -45,11 +45,12 @@ public class HomeController : Controller
         return Redirect("/kham-pha");
     }
 
-    internal static bool IsLikelyTestArtifactName(string? text)
+    public static bool IsLikelyTestArtifactName(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return false;
         var norm = text.Trim().ToLowerInvariant();
         return norm == "abc" || norm == "test" || norm == "123" || norm == "asdf"
+            || norm == "manchester united"
             || norm.Contains("đọi bóng test") || norm.Contains("đội bóng test") || norm.Contains("team test");
     }
 

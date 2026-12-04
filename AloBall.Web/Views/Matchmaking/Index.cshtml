@@ -1,4 +1,4 @@
-﻿@model IEnumerable<AloBall.Web.Data.Entities.MatchmakingPost>
+@model IEnumerable<AloBall.Web.Data.Entities.MatchmakingPost>
 @using AloBall.Web.Data.Entities
 @{
     ViewData["Title"] = "Tìm đối giao lưu";
@@ -64,6 +64,12 @@
     <a asp-action="Index" asp-route-quick="women" class="qf-chip @(selectedQuick == "women" ? "active" : "")">
         ⚽ Bóng đá nữ
     </a>
+    <a asp-action="Index" asp-route-quick="evening" class="qf-chip @(selectedQuick == "evening" ? "active" : "")">
+        🌙 Sau giờ làm (18h30–22h)
+    </a>
+    <a asp-action="Index" asp-route-quick="office" class="qf-chip @(selectedQuick == "office" ? "active" : "")">
+        🏢 Văn phòng · Fair-play
+    </a>
     <a asp-action="Index" asp-route-quick="weekend" class="qf-chip @(selectedQuick == "weekend" ? "active" : "")">
         <i class="bi bi-calendar2-week"></i> Cuối tuần
     </a>
@@ -109,7 +115,7 @@
                     <label class="form-label" for="filterLevel">Trình độ mong muốn</label>
                     <select id="filterLevel" name="level" class="form-select">
                         <option value="">Mọi trình độ</option>
-                        @foreach (var lv in new[] { "Học đường (THPT / Sinh viên)", "Bóng đá nữ / Giao hữu nhẹ", "Trung bình yếu", "Trung bình - Khá", "Khá cứng", "Phủi" })
+                        @foreach (var lv in new[] { "Học đường (THPT / Sinh viên)", "Bóng đá nữ / Giao hữu nhẹ", "Văn phòng / Giao lưu công ty", "Trung bình yếu", "Trung bình - Khá", "Khá cứng", "Phủi" })
                         {
                             <option value="@lv" selected="@(selectedLevel == lv)">@lv</option>
                         }
@@ -388,7 +394,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Ghi chú &amp; Thỏa thuận</label>
-                            <textarea name="notes" class="form-control" rows="2" placeholder="Giao lưu vui vẻ, sau trận trà đá/bia cỏ..."></textarea>
+                            <textarea name="notes" class="form-control" rows="2" placeholder="Giao lưu fair-play, đúng giờ, tôn trọng và giữ chân nhau..."></textarea>
                         </div>
                         <div class="mb-3">
                             <label for="postPitchArrangement" class="form-label">Sân nhà hay đi khách?</label>

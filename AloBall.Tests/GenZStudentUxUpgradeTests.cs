@@ -457,6 +457,50 @@ public class GenZStudentUxUpgradeTests
         Assert.True(doc.RootElement.GetProperty("pitches").GetArrayLength() >= 400);
     }
 
+    [Fact]
+    public async Task OfficeWorker10PersonaUpgrades_CoexistCleanlyWithStudentUpgrades()
+    {
+        using var app = new RequirementsWebFactory();
+        await app.Seed();
+        using var guest = app.Client(null);
+
+        // 1. Test artifact filter hides "Manchester United" as well as student-flagged test names
+        Assert.True(AloBall.Web.Controllers.HomeController.IsLikelyTestArtifactName("Manchester United"));
+        Assert.True(AloBall.Web.Controllers.HomeController.IsLikelyTestArtifactName("Đọi bóng test"));
+        Assert.False(AloBall.Web.Controllers.HomeController.IsLikelyTestArtifactName("FC Bách Khoa 2012"));
+
+        // 2. Landing page top nav exposes direct /kham-pha link while preserving student/solo links
+        var landingHtml = WebUtility.HtmlDecode(await guest.GetStringAsync("/"));
+        Assert.Contains("href=\"/kham-pha\">Khám phá</a>", landingHtml);
+        Assert.Contains("/LoanMarket", landingHtml);
+
+        // 3. Matchmaking preserves ALL 3 THPT chips AND adds Evening + Office Fair-play chips
+        var mmEvening = WebUtility.HtmlDecode(await guest.GetStringAsync("/Matchmaking?quick=evening"));
+        Assert.Contains("Chiều tan học", mmEvening);
+        Assert.Contains("Học đường (U18/SV)", mmEvening);
+        Assert.Contains("Bóng đá nữ", mmEvening);
+        Assert.Contains("Sau giờ làm (18h30–22h)", mmEvening);
+        Assert.Contains("Văn phòng · Fair-play", mmEvening);
+        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync("/Matchmaking?quick=office")).StatusCode);
+
+        // 4. Concierge renders guest quick budget estimator (zero login wall) alongside Free / Plus / Pro
+        var cgHtml = WebUtility.HtmlDecode(await guest.GetStringAsync("/Concierge"));
+        Assert.Contains("cgGuestEstimator", cgHtml);
+        Assert.Contains("Hoàn cọc 100% trước 12h", cgHtml);
+        Assert.Contains("AloBall Free", cgHtml);
+        Assert.Contains("Club Pro", cgHtml);
+
+        // 5. Quick VietQR modal preserves student 35k preset AND includes office 65k preset
+        var exploreHtml = WebUtility.HtmlDecode(await guest.GetStringAsync("/kham-pha"));
+        Assert.Contains("Học sinh · Sân 5 (35k)", exploreHtml);
+        Assert.Contains("Văn phòng · Sân 7 (65k)", exploreHtml);
+
+        // 6. Leaderboard keeps Miniface players tab AND drops duplicate star character inside .lb-star-pill
+        var lbClubs = WebUtility.HtmlDecode(await guest.GetStringAsync("/Leaderboard?tab=clubs&preview=true"));
+        Assert.DoesNotMatch(@"lb-star-pill""[^>]*><i class=""bi bi-star-fill""></i>[^<]*★", lbClubs);
+        Assert.Contains("text-nowrap", lbClubs);
+    }
+
     private static string ExtractCsrfToken(string html)
     {
         var m = System.Text.RegularExpressions.Regex.Match(html, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""");
