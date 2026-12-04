@@ -9,8 +9,8 @@
   --n-text:#EEF3F0;--n-text-2:#C3CEC9;--n-muted:#93A39C;--n-dim:#6B7B75;
   --n-emerald:#10B981;--n-mint:#6EE7B7;--n-lime:#C6FF3D;--n-gold:#F5B83D;--n-gold-l:#FDE68A;--n-red:#FF5C5C;--n-sky:#5CC8FF;
   --n-ease:cubic-bezier(.22,1,.36,1);
-  --n-display:"Barlow Condensed","Be Vietnam Pro",sans-serif;
-  --n-body:"Be Vietnam Pro",system-ui,sans-serif;
+  --n-display:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --n-body:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
 
   /* re-point every legacy token */
   --ab-bg:var(--n-bg);--ab-surface:var(--n-elev);--ab-border:var(--n-line);--ab-dark:var(--n-text);--ab-muted:var(--n-muted);
@@ -1754,4 +1754,84 @@
 .arena-app .arena-footer > a {
   white-space: nowrap !important;
   flex-shrink: 0 !important;
+}
+
+/* 8. Crisp Vietnamese Typography & Decluttered Compact Layout (Zero Content Obstruction) */
+.arena-app h1,
+.arena-app .h1,
+.arena-app .page-heading h1,
+.arena-app .editorial-heading h1 {
+  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.18 !important;
+  font-size: clamp(1.75rem, 3.1vw, 2.55rem) !important;
+  font-synthesis-weight: none;
+}
+
+.arena-app .arena-content {
+  padding-top: 22px !important;
+}
+
+.arena-app .page-heading,
+.arena-app .editorial-heading {
+  margin-bottom: 18px !important;
+  gap: 12px !important;
+}
+
+.arena-app .page-heading p,
+.arena-app .editorial-heading p {
+  margin-bottom: 0 !important;
+  font-size: 0.92rem;
+}
+
+/* Slim Flash Deals Strip (never blocks 350px above the fold) */
+.ab-flash-strip {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.1));
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  border-radius: 14px;
+  padding: 9px 13px;
+}
+[data-theme="light"] .ab-flash-strip {
+  background: linear-gradient(135deg, #FFFBEB, #ECFDF5);
+  border-color: #FCD34D;
+}
+.ab-flash-strip__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ab-flash-deal-card {
+  background: rgba(10, 18, 26, 0.72);
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+[data-theme="light"] .ab-flash-deal-card {
+  background: #FFFFFF;
+  border-color: #E2E8F0 !important;
+}
+
+/* Subtle Corner Mini-Guide Trigger (never eats vertical content space) */
+.ab-mini-guide-reopen-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.ab-mini-guide-reopen {
+  padding: 4px 10px !important;
+  font-size: 0.75rem !important;
+  opacity: 0.85;
+}
+.ab-mini-guide-reopen:hover {
+  opacity: 1;
+}
+
+/* Compact Sidebar Callout */
+.arena-app .sidebar-callout {
+  padding: 14px !important;
+}
+.arena-app .sidebar-callout h2 {
+  font-size: 1.05rem !important;
+  line-height: 1.28 !important;
 }

@@ -11,7 +11,7 @@
   --emerald:#10B981;--emerald-d:#064E3B;--mint:#6EE7B7;
   --lime:#C6FF3D;--gold:#F5B83D;--gold-l:#FDE68A;--red:#FF4D4D;
   --r:22px;--ease:cubic-bezier(.22,1,.36,1);
-  --display:"Barlow Condensed","Be Vietnam Pro",sans-serif;
+  --display:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
 }
 /* Light theme overrides */
 [data-theme="light"]{

@@ -13,8 +13,8 @@
     --fc27-gold-glow: rgba(245, 158, 11, 0.65);
     --fc27-cyan-grad: linear-gradient(135deg, #38bdf8 0%, #e2e8f0 70%, #0284c7 100%);
     --fc27-cyan-glow: rgba(56, 189, 248, 0.5);
-    --fc27-font-condensed: 'Barlow Condensed', sans-serif;
-    --fc27-font-text: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    --fc27-font-condensed: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --fc27-font-text: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 /* 1. PLAYSTYLE DIAMOND BADGES */

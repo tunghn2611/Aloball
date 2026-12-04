@@ -101,7 +101,7 @@ body.adm-body {
   border-radius: 10px;
   background: linear-gradient(135deg, #10B981, #064E3B);
   color: #FFF;
-  font-family: "Barlow Condensed", sans-serif;
+  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   font-weight: 800;
   font-size: 18px;
   letter-spacing: 0.04em;
@@ -114,7 +114,7 @@ body.adm-body {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: "Barlow Condensed", sans-serif;
+  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -459,7 +459,7 @@ body.adm-body {
 }
 
 .adm-kpi-val {
-  font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif;
+  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   font-size: 32px;
   font-weight: 800;
   line-height: 1.1;

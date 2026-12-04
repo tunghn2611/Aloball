@@ -601,11 +601,12 @@ public class SecurityComplianceTasksTests
         Assert.Contains("integrity=\"sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+\"", html1);
         Assert.Contains("crossorigin=\"anonymous\"", html1);
 
-        // Verify Contact stadium tab has Leaflet CSS & JS with exact SRI hashes and Dashboard has rel="noopener noreferrer"
+        // Verify Contact stadium tab serves self-hosted Leaflet CSS & JS (eliminating unpkg.com CDN dependency/SRI risk)
         using var authClient = app.Client("owner");
         var contactHtml = await authClient.GetStringAsync("/Contact?tab=stadium");
-        Assert.Contains("integrity=\"sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H\"", contactHtml);
-        Assert.Contains("integrity=\"sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH\"", contactHtml);
+        Assert.Contains("/lib/leaflet/leaflet.css", contactHtml);
+        Assert.Contains("/lib/leaflet/leaflet.js", contactHtml);
+        Assert.DoesNotContain("unpkg.com/leaflet", contactHtml);
 
         var registerHtml = await client.GetStringAsync("/Account/Register");
         var registerBlankLinks = Regex.Matches(registerHtml, "<a\\b[^>]*target=\"_blank\"[^>]*>", RegexOptions.IgnoreCase);

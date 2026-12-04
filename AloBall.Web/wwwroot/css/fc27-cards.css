@@ -1,10 +1,10 @@
 /* ==========================================================================
    AloBall EA FC 27 Ultimate Team Cards & Matchday Posters (Phase 2B)
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700;1,900&family=Oswald:wght@500;600;700;800&display=swap');
+/* Uses global Be Vietnam Pro loaded in layout for 100% crisp Vietnamese diacritics */
 
 :root {
-  --fc-font-condensed: 'Barlow Condensed', 'Oswald', -apple-system, sans-serif;
+  --fc-font-condensed: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --fc-gold-glow: rgba(234, 179, 8, 0.45);
   --fc-motm-glow: rgba(245, 158, 11, 0.6);
   --fc-stadium-emerald: #10b981;

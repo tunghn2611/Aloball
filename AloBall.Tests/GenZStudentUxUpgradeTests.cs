@@ -347,6 +347,47 @@ public class GenZStudentUxUpgradeTests
         Assert.Equal(pastDate, reloadedReal.MatchDate.Date);
     }
 
+    [Fact]
+    public async Task VietnameseFonts_SelfHostedLeaflet_AndNationwide63ProvinceCatalog_WorkCleanly()
+    {
+        using var app = new RequirementsWebFactory();
+        await app.Seed();
+        using var guest = app.Client(null);
+
+        // 1. Vietnamese typography: Be Vietnam Pro with full weights, ZERO Barlow Condensed fallback bug
+        var contactHtml = await guest.GetStringAsync("/Contact");
+        Assert.Contains("Be+Vietnam+Pro", contactHtml);
+        Assert.DoesNotContain("Barlow+Condensed", contactHtml);
+
+        // 2. Self-hosted Leaflet + MarkerCluster (ZERO flaky unpkg.com CDN!) + clean single-bar map chrome
+        Assert.Contains("/lib/leaflet/leaflet.js", contactHtml);
+        Assert.Contains("/lib/leaflet/leaflet.markercluster.js", contactHtml);
+        Assert.DoesNotContain("unpkg.com/leaflet", contactHtml);
+        Assert.Contains("radarProvinceSelect", contactHtml);
+        Assert.Contains("radarLayerSelect", contactHtml);
+        Assert.DoesNotContain("btnMapFullscreenFloat", contactHtml);
+
+        // 3. Nationwide 63-province built-in Vietnam pitch catalog JSON
+        var jsonRes = await guest.GetAsync("/data/vietnam-pitches.json");
+        Assert.Equal(HttpStatusCode.OK, jsonRes.StatusCode);
+        var jsonText = await jsonRes.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(jsonText);
+        var provinces = doc.RootElement.GetProperty("provinces");
+        var pitches = doc.RootElement.GetProperty("pitches");
+        Assert.Equal(63, provinces.GetArrayLength());
+        Assert.True(pitches.GetArrayLength() >= 300, $"Expected >=300 built-in Vietnam pitches, got {pitches.GetArrayLength()}");
+
+        // 4. Server-side Pitch Radar API bounds validation (out-of-Vietnam returns safe empty JSON)
+        var outOfVn = await guest.GetAsync("/api/pitches/nearby?lat=0&lng=0&radiusKm=10");
+        Assert.Equal(HttpStatusCode.OK, outOfVn.StatusCode);
+        var outBody = await outOfVn.Content.ReadAsStringAsync();
+        Assert.Contains("out-of-vietnam", outBody);
+
+        var emptyGeo = await guest.GetAsync("/api/pitches/geocode?q=a");
+        Assert.Equal(HttpStatusCode.OK, emptyGeo.StatusCode);
+        Assert.Equal("[]", (await emptyGeo.Content.ReadAsStringAsync()).Trim());
+    }
+
     private static string ExtractCsrfToken(string html)
     {
         var m = System.Text.RegularExpressions.Regex.Match(html, @"name=""__RequestVerificationToken""[^>]*value=""([^""]+)""");

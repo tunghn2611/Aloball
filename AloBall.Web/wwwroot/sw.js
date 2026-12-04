@@ -1,5 +1,5 @@
 // Safe Service Worker - Chỉ cache static assets an toàn, không cache trang HTML động hay API
-const CACHE_NAME = 'aloball-football-v9';
+const CACHE_NAME = 'aloball-football-v10';
 const STATIC_ASSETS = [
   '/manifest.json',
   '/favicon.svg',
