@@ -456,12 +456,14 @@
                                          class="w-100 h-100"
                                          style="object-fit: cover; display: block;"
                                          onerror="this.onerror=null;this.src='@fallbackCover';" />
-                                    <span class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-2">
-                                        <i class="bi bi-geo-alt me-1"></i> @v.District, @v.City
-                                    </span>
-                                    <span class="badge bg-success position-absolute top-0 end-0 m-2">
-                                        @v.TotalPitches sân con
-                                    </span>
+                                    <div class="position-absolute top-0 start-0 end-0 p-2 d-flex justify-content-between align-items-start gap-2" style="pointer-events: none;">
+                                        <span class="badge bg-dark bg-opacity-75 text-white text-truncate" style="max-width: 66%;">
+                                            <i class="bi bi-geo-alt me-1"></i>@v.District, @v.City
+                                        </span>
+                                        <span class="badge bg-success flex-shrink-0">
+                                            @v.TotalPitches sân con
+                                        </span>
+                                    </div>
                                 </div>
 
                                 <div class="p-3 d-flex flex-column flex-grow-1">

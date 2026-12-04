@@ -200,8 +200,9 @@ body.aloball-map-fs-lock {
     height: 36px !important;
     min-height: 36px !important;
     max-height: 36px !important;
-    line-height: 1.1 !important;
+    line-height: 34px !important;
     padding: 0 26px 0 10px !important;
+    vertical-align: middle;
     border-radius: 10px;
     border: 1px solid rgba(148, 163, 184, 0.28);
     background-color: rgba(255, 255, 255, 0.07);
