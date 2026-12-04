@@ -400,7 +400,7 @@
 
         // Load Built-In 63-Province Nationwide Vietnam Database (/data/vietnam-pitches.json)
         function loadNationwideCatalog() {
-            fetch('/data/vietnam-pitches.json', { credentials: 'same-origin' })
+            fetch('/data/vietnam-pitches.json?v=412', { credentials: 'same-origin' })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (payload) {
                     if (!payload) return;

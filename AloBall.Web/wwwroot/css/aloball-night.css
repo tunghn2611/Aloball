@@ -1368,6 +1368,8 @@
 /* 3. Mobile Sidebar Drawer: never overlap close X with brand or clip CTA */
 @media (max-width: 991.98px) {
   .arena-app .arena-sidebar {
+    width: 278px !important;
+    max-width: 84vw !important;
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important;
@@ -1375,8 +1377,16 @@
     padding-bottom: 28px !important;
   }
   .arena-app .arena-sidebar .arena-brand {
-    padding-right: 48px !important;
+    font-size: 20px !important;
+    gap: 9px !important;
+    padding-right: 52px !important;
+    max-width: calc(100% - 48px) !important;
     min-width: 0 !important;
+  }
+  .arena-app .arena-sidebar .arena-brand .brand-symbol {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
   }
   .arena-app .arena-sidebar .sidebar-close {
     position: absolute !important;
