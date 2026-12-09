@@ -49,6 +49,44 @@ public partial class AccountController
         return RedirectToAction(nameof(Profile));
     }
 
+    // Đặt mật khẩu lần đầu cho tài khoản tạo nhanh bằng Gmail OTP / Google
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityPolicyNames.AuthStrict)]
+    public async Task<IActionResult> SetPassword(SetPasswordViewModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        if (await _userManager.HasPasswordAsync(user))
+        {
+            TempData["Error"] = "Tài khoản này đã có mật khẩu. Vui lòng dùng mục Đổi mật khẩu.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        if (!ModelState.IsValid)
+        {
+            TempData["Error"] = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage
+                ?? "Mật khẩu thiết lập không hợp lệ.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        var result = await _userManager.AddPasswordAsync(user, model.NewPassword);
+        if (!result.Succeeded)
+        {
+            TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
+            return RedirectToAction(nameof(Profile));
+        }
+
+        await _userManager.UpdateSecurityStampAsync(user);
+        await _signInManager.RefreshSignInAsync(user);
+
+        _audit?.LogEvent(SecurityEventType.PasswordChanged, HttpContext, user.Id, "Password attached to Gmail OTP / external account.");
+        TempData["Success"] = "Đã thiết lập mật khẩu thành công! Từ giờ bạn có thể đăng nhập bằng cả mật khẩu lẫn mã OTP Gmail.";
+        return RedirectToAction(nameof(Profile));
+    }
+
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -540,6 +578,18 @@ public class ResetPasswordViewModel
     [Required]
     public string Code { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới")]
+    [StringLength(100, ErrorMessage = "Mật khẩu mới phải từ {2} ký tự trở lên.", MinimumLength = 8)]
+    [DataType(DataType.Password)]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [DataType(DataType.Password)]
+    [Compare("NewPassword", ErrorMessage = "Mật khẩu xác nhận không khớp.")]
+    public string ConfirmNewPassword { get; set; } = string.Empty;
+}
+
+public class SetPasswordViewModel
+{
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới")]
     [StringLength(100, ErrorMessage = "Mật khẩu mới phải từ {2} ký tự trở lên.", MinimumLength = 8)]
     [DataType(DataType.Password)]

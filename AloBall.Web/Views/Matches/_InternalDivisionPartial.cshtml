@@ -495,12 +495,15 @@
     <!-- TOP CONTROL PANEL: Pitch Format, Quick Division Options & Actions -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
                 <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1">
                     <i class="bi bi-diagram-3-fill me-1"></i> XÂY DỰNG ĐỘI HÌNH
                 </span>
-                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50" id="badgeRoleIndicator">
-                    <i class="bi bi-pencil-fill me-1"></i> @(canEdit ? $"Quyền Đội trưởng ({myTeamName})" : $"Thành viên (Chế độ xem - {myTeamName})")
+                <span class="badge @(canEdit ? "bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50" : "bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-50")" id="badgeRoleIndicator">
+                    <i class="bi @(canEdit ? "bi-pencil-fill" : "bi-eye-fill") me-1"></i> @(canEdit ? $"Quyền Đội trưởng ({myTeamName})" : $"Thành viên (Chế độ xem - {myTeamName})")
+                </span>
+                <span class="badge @(Model.IsLineupFinalized ? "bg-success text-white" : "bg-secondary text-white")" id="badgeLineupStatus">
+                    <i class="bi @(Model.IsLineupFinalized ? "bi-patch-check-fill" : "bi-file-earmark-text") me-1"></i> @(Model.IsLineupFinalized ? "Đã chốt đội hình" : "Đội hình nháp (chưa chốt)")
                 </span>
             </div>
             <h5 class="fw-bold mb-0 text-white">
@@ -508,34 +511,40 @@
             </h5>
         </div>
 
-        <!-- MANAGER ACTION BUTTONS -->
-        <div class="d-flex flex-wrap align-items-center gap-2" id="managerActionButtons">
-            <button type="button" class="btn btn-sm btn-outline-info" id="btnParticipantSettings" onclick="openParticipantSettingsModal()">
-                <i class="bi bi-sliders me-1"></i> Cài đặt quân số
-            </button>
+        @if (canEdit)
+        {
+            <!-- MANAGER ACTION BUTTONS (QĐ-03: Chỉ hiển thị cho Đội trưởng / Quản lý) -->
+            <div class="d-flex flex-wrap align-items-center gap-2" id="managerActionButtons">
+                <button type="button" class="btn btn-sm btn-outline-info" id="btnParticipantSettings" onclick="openParticipantSettingsModal()">
+                    <i class="bi bi-sliders me-1"></i> Cài đặt quân số
+                </button>
 
-            @if (isInternal)
-            {
-                <!-- 2 TÙY CHỌN XẾP NHANH ĐẤU NỘI BỘ -->
-                <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow" id="btnModeAVsB" onclick="triggerDivision('a_vs_b')" title="Đội A điểm cao nhất, Đội B kế tiếp, còn lại dự bị">
-                    <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Đội A vs Đội B
-                </button>
-                <button type="button" class="btn btn-sm btn-info text-dark fw-bold px-3 shadow" id="btnModeBalanced" onclick="triggerDivision('balanced')" title="Điểm số chia đều cân bằng cho 2 đội">
-                    <i class="bi bi-scales me-1"></i> Trận đấu cân bằng
-                </button>
-            }
-            else
-            {
-                <!-- NÚT TỰ ĐỘNG XẾP CHO GIAO HỮU -->
-                <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow" id="btnAutoDivide" onclick="triggerDivision('friendly')">
-                    <i class="bi bi-magic me-1"></i> Tự động xếp sơ đồ
-                </button>
-            }
+                @if (isInternal)
+                {
+                    <!-- 2 TÙY CHỌN XẾP NHANH ĐẤU NỘI BỘ -->
+                    <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow" id="btnModeAVsB" onclick="triggerDivision('a_vs_b')" title="Đội A điểm cao nhất, Đội B kế tiếp, còn lại dự bị">
+                        <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Đội A vs Đội B
+                    </button>
+                    <button type="button" class="btn btn-sm btn-info text-dark fw-bold px-3 shadow" id="btnModeBalanced" onclick="triggerDivision('balanced')" title="Điểm số chia đều cân bằng cho 2 đội">
+                        <i class="bi bi-scales me-1"></i> Trận đấu cân bằng
+                    </button>
+                }
+                else
+                {
+                    <!-- NÚT TỰ ĐỘNG XẾP CHO GIAO HỮU -->
+                    <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow" id="btnAutoDivide" onclick="triggerDivision('friendly')">
+                        <i class="bi bi-magic me-1"></i> Tự động xếp sơ đồ
+                    </button>
+                }
 
-            <button type="button" class="btn btn-sm btn-warning text-dark fw-bold px-3 shadow" id="btnSaveLineup" onclick="saveLineupToServer()">
-                <i class="bi bi-check-circle-fill me-1"></i> Lưu đội hình
-            </button>
-        </div>
+                <button type="button" class="btn btn-sm btn-outline-warning fw-bold px-3 shadow-sm" id="btnSaveDraftLineup" onclick="saveLineupToServer(true)" title="Lưu bản nháp đội hình ngay cả khi chưa đủ quân">
+                    <i class="bi bi-floppy me-1"></i> Lưu nháp
+                </button>
+                <button type="button" class="btn btn-sm btn-warning text-dark fw-bold px-3 shadow" id="btnFinalizeLineup" onclick="saveLineupToServer(false)" title="Chốt đội hình chính thức khi đã đủ quân theo thể thức sân">
+                    <i class="bi bi-check-circle-fill me-1"></i> Chốt đội hình
+                </button>
+            </div>
+        }
     </div>
 
     <!-- FORMAT & FORMATION PRESET SELECTORS -->
@@ -588,6 +597,11 @@
                 <span><i class="bi bi-info-circle text-info me-1"></i> Ưu tiên Thủ môn &rarr; Vị trí sở trường &rarr; Điểm kinh nghiệm. Cầu thủ điểm thấp hơn tự động vào dự bị.</span>
             }
         </div>
+    </div>
+
+    <!-- LINEUP READINESS / SHORTAGE BANNER (QĐ-02) -->
+    <div id="lineupReadinessBanner" class="alert alert-secondary py-2 px-3 mb-3 small d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div id="lineupReadinessText">Đang kiểm tra quân số đội hình...</div>
     </div>
 
     <!-- TAP-TO-SWAP NOTIFICATION BANNER -->
@@ -908,10 +922,24 @@
         return { slotCode: fallbackCode || raw || 'SLOT', xPercent: null, yPercent: null };
     }
 
+    let isLineupFinalized = @(Model.IsLineupFinalized ? "true" : "false");
+
+    function updateLineupStatusBadge() {
+        const statusBadge = document.getElementById('badgeLineupStatus');
+        if (!statusBadge) return;
+        if (isLineupFinalized) {
+            statusBadge.className = 'badge bg-success text-white';
+            statusBadge.innerHTML = '<i class="bi bi-patch-check-fill me-1"></i> Đã chốt đội hình';
+        } else {
+            statusBadge.className = 'badge bg-secondary text-white';
+            statusBadge.innerHTML = '<i class="bi bi-file-earmark-text me-1"></i> Đội hình nháp (chưa chốt)';
+        }
+    }
+
     function markLineupDirty() {
         if (!isManagerRole) return;
         isLineupDirty = true;
-        const btnSave = document.getElementById('btnSaveLineup');
+        const btnSave = document.getElementById('btnSaveDraftLineup');
         if (btnSave) {
             btnSave.classList.add('btn-warning-pulse');
             if (!btnSave.querySelector('.dirty-indicator')) {
@@ -926,7 +954,7 @@
 
     function clearLineupDirty() {
         isLineupDirty = false;
-        const btnSave = document.getElementById('btnSaveLineup');
+        const btnSave = document.getElementById('btnSaveDraftLineup');
         if (btnSave) {
             btnSave.classList.remove('btn-warning-pulse');
             const dot = btnSave.querySelector('.dirty-indicator');
@@ -2582,12 +2610,26 @@
     // =========================================================================
     // SAVE ACTIONS & STATS
     // =========================================================================
-    function saveLineupToServer() {
+    function getNeededPlayersPerSide() {
+        if (activePitchFormat && activePitchFormat.includes('5')) return 5;
+        if (activePitchFormat && activePitchFormat.includes('11')) return 11;
+        return 7;
+    }
+
+    function saveLineupToServer(isDraft = false) {
         if (!isManagerRole) return;
 
-        const btnSave = document.getElementById('btnSaveLineup');
-        btnSave.disabled = true;
-        btnSave.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Đang lưu...`;
+        const btnDraft = document.getElementById('btnSaveDraftLineup');
+        const btnFinalize = document.getElementById('btnFinalizeLineup');
+        const activeBtn = isDraft ? btnDraft : btnFinalize;
+        const defaultDraftHtml = `<i class="bi bi-floppy me-1"></i> Lưu nháp`;
+        const defaultFinalizeHtml = `<i class="bi bi-check-circle-fill me-1"></i> Chốt đội hình`;
+
+        if (btnDraft) btnDraft.disabled = true;
+        if (btnFinalize) btnFinalize.disabled = true;
+        if (activeBtn) {
+            activeBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> ${isDraft ? 'Đang lưu nháp...' : 'Đang chốt...'}`;
+        }
 
         const assignments = [];
         sideASlots.forEach(s => assignments.push({
@@ -2612,6 +2654,8 @@
             formationCode: activeFormationCode,
             expectedRevision: currentLineupRevision,
             allowCustomPositions: true,
+            isDraft: !!isDraft,
+            requireFullSquad: !isDraft,
             assignments: assignments,
             substitutes: substitutes
         };
@@ -2628,20 +2672,25 @@
         })
         .then(res => res.json())
         .then(res => {
-            btnSave.disabled = false;
-            btnSave.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> Lưu đội hình`;
+            if (btnDraft) { btnDraft.disabled = false; btnDraft.innerHTML = defaultDraftHtml; }
+            if (btnFinalize) { btnFinalize.innerHTML = defaultFinalizeHtml; }
 
             if (res.success) {
                 currentLineupRevision = res.newRevision;
+                isLineupFinalized = !!res.isFinalized;
                 clearLineupDirty();
-                alert('Đã lưu sơ đồ và đội hình thi đấu thành công!');
+                updateLineupStatusBadge();
+                updateTacticalStats();
+                alert(res.message || (isLineupFinalized ? 'Đã chốt đội hình thi đấu chính thức!' : 'Đã lưu đội hình nháp.'));
             } else {
+                updateTacticalStats();
                 alert(res.message || 'Lỗi khi lưu đội hình.');
             }
         })
         .catch(err => {
-            btnSave.disabled = false;
-            btnSave.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> Lưu đội hình`;
+            if (btnDraft) { btnDraft.disabled = false; btnDraft.innerHTML = defaultDraftHtml; }
+            if (btnFinalize) { btnFinalize.innerHTML = defaultFinalizeHtml; }
+            updateTacticalStats();
             alert('Lỗi mạng khi lưu đội hình.');
         });
     }
@@ -2650,6 +2699,39 @@
     function updateTacticalStats() {
         const totalStarters = sideASlots.length + (isInternalMatch ? sideBSlots.length : 0);
         const totalSubs = benchPlayers.length;
+        const neededPerSide = getNeededPlayersPerSide();
+        const neededTotal = isInternalMatch ? neededPerSide * 2 : neededPerSide;
+        const missingCount = Math.max(0, neededTotal - totalStarters);
+        const canFinalize = isInternalMatch
+            ? (sideASlots.length === neededPerSide && sideBSlots.length === neededPerSide)
+            : (sideASlots.length === neededPerSide);
+
+        const readinessBanner = document.getElementById('lineupReadinessBanner');
+        const readinessText = document.getElementById('lineupReadinessText');
+        const btnFinalize = document.getElementById('btnFinalizeLineup');
+
+        if (readinessBanner && readinessText) {
+            if (!canFinalize) {
+                readinessBanner.className = 'alert alert-warning py-2 px-3 mb-3 small d-flex flex-wrap justify-content-between align-items-center gap-2';
+                const sideDetail = isInternalMatch
+                    ? `Đội A: ${sideASlots.length}/${neededPerSide}, Đội B: ${sideBSlots.length}/${neededPerSide}`
+                    : `${sideASlots.length}/${neededPerSide} đá chính`;
+                readinessText.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Chưa đủ quân (${activePitchFormat}):</strong> ${sideDetail}${missingCount > 0 ? ` — còn thiếu <strong>${missingCount} người</strong>` : ''}. Bạn vẫn có thể bấm <strong>Lưu nháp</strong>, chưa thể Chốt đội hình.`;
+            } else if (isLineupFinalized) {
+                readinessBanner.className = 'alert alert-success py-2 px-3 mb-3 small d-flex flex-wrap justify-content-between align-items-center gap-2';
+                readinessText.innerHTML = `<i class="bi bi-patch-check-fill me-1"></i> <strong>Đã chốt đội hình (${activePitchFormat}):</strong> Đủ ${totalStarters}/${neededTotal} cầu thủ đá chính.`;
+            } else {
+                readinessBanner.className = 'alert alert-info py-2 px-3 mb-3 small d-flex flex-wrap justify-content-between align-items-center gap-2';
+                readinessText.innerHTML = `<i class="bi bi-info-circle-fill me-1"></i> <strong>Đã đủ quân (${totalStarters}/${neededTotal} cho ${activePitchFormat}):</strong> Đội hình đang ở bản nháp — bấm <strong>Chốt đội hình</strong> để xác nhận chính thức.`;
+            }
+        }
+
+        if (btnFinalize) {
+            btnFinalize.disabled = !isManagerRole || !canFinalize;
+            btnFinalize.title = canFinalize
+                ? 'Chốt đội hình chính thức cho trận đấu'
+                : `Còn thiếu ${missingCount > 0 ? missingCount : 1} người để chốt đội hình ${activePitchFormat}. Hãy dùng nút Lưu nháp.`;
+        }
 
         // Tính điểm trung bình của từng đội
         let sumA = 0;

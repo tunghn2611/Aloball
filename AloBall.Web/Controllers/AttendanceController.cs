@@ -189,8 +189,134 @@ public class AttendanceController : Controller
 
         await _db.SaveChangesAsync();
 
-        TempData["Success"] = "Đã khởi tạo trận đấu nội bộ và chia đội thành công!";
+        var formation = AloBall.Web.Services.TeamDivision.FormationRegistry.GetByCode(match.FormationCode, match.PitchType);
+        int neededTotal = formation.PlayersPerSide * 2;
+        if (presentPlayers.Count < neededTotal)
+        {
+            int missing = neededTotal - presentPlayers.Count;
+            TempData["Warning"] = $"Đã tạo trận nháp ({presentPlayers.Count}/{neededTotal} cầu thủ có mặt cho {formation.PitchType}, còn thiếu {missing} người). Đội hình đang ở trạng thái nháp và chưa chốt.";
+        }
+        else
+        {
+            TempData["Success"] = $"Đã khởi tạo trận đấu nội bộ ({presentPlayers.Count}/{neededTotal} cầu thủ sẵn sàng). Hãy kiểm tra sơ đồ và bấm Chốt đội hình.";
+        }
         return RedirectToAction("Detail", "Matches", new { id = match.Id });
+    }
+
+    public class BatchAttendanceUpdateRequestDto
+    {
+        public Guid SessionId { get; set; }
+        public List<BatchAttendanceItemDto> Items { get; set; } = new();
+    }
+
+    public class BatchAttendanceItemDto
+    {
+        public Guid RecordId { get; set; }
+        public int? ResponseStatus { get; set; }
+        public int? ActualStatus { get; set; }
+    }
+
+    // 3a. Lưu đồng thời toàn bộ thay đổi điểm danh trong 1 giao dịch nguyên tử (QĐ-01)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> BatchUpdateRecordStatuses([FromBody] BatchAttendanceUpdateRequestDto req)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        if (req == null || req.SessionId == Guid.Empty || req.Items == null || req.Items.Count == 0)
+            return BadRequest(new { success = false, savedIds = Array.Empty<Guid>(), message = "Không có bản ghi điểm danh nào cần lưu." });
+
+        var session = await _db.AttendanceSessions.FindAsync(req.SessionId);
+        if (session == null)
+            return NotFound(new { success = false, savedIds = Array.Empty<Guid>(), message = "Buổi điểm danh không tồn tại." });
+
+        bool isManager = await _auth.HasManagerAccessAsync(session.TeamId, user.Id);
+        if (!isManager) return Forbid();
+
+        if (await CompetitionRules.IsClosedAsync(_db, session.TeamId, session.StatisticalPeriod))
+            return Conflict(new { success = false, savedIds = Array.Empty<Guid>(), message = "Kỳ đã chốt. Hãy mở lại kỳ trong Giữ Lửa trước khi sửa điểm danh." });
+
+        if (session.Status == SessionStatus.Cancelled)
+            return BadRequest(new { success = false, savedIds = Array.Empty<Guid>(), message = "Buổi sinh hoạt đã bị hủy, không thể lưu điểm danh." });
+
+        var requestedIds = req.Items.Select(i => i.RecordId).Distinct().ToList();
+        var records = await _db.AttendanceRecords
+            .Include(r => r.Player)
+            .Where(r => r.SessionId == req.SessionId && requestedIds.Contains(r.Id))
+            .ToDictionaryAsync(r => r.Id);
+
+        if (records.Count != requestedIds.Count)
+            return BadRequest(new { success = false, savedIds = Array.Empty<Guid>(), message = "Một số hồ sơ điểm danh không hợp lệ hoặc không thuộc buổi này." });
+
+        foreach (var item in req.Items)
+        {
+            if ((item.ResponseStatus.HasValue && !Enum.IsDefined(typeof(ResponseStatus), item.ResponseStatus.Value)) ||
+                (item.ActualStatus.HasValue && !Enum.IsDefined(typeof(ActualStatus), item.ActualStatus.Value)))
+            {
+                return BadRequest(new { success = false, savedIds = Array.Empty<Guid>(), message = "Trạng thái điểm danh không hợp lệ." });
+            }
+        }
+
+        using var tx = _db.Database.CurrentTransaction == null ? await _db.Database.BeginTransactionAsync() : null;
+        try
+        {
+            var localNow = CompetitionRules.LocalNow;
+            var utcNow = DateTime.UtcNow;
+
+            foreach (var item in req.Items)
+            {
+                var record = records[item.RecordId];
+                if (item.ResponseStatus.HasValue)
+                {
+                    record.Response = (ResponseStatus)item.ResponseStatus.Value;
+                    record.ResponseTime = utcNow;
+                    record.IsResponseLate = localNow > session.ResponseDeadline;
+                }
+
+                if (item.ActualStatus.HasValue)
+                {
+                    record.Actual = (ActualStatus)item.ActualStatus.Value;
+                }
+            }
+
+            await _db.SaveChangesAsync();
+
+            await _calcEngine.RecalculateSessionPenaltiesAsync(req.SessionId);
+            if (session.Status == SessionStatus.Finalized)
+                await _fireKeeping.SyncAttendanceSessionPointsAsync(req.SessionId, user.Id);
+
+            if (tx != null) await tx.CommitAsync();
+
+            var allSessionRecords = await _db.AttendanceRecords
+                .Where(r => r.SessionId == req.SessionId)
+                .ToListAsync();
+
+            int presentCount = allSessionRecords.Count(r => r.Actual == ActualStatus.Present);
+            int absentCount = allSessionRecords.Count(r => r.Actual == ActualStatus.Absent);
+
+            return Json(new
+            {
+                success = true,
+                savedIds = requestedIds,
+                savedCount = requestedIds.Count,
+                presentCount,
+                absentCount,
+                checkedCount = presentCount + absentCount,
+                totalCount = allSessionRecords.Count,
+                message = $"Đã lưu đồng bộ {requestedIds.Count} hồ sơ điểm danh."
+            });
+        }
+        catch (Exception ex)
+        {
+            if (tx != null) await tx.RollbackAsync();
+            return StatusCode(500, new
+            {
+                success = false,
+                savedIds = Array.Empty<Guid>(),
+                message = "Không thể lưu trọn vẹn danh sách điểm danh. Các thay đổi chưa lưu vẫn được giữ để bạn thử lại. (" + ex.Message + ")"
+            });
+        }
     }
 
     // 3. Cập nhật trực tiếp trạng thái Phản hồi hoặc Điểm danh thực tế (Ajax / Mobile-first click)
@@ -221,7 +347,7 @@ public class AttendanceController : Controller
         {
             record.Response = (ResponseStatus)responseStatus.Value;
             record.ResponseTime = DateTime.UtcNow;
-            record.IsResponseLate = DateTime.UtcNow > record.Session.ResponseDeadline;
+            record.IsResponseLate = CompetitionRules.LocalNow > record.Session.ResponseDeadline;
         }
 
         if (actualStatus.HasValue && isManager)

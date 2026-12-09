@@ -15,7 +15,25 @@
 @foreach (var s in Model) {
     var present = s.Records.Count(r => r.Actual == AloBall.Web.Data.Entities.ActualStatus.Present);
     var checkedCount = s.Records.Count(r => r.Actual == AloBall.Web.Data.Entities.ActualStatus.Present || r.Actual == AloBall.Web.Data.Entities.ActualStatus.Absent);
-    <article class="session-item"><div class="session-date"><strong>@s.SessionDateTime.ToString("dd")</strong><small>THÁNG @s.SessionDateTime.ToString("MM")</small></div><div><span class="badge @(s.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized ? "bg-success-subtle text-success" : "bg-warning-subtle text-dark")">@(s.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized ? "Đã chốt điểm danh" : "Đang mở")</span><h2>@s.Title</h2><div class="session-info"><span><i class="bi bi-clock"></i> @s.SessionDateTime.ToString("HH:mm")</span><span><i class="bi bi-geo-alt"></i> @(s.PitchName ?? "Chưa chọn sân") · @s.PitchType</span></div><p class="small text-muted mt-2 mb-0">Chốt quân số: @s.ResponseDeadline.ToString("dd/MM · HH:mm")</p></div><div class="session-progress"><div><strong>@present</strong><small>Có mặt</small></div><div><strong>@checkedCount/@s.Records.Count</strong><small>Đã điểm danh</small></div><a asp-action="Detail" asp-route-id="@s.Id" class="btn btn-arena-outline">Mở buổi <i class="bi bi-arrow-right"></i></a></div></article>
+    var notResponded = s.Records.Count(r => r.Response == AloBall.Web.Data.Entities.ResponseStatus.NotRecorded);
+    bool isFinalized = s.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized;
+    bool isCancelled = s.Status == AloBall.Web.Data.Entities.SessionStatus.Cancelled;
+    bool isDeadlinePassed = AloBall.Web.Services.CompetitionRules.LocalNow > s.ResponseDeadline;
+    string badgeClass = isCancelled
+        ? "bg-secondary-subtle text-secondary"
+        : isFinalized
+            ? "bg-success-subtle text-success"
+            : isDeadlinePassed
+                ? (isManager ? "bg-danger-subtle text-danger" : "bg-secondary-subtle text-secondary")
+                : "bg-warning-subtle text-dark";
+    string badgeText = isCancelled
+        ? "Đã hủy"
+        : isFinalized
+            ? "Đã chốt sổ (+AB)"
+            : isDeadlinePassed
+                ? (isManager ? "Hết hạn phản hồi · Chờ chốt sổ" : "Đã hết hạn phản hồi")
+                : "Đang mở phản hồi";
+    <article class="session-item"><div class="session-date"><strong>@s.SessionDateTime.ToString("dd")</strong><small>THÁNG @s.SessionDateTime.ToString("MM")</small></div><div><span class="badge @badgeClass">@badgeText</span><h2>@s.Title</h2><div class="session-info"><span><i class="bi bi-clock"></i> @s.SessionDateTime.ToString("HH:mm")</span><span><i class="bi bi-geo-alt"></i> @(s.PitchName ?? "Chưa chọn sân") · @s.PitchType</span></div><p class="small text-muted mt-2 mb-0">Hạn phản hồi: <strong class="@(isDeadlinePassed ? "text-danger" : "")">@s.ResponseDeadline.ToString("dd/MM · HH:mm")</strong>@if (!isFinalized && !isCancelled && notResponded > 0) { <span class="ms-2">· @notResponded chưa phản hồi</span> }</p></div><div class="session-progress"><div><strong>@present</strong><small>Có mặt</small></div><div><strong>@checkedCount/@s.Records.Count</strong><small>Đã điểm danh</small></div><a asp-action="Detail" asp-route-id="@s.Id" class="btn btn-arena-outline">Mở buổi <i class="bi bi-arrow-right"></i></a></div></article>
 }
 </div>
 <!-- Modal Tạo Buổi Mới -->

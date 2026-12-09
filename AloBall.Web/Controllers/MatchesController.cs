@@ -510,6 +510,8 @@ public partial class MatchesController : Controller
         public int ExpectedRevision { get; set; }
         public string? SubmissionToken { get; set; }
         public bool AllowCustomPositions { get; set; } = false;
+        public bool IsDraft { get; set; } = false;
+        public bool RequireFullSquad { get; set; } = false;
         public List<ConfirmSlotAssignmentDto> Assignments { get; set; } = new();
         public List<ConfirmSubstituteDto> Substitutes { get; set; } = new();
     }
@@ -808,19 +810,31 @@ public partial class MatchesController : Controller
             var formation = AloBall.Web.Services.TeamDivision.FormationRegistry.GetByCode(req.FormationCode, match.PitchType);
             var savedFormationCode = !string.IsNullOrWhiteSpace(req.FormationCode) ? req.FormationCode.Trim() : formation.Code;
             if (savedFormationCode.Length > 20) savedFormationCode = savedFormationCode[..20];
+            int neededPerSide = formation.PlayersPerSide;
+            int neededTotal = match.Category == MatchCategory.Internal ? neededPerSide * 2 : neededPerSide;
+            int actualStarters = 0;
 
             if (match.Category == MatchCategory.Internal)
             {
                 if (!isManagerA) return Forbid();
-                int neededPerSide = formation.PlayersPerSide;
 
                 var sideA = req.Assignments.Where(a => a.TeamSide == "A").ToList();
                 var sideB = req.Assignments.Where(a => a.TeamSide == "B").ToList();
+                actualStarters = sideA.Count + sideB.Count;
 
-                // Kiểm tra số lượng đá chính
-                if (sideA.Count != neededPerSide || sideB.Count != neededPerSide)
+                // Kiểm tra số lượng đá chính: chỉ bắt buộc đủ quân khi Chốt đội hình (!IsDraft)
+                if (!req.IsDraft && (sideA.Count != neededPerSide || sideB.Count != neededPerSide))
                 {
-                    return BadRequest(new { success = false, message = $"Số lượng đá chính mỗi bên phải đúng {neededPerSide} người theo sơ đồ {formation.Name}." });
+                    int missing = Math.Max(0, neededTotal - actualStarters);
+                    string shortageHint = missing > 0
+                        ? $"Còn thiếu {missing} cầu thủ cho thể thức {formation.PitchType} (Đội A: {sideA.Count}/{neededPerSide}, Đội B: {sideB.Count}/{neededPerSide})."
+                        : $"Số lượng đá chính mỗi bên phải đúng {neededPerSide} người theo sơ đồ {formation.Name} (Đội A: {sideA.Count}, Đội B: {sideB.Count}).";
+                    return BadRequest(new { success = false, missingCount = missing, neededCount = neededTotal, message = $"{shortageHint} Bạn vẫn có thể chọn \"Lưu nháp\" trong lúc chờ đủ quân." });
+                }
+
+                if (req.IsDraft && (sideA.Count > neededPerSide || sideB.Count > neededPerSide))
+                {
+                    return BadRequest(new { success = false, message = $"Mỗi bên không được vượt quá {neededPerSide} cầu thủ đá chính theo sơ đồ {formation.Name}." });
                 }
 
                 // Kiểm tra không có người trùng lặp giữa các bên và dự bị
@@ -915,8 +929,9 @@ public partial class MatchesController : Controller
                     });
                 }
 
-                // Cập nhật thông tin sơ đồ và tăng Revision
+                // Cập nhật thông tin sơ đồ, trạng thái nháp/chốt và tăng Revision
                 match.FormationCode = savedFormationCode;
+                match.IsLineupFinalized = !req.IsDraft;
                 match.LineupRevision += 1;
             }
             else
@@ -925,6 +940,12 @@ public partial class MatchesController : Controller
                 if (isManagerA)
                 {
                     var sideA = req.Assignments.Where(a => a.TeamSide == "A" || a.TeamSide == null).ToList();
+                    actualStarters = sideA.Count;
+                    if (!req.IsDraft && req.RequireFullSquad && sideA.Count != neededPerSide)
+                    {
+                        int missing = Math.Max(0, neededPerSide - sideA.Count);
+                        return BadRequest(new { success = false, missingCount = missing, neededCount = neededPerSide, message = $"Chưa đủ quân để chốt đội hình {formation.PitchType} ({sideA.Count}/{neededPerSide}, còn thiếu {missing} người). Bạn vẫn có thể chọn \"Lưu nháp\"." });
+                    }
                     var subsA = req.Substitutes.Where(s => s.DesignatedSide == "A" || s.DesignatedSide == null).ToList();
                     var allIdsA = sideA.Select(a => a.PlayerId).Concat(subsA.Select(s => s.PlayerId)).Distinct().ToList();
 
@@ -1031,13 +1052,29 @@ public partial class MatchesController : Controller
                 }
 
                 match.FormationCode = savedFormationCode;
+                match.IsLineupFinalized = !req.IsDraft && actualStarters == neededPerSide;
                 match.LineupRevision += 1;
             }
 
             await _db.SaveChangesAsync();
             if (tx != null) await tx.CommitAsync();
 
-            return Json(new { success = true, newRevision = match.LineupRevision, message = "Đã lưu đội hình chia đội thành công!" });
+            int missingAfterSave = Math.Max(0, neededTotal - actualStarters);
+            string successMsg = match.IsLineupFinalized
+                ? "Đã chốt đội hình thi đấu chính thức!"
+                : (missingAfterSave > 0
+                    ? $"Đã lưu đội hình nháp (chưa chốt — còn thiếu {missingAfterSave} người cho {formation.PitchType})."
+                    : "Đã lưu đội hình nháp. Đội hình đã đủ quân, bạn có thể bấm Chốt đội hình.");
+
+            return Json(new
+            {
+                success = true,
+                isFinalized = match.IsLineupFinalized,
+                missingCount = missingAfterSave,
+                neededCount = neededTotal,
+                newRevision = match.LineupRevision,
+                message = successMsg
+            });
         }
         catch (Exception ex)
         {

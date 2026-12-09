@@ -73,14 +73,17 @@ public partial class AccountController : Controller
             ? (await liveSettings.GetEffectiveSettingsAsync()).RequireConfirmedEmailOnLogin
             : (_securityOptions?.Value.RequireConfirmedEmailOnLogin == true);
 
-        if (requireConfirmedEmail)
+        var checkUser = await _userManager.FindByEmailAsync(normalizedEmail);
+        if (requireConfirmedEmail && checkUser != null && !checkUser.EmailConfirmed)
         {
-            var checkUser = await _userManager.FindByEmailAsync(normalizedEmail);
-            if (checkUser != null && !checkUser.EmailConfirmed)
-            {
-                ModelState.AddModelError(string.Empty, "Tài khoản chưa xác thực địa chỉ Email. Vui lòng kiểm tra hộp thư hoặc yêu cầu gửi lại liên kết xác thực.");
-                return View(model);
-            }
+            ModelState.AddModelError(string.Empty, "Tài khoản chưa xác thực địa chỉ Email. Vui lòng kiểm tra hộp thư hoặc yêu cầu gửi lại liên kết xác thực.");
+            return View(model);
+        }
+
+        if (checkUser != null && !await _userManager.HasPasswordAsync(checkUser))
+        {
+            ModelState.AddModelError(string.Empty, "Email này được tạo nhanh bằng mã OTP Gmail và chưa đặt mật khẩu. Hãy đăng nhập bằng mã OTP Gmail, sau đó bạn có thể đặt thêm mật khẩu trong mục Hồ sơ.");
+            return View(model);
         }
 
         var result = await _signInManager.PasswordSignInAsync(
@@ -248,11 +251,25 @@ public partial class AccountController : Controller
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult OtpLogin(string? email = null, string? returnUrl = null, string? intent = null)
+    public async Task<IActionResult> OtpLogin(string? email = null, string? returnUrl = null, string? intent = null)
     {
         ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
         ViewData["Intent"] = string.Equals(intent, "player", StringComparison.OrdinalIgnoreCase) ? "player" : "captain";
-        ViewData["Email"] = EmailLoginOtpService.NormalizeEmail(email) ?? email?.Trim();
+        var normalized = EmailLoginOtpService.NormalizeEmail(email);
+        ViewData["Email"] = normalized ?? email?.Trim();
+        bool isExistingAccount = false;
+        bool hasPassword = false;
+        if (!string.IsNullOrEmpty(normalized))
+        {
+            var existing = await _userManager.FindByEmailAsync(normalized);
+            if (existing != null)
+            {
+                isExistingAccount = true;
+                hasPassword = await _userManager.HasPasswordAsync(existing);
+            }
+        }
+        ViewData["IsExistingAccount"] = isExistingAccount;
+        ViewData["HasPassword"] = hasPassword;
         return View();
     }
 
@@ -406,11 +423,18 @@ public partial class AccountController : Controller
         }
         if (!ModelState.IsValid) return View(model);
 
-        var normalizedEmail = model.Email.Trim();
+        var normalizedEmail = EmailLoginOtpService.NormalizeEmail(model.Email) ?? model.Email.Trim().ToLowerInvariant();
         var existingUser = await _userManager.FindByEmailAsync(normalizedEmail);
         if (existingUser != null)
         {
-            ModelState.AddModelError(string.Empty, "Không thể tạo tài khoản với thông tin này. Nếu bạn đã có tài khoản, vui lòng đăng nhập.");
+            bool hasPassword = await _userManager.HasPasswordAsync(existingUser);
+            ViewData["DuplicateAccountEmail"] = normalizedEmail;
+            ViewData["DuplicateAccountHasPassword"] = hasPassword;
+            ModelState.AddModelError(
+                nameof(model.Email),
+                hasPassword
+                    ? $"Email {normalizedEmail} đã được đăng ký tài khoản trên AloBall. Vui lòng đăng nhập bằng mật khẩu hoặc mã OTP Gmail."
+                    : $"Email {normalizedEmail} đã tồn tại trên AloBall (tạo nhanh bằng OTP Gmail). Hãy đăng nhập bằng mã OTP Gmail, rồi vào Hồ sơ để đặt mật khẩu nếu cần.");
             return View(model);
         }
 
@@ -590,6 +614,7 @@ public partial class AccountController : Controller
             HasCompletedOnboarding = targetUser.HasCompletedOnboarding,
             OnboardingCompletedAt = targetUser.OnboardingCompletedAt,
             IsSelf = (targetUser.Id == currentUser.Id),
+            HasPassword = await _userManager.HasPasswordAsync(targetUser),
             PolicyConsents = consents
         };
         return View(model);
@@ -739,6 +764,7 @@ public class UserProfileViewModel
     public bool HasCompletedOnboarding { get; set; }
     public DateTime? OnboardingCompletedAt { get; set; }
     public bool IsSelf { get; set; } = true;
+    public bool HasPassword { get; set; } = true;
     public List<UserPolicyConsent> PolicyConsents { get; set; } = new();
 }
 

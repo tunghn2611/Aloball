@@ -41,9 +41,27 @@ public partial class MatchesController
         if (!isSelf && !isManager)
             return Forbid();
 
-        // Kiểm tra kỳ đã chốt hoặc buổi đã hủy
+        // Kiểm tra kỳ đã chốt, trận đã kết thúc/hủy hoặc buổi đã hủy/hết hạn phản hồi (AB-07)
         if (record.Session.Status == SessionStatus.Cancelled)
             return BadRequest(new { success = false, message = "Buổi sinh hoạt/thi đấu đã bị hủy." });
+
+        if (match.Status == MatchStatus.Completed || match.Status == MatchStatus.Cancelled)
+        {
+            TempData["Error"] = "Trận đấu đã kết thúc hoặc bị hủy, không còn nhận phản hồi báo quân.";
+            return RedirectToAction(nameof(Detail), new { id = matchId });
+        }
+
+        if (!isManager && record.Session.Status == SessionStatus.Finalized)
+        {
+            TempData["Error"] = "Buổi điểm danh đã chốt sổ. Không thể thay đổi phản hồi.";
+            return RedirectToAction(nameof(Detail), new { id = matchId });
+        }
+
+        if (!isManager && CompetitionRules.LocalNow > record.Session.ResponseDeadline)
+        {
+            TempData["Error"] = "Đã hết hạn phản hồi báo quân. Vui lòng liên hệ lãnh đội nếu cần cập nhật.";
+            return RedirectToAction(nameof(Detail), new { id = matchId });
+        }
 
         if (await CompetitionRules.IsClosedAsync(_db, record.Session.TeamId, record.Session.StatisticalPeriod))
             return Conflict(new { success = false, message = "Kỳ thống kê đã chốt. Không thể thay đổi trạng thái điểm danh." });
@@ -54,7 +72,7 @@ public partial class MatchesController
         var newResponse = (ResponseStatus)responseStatus;
         record.Response = newResponse;
         record.ResponseTime = DateTime.UtcNow;
-        record.IsResponseLate = DateTime.UtcNow > record.Session.ResponseDeadline;
+        record.IsResponseLate = CompetitionRules.LocalNow > record.Session.ResponseDeadline;
 
         // Nếu là Manager và muốn đồng bộ luôn trạng thái thực tế
         if (isManager && newResponse == ResponseStatus.Attending && record.Actual == ActualStatus.NotChecked)
@@ -118,6 +136,24 @@ public partial class MatchesController
         if (record.Session.Status == SessionStatus.Cancelled)
             return BadRequest(new { success = false, message = "Buổi thi đấu đã bị hủy." });
 
+        if (match.Status == MatchStatus.Completed || match.Status == MatchStatus.Cancelled)
+        {
+            TempData["Error"] = "Trận đấu đã kết thúc hoặc bị hủy, không còn nhận phản hồi báo quân.";
+            return RedirectToAction(nameof(Detail), new { id = matchId, token = rsvpToken });
+        }
+
+        if (!isManager && record.Session.Status == SessionStatus.Finalized)
+        {
+            TempData["Error"] = "Buổi điểm danh đã chốt sổ. Không thể thay đổi phản hồi.";
+            return RedirectToAction(nameof(Detail), new { id = matchId, token = rsvpToken });
+        }
+
+        if (!isManager && CompetitionRules.LocalNow > record.Session.ResponseDeadline)
+        {
+            TempData["Error"] = "Đã hết hạn phản hồi báo quân. Vui lòng liên hệ lãnh đội nếu cần cập nhật.";
+            return RedirectToAction(nameof(Detail), new { id = matchId, token = rsvpToken });
+        }
+
         if (await CompetitionRules.IsClosedAsync(_db, record.Session.TeamId, record.Session.StatisticalPeriod))
             return Conflict(new { success = false, message = "Kỳ thống kê đã chốt. Không thể thay đổi trạng thái điểm danh." });
 
@@ -127,7 +163,7 @@ public partial class MatchesController
         var newResponse = (ResponseStatus)responseStatus;
         record.Response = newResponse;
         record.ResponseTime = DateTime.UtcNow;
-        record.IsResponseLate = DateTime.UtcNow > record.Session.ResponseDeadline;
+        record.IsResponseLate = CompetitionRules.LocalNow > record.Session.ResponseDeadline;
 
         if (_calcEngine != null)
         {

@@ -185,25 +185,49 @@
         </section>
 
         <section class="editor-section">
-            <h2>04. Đổi mật khẩu &amp; Quản lý Phiên đăng nhập</h2>
-            <form asp-action="ChangePassword" method="post" class="row g-3 mt-1">
-                @Html.AntiForgeryToken()
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
-                    <input type="password" name="CurrentPassword" class="form-control form-control-sm" autocomplete="current-password" required />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Mật khẩu mới (≥ 8 ký tự)</label>
-                    <input type="password" name="NewPassword" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Xác nhận mật khẩu mới</label>
-                    <input type="password" name="ConfirmNewPassword" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required />
-                </div>
-                <div class="col-12 d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn btn-sm btn-arena-primary"><i class="bi bi-key-fill me-1"></i> Cập nhật mật khẩu</button>
-                </div>
-            </form>
+            <h2>04. @(Model.HasPassword ? "Đổi mật khẩu" : "Thiết lập mật khẩu") &amp; Quản lý Phiên đăng nhập</h2>
+            @if (!Model.HasPassword)
+            {
+                <p class="small text-muted mb-2">
+                    Tài khoản của bạn được tạo nhanh qua <strong>Gmail OTP / Google</strong> và liên kết trực tiếp với email <code>@Model.Email</code>.
+                    Bạn có thể đặt thêm mật khẩu bên dưới để đăng nhập bằng cả <strong>Mật khẩu</strong> lẫn <strong>mã OTP Gmail</strong> bất cứ lúc nào.
+                </p>
+                <form asp-action="SetPassword" method="post" class="row g-3 mt-1">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Mật khẩu mới (≥ 8 ký tự)</label>
+                        <input type="password" name="NewPassword" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Xác nhận mật khẩu mới</label>
+                        <input type="password" name="ConfirmNewPassword" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required />
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-sm btn-arena-primary"><i class="bi bi-key-fill me-1"></i> Đặt mật khẩu cho tài khoản</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <form asp-action="ChangePassword" method="post" class="row g-3 mt-1">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Mật khẩu hiện tại</label>
+                        <input type="password" name="CurrentPassword" class="form-control form-control-sm" autocomplete="current-password" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Mật khẩu mới (≥ 8 ký tự)</label>
+                        <input type="password" name="NewPassword" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Xác nhận mật khẩu mới</label>
+                        <input type="password" name="ConfirmNewPassword" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required />
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-sm btn-arena-primary"><i class="bi bi-key-fill me-1"></i> Cập nhật mật khẩu</button>
+                    </div>
+                </form>
+            }
             <form asp-action="SignOutAllDevices" method="post" class="mt-3">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="btn btn-sm btn-outline-warning"><i class="bi bi-box-arrow-right me-1"></i> Đăng xuất khỏi tất cả thiết bị khác</button>

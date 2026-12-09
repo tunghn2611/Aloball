@@ -746,7 +746,7 @@ public partial class TeamsController : Controller
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> BulkAddRoster(Guid teamId, string rosterText)
+    public async Task<IActionResult> BulkAddRoster(Guid teamId, string? rosterText = null, string? rawRosterText = null)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
@@ -757,19 +757,20 @@ public partial class TeamsController : Controller
         var team = await _db.Teams.FindAsync(teamId);
         if (team == null) return NotFound();
 
-        if (string.IsNullOrWhiteSpace(rosterText))
+        var effectiveText = !string.IsNullOrWhiteSpace(rosterText) ? rosterText : rawRosterText;
+        if (string.IsNullOrWhiteSpace(effectiveText))
         {
             TempData["Error"] = "Vui lòng nhập hoặc dán ít nhất 1 dòng tên cầu thủ.";
             return RedirectToAction(nameof(Players), new { teamId });
         }
 
-        var lines = rosterText.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(l => l.Trim())
-            .Where(l => !string.IsNullOrWhiteSpace(l))
+        var rawLines = effectiveText.Split(new[] { '\r', '\n' }, StringSplitOptions.None)
+            .Select((text, index) => new { LineNumber = index + 1, Text = text.Trim() })
+            .Where(x => !string.IsNullOrWhiteSpace(x.Text))
             .Take(20)
             .ToList();
 
-        if (!lines.Any())
+        if (!rawLines.Any())
         {
             TempData["Error"] = "Không tìm thấy dòng thông tin cầu thủ hợp lệ.";
             return RedirectToAction(nameof(Players), new { teamId });
@@ -782,15 +783,22 @@ public partial class TeamsController : Controller
             .ToHashSet();
 
         var addedPlayers = new List<Player>();
+        var lineErrors = new List<string>();
+        var duplicateKitNotes = new List<string>();
 
-        foreach (var line in lines)
+        foreach (var entry in rawLines)
         {
-            ParseRosterLine(line, out string fullName, out int? kitNum, out string? pos);
-            if (string.IsNullOrWhiteSpace(fullName)) continue;
+            ParseRosterLine(entry.Text, out string fullName, out int? kitNum, out string? pos, out string? parseError);
+            if (!string.IsNullOrWhiteSpace(parseError) || string.IsNullOrWhiteSpace(fullName))
+            {
+                lineErrors.Add($"Dòng {entry.LineNumber} (\"{entry.Text}\"): {parseError ?? "Thiếu tên cầu thủ hợp lệ (VD: Nguyễn Văn A - 10 - Tiền đạo)."}");
+                continue;
+            }
 
             if (kitNum.HasValue && (existingKitNumbers.Contains(kitNum.Value) || addedPlayers.Any(p => p.KitNumber == kitNum.Value)))
             {
-                // Trùng số áo thì bỏ qua số áo để không làm hỏng cả lượt thêm nhanh
+                // Trùng số áo theo quy tắc hiện hành: vẫn thêm cầu thủ nhưng bỏ trống số áo và thông báo rõ
+                duplicateKitNotes.Add($"Dòng {entry.LineNumber} ({fullName}): trùng số áo #{kitNum.Value}, đã bỏ trống số áo");
                 kitNum = null;
             }
 
@@ -847,25 +855,40 @@ public partial class TeamsController : Controller
 
             await _db.SaveChangesAsync();
 
-            TempData["Success"] = $"Đã thêm nhanh {addedPlayers.Count} cầu thủ vào danh sách đội bóng thành công trong 30 giây!";
+            var notes = new List<string>();
+            if (duplicateKitNotes.Any()) notes.Add(string.Join("; ", duplicateKitNotes));
+            if (lineErrors.Any()) notes.Add($"Bỏ qua {lineErrors.Count} dòng sai định dạng: {string.Join("; ", lineErrors)}");
+
+            TempData["Success"] = $"Đã thêm nhanh {addedPlayers.Count}/{rawLines.Count} cầu thủ vào đội hình thành công!";
+            if (notes.Any())
+            {
+                TempData["Warning"] = string.Join(" | ", notes);
+            }
         }
         else
         {
-            TempData["Error"] = "Không thể thêm cầu thủ nào từ dữ liệu đã dán. Vui lòng kiểm tra lại định dạng.";
+            TempData["Error"] = lineErrors.Any()
+                ? $"Không có dòng nào hợp lệ ({rawLines.Count} dòng đã đọc): {string.Join(" | ", lineErrors)}"
+                : "Không thể thêm cầu thủ nào từ dữ liệu đã dán. Vui lòng kiểm tra lại định dạng.";
         }
 
         return RedirectToAction(nameof(Players), new { teamId });
     }
 
-    private static void ParseRosterLine(string rawLine, out string fullName, out int? kitNumber, out string? position)
+    private static void ParseRosterLine(string rawLine, out string fullName, out int? kitNumber, out string? position, out string? error)
     {
         fullName = rawLine.Trim();
         kitNumber = null;
         position = null;
+        error = null;
 
-        if (string.IsNullOrWhiteSpace(fullName)) return;
+        if (string.IsNullOrWhiteSpace(fullName))
+        {
+            error = "Dòng trống.";
+            return;
+        }
 
-        // 1. Nhận diện vị trí
+        // 1. Nhận diện vị trí trên toàn bộ dòng gốc
         var lower = fullName.ToLower();
         if (lower.Contains("thủ môn") || System.Text.RegularExpressions.Regex.IsMatch(lower, @"\b(gk)\b"))
         {
@@ -884,42 +907,67 @@ public partial class TeamsController : Controller
             position = "Hậu vệ";
         }
 
-        // Tách theo dấu gạch ngang '-' hoặc dấu hai chấm ':' nếu có
+        // 2. Tách theo dấu gạch ngang '-' hoặc dấu hai chấm ':' để lấy tên và không làm mất số áo ở phần sau
         string workStr = fullName;
+        var extraParts = new List<string>();
         if (workStr.Contains('-'))
         {
-            var parts = workStr.Split('-');
-            if (parts.Length >= 2)
+            var parts = workStr.Split('-').Select(p => p.Trim()).Where(p => !string.IsNullOrEmpty(p)).ToList();
+            if (parts.Count >= 1)
             {
-                workStr = parts[0].Trim();
-                if (string.IsNullOrEmpty(position)) position = parts[1].Trim();
+                workStr = parts[0];
+                extraParts.AddRange(parts.Skip(1));
             }
         }
         else if (workStr.Contains(':'))
         {
-            var parts = workStr.Split(':');
-            if (parts.Length >= 2)
+            var parts = workStr.Split(':').Select(p => p.Trim()).Where(p => !string.IsNullOrEmpty(p)).ToList();
+            if (parts.Count >= 1)
             {
-                workStr = parts[0].Trim();
-                if (string.IsNullOrEmpty(position)) position = parts[1].Trim();
+                workStr = parts[0];
+                extraParts.AddRange(parts.Skip(1));
             }
         }
 
         // Loại bỏ phần trong ngoặc đơn nếu là vị trí
-        workStr = System.Text.RegularExpressions.Regex.Replace(workStr, @"\((gk|df|mf|fw|st|thủ môn|hậu vệ|tiền vệ|tiền đạo)\)", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+        workStr = System.Text.RegularExpressions.Regex.Replace(workStr, @"\((gk|df|mf|fw|st|cf|lw|rw|cm|cdm|cam|lm|rm|cb|lb|rb|thủ môn|hậu vệ|tiền vệ|tiền đạo)\)", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
 
-        // 2. Tìm số áo: #\d+ hoặc số đầu/cuối dòng (1-99)
-        var numMatch = System.Text.RegularExpressions.Regex.Match(workStr, @"(?:#|\b)(\d{1,2})\b");
-        if (numMatch.Success && int.TryParse(numMatch.Groups[1].Value, out int numVal) && numVal >= 1 && numVal <= 99)
+        // 3. Tìm số áo: ưu tiên phần tách riêng (VD: "Nguyễn Văn A - 10 - Tiền đạo"), sau đó tìm trong workStr (VD: "10. Trần Tuấn" hoặc "#7 Hoàng Nam")
+        foreach (var part in extraParts)
         {
-            kitNumber = numVal;
-            // Xóa số áo ra khỏi tên
-            workStr = workStr.Remove(numMatch.Index, numMatch.Length).Trim();
+            var partNumMatch = System.Text.RegularExpressions.Regex.Match(part, @"^#?(\d{1,2})$");
+            if (partNumMatch.Success && int.TryParse(partNumMatch.Groups[1].Value, out int pNum) && pNum >= 1 && pNum <= 99)
+            {
+                kitNumber = pNum;
+                break;
+            }
+            if (string.IsNullOrEmpty(position) && !System.Text.RegularExpressions.Regex.IsMatch(part, @"^\d+$"))
+            {
+                position = part;
+            }
+        }
+
+        if (!kitNumber.HasValue)
+        {
+            var numMatch = System.Text.RegularExpressions.Regex.Match(workStr, @"(?:#|\b)(\d{1,2})\b");
+            if (numMatch.Success && int.TryParse(numMatch.Groups[1].Value, out int numVal) && numVal >= 1 && numVal <= 99)
+            {
+                kitNumber = numVal;
+                workStr = workStr.Remove(numMatch.Index, numMatch.Length).Trim();
+            }
         }
 
         // Dọn dẹp tên
         workStr = workStr.Trim('-', '#', '(', ')', ',', '.', ':', ' ');
         fullName = workStr;
+
+        // Xác thực tên phải chứa ít nhất 2 chữ cái (tránh dòng chỉ có số hoặc ký tự đặc biệt)
+        int letterCount = fullName.Count(char.IsLetter);
+        if (string.IsNullOrWhiteSpace(fullName) || letterCount < 2)
+        {
+            fullName = string.Empty;
+            error = "Sai định dạng — cần có tên cầu thủ (tối thiểu 2 chữ cái, VD: Nguyễn Văn A - 10 - Tiền đạo).";
+        }
     }
 
     // 6. Tạo đội bóng mới (Bất kỳ user đã đăng nhập nào)

@@ -71,6 +71,7 @@ public static class DbInitializer
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Players"" ADD COLUMN IF NOT EXISTS ""InviteToken"" VARCHAR(50) NULL;"); } catch { }
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Matches"" ADD COLUMN IF NOT EXISTS ""RsvpToken"" VARCHAR(50) NULL;"); } catch { }
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Matches"" ADD COLUMN IF NOT EXISTS ""KitColor"" VARCHAR(50) NULL;"); } catch { }
+            try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Matches"" ADD COLUMN IF NOT EXISTS ""IsLineupFinalized"" boolean NOT NULL DEFAULT FALSE;"); } catch { }
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Teams"" ADD COLUMN IF NOT EXISTS ""BankCode"" VARCHAR(30) NULL;"); } catch { }
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Teams"" ADD COLUMN IF NOT EXISTS ""AccountNumber"" VARCHAR(40) NULL;"); } catch { }
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Teams"" ADD COLUMN IF NOT EXISTS ""AccountHolderName"" VARCHAR(120) NULL;"); } catch { }
@@ -384,6 +385,7 @@ public static class DbInitializer
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE MatchPlayerLineups ADD COLUMN HasActuallyPlayed INTEGER NOT NULL DEFAULT 0;"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Matches ADD COLUMN LineupRevision INTEGER NOT NULL DEFAULT 1;"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Matches ADD COLUMN FormationCode TEXT NULL;"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Matches ADD COLUMN IsLineupFinalized INTEGER NOT NULL DEFAULT 0;"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Players ADD COLUMN StandardPrimaryPosition TEXT NULL;"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Players ADD COLUMN AllowedSecondaryPositionsJson TEXT NULL;"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Players ADD COLUMN PreferredFoot TEXT NULL;"); } catch { }

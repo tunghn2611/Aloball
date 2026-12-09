@@ -41,10 +41,12 @@
 <!-- Thanh tìm kiếm, lọc nhanh & Chế độ xem Windows Explorer -->
 <div class="arena-card p-2 mb-3">
     <div class="row g-2 align-items-center">
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-5">
             <div class="input-group">
                 <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                <input type="text" id="memberSearch" class="form-control border-start-0" placeholder="Tìm theo tên cầu thủ, tên in áo, số áo..." onkeyup="filterMembers()" />
+                <input type="text" id="memberSearch" class="form-control border-start-0" placeholder="Tìm theo tên cầu thủ, tên in áo, số áo..." oninput="filterMembers()" onkeydown="if(event.key==='Enter'){event.preventDefault();filterMembers();}" />
+                <button type="button" id="btnSearchMembers" class="btn btn-arena-primary px-3" onclick="filterMembers()">Tìm</button>
+                <button type="button" id="btnClearMemberFilter" class="btn btn-outline-secondary d-none" onclick="clearMemberFilters()" title="Xóa bộ lọc">Xóa lọc</button>
             </div>
         </div>
         <div class="col-6 col-md-2">
@@ -64,7 +66,7 @@
             </select>
         </div>
         <!-- Bộ chọn 7 Chế độ xem phong cách Windows File Explorer -->
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-3">
             <div class="dropdown">
                 <button class="btn btn-arena-outline w-100 dropdown-toggle d-flex align-items-center justify-content-between text-truncate" type="button" id="rosterViewModeBtn" data-bs-toggle="dropdown" aria-expanded="false">
                     <span id="activeViewModeLabel" class="text-truncate"><i class="bi bi-table text-primary me-1"></i> Chi tiết</span>
@@ -253,6 +255,14 @@
                 </div>
             </div>
         }
+    <!-- Empty state khi lọc không khớp cầu thủ nào (AB-11) -->
+    <div id="memberEmptyState" class="arena-card p-4 text-center d-none mt-2">
+        <i class="bi bi-search text-muted" style="font-size: 2rem;"></i>
+        <h6 class="fw-bold text-dark mt-2 mb-1">Không tìm thấy cầu thủ</h6>
+        <p class="small text-muted mb-3" id="memberEmptyStateDetail">Không có hồ sơ nào khớp với từ khóa hoặc bộ lọc hiện tại.</p>
+        <button type="button" class="btn btn-arena-outline btn-sm" onclick="clearMemberFilters()">
+            <i class="bi bi-x-circle me-1"></i> Xóa bộ lọc
+        </button>
     </div>
 </div>
 
@@ -348,13 +358,17 @@
                             </ul>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold small text-dark">Danh sách tên cầu thủ:</label>
-                            <textarea name="rawRosterText" class="form-control font-monospace" rows="8" placeholder="Nguyễn Văn A - 10 - Tiền đạo&#10;Trần Văn B - 7 - Tiền vệ&#10;Lê Văn C - Thủ môn&#10;Phạm Văn D" required></textarea>
+                            <label for="bulkRosterTextarea" class="form-label fw-bold small text-dark">Danh sách tên cầu thủ:</label>
+                            <textarea id="bulkRosterTextarea" name="rosterText" class="form-control font-monospace" rows="8" placeholder="Nguyễn Văn A - 10 - Tiền đạo&#10;Trần Văn B - 7 - Tiền vệ&#10;Lê Văn C - Thủ môn&#10;Phạm Văn D" oninput="previewBulkRoster()" required></textarea>
+                        </div>
+                        <div id="bulkRosterPreview" class="small rounded border p-2 bg-light d-none">
+                            <div class="fw-semibold mb-1" id="bulkRosterSummary"></div>
+                            <ul class="mb-0 ps-3" id="bulkRosterDetails"></ul>
                         </div>
                     </div>
                     <div class="modal-footer border-top bg-light">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-primary fw-bold px-4" style="min-height: 44px;">
+                        <button type="submit" id="btnSubmitBulkRoster" class="btn btn-primary fw-bold px-4" style="min-height: 44px;">
                             <i class="bi bi-check2-circle me-1"></i> Lưu Vào Đội Hình
                         </button>
                     </div>
@@ -417,13 +431,22 @@
         const searchInput = document.getElementById('memberSearch');
         const statusSelect = document.getElementById('statusFilter');
         const posSelect = document.getElementById('positionFilter');
+        const btnClear = document.getElementById('btnClearMemberFilter');
+        const emptyState = document.getElementById('memberEmptyState');
+        const emptyDetail = document.getElementById('memberEmptyStateDetail');
 
         const rawQuery = searchInput ? searchInput.value.trim() : '';
         const query = removeVietnameseTones(rawQuery);
         const statusFilter = statusSelect ? statusSelect.value : 'all';
         const posFilter = posSelect ? posSelect.value.toLowerCase() : 'all';
         const isExplicitPosQuery = query.length > 0 && explicitPositionKeywords.some(k => query === k || (k.includes(' ') && query.includes(k)));
+        const hasActiveFilter = rawQuery.length > 0 || statusFilter !== 'all' || posFilter !== 'all';
 
+        if (btnClear) {
+            btnClear.classList.toggle('d-none', !hasActiveFilter);
+        }
+
+        let matchedRows = 0;
         document.querySelectorAll('.roster-filterable').forEach(item => {
             const rawName = item.getAttribute('data-name') || '';
             const name = removeVietnameseTones(rawName);
@@ -438,8 +461,111 @@
             const matchStatus = (statusFilter === 'all') || (statusFilter === active);
             const matchPos = (posFilter === 'all') || rawPos.includes(posFilter) || pos.includes(removeVietnameseTones(posFilter));
 
-            item.style.display = (matchQuery && matchStatus && matchPos) ? '' : 'none';
+            const isVisible = matchQuery && matchStatus && matchPos;
+            item.style.display = isVisible ? '' : 'none';
+            if (isVisible && item.classList.contains('member-row')) {
+                matchedRows++;
+            }
         });
+
+        const totalRows = document.querySelectorAll('.member-row').length;
+        if (emptyState) {
+            const showEmpty = totalRows > 0 && matchedRows === 0;
+            emptyState.classList.toggle('d-none', !showEmpty);
+            if (showEmpty && emptyDetail) {
+                emptyDetail.textContent = rawQuery
+                    ? `Không tìm thấy cầu thủ nào khớp với "${rawQuery}".`
+                    : 'Không tìm thấy cầu thủ nào khớp với bộ lọc hiện tại.';
+            }
+        }
+    }
+
+    function clearMemberFilters() {
+        const searchInput = document.getElementById('memberSearch');
+        const statusSelect = document.getElementById('statusFilter');
+        const posSelect = document.getElementById('positionFilter');
+        if (searchInput) searchInput.value = '';
+        if (statusSelect) statusSelect.value = 'all';
+        if (posSelect) posSelect.value = 'all';
+        filterMembers();
+    }
+
+    const existingTeamKitNumbers = new Set([@string.Join(",", Model.Where(p => p.IsActive && p.KitNumber.HasValue).Select(p => p.KitNumber!.Value))]);
+
+    function previewBulkRoster() {
+        const textarea = document.getElementById('bulkRosterTextarea');
+        const box = document.getElementById('bulkRosterPreview');
+        const summary = document.getElementById('bulkRosterSummary');
+        const details = document.getElementById('bulkRosterDetails');
+        if (!textarea || !box || !summary || !details) return;
+
+        const lines = textarea.value.split(/\r?\n/).map((t, i) => ({ line: i + 1, raw: t.trim() })).filter(x => x.raw.length > 0).slice(0, 20);
+        if (lines.length === 0) {
+            box.classList.add('d-none');
+            return;
+        }
+
+        const seenKits = new Set(existingTeamKitNumbers);
+        let validCount = 0;
+        let errorCount = 0;
+        const itemsHtml = [];
+
+        lines.forEach(entry => {
+            let work = entry.raw;
+            let kit = null;
+            let extraParts = [];
+            if (work.includes('-')) {
+                const parts = work.split('-').map(p => p.trim()).filter(Boolean);
+                work = parts[0] || '';
+                extraParts = parts.slice(1);
+            } else if (work.includes(':')) {
+                const parts = work.split(':').map(p => p.trim()).filter(Boolean);
+                work = parts[0] || '';
+                extraParts = parts.slice(1);
+            }
+            work = work.replace(/\((gk|df|mf|fw|st|cf|lw|rw|cm|cdm|cam|lm|rm|cb|lb|rb|thủ môn|hậu vệ|tiền vệ|tiền đạo)\)/ig, '').trim();
+
+            for (const part of extraParts) {
+                const m = part.match(/^#?(\d{1,2})$/);
+                if (m) {
+                    const n = parseInt(m[1], 10);
+                    if (n >= 1 && n <= 99) { kit = n; break; }
+                }
+            }
+            if (kit === null) {
+                const m = work.match(/(?:#|\b)(\d{1,2})\b/);
+                if (m) {
+                    const n = parseInt(m[1], 10);
+                    if (n >= 1 && n <= 99) {
+                        kit = n;
+                        work = work.replace(m[0], '').trim();
+                    }
+                }
+            }
+            work = work.replace(/^[-#(),.:\s]+|[-#(),.:\s]+$/g, '');
+            const letterCount = (work.match(/\p{L}/gu) || []).length;
+
+            if (!work || letterCount < 2) {
+                errorCount++;
+                itemsHtml.push(`<li class="text-danger">Dòng ${entry.line}: Sai định dạng ("${entry.raw.replace(/</g, '&lt;')}") — cần tên cầu thủ tối thiểu 2 chữ cái (VD: Nguyễn Văn A - 10 - Tiền đạo).</li>`);
+            } else {
+                validCount++;
+                let dupNote = '';
+                if (kit !== null) {
+                    if (seenKits.has(kit)) {
+                        dupNote = ` <span class="text-warning-emphasis">(trùng số áo #${kit} — sẽ bỏ trống số áo)</span>`;
+                    } else {
+                        seenKits.add(kit);
+                        dupNote = ` <span class="text-muted">(#${kit})</span>`;
+                    }
+                }
+                itemsHtml.push(`<li class="text-success">Dòng ${entry.line}: <strong>${work.replace(/</g, '&lt;')}</strong>${dupNote}</li>`);
+            }
+        });
+
+        summary.innerHTML = `Đã đọc <strong>${lines.length}</strong> dòng: <span class="text-success">${validCount} hợp lệ</span>` + (errorCount > 0 ? `, <span class="text-danger">${errorCount} dòng lỗi</span>` : '');
+        details.innerHTML = itemsHtml.join('');
+        box.classList.remove('d-none');
     }
 
     function setRosterViewMode(mode, save = true) {

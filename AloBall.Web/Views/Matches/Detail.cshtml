@@ -441,10 +441,20 @@
         </div>
 
         <!-- SECTION 1: CÁ NHÂN ĐIỂM DANH (PLAYER QUICK RSVP) -->
+        @{
+            bool isMatchFinishedOrCancelled = Model.Status == AloBall.Web.Data.Entities.MatchStatus.Completed || Model.Status == AloBall.Web.Data.Entities.MatchStatus.Cancelled;
+            bool isSessionPastDeadline = attendanceSession != null && AloBall.Web.Services.CompetitionRules.LocalNow > attendanceSession.ResponseDeadline;
+            bool isSessionFinalizedOrCancelled = attendanceSession != null && (attendanceSession.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized || attendanceSession.Status == AloBall.Web.Data.Entities.SessionStatus.Cancelled);
+            bool isPlayerRsvpClosed = isMatchFinishedOrCancelled || isSessionFinalizedOrCancelled || isSessionPastDeadline;
+            string rsvpClosedReason = isMatchFinishedOrCancelled
+                ? (Model.Status == AloBall.Web.Data.Entities.MatchStatus.Completed ? "Trận đấu đã kết thúc — không còn nhận phản hồi." : "Trận đấu đã bị hủy.")
+                : isSessionFinalizedOrCancelled
+                    ? (attendanceSession?.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized ? "Buổi sinh hoạt đã chốt sổ điểm danh." : "Buổi sinh hoạt đã bị hủy.")
+                    : "Đã hết hạn phản hồi. Điểm danh có mặt tại sân do lãnh đội ghi nhận.";
+        }
         @if (myRecord != null && attendanceSession != null)
         {
-            bool isPastDeadline = DateTime.UtcNow > attendanceSession.ResponseDeadline;
-            <div class="arena-card p-3 mb-3 border-start border-4 border-primary">
+            <div class="arena-card p-3 mb-3 border-start border-4 @(isPlayerRsvpClosed ? "border-secondary" : "border-primary")">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
                         <span class="eyebrow text-primary">PHẢN HỒI CỦA BẠN</span>
@@ -465,35 +475,44 @@
                             {
                                 <span class="badge bg-warning text-dark"><i class="bi bi-question-circle-fill me-1"></i>Chưa phản hồi</span>
                             }
-                            <span class="ms-2">Hạn chót: <strong>@attendanceSession.ResponseDeadline.ToString("HH:mm dd/MM/yyyy")</strong></span>
-                            @if (isPastDeadline)
+                            <span class="ms-2">Hạn phản hồi: <strong>@attendanceSession.ResponseDeadline.ToString("HH:mm dd/MM/yyyy")</strong></span>
+                            @if (isSessionPastDeadline)
                             {
-                                <span class="text-danger fw-semibold ms-1">(Đã hết hạn chót)</span>
+                                <span class="text-danger fw-semibold ms-1">(Đã hết hạn phản hồi)</span>
                             }
                         </p>
                     </div>
 
-                    <div class="d-flex gap-2">
-                        <form asp-action="SubmitMatchRsvp" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="matchId" value="@Model.Id" />
-                            <input type="hidden" name="recordId" value="@myRecord.Id" />
-                            <input type="hidden" name="responseStatus" value="1" />
-                            <button type="submit" class="btn btn-success btn-sm px-3 fw-bold @(myRecord.Response == AloBall.Web.Data.Entities.ResponseStatus.Attending ? "shadow" : "")" style="min-height: 40px;">
-                                <i class="bi bi-hand-thumbs-up-fill me-1"></i> Tôi sẽ tham gia
-                            </button>
-                        </form>
+                    @if (isPlayerRsvpClosed)
+                    {
+                        <div class="badge bg-secondary-subtle text-dark border px-3 py-2 text-wrap text-start" id="playerRsvpClosedBadge">
+                            <i class="bi bi-lock-fill me-1 text-secondary"></i> @rsvpClosedReason
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex gap-2">
+                            <form asp-action="SubmitMatchRsvp" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="matchId" value="@Model.Id" />
+                                <input type="hidden" name="recordId" value="@myRecord.Id" />
+                                <input type="hidden" name="responseStatus" value="1" />
+                                <button type="submit" class="btn btn-success btn-sm px-3 fw-bold @(myRecord.Response == AloBall.Web.Data.Entities.ResponseStatus.Attending ? "shadow" : "")" style="min-height: 40px;">
+                                    <i class="bi bi-hand-thumbs-up-fill me-1"></i> Tôi sẽ tham gia
+                                </button>
+                            </form>
 
-                        <form asp-action="SubmitMatchRsvp" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="matchId" value="@Model.Id" />
-                            <input type="hidden" name="recordId" value="@myRecord.Id" />
-                            <input type="hidden" name="responseStatus" value="2" />
-                            <button type="submit" class="btn btn-outline-danger btn-sm px-3 fw-bold" style="min-height: 40px;">
-                                <i class="bi bi-hand-thumbs-down-fill me-1"></i> Báo vắng
-                            </button>
-                        </form>
-                    </div>
+                            <form asp-action="SubmitMatchRsvp" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="matchId" value="@Model.Id" />
+                                <input type="hidden" name="recordId" value="@myRecord.Id" />
+                                <input type="hidden" name="responseStatus" value="2" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm px-3 fw-bold" style="min-height: 40px;">
+                                    <i class="bi bi-hand-thumbs-down-fill me-1"></i> Báo vắng
+                                </button>
+                            </form>
+                        </div>
+                    }
                 </div>
             </div>
         }
@@ -501,49 +520,62 @@
         <!-- FAST RSVP CARD FOR ZALO / UNCLAIMED MEMBERS -->
         @if (attendanceSession != null && (myRecord == null || ViewBag.HasTokenAccess == true || !isMember))
         {
-            <div class="arena-card p-3 mb-3 border-start border-4 border-success bg-white shadow-sm">
+            <div class="arena-card p-3 mb-3 border-start border-4 @(isPlayerRsvpClosed ? "border-secondary" : "border-success") bg-white shadow-sm">
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                     <div>
-                        <div class="d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded bg-success-subtle text-success small fw-bold mb-1">
-                            <i class="bi bi-lightning-charge-fill text-warning"></i> ĐIỂM DANH NHANH QUA ZALO (1 CHẠM)
+                        <div class="d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded @(isPlayerRsvpClosed ? "bg-secondary-subtle text-secondary" : "bg-success-subtle text-success") small fw-bold mb-1">
+                            <i class="bi @(isPlayerRsvpClosed ? "bi-clock-history" : "bi-lightning-charge-fill text-warning")"></i>
+                            @(isPlayerRsvpClosed ? "PHẢN HỒI BÁO QUÂN ĐÃ ĐÓNG" : "ĐIỂM DANH NHANH QUA ZALO (1 CHẠM)")
                         </div>
-                        <h5 class="fw-bold text-dark mb-1">Xác nhận có mặt hoặc báo vắng trận đấu</h5>
+                        <h5 class="fw-bold text-dark mb-1">
+                            @(isPlayerRsvpClosed ? "Đã hết hạn phản hồi báo quân" : "Xác nhận có mặt hoặc báo vắng trận đấu")
+                        </h5>
                         <p class="small text-muted mb-0">
-                            Chọn tên bạn trong danh sách đội bóng dưới đây rồi bấm xác nhận. Không bắt buộc phải đăng nhập trước!
+                            @if (isPlayerRsvpClosed)
+                            {
+                                <span>@rsvpClosedReason Hạn chót: <strong>@attendanceSession!.ResponseDeadline.ToString("HH:mm dd/MM/yyyy")</strong>.</span>
+                            }
+                            else
+                            {
+                                <span>Chọn tên bạn trong danh sách đội bóng dưới đây rồi bấm xác nhận. Hạn phản hồi: <strong>@attendanceSession!.ResponseDeadline.ToString("HH:mm dd/MM/yyyy")</strong>.</span>
+                            }
                         </p>
                     </div>
 
-                    <form asp-action="FastMatchRsvp" method="post" class="w-100" style="max-width: 480px;">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="matchId" value="@Model.Id" />
-                        <input type="hidden" name="rsvpToken" value="@Model.RsvpToken" />
-                        <div class="mb-2">
-                            <select name="recordId" class="form-select form-select-sm" required style="min-height: 44px; font-weight: 500;">
-                                <option value="" selected disabled>-- Chọn tên của bạn trong danh sách --</option>
-                                @foreach (var r in cleanRsvpRecords.OrderBy(r => r.Player.KitNumber ?? 999).ThenBy(r => r.Player.FullName))
-                                {
-                                    string statusLabel = r.Response switch
+                    @if (!isPlayerRsvpClosed)
+                    {
+                        <form asp-action="FastMatchRsvp" method="post" class="w-100" style="max-width: 480px;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="matchId" value="@Model.Id" />
+                            <input type="hidden" name="rsvpToken" value="@Model.RsvpToken" />
+                            <div class="mb-2">
+                                <select name="recordId" class="form-select form-select-sm" required style="min-height: 44px; font-weight: 500;">
+                                    <option value="" selected disabled>-- Chọn tên của bạn trong danh sách --</option>
+                                    @foreach (var r in cleanRsvpRecords.OrderBy(r => r.Player.KitNumber ?? 999).ThenBy(r => r.Player.FullName))
                                     {
-                                        AloBall.Web.Data.Entities.ResponseStatus.Attending => "✅ Có mặt",
-                                        AloBall.Web.Data.Entities.ResponseStatus.Excused => "❌ Báo vắng",
-                                        _ => "⏳ Chưa báo"
-                                    };
-                                    string claimedNote = string.IsNullOrEmpty(r.Player.LinkedUserId) ? " (Chưa nhận hồ sơ)" : "";
-                                    <option value="@r.Id">
-                                        #@(r.Player.KitNumber?.ToString() ?? "-") @r.Player.FullName · @statusLabel@claimedNote
-                                    </option>
-                                }
-                            </select>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button type="submit" name="responseStatus" value="1" class="btn btn-success flex-fill fw-bold d-inline-flex align-items-center justify-content-center shadow-sm" style="min-height: 48px; border-radius: 10px;">
-                                <i class="bi bi-hand-thumbs-up-fill me-1"></i> Có mặt ⚽
-                            </button>
-                            <button type="submit" name="responseStatus" value="2" class="btn btn-outline-danger flex-fill fw-bold d-inline-flex align-items-center justify-content-center" style="min-height: 48px; border-radius: 10px;">
-                                <i class="bi bi-hand-thumbs-down-fill me-1"></i> Xin nghỉ
-                            </button>
-                        </div>
-                    </form>
+                                        string statusLabel = r.Response switch
+                                        {
+                                            AloBall.Web.Data.Entities.ResponseStatus.Attending => "✅ Có mặt",
+                                            AloBall.Web.Data.Entities.ResponseStatus.Excused => "❌ Báo vắng",
+                                            _ => "⏳ Chưa báo"
+                                        };
+                                        string claimedNote = string.IsNullOrEmpty(r.Player.LinkedUserId) ? " (Chưa nhận hồ sơ)" : "";
+                                        <option value="@r.Id">
+                                            #@(r.Player.KitNumber?.ToString() ?? "-") @r.Player.FullName · @statusLabel@claimedNote
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="responseStatus" value="1" class="btn btn-success flex-fill fw-bold d-inline-flex align-items-center justify-content-center shadow-sm" style="min-height: 48px; border-radius: 10px;">
+                                    <i class="bi bi-hand-thumbs-up-fill me-1"></i> Có mặt ⚽
+                                </button>
+                                <button type="submit" name="responseStatus" value="2" class="btn btn-outline-danger flex-fill fw-bold d-inline-flex align-items-center justify-content-center" style="min-height: 48px; border-radius: 10px;">
+                                    <i class="bi bi-hand-thumbs-down-fill me-1"></i> Xin nghỉ
+                                </button>
+                            </div>
+                        </form>
+                    }
                 </div>
             </div>
         }

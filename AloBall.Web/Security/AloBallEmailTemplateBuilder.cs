@@ -122,14 +122,15 @@ public static partial class AloBallEmailTemplateBuilder
         AloBallEmailBrandContext? brand = null)
     {
         var model = new AloBallEmailTemplateModel(
-            Subject: $"[AloBall] Mã đăng nhập nhanh của bạn: {otpCode}",
-            Preheader: $"Nhập mã OTP {otpCode} trong vòng {ttlMinutes} phút để vào sân AloBall mà không cần mật khẩu.",
+            Subject: $"{otpCode} là mã xác nhận đăng nhập AloBall",
+            Preheader: $"Mã xác nhận AloBall của bạn là: {otpCode} (hiệu lực {ttlMinutes} phút). Dùng để tự điền nhanh trên điện thoại.",
             CategoryBadge: "ĐĂNG NHẬP 10 GIÂY",
             Heading: "Mã xác thực đăng nhập AloBall",
             RecipientName: recipientName,
             Paragraphs:
             [
-                "Nhập mã xác thực 6 chữ số bên dưới trên màn hình AloBall để đăng nhập hoặc tạo tài khoản nhanh mà không cần nhớ mật khẩu."
+                $"Mã xác nhận AloBall của bạn là: {otpCode}",
+                "Nhập hoặc chọn tự điền mã 6 chữ số bên dưới trên màn hình AloBall để đăng nhập ngay (hỗ trợ đăng nhập lại nhiều lần và liên kết trực tiếp với tài khoản của bạn)."
             ],
             BaseUrl: baseUrl,
             MetaRows:

@@ -6,6 +6,23 @@
     int present = Model.Records.Count(r => r.Actual == AloBall.Web.Data.Entities.ActualStatus.Present);
     int absent = Model.Records.Count(r => r.Actual == AloBall.Web.Data.Entities.ActualStatus.Absent);
     int checkedCount = present + absent;
+    bool isFinalized = Model.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized;
+    bool isCancelled = Model.Status == AloBall.Web.Data.Entities.SessionStatus.Cancelled;
+    bool isDeadlinePassed = AloBall.Web.Services.CompetitionRules.LocalNow > Model.ResponseDeadline;
+    string statusBadgeClass = isCancelled
+        ? "bg-secondary text-white"
+        : isFinalized
+            ? "bg-primary"
+            : isDeadlinePassed
+                ? (isManager ? "bg-danger-subtle text-danger border border-danger-subtle" : "bg-secondary text-white")
+                : "bg-warning text-dark";
+    string statusBadgeText = isCancelled
+        ? "Đã hủy"
+        : isFinalized
+            ? "Đã chốt sổ (+AB)"
+            : isDeadlinePassed
+                ? (isManager ? "Hết hạn phản hồi · Chờ chốt sổ" : "Đã hết hạn phản hồi")
+                : "Đang mở phản hồi";
 }
 
 @await Html.PartialAsync("_TeamNavigation", Model.TeamId)
@@ -13,11 +30,22 @@
     <div class="col-12">
         <!-- Top Sticky Save Bar (Hiện khi có thay đổi chưa lưu) -->
         <div id="unsavedAlert" class="alert alert-warning d-none sticky-top shadow-sm py-2 mb-3 d-flex justify-content-between align-items-center" style="top: 70px; z-index: 1020;">
-            <div class="small fw-semibold">
+            <div class="small fw-semibold" id="unsavedAlertText">
                 <i class="bi bi-exclamation-circle-fill me-1"></i> Có thay đổi chưa lưu lên máy chủ!
             </div>
-            <button class="btn btn-warning btn-sm fw-bold px-3" onclick="saveAllChanges()">
+            <button id="btnSaveSticky" type="button" class="btn btn-warning btn-sm fw-bold px-3" onclick="saveAllChanges()">
                 <i class="bi bi-floppy-fill me-1"></i> Lưu ngay
+            </button>
+        </div>
+
+        <!-- Inline Error / Retry Banner khi lưu không trọn vẹn (QĐ-01) -->
+        <div id="saveAttendanceErrorBanner" class="alert alert-danger d-none shadow-sm py-2 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+            <div class="small">
+                <strong><i class="bi bi-exclamation-triangle-fill me-1"></i> Chưa lưu đủ hồ sơ điểm danh:</strong>
+                <span id="saveAttendanceErrorDetail"></span>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="saveAllChanges()">
+                <i class="bi bi-arrow-clockwise me-1"></i> Thử lưu lại
             </button>
         </div>
 
@@ -39,12 +67,16 @@
                         </div>
                     }
                     <div class="text-muted small">
-                        <i class="bi bi-clock-history me-1"></i> Hạn chốt quân số: <strong class="text-danger">@Model.ResponseDeadline.ToString("dd/MM HH:mm")</strong>
+                        <i class="bi bi-clock-history me-1"></i> Hạn phản hồi: <strong class="@(isDeadlinePassed ? "text-danger" : "text-dark")">@Model.ResponseDeadline.ToString("dd/MM HH:mm")</strong>
+                        @if (isDeadlinePassed && !isFinalized && !isCancelled)
+                        {
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">Đã quá hạn phản hồi</span>
+                        }
                     </div>
                 </div>
                 <div class="text-end">
-                    <span class="badge @(Model.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized ? "bg-primary" : "bg-warning text-dark") fs-6 px-3 py-2 rounded-pill">
-                        @(Model.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized ? "Đã chốt sổ" : "Đang mở")
+                    <span class="badge @statusBadgeClass fs-6 px-3 py-2 rounded-pill" id="sessionStatusBadge">
+                        @statusBadgeText
                     </span>
                     @if (isManager)
                     {
@@ -256,14 +288,59 @@
         });
     }
 
+    let isSavingAttendance = false;
+    const attendanceSessionId = '@Model.Id';
+
+    window.addEventListener('beforeunload', function (e) {
+        if (isSavingAttendance || Object.keys(pendingChanges).length > 0) {
+            e.preventDefault();
+            e.returnValue = 'Bạn đang có thay đổi điểm danh chưa lưu xong. Rời trang lúc này có thể làm mất dữ liệu.';
+            return e.returnValue;
+        }
+    });
+
+    function getPendingPlayerNames(recordIds) {
+        return recordIds.map(id => {
+            const card = document.getElementById(`card-${id}`);
+            const nameEl = card ? card.querySelector('strong') : null;
+            return nameEl ? nameEl.textContent.trim() : id;
+        });
+    }
+
+    function setSaveButtonsState(saving) {
+        const btnHeader = document.getElementById('btnSaveHeader');
+        const btnSticky = document.getElementById('btnSaveSticky');
+        const pendingCount = Object.keys(pendingChanges).length;
+        if (btnHeader) {
+            btnHeader.disabled = saving;
+            btnHeader.innerHTML = saving
+                ? '<span class="spinner-border spinner-border-sm me-1"></span> Đang lưu...'
+                : (pendingCount > 0
+                    ? `<i class="bi bi-floppy2-fill me-1"></i> Lưu thay đổi (${pendingCount})`
+                    : '<i class="bi bi-floppy2-fill me-1"></i> Lưu điểm danh');
+        }
+        if (btnSticky) {
+            btnSticky.disabled = saving;
+            btnSticky.innerHTML = saving
+                ? '<span class="spinner-border spinner-border-sm me-1"></span> Đang lưu...'
+                : `<i class="bi bi-floppy-fill me-1"></i> Lưu ngay (${pendingCount})`;
+        }
+    }
+
     function markUnsaved() {
-        document.getElementById('unsavedAlert').classList.remove('d-none');
+        const count = Object.keys(pendingChanges).length;
+        const alertEl = document.getElementById('unsavedAlert');
+        const alertTextEl = document.getElementById('unsavedAlertText');
+        if (alertEl) alertEl.classList.remove('d-none');
+        if (alertTextEl) {
+            alertTextEl.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1"></i> Có ${count} hồ sơ thay đổi chưa lưu lên máy chủ! Vui lòng bấm lưu trước khi rời trang.`;
+        }
         const btn = document.getElementById('btnSaveHeader');
         if (btn) {
             btn.classList.add('btn-warning');
             btn.classList.remove('btn-arena-primary');
-            btn.innerHTML = '<i class="bi bi-floppy2-fill me-1"></i> Lưu thay đổi';
         }
+        setSaveButtonsState(false);
     }
 
     function setRecordResponse(recordId, status) {
@@ -330,6 +407,8 @@
     }
 
     async function saveAllChanges() {
+        if (isSavingAttendance) return;
+
         const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
         const keys = Object.keys(pendingChanges);
 
@@ -338,38 +417,62 @@
             return;
         }
 
-        const btn = document.getElementById('btnSaveHeader');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang lưu...';
-        }
+        const errorBanner = document.getElementById('saveAttendanceErrorBanner');
+        const errorDetail = document.getElementById('saveAttendanceErrorDetail');
+        if (errorBanner) errorBanner.classList.add('d-none');
+
+        isSavingAttendance = true;
+        setSaveButtonsState(true);
+
+        const items = keys.map(recordId => ({
+            recordId: recordId,
+            responseStatus: pendingChanges[recordId].responseStatus ?? null,
+            actualStatus: pendingChanges[recordId].actualStatus ?? null
+        }));
 
         try {
-            for (const recordId of keys) {
-                const change = pendingChanges[recordId];
-                const formData = new FormData();
-                formData.append('recordId', recordId);
-                if (change.responseStatus !== undefined) formData.append('responseStatus', change.responseStatus);
-                if (change.actualStatus !== undefined) formData.append('actualStatus', change.actualStatus);
-                formData.append('__RequestVerificationToken', token);
+            const response = await fetch('/Attendance/BatchUpdateRecordStatuses', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    sessionId: attendanceSessionId,
+                    items: items
+                })
+            });
 
-                const response = await fetch('/Attendance/UpdateRecordStatus', {
-                    method: 'POST',
-                    body: formData
-                });
-                const result = await response.json().catch(() => ({}));
-                if (!response.ok || result.success === false) throw new Error(result.message || 'Không thể lưu thay đổi. Kiểm tra quyền và trạng thái kỳ.');
-                delete pendingChanges[recordId];
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || result.success !== true) {
+                throw new Error(result.message || 'Không thể lưu toàn bộ điểm danh. Vui lòng thử lại.');
             }
 
-            // Tải lại để nạp kết quả tiền phạt & quy chế chuẩn từ Server
+            const savedSet = new Set((result.savedIds || []).map(id => String(id).toLowerCase()));
+            for (const key of keys) {
+                if (savedSet.has(String(key).toLowerCase())) {
+                    delete pendingChanges[key];
+                }
+            }
+
+            const remainingKeys = Object.keys(pendingChanges);
+            if (remainingKeys.length > 0) {
+                throw new Error('Còn hồ sơ chưa được xác nhận lưu: ' + getPendingPlayerNames(remainingKeys).join(', '));
+            }
+
+            // Toàn bộ thay đổi đã lưu thành công -> tắt cảnh báo rời trang trước khi tải lại
+            isSavingAttendance = false;
+            const alertEl = document.getElementById('unsavedAlert');
+            if (alertEl) alertEl.classList.add('d-none');
             window.location.reload();
         } catch (e) {
-            alert(e.message || 'Đã xảy ra lỗi khi lưu lên máy chủ. Vui lòng thử lại.');
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="bi bi-floppy2-fill me-1"></i> Lưu điểm danh';
-            }
+            isSavingAttendance = false;
+            setSaveButtonsState(false);
+            const remainingKeys = Object.keys(pendingChanges);
+            const names = getPendingPlayerNames(remainingKeys);
+            const detailMsg = (e.message || 'Đã xảy ra lỗi mạng khi lưu.') + (names.length > 0 ? ` Hồ sơ chưa lưu (${names.length}): ${names.join(', ')}.` : '');
+            if (errorDetail) errorDetail.textContent = detailMsg;
+            if (errorBanner) errorBanner.classList.remove('d-none');
         }
     }
 </script>

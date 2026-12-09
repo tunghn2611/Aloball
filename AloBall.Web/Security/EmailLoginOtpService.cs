@@ -43,8 +43,8 @@ public interface IEmailLoginOtpService
 public sealed class EmailLoginOtpService : IEmailLoginOtpService
 {
     public const int OtpTtlMinutes = 10;
-    public const int MaxRequestsPerEmailPerHour = 5;
-    public const int MaxRequestsPerIpPerHour = 15;
+    public const int MaxRequestsPerEmailPerHour = 12;
+    public const int MaxRequestsPerIpPerHour = 30;
     public const int MaxVerifyAttempts = 5;
 
     private static readonly EmailAddressAttribute EmailValidator = new();

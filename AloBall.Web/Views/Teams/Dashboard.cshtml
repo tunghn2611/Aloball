@@ -199,17 +199,24 @@
                         <small class="text-muted">Hạn báo quân: <strong class="text-danger">@s.ResponseDeadline.ToString("dd/MM HH:mm")</strong></small>
                     </div>
                     <div class="d-flex align-items-center gap-2">
+                        @{
+                            bool isSessionPastDeadline = AloBall.Web.Services.CompetitionRules.LocalNow > s.ResponseDeadline;
+                        }
                         @if (s.Status == AloBall.Web.Data.Entities.SessionStatus.Finalized)
                         {
                             <span class="badge bg-primary">Đã chốt sổ (+AB)</span>
                         }
+                        else if (isSessionPastDeadline)
+                        {
+                            <span class="badge @(isManager ? "bg-danger-subtle text-danger border border-danger-subtle" : "bg-secondary")">@(isManager ? "Hết hạn phản hồi · Chờ chốt sổ" : "Đã hết hạn phản hồi")</span>
+                        }
                         else if (s.MatchId.HasValue)
                         {
-                            <span class="badge bg-info text-dark">Đang đá / Có trận</span>
+                            <span class="badge bg-info text-dark">Đang mở phản hồi · Có trận</span>
                         }
                         else
                         {
-                            <span class="badge bg-warning text-dark">Đang điểm danh</span>
+                            <span class="badge bg-warning text-dark">Đang mở phản hồi</span>
                         }
                         <i class="bi bi-chevron-right text-muted"></i>
                     </div>

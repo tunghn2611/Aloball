@@ -64,6 +64,28 @@
         <form asp-action="Register" method="post">
             <input type="hidden" name="returnUrl" class="js-intent-return" value="@(ViewData["ReturnUrl"] ?? (activeIntent == "player" ? "/LoanMarket" : null))" />
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            @if (ViewData["DuplicateAccountEmail"] is string dupEmail && !string.IsNullOrWhiteSpace(dupEmail))
+            {
+                bool dupHasPassword = ViewData["DuplicateAccountHasPassword"] as bool? ?? true;
+                <div class="alert alert-warning py-2 px-3 small mb-3" id="duplicateAccountAlert">
+                    <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Tài khoản đã tồn tại trên AloBall</div>
+                    <p class="mb-2">
+                        Email <strong>@dupEmail</strong> đã được đăng ký@(dupHasPassword ? "" : " (tạo nhanh qua Gmail OTP)").
+                        Dữ liệu tài khoản Gmail OTP và tài khoản mật khẩu được liên kết chung 1 tài khoản duy nhất.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="OtpLogin" asp-route-email="@dupEmail" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="btn btn-success btn-sm fw-bold">
+                            <i class="bi bi-lightning-charge-fill me-1"></i> Đăng nhập bằng OTP Gmail
+                        </a>
+                        @if (dupHasPassword)
+                        {
+                            <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="btn btn-outline-dark btn-sm fw-semibold">
+                                Đăng nhập bằng mật khẩu
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
             <div class="mb-3">
                 <label asp-for="FullName" class="form-label">Họ và tên của bạn</label>
                 <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="VD: Nguyễn Minh Hải" required />

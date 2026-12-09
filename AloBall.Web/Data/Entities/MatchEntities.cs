@@ -65,6 +65,7 @@ public class MatchGame
     public int LineupRevision { get; set; } = 1;
     [MaxLength(20)]
     public string? FormationCode { get; set; }
+    public bool IsLineupFinalized { get; set; } = false;
 
     // Giải đấu Phủi Mini (Phase 4A)
     public Guid? TournamentId { get; set; }
