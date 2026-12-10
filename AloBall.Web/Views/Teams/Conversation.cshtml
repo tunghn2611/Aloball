@@ -11,7 +11,7 @@
     <div>
         <div class="mb-1">
             <a asp-action="Messages" asp-route-teamId="@team?.Id" class="text-decoration-none small text-muted">
-                <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách tin nhắn
+                <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Quay lại danh sách tin nhắn
             </a>
         </div>
         <span class="eyebrow">CUỘC TRÒ CHUYỆN · @team?.Name</span>
@@ -55,7 +55,7 @@
             @if (Model.IsAnnouncement)
             {
                 <div class="alert alert-secondary text-center small mb-0 py-3">
-                    <i class="bi bi-info-circle me-1"></i> Đây là thông báo chung từ Ban cán sự đội bóng. Thông báo không hỗ trợ trả lời trực tiếp.
+                    <i data-lucide="info" class="me-1" aria-hidden="true"></i> Đây là thông báo chung từ Ban cán sự đội bóng. Thông báo không hỗ trợ trả lời trực tiếp.
                 </div>
             }
             else
@@ -73,10 +73,10 @@
 
                     <div class="d-flex justify-content-between align-items-center">
                         <a asp-action="Messages" asp-route-teamId="@team?.Id" class="btn btn-arena-outline btn-sm">
-                            <i class="bi bi-chevron-left me-1"></i> Trở về
+                            <i data-lucide="chevron-left" class="me-1" aria-hidden="true"></i> Trở về
                         </a>
                         <button type="submit" class="btn btn-arena-primary btn-sm px-4">
-                            <i class="bi bi-send-fill me-1"></i> Gửi phản hồi
+                            <i data-lucide="send" class="me-1" aria-hidden="true"></i> Gửi phản hồi
                         </button>
                     </div>
                 </form>

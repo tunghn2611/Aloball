@@ -1,8 +1,8 @@
 @using AloBall.Web.Security
 @model AloBall.Web.Models.AdminUsersViewModel
 @{
-    ViewData["Title"] = "Người dùng & Phân quyền RBAC";
-    string[] roleFilters = ["ALL", "SuperAdmin", "PlatformAdmin", "OperationsMod", "ContentModerator", "User"];
+    ViewData["Title"] = "Người dùng & Phân quyền";
+    string[] roleFilters = ["ALL", AdminRoles.Admin, AdminRoles.TeamLeader, AdminRoles.Player];
 }
 
 <div class="adm-page-head">
@@ -18,13 +18,13 @@
         @if (Model.CanAssignRoles)
         {
             <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
-                <i class="bi bi-shield-check me-1"></i>SuperAdmin: Được phép cấp/thu hồi vai trò quản trị
+                Admin hệ thống: 3 loại tài khoản (Admin · Lãnh đội · Người chơi)
             </span>
         }
         else
         {
             <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2">
-                <i class="bi bi-lock-fill me-1"></i>Chỉ SuperAdmin được đổi vai trò quản trị
+                Chỉ Admin hệ thống được đổi loại tài khoản
             </span>
         }
     </div>
@@ -35,7 +35,7 @@
     <form method="get" asp-action="Users" class="row g-2 align-items-center">
         <div class="col-12 col-md-5">
             <div class="input-group input-group-sm">
-                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <span class="input-group-text"><i data-lucide="search" aria-hidden="true"></i></span>
                 <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Tìm theo tên, email hoặc SĐT..." />
             </div>
         </div>
@@ -44,7 +44,7 @@
                 @foreach (var rf in roleFilters)
                 {
                     <option value="@rf" selected="@(string.Equals(Model.RoleFilter, rf, StringComparison.OrdinalIgnoreCase))">
-                        @(rf == "ALL" ? "Tất cả vai trò" : rf)
+                        @(rf == "ALL" ? "Tất cả vai trò" : AdminRoles.GetVietnameseTitle(rf))
                     </option>
                 }
             </select>
@@ -98,14 +98,14 @@
                                 }
                             </td>
                             <td>
-                                <span class="adm-role-badge adm-role-@u.HighestRole.ToLowerInvariant()">@u.HighestRole</span>
+                                <span class="adm-role-badge adm-role-@u.HighestRole.ToLowerInvariant()">@AdminRoles.GetVietnameseTitle(u.HighestRole)</span>
                             </td>
                             <td>
                                 <span class="badge @(u.EmailConfirmed ? "bg-success-subtle text-success" : "bg-secondary-subtle text-muted") me-1">
-                                    Email @(u.EmailConfirmed ? "✓" : "—")
+                                    Email @if (u.EmailConfirmed) { <i data-lucide="check" class="text-success" aria-hidden="true"></i> } else { <span>—</span> }
                                 </span>
                                 <span class="badge @(u.PhoneNumberConfirmed ? "bg-success-subtle text-success" : "bg-secondary-subtle text-muted")">
-                                    SĐT @(u.PhoneNumberConfirmed ? "✓" : "—")
+                                    SĐT @if (u.PhoneNumberConfirmed) { <i data-lucide="check" class="text-success" aria-hidden="true"></i> } else { <span>—</span> }
                                 </span>
                             </td>
                             <td class="adm-tabular">
@@ -115,11 +115,11 @@
                             <td>
                                 @if (u.IsLocked)
                                 {
-                                    <span class="text-danger fw-bold small"><i class="bi bi-lock-fill me-1"></i>Đã khóa</span>
+                                    <span class="text-danger fw-bold small"><i data-lucide="lock" class="me-1" aria-hidden="true"></i>Đã khóa</span>
                                 }
                                 else
                                 {
-                                    <span class="text-success fw-bold small"><i class="bi bi-check-circle-fill me-1"></i>Hoạt động</span>
+                                    <span class="text-success fw-bold small">Hoạt động</span>
                                 }
                             </td>
                             <td class="text-end">

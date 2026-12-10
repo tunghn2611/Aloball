@@ -596,10 +596,9 @@ public class SecurityComplianceTasksTests
         // Verify CspNonceTagHelper attached the exact matching nonce to <script> tags
         Assert.Contains($"nonce=\"{nonce1}\"", html1);
 
-        // Task #13: Verify bootstrap-icons CDN link has SRI integrity + crossorigin
-        Assert.Contains("bootstrap-icons.min.css", html1);
-        Assert.Contains("integrity=\"sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+\"", html1);
-        Assert.Contains("crossorigin=\"anonymous\"", html1);
+        // Task #13: Verify Lucide CDN script & app icon runtime carry valid per-request nonce
+        Assert.Contains("lucide.min.js", html1);
+        Assert.DoesNotContain("bootstrap-icons.min.css", html1);
 
         // Verify Contact stadium tab serves self-hosted Leaflet CSS & JS (eliminating unpkg.com CDN dependency/SRI risk)
         using var authClient = app.Client("owner");

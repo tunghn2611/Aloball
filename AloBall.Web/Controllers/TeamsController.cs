@@ -516,6 +516,17 @@ public partial class TeamsController : Controller
         }
 
         var tokenLower = extractedToken.ToLowerInvariant();
+
+        // 1. Ưu tiên kiểm tra Mã mời chung của ĐỘI (Team.JoinInviteCode) -> chuyển sang màn hình xác nhận / nhập thông tin thông minh
+        var teamByInvite = await _db.Teams
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.JoinInviteCode != null && t.JoinInviteCode.ToLower() == tokenLower);
+        if (teamByInvite != null)
+        {
+            return RedirectToAction(nameof(Join), new { code = teamByInvite.JoinInviteCode });
+        }
+
+        // 2. Tương thích ngược: mã nhận hồ sơ cầu thủ có sẵn (Player.InviteToken)
         var player = await _db.Players
             .Include(p => p.Team)
             .FirstOrDefaultAsync(p => p.InviteToken != null && p.InviteToken.ToLower() == tokenLower);
@@ -589,6 +600,380 @@ public partial class TeamsController : Controller
         await _db.SaveChangesAsync();
         TempData["Success"] = $"Chào mừng {player.FullName} gia nhập {player.Team.Name}! Hồ sơ cầu thủ và lịch sử đội đã được liên kết.";
         return RedirectToAction(nameof(Dashboard), new { id = player.TeamId });
+    }
+
+    private static string GenerateTeamInviteCode(string? slugOrName)
+    {
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var prefixChars = (slugOrName ?? "AB")
+            .ToUpperInvariant()
+            .Where(char.IsLetterOrDigit)
+            .Take(3)
+            .ToArray();
+        string prefix = prefixChars.Length >= 2 ? new string(prefixChars) : "AB";
+        var suffix = new char[6];
+        var bytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(6);
+        for (int i = 0; i < 6; i++)
+            suffix[i] = alphabet[bytes[i] % alphabet.Length];
+        return $"{prefix}-{new string(suffix)}";
+    }
+
+    private async Task<string> EnsureUniqueTeamInviteCodeAsync(string? slugOrName)
+    {
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            var candidate = GenerateTeamInviteCode(slugOrName);
+            bool exists = await _db.Teams.AnyAsync(t => t.JoinInviteCode != null && t.JoinInviteCode.ToLower() == candidate.ToLower());
+            if (!exists) return candidate;
+        }
+        return $"AB-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+    }
+
+    // 2c. Lãnh đội đổi mã mời mới cho CLB
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegenerateTeamInviteCode(Guid teamId)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+        if (!await _auth.HasManagerAccessAsync(teamId, user.Id)) return Forbid();
+
+        var team = await _db.Teams.FindAsync(teamId);
+        if (team == null) return NotFound(new { success = false, message = "Không tìm thấy đội bóng." });
+
+        team.JoinInviteCode = await EnsureUniqueTeamInviteCodeAsync(team.Slug ?? team.Name);
+        team.IsInviteCodeEnabled = true;
+        await _db.SaveChangesAsync();
+
+        string inviteUrl = Url.Action(nameof(Join), "Teams", new { code = team.JoinInviteCode }, Request.Scheme) ?? $"/Teams/Join?code={team.JoinInviteCode}";
+        return Json(new
+        {
+            success = true,
+            code = team.JoinInviteCode,
+            inviteUrl,
+            enabled = team.IsInviteCodeEnabled,
+            message = $"Đã tạo mã mời mới: {team.JoinInviteCode}. Mã cũ đã hết hiệu lực."
+        });
+    }
+
+    // 2d. Lãnh đội bật/tắt nhận thành viên qua mã mời
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleTeamInviteCode(Guid teamId, bool enabled)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+        if (!await _auth.HasManagerAccessAsync(teamId, user.Id)) return Forbid();
+
+        var team = await _db.Teams.FindAsync(teamId);
+        if (team == null) return NotFound(new { success = false, message = "Không tìm thấy đội bóng." });
+
+        if (string.IsNullOrWhiteSpace(team.JoinInviteCode))
+            team.JoinInviteCode = await EnsureUniqueTeamInviteCodeAsync(team.Slug ?? team.Name);
+
+        team.IsInviteCodeEnabled = enabled;
+        await _db.SaveChangesAsync();
+
+        return Json(new
+        {
+            success = true,
+            enabled = team.IsInviteCodeEnabled,
+            code = team.JoinInviteCode,
+            message = enabled ? "Đã mở nhận thành viên qua mã mời." : "Đã tạm khóa mã mời vào đội."
+        });
+    }
+
+    // 2e. Trang xác nhận gia nhập đội qua Mã mời chung (Phân nhánh thông minh 2 trường hợp)
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> Join(string? code)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var raw = (code ?? string.Empty).Trim();
+        if (raw.Contains("code=", StringComparison.OrdinalIgnoreCase))
+        {
+            var idx = raw.IndexOf("code=", StringComparison.OrdinalIgnoreCase);
+            raw = raw[(idx + 5)..].Split('&')[0].Trim();
+        }
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            TempData["Error"] = "Vui lòng nhập mã mời của đội bóng.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var codeLower = raw.ToLowerInvariant();
+        var team = await _db.Teams
+            .Include(t => t.Players)
+            .FirstOrDefaultAsync(t => t.JoinInviteCode != null && t.JoinInviteCode.ToLower() == codeLower);
+
+        if (team == null)
+        {
+            TempData["Error"] = "Mã mời không hợp lệ hoặc đã thay đổi. Vui lòng xin lại mã mới từ Lãnh đội.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!team.IsInviteCodeEnabled)
+        {
+            TempData["Error"] = $"{team.Name} hiện đang tạm khóa nhận thành viên qua mã mời.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Nếu đã là thành viên của đội này -> vào thẳng không gian đội
+        bool alreadyMember = await _db.TeamMembers.AnyAsync(tm => tm.TeamId == team.Id && tm.UserId == user.Id);
+        if (alreadyMember)
+        {
+            TempData["Success"] = $"Bạn đã là thành viên của {team.Name}.";
+            return RedirectToAction(nameof(Dashboard), new { id = team.Id });
+        }
+
+        var vm = await BuildJoinInviteViewModelAsync(team, user);
+        return View("JoinByInvite", vm);
+    }
+
+    // 2f. Chấp nhận gia nhập đội bằng Mã mời chung (1 chạm nếu đã đủ thông tin / hoặc lưu form nếu tài khoản mới)
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AcceptTeamInvite(TeamJoinInviteInput input)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var codeLower = (input.InviteCode ?? string.Empty).Trim().ToLowerInvariant();
+        var team = await _db.Teams
+            .Include(t => t.Players)
+            .FirstOrDefaultAsync(t => t.JoinInviteCode != null && t.JoinInviteCode.ToLower() == codeLower);
+
+        if (team == null)
+        {
+            TempData["Error"] = "Mã mời không hợp lệ hoặc đã thay đổi.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!team.IsInviteCodeEnabled)
+        {
+            TempData["Error"] = $"{team.Name} hiện đang tạm khóa nhận thành viên qua mã mời.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        bool alreadyMember = await _db.TeamMembers.AnyAsync(tm => tm.TeamId == team.Id && tm.UserId == user.Id);
+        if (alreadyMember)
+        {
+            TempData["Success"] = $"Bạn đã là thành viên của {team.Name}.";
+            return RedirectToAction(nameof(Dashboard), new { id = team.Id });
+        }
+
+        var existingPlayers = await _db.Players
+            .AsNoTracking()
+            .Where(p => p.LinkedUserId == user.Id)
+            .OrderByDescending(p => p.IsActive)
+            .ToListAsync();
+        var primaryExisting = existingPlayers.FirstOrDefault();
+
+        string resolvedName = !string.IsNullOrWhiteSpace(input.FullName)
+            ? input.FullName.Trim()
+            : (!string.IsNullOrWhiteSpace(user.FullName) && user.FullName != user.UserName
+                ? user.FullName.Trim()
+                : (primaryExisting?.FullName ?? string.Empty));
+
+        string resolvedPosition = !string.IsNullOrWhiteSpace(input.PrimaryPosition)
+            ? input.PrimaryPosition.Trim()
+            : (!string.IsNullOrWhiteSpace(user.PrimaryPosition)
+                ? user.PrimaryPosition.Trim()
+                : (primaryExisting?.Position ?? string.Empty));
+
+        if (string.IsNullOrWhiteSpace(resolvedName) || string.IsNullOrWhiteSpace(resolvedPosition))
+        {
+            var vm = await BuildJoinInviteViewModelAsync(team, user, input);
+            ModelState.AddModelError("", "Vui lòng nhập đầy đủ Họ tên và Vị trí sở trường để gia nhập đội.");
+            return View("JoinByInvite", vm);
+        }
+
+        var takenNumbers = team.Players
+            .Where(p => p.IsActive && p.KitNumber.HasValue)
+            .Select(p => p.KitNumber!.Value)
+            .ToHashSet();
+
+        int? resolvedKitNumber = input.KitNumber ?? primaryExisting?.KitNumber;
+        if (resolvedKitNumber.HasValue)
+        {
+            if (resolvedKitNumber.Value is < 1 or > 99)
+            {
+                var vm = await BuildJoinInviteViewModelAsync(team, user, input);
+                ModelState.AddModelError("", "Số áo phải nằm trong khoảng từ 1 đến 99.");
+                return View("JoinByInvite", vm);
+            }
+            if (takenNumbers.Contains(resolvedKitNumber.Value))
+            {
+                // Nếu số áo cũ bị trùng khi bấm 1 chạm -> tự bỏ trống số áo để vào đội ngay; nếu tự nhập thì nhắc nhẹ
+                if (input.KitNumber.HasValue && primaryExisting?.KitNumber != input.KitNumber)
+                {
+                    var vm = await BuildJoinInviteViewModelAsync(team, user, input);
+                    ModelState.AddModelError("", $"Số áo #{resolvedKitNumber.Value} đã có thành viên khác trong {team.Name} sử dụng. Hãy chọn số khác hoặc để trống.");
+                    return View("JoinByInvite", vm);
+                }
+                resolvedKitNumber = null;
+            }
+        }
+
+        string? resolvedFoot = !string.IsNullOrWhiteSpace(input.PreferredFoot)
+            ? input.PreferredFoot.Trim()
+            : (user.PreferredFoot ?? primaryExisting?.PreferredFoot);
+
+        string? resolvedShirtName = !string.IsNullOrWhiteSpace(input.ShirtName)
+            ? input.ShirtName.Trim()
+            : primaryExisting?.ShirtName;
+
+        string? resolvedShirtSize = !string.IsNullOrWhiteSpace(input.ShirtSize)
+            ? input.ShirtSize.Trim()
+            : primaryExisting?.ShirtSize;
+
+        string? resolvedShortsSize = !string.IsNullOrWhiteSpace(input.ShortsSize)
+            ? input.ShortsSize.Trim()
+            : primaryExisting?.ShortSize;
+
+        double? resolvedHeight = input.HeightCm ?? primaryExisting?.HeightCm;
+        double? resolvedWeight = input.WeightKg ?? primaryExisting?.WeightKg;
+
+        // Cập nhật ngược thông tin cơ bản về tài khoản ApplicationUser để lần sau gia nhập đội khác chỉ cần 1 chạm
+        bool userChanged = false;
+        if (string.IsNullOrWhiteSpace(user.FullName) || user.FullName == user.UserName)
+        {
+            user.FullName = resolvedName;
+            userChanged = true;
+        }
+        if (string.IsNullOrWhiteSpace(user.PrimaryPosition))
+        {
+            user.PrimaryPosition = resolvedPosition;
+            userChanged = true;
+        }
+        if (string.IsNullOrWhiteSpace(user.PreferredFoot) && !string.IsNullOrWhiteSpace(resolvedFoot))
+        {
+            user.PreferredFoot = resolvedFoot;
+            userChanged = true;
+        }
+        if (!user.HasCompletedOnboarding)
+        {
+            user.HasCompletedOnboarding = true;
+            user.OnboardingCompletedAt = DateTime.UtcNow;
+            userChanged = true;
+        }
+        if (userChanged)
+        {
+            await _userManager.UpdateAsync(user);
+        }
+
+        // Tạo hồ sơ Player trong đội mới & thêm vào TeamMembers
+        var existingPlayerInTeam = await _db.Players
+            .FirstOrDefaultAsync(p => p.TeamId == team.Id && p.LinkedUserId == user.Id);
+        if (existingPlayerInTeam == null)
+        {
+            _db.Players.Add(new Player
+            {
+                TeamId = team.Id,
+                FullName = resolvedName,
+                Position = resolvedPosition,
+                KitNumber = resolvedKitNumber,
+                ShirtName = resolvedShirtName,
+                ShirtSize = resolvedShirtSize,
+                ShortSize = resolvedShortsSize,
+                PreferredFoot = resolvedFoot,
+                HeightCm = resolvedHeight,
+                WeightKg = resolvedWeight,
+                Experience = user.Experience ?? primaryExisting?.Experience,
+                Region = user.Region ?? primaryExisting?.Region ?? team.ActivityArea,
+                PlayStyles = user.PlayStyles ?? primaryExisting?.PlayStyles,
+                PhotoUrl = primaryExisting?.PhotoUrl ?? user.AvatarUrl,
+                LinkedUserId = user.Id,
+                IsClaimed = true,
+                IsActive = true
+            });
+        }
+
+        _db.TeamMembers.Add(new TeamMember
+        {
+            TeamId = team.Id,
+            UserId = user.Id,
+            Role = TeamRole.Member,
+            JoinedAt = DateTime.UtcNow
+        });
+
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = $"Chào mừng {resolvedName} gia nhập {team.Name}!";
+        return RedirectToAction(nameof(Dashboard), new { id = team.Id });
+    }
+
+    private async Task<TeamJoinInviteViewModel> BuildJoinInviteViewModelAsync(
+        Team team,
+        ApplicationUser user,
+        TeamJoinInviteInput? overrideInput = null)
+    {
+        var existingPlayers = await _db.Players
+            .AsNoTracking()
+            .Where(p => p.LinkedUserId == user.Id)
+            .OrderByDescending(p => p.IsActive)
+            .ToListAsync();
+        var primaryExisting = existingPlayers.FirstOrDefault();
+
+        int existingTeamsCount = await _db.TeamMembers
+            .AsNoTracking()
+            .CountAsync(tm => tm.UserId == user.Id);
+
+        string existingName = !string.IsNullOrWhiteSpace(user.FullName) && user.FullName != user.UserName
+            ? user.FullName.Trim()
+            : (primaryExisting?.FullName ?? string.Empty);
+
+        string existingPosition = !string.IsNullOrWhiteSpace(user.PrimaryPosition)
+            ? user.PrimaryPosition.Trim()
+            : (primaryExisting?.Position ?? string.Empty);
+
+        bool hasCompleteProfile = !string.IsNullOrWhiteSpace(existingName)
+            && (!string.IsNullOrWhiteSpace(existingPosition) || existingPlayers.Count > 0 || existingTeamsCount > 0);
+
+        var takenKitNumbers = team.Players
+            .Where(p => p.IsActive && p.KitNumber.HasValue)
+            .Select(p => p.KitNumber!.Value)
+            .Distinct()
+            .OrderBy(n => n)
+            .ToList();
+
+        int? suggestedKit = primaryExisting?.KitNumber;
+        if (suggestedKit.HasValue && takenKitNumbers.Contains(suggestedKit.Value))
+            suggestedKit = null;
+
+        var input = overrideInput ?? new TeamJoinInviteInput
+        {
+            InviteCode = team.JoinInviteCode ?? string.Empty,
+            FullName = existingName,
+            PrimaryPosition = string.IsNullOrWhiteSpace(existingPosition) ? null : existingPosition,
+            KitNumber = suggestedKit,
+            ShirtName = primaryExisting?.ShirtName,
+            ShirtSize = primaryExisting?.ShirtSize,
+            ShortsSize = primaryExisting?.ShortSize,
+            PreferredFoot = user.PreferredFoot ?? primaryExisting?.PreferredFoot,
+            HeightCm = primaryExisting?.HeightCm,
+            WeightKg = primaryExisting?.WeightKg
+        };
+
+        return new TeamJoinInviteViewModel
+        {
+            TeamId = team.Id,
+            TeamName = team.Name,
+            TeamLogoUrl = team.LogoUrl,
+            ActivityArea = team.ActivityArea,
+            HomePitch = team.HomePitch,
+            ActivePlayerCount = team.Players.Count(p => p.IsActive),
+            InviteCode = team.JoinInviteCode ?? string.Empty,
+            HasCompleteProfile = hasCompleteProfile,
+            ExistingTeamsCount = existingTeamsCount,
+            TakenKitNumbers = takenKitNumbers,
+            Input = input
+        };
     }
 
     // 3. Bảng điều khiển nội bộ của 1 đội bóng
@@ -687,8 +1072,19 @@ public partial class TeamsController : Controller
             .OrderBy(p => p.KitNumber ?? 999)
             .ToListAsync();
 
+        var isManager = await _auth.HasManagerAccessAsync(teamId, user.Id);
+        if (isManager && string.IsNullOrWhiteSpace(team.JoinInviteCode))
+        {
+            team.JoinInviteCode = await EnsureUniqueTeamInviteCodeAsync(team.Slug ?? team.Name);
+            team.IsInviteCodeEnabled = true;
+            await _db.SaveChangesAsync();
+        }
+
         ViewBag.Team = team;
-        ViewBag.IsManager = await _auth.HasManagerAccessAsync(teamId, user.Id);
+        ViewBag.IsManager = isManager;
+        ViewBag.TeamInviteUrl = !string.IsNullOrWhiteSpace(team.JoinInviteCode)
+            ? (Url.Action(nameof(Join), "Teams", new { code = team.JoinInviteCode }, Request.Scheme) ?? $"/Teams/Join?code={team.JoinInviteCode}")
+            : string.Empty;
         return View(players);
     }
 
@@ -732,6 +1128,8 @@ public partial class TeamsController : Controller
             ShirtSize = shirtSize?.Trim(),
             ShortSize = shortSize?.Trim(),
             IsActive = true,
+            IsClaimed = false,
+            InviteToken = Guid.NewGuid().ToString("N")[..12],
             JoinedDate = DateTime.UtcNow
         };
 
@@ -970,11 +1368,18 @@ public partial class TeamsController : Controller
         }
     }
 
-    // 6. Tạo đội bóng mới (Bất kỳ user đã đăng nhập nào)
+    // 6. Tạo đội bóng mới (Chỉ tài khoản Lãnh đội hoặc Admin hệ thống)
     [HttpGet]
     [Authorize]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+        if (!await _auth.IsTeamLeaderOrAdminAsync(user.Id))
+        {
+            TempData["Error"] = "Chỉ tài khoản Lãnh đội hoặc Admin mới có quyền tạo CLB mới. Bạn có thể tham gia CLB qua link mời hoặc nhờ Lãnh đội nâng cấp quyền.";
+            return RedirectToAction(nameof(Index));
+        }
         return View();
     }
 
@@ -985,6 +1390,11 @@ public partial class TeamsController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+        if (!await _auth.IsTeamLeaderOrAdminAsync(user.Id))
+        {
+            TempData["Error"] = "Chỉ tài khoản Lãnh đội hoặc Admin mới có quyền tạo CLB mới.";
+            return RedirectToAction(nameof(Index));
+        }
 
         // Xử lý upload ảnh logo nếu người dùng tải ảnh lên
         if (logoFile != null && logoFile.Length > 0)

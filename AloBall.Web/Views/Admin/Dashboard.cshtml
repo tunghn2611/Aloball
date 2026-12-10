@@ -14,12 +14,12 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <button type="button" class="btn btn-sm btn-outline-secondary" data-open-cmd>
-            <i class="bi bi-search me-1"></i>Tìm nhanh (Ctrl K)
+            <i data-lucide="search" class="me-1" aria-hidden="true"></i>Tìm nhanh (Ctrl K)
         </button>
         @if (AdminRoles.CanManageUsers(Model.HighestRole))
         {
             <a asp-action="Users" class="btn btn-sm btn-arena-primary">
-                <i class="bi bi-people-fill me-1"></i>Phân quyền User
+                <i data-lucide="users" class="me-1" aria-hidden="true"></i>Phân quyền User
             </a>
         }
     </div>
@@ -53,7 +53,7 @@
             </span>
         </div>
         <div class="adm-kpi-val">@(Model.PendingViolationReports + Model.PendingAppeals)</div>
-        <div class="small text-muted">@Model.PendingViolationReports báo cáo 24h · @Model.PendingAppeals khiếu nại 1★</div>
+        <div class="small text-muted">@Model.PendingViolationReports báo cáo 24h · @Model.PendingAppeals khiếu nại 1 sao</div>
     </div>
 
     <div class="adm-kpi">
@@ -72,7 +72,7 @@
         <div class="adm-card h-100">
             <div class="adm-card-head">
                 <div>
-                    <h2><i class="bi bi-inbox-fill text-success me-2"></i>Hộp việc cần xử lý ngay (Action Inbox)</h2>
+                    <h2>Hộp việc cần xử lý ngay (Action Inbox)</h2>
                     <div class="small text-muted">Tự động lọc theo thẩm quyền vai trò <strong>@Model.HighestRole</strong></div>
                 </div>
                 <span class="adm-badge @(Model.UrgentInbox.Count > 0 ? "adm-badge-danger" : "adm-badge-warning")">@Model.UrgentInbox.Count việc</span>
@@ -81,7 +81,6 @@
             @if (Model.UrgentInbox.Count == 0)
             {
                 <div class="p-5 text-center text-muted small">
-                    <i class="bi bi-check2-circle fs-2 text-success d-block mb-2"></i>
                     Tuyệt vời! Không có đầu việc khẩn cấp nào tồn đọng.
                 </div>
             }
@@ -111,7 +110,7 @@
     <div class="col-12 col-lg-5 d-flex flex-column gap-4">
         <div class="adm-card">
             <div class="adm-card-head">
-                <h2><i class="bi bi-toggles2 text-success me-2"></i>Công tắc nhanh (No-Code)</h2>
+                <h2>Công tắc nhanh (No-Code)</h2>
                 @if (AdminRoles.CanViewSettings(Model.HighestRole))
                 {
                     <a asp-action="Settings" class="small text-decoration-none fw-semibold">Tất cả cài đặt →</a>
@@ -148,7 +147,7 @@
                         else
                         {
                             <span class="badge @(t.Active ? "bg-success" : "bg-secondary")" title="Chỉ SuperAdmin được bật/tắt">
-                                @(t.Active ? "BẬT" : "TẮT") <i class="bi bi-lock-fill ms-1"></i>
+                                @(t.Active ? "BẬT" : "TẮT") <i data-lucide="lock" class="ms-1" aria-hidden="true"></i>
                             </span>
                         }
                     </div>
@@ -160,7 +159,7 @@
         {
             <div class="adm-card">
                 <div class="adm-card-head">
-                    <h2><i class="bi bi-clock-history text-info me-2"></i>Nhật ký Kiểm toán gần đây</h2>
+                    <h2>Nhật ký Kiểm toán gần đây</h2>
                     <a asp-action="AuditLogs" class="small text-decoration-none fw-semibold">Xem tất cả →</a>
                 </div>
                 @if (Model.RecentAudits.Count == 0)

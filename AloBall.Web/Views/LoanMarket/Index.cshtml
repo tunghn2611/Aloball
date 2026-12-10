@@ -100,7 +100,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+        font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
         line-height: 1;
         border: 2px solid rgba(255, 255, 255, 0.35);
     }
@@ -219,7 +219,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.4); font-size: 0.78rem; font-weight: 700; color: #6ee7b7;">
-                    <i class="bi bi-arrow-left-right"></i> SÀN ĐÁ KÉ &amp; MƯỢN QUÂN 2 CHIỀU
+                    <i data-lucide="arrow-left-right" aria-hidden="true"></i> SÀN ĐÁ KÉ &amp; MƯỢN QUÂN 2 CHIỀU
                 </div>
                 <h1 class="h3 fw-bold mb-1">Chợ Cầu Thủ Đá Ké &amp; Mượn Quân</h1>
                 <p class="mb-0 text-white-50 small">
@@ -230,23 +230,23 @@
                 @if (isAuth)
                 {
                     <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);">
-                        <i class="bi bi-coin text-warning"></i>
+                        <i data-lucide="coins" class="text-warning" aria-hidden="true"></i>
                         <span class="small">Số dư khả dụng: <strong class="text-warning">@Model.CurrentUserAbCoin AB Coin</strong></span>
                     </div>
                     @if (Model.ManagedTeams.Any())
                     {
                         <button type="button" class="btn btn-success loan-action-btn" data-bs-toggle="modal" data-bs-target="#postTeamRecruitModal">
-                            <i class="bi bi-megaphone-fill"></i> Đội đăng tìm người
+                            <i data-lucide="megaphone" aria-hidden="true"></i> Đội đăng tìm người
                         </button>
                     }
                     <button type="button" class="btn btn-warning text-dark loan-action-btn" data-bs-toggle="modal" data-bs-target="#postPlayerAvailableModal">
-                        <i class="bi bi-person-raised-hand"></i> Đăng lịch đi đá ké/thuê
+                        <i data-lucide="hand" aria-hidden="true"></i> Đăng lịch đi đá ké/thuê
                     </button>
                 }
                 else
                 {
                     <a asp-controller="Account" asp-action="OtpLogin" asp-route-returnUrl="/LoanMarket" asp-route-intent="player" class="btn btn-success loan-action-btn">
-                        <i class="bi bi-lightning-charge-fill"></i> Vào nhanh 10s (OTP) để nhận kèo
+                        <i data-lucide="zap" aria-hidden="true"></i> Vào nhanh 10s (OTP) để nhận kèo
                     </a>
                 }
             </div>
@@ -256,7 +256,7 @@
     <!-- Crystal-clear AB Coin Explainer (removes fear of hidden real-money deposit) -->
     <div class="ab-coin-explainer d-flex flex-wrap align-items-center justify-content-between gap-2" role="note">
         <div class="d-flex align-items-start gap-2">
-            <i class="bi bi-shield-check text-success fs-5 flex-shrink-0"></i>
+            <i data-lucide="shield-check" class="text-success fs-5 flex-shrink-0" aria-hidden="true"></i>
             <div>
                 <strong>AB Coin là điểm uy tín MIỄN PHÍ (không phải tiền nạp):</strong>
                 Tân binh mới tạo nick có thể nhận ngay các kèo <strong>Tân binh (0 cọc)</strong> để tích điểm uy tín sau trận đầu; với kèo cọc 10 AB Coin, hệ thống chỉ tạm giữ chống bùng kèo và <strong>hoàn lại 100% khi bạn ra sân đúng giờ</strong>.
@@ -271,7 +271,7 @@
     @if (!string.IsNullOrWhiteSpace(Model.FocusedListingNotice))
     {
         <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" id="focusedListingNotice" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i>
+            <i data-lucide="alert-triangle" aria-hidden="true"></i>
             <span>@Model.FocusedListingNotice</span>
         </div>
     }
@@ -289,7 +289,7 @@
            asp-route-quickFilter="@Model.QuickFilter"
            role="tab"
            aria-selected="@(!isPlayersTab ? "true" : "false")">
-            <i class="bi bi-shield-fill-plus"></i>
+            <i data-lucide="shield-plus" aria-hidden="true"></i>
             <span>Đội đang tìm người (@Model.TeamRecruitingListings.Count)</span>
         </a>
         <a class="loan-tab-btn @(isPlayersTab ? "active" : "")"
@@ -303,7 +303,7 @@
            asp-route-quickFilter="@Model.QuickFilter"
            role="tab"
            aria-selected="@(isPlayersTab ? "true" : "false")">
-            <i class="bi bi-person-badge-fill"></i>
+            <i data-lucide="id-card" aria-hidden="true"></i>
             <span>Cầu thủ sẵn sàng đá (@Model.PlayerAvailableListings.Count)</span>
         </a>
     </div>
@@ -319,38 +319,38 @@
     <div class="quick-filter-bar mb-3" role="group" aria-label="Bộ lọc nhanh 1 chạm">
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab"
            class="qf-chip @(string.IsNullOrEmpty(qf) && activeFilterCount == 0 ? "active" : "")">
-            <i class="bi bi-grid-fill"></i> Tất cả
+            Tất cả
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="urgent"
            class="qf-chip qf-chip-sos @(qf == "urgent" ? "active" : "")">
-            <i class="bi bi-fire"></i> SOS Cần gấp hôm nay
+            SOS Cần gấp hôm nay
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="tomorrow"
            class="qf-chip @(qf == "tomorrow" ? "active" : "")">
-            <i class="bi bi-calendar-event"></i> Ngày mai
+            Ngày mai
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="gk"
            class="qf-chip @(qf == "gk" || Model.Position == "GK" ? "active" : "")">
-            🧤 Cần Thủ môn (GK)
+            Cần Thủ môn (GK)
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="nocoin"
            class="qf-chip @(qf == "nocoin" ? "active" : "")">
-            🌱 Tân binh (0 cọc)
+            Tân binh (0 cọc)
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="free"
            class="qf-chip @(qf == "free" || Model.FeeFilter == "split" ? "active" : "")">
-            <i class="bi bi-people-fill"></i> Share tiền sân (0đ)
+            Share tiền sân (0đ)
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="paid"
            class="qf-chip @(qf == "paid" || Model.FeeFilter == "paid" ? "active" : "")">
-            <i class="bi bi-cash-coin"></i> Có phí tăng cường
+            Có phí tăng cường
         </a>
         <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" asp-route-quickFilter="toprep"
            class="qf-chip @(qf == "toprep" ? "active" : "")">
-            <i class="bi bi-star-fill text-warning"></i> Uy tín ≥ 4.8
+            Uy tín ≥ 4.8
         </a>
         <button type="button" class="qf-chip d-md-none ms-auto" data-bs-toggle="collapse" data-bs-target="#loanFilterCollapse" aria-expanded="@(activeFilterCount > 0 ? "true" : "false")">
-            <i class="bi bi-sliders"></i> Bộ lọc @(activeFilterCount > 0 ? $"({activeFilterCount})" : "")
+            <i data-lucide="sliders-horizontal" aria-hidden="true"></i> Bộ lọc @(activeFilterCount > 0 ? $"({activeFilterCount})" : "")
         </button>
     </div>
 
@@ -360,15 +360,15 @@
         <input type="hidden" name="tab" value="@Model.ActiveTab" />
         <div class="row g-2 align-items-end">
             <div class="col-12 col-md-6 col-xl-3">
-                <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-geo-alt me-1"></i>Khu vực</label>
+                <label class="form-label small fw-bold text-secondary mb-1">Khu vực</label>
                 <input type="text" name="region" value="@Model.Region" class="form-control" placeholder="VD: Cầu Giấy, Mỹ Đình, Thủ Đức..." />
             </div>
             <div class="col-6 col-md-6 col-xl-2">
-                <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-calendar-event me-1"></i>Ngày đá</label>
+                <label class="form-label small fw-bold text-secondary mb-1">Ngày đá</label>
                 <input type="date" name="playDate" value="@(Model.PlayDate?.ToString("yyyy-MM-dd"))" class="form-control" />
             </div>
             <div class="col-6 col-md-4 col-xl-3">
-                <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-diagram-3 me-1"></i>Vị trí</label>
+                <label class="form-label small fw-bold text-secondary mb-1">Vị trí</label>
                 <select name="position" class="form-select">
                     <option value="" selected="@(string.IsNullOrEmpty(Model.Position))">Tất cả vị trí</option>
                     <option value="GK" selected="@(Model.Position == "GK")">Thủ môn (GK)</option>
@@ -378,7 +378,7 @@
                 </select>
             </div>
             <div class="col-6 col-md-4 col-xl-2">
-                <label class="form-label small fw-bold text-secondary mb-1"><i class="bi bi-cash-coin me-1"></i>Mức phí</label>
+                <label class="form-label small fw-bold text-secondary mb-1">Mức phí</label>
                 <select name="feeFilter" class="form-select">
                     <option value="all" selected="@(Model.FeeFilter == "all")">Tất cả</option>
                     <option value="split" selected="@(Model.FeeFilter == "split")">Share sân (0đ)</option>
@@ -387,10 +387,10 @@
             </div>
             <div class="col-6 col-md-4 col-xl-2 d-flex gap-2">
                 <button type="submit" class="btn btn-dark flex-grow-1 loan-action-btn text-nowrap">
-                    <i class="bi bi-funnel-fill"></i> Lọc
+                    <i data-lucide="filter" aria-hidden="true"></i> Lọc
                 </button>
                 <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="@Model.ActiveTab" class="btn btn-outline-secondary loan-action-btn" title="Xóa bộ lọc">
-                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <i data-lucide="rotate-ccw" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
@@ -403,29 +403,29 @@
         @if (!Model.TeamRecruitingListings.Any())
         {
             <div class="text-center py-5 px-3 bg-white rounded-4 border">
-                <i class="bi bi-shield-plus display-5 text-success"></i>
+                <i data-lucide="shield-plus" class="display-5 text-success" aria-hidden="true"></i>
                 <h3 class="h5 fw-bold mt-3">Chưa có đội bóng nào đăng tìm người theo bộ lọc hiện tại</h3>
                 <p class="text-muted small mb-3">Bạn có thể xem tất cả kèo đang mở, hoặc đăng lịch rảnh của bản thân để các đội thiếu quân quanh trường chủ động mời bạn!</p>
                 <div class="d-flex flex-wrap justify-content-center gap-2">
                     <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="teams" class="btn btn-outline-success loan-action-btn">
-                        <i class="bi bi-grid-fill"></i> Xem tất cả kèo đang mở
+                        <i data-lucide="layout-grid" aria-hidden="true"></i> Xem tất cả kèo đang mở
                     </a>
                     @if (isAuth)
                     {
                         <button type="button" class="btn btn-warning text-dark loan-action-btn" data-bs-toggle="modal" data-bs-target="#postPlayerAvailableModal">
-                            <i class="bi bi-person-raised-hand"></i> Đăng lịch đi đá ké
+                            <i data-lucide="hand" aria-hidden="true"></i> Đăng lịch đi đá ké
                         </button>
                         @if (Model.ManagedTeams.Any())
                         {
                             <button type="button" class="btn btn-success loan-action-btn" data-bs-toggle="modal" data-bs-target="#postTeamRecruitModal">
-                                <i class="bi bi-megaphone-fill"></i> Đội đăng tìm người
+                                <i data-lucide="megaphone" aria-hidden="true"></i> Đội đăng tìm người
                             </button>
                         }
                     }
                     else
                     {
                         <a asp-controller="Account" asp-action="Register" class="btn btn-success loan-action-btn">
-                            <i class="bi bi-person-plus-fill"></i> Tạo nick miễn phí để đăng lịch đá ké
+                            <i data-lucide="user-plus" aria-hidden="true"></i> Tạo nick miễn phí để đăng lịch đá ké
                         </a>
                     }
                 </div>
@@ -456,10 +456,10 @@
                                                 {
                                                     <span class="fw-bold text-dark">@item.TeamName</span>
                                                 }
-                                                <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>@item.TeamRating.ToString("0.0")</span>
+                                                <span class="badge bg-warning text-dark">@item.TeamRating.ToString("0.0")</span>
                                             </div>
                                             <div class="small text-muted">
-                                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>@item.Region
+                                                @item.Region
                                                 @if (!string.IsNullOrEmpty(item.PitchName))
                                                 {
                                                     <span>· @item.PitchName</span>
@@ -471,7 +471,7 @@
                                         @if (item.IsUrgentSos && !string.IsNullOrEmpty(item.SosCountdownLabel))
                                         {
                                             <span class="sos-countdown-badge">
-                                                <i class="bi bi-lightning-charge-fill"></i> @item.SosCountdownLabel
+                                                @item.SosCountdownLabel
                                             </span>
                                         }
                                         @if (item.Status == LoanListingStatus.Open)
@@ -480,11 +480,11 @@
                                         }
                                         else if (item.Status == LoanListingStatus.Matched)
                                         {
-                                            <span class="badge bg-success text-white px-2 py-1"><i class="bi bi-check2-circle me-1"></i>Đã chốt kèo</span>
+                                            <span class="badge bg-success text-white px-2 py-1">Đã chốt kèo</span>
                                         }
                                         else if (item.Status == LoanListingStatus.Completed)
                                         {
-                                            <span class="badge bg-secondary text-white px-2 py-1"><i class="bi bi-flag-fill me-1"></i>Đã hoàn thành</span>
+                                            <span class="badge bg-secondary text-white px-2 py-1">Đã hoàn thành</span>
                                         }
                                     </div>
                                 </div>
@@ -492,7 +492,7 @@
                                 <!-- Schedule, Positions & Fee -->
                                 <div class="d-flex flex-wrap align-items-center gap-2 my-3">
                                     <span class="badge bg-light text-dark border px-2 py-1">
-                                        <i class="bi bi-calendar3 me-1 text-primary"></i>@item.PlayDate.ToString("dd/MM/yyyy") · @item.TimeSlot
+                                        @item.PlayDate.ToString("dd/MM/yyyy") · @item.TimeSlot
                                     </span>
                                     @foreach (var pos in item.PositionBadges)
                                     {
@@ -500,16 +500,15 @@
                                     }
                                     @if (item.FeeType == LoanFeeType.SplitPitch)
                                     {
-                                        <span class="fee-badge-split"><i class="bi bi-people-fill me-1"></i>Share tiền sân (0đ)</span>
+                                        <span class="fee-badge-split">Share tiền sân (0đ)</span>
                                     }
                                     else
                                     {
-                                        <span class="fee-badge-paid"><i class="bi bi-cash-stack me-1"></i>Phí mượn: @item.LoanFeeAmount.ToString("N0")đ</span>
+                                        <span class="fee-badge-paid">Phí mượn: @item.LoanFeeAmount.ToString("N0")đ</span>
                                     }
                                     @if (item.EscrowAbCoin > 0)
                                     {
                                         <span class="escrow-badge" title="Điểm uy tín miễn phí — chỉ tạm giữ chống bùng kèo và hoàn lại 100% khi bạn ra sân đúng giờ">
-                                            <i class="bi bi-shield-lock-fill"></i>
                                             Cọc @item.EscrowAbCoin AB Coin (Hoàn 100%)
                                             @if (item.IsEscrowReleased)
                                             {
@@ -534,7 +533,7 @@
                                 {
                                     <div class="small mb-3">
                                         <a asp-controller="Matches" asp-action="Detail" asp-route-id="@item.EffectiveMatchId.Value" class="text-decoration-none fw-semibold text-success">
-                                            <i class="bi bi-link-45deg"></i> Liên kết trực tiếp Matchday &amp; Chia tiền sân VietQR (@(item.MatchLabel ?? "Xem trận đấu"))
+                                            <i data-lucide="link" aria-hidden="true"></i> Liên kết trực tiếp Matchday &amp; Chia tiền sân VietQR (@(item.MatchLabel ?? "Xem trận đấu"))
                                         </a>
                                     </div>
                                 }
@@ -555,10 +554,10 @@
                                                     <span class="badge bg-success">Ngoại binh đã chốt</span>
                                                 </div>
                                                 <div class="scout-meta-pills">
-                                                    <span class="scout-meta-pill"><i class="bi bi-universal-access"></i>@(sc.PreferredFoot?.StartsWith("Chân", StringComparison.OrdinalIgnoreCase) == true ? sc.PreferredFoot : $"Chân {sc.PreferredFoot}")</span>
-                                                    <span class="scout-meta-pill rep-pill"><i class="bi bi-star-fill"></i>Uy tín @sc.ReputationStars.ToString("0.0")★ (@sc.RepStat REP)</span>
-                                                    <span class="scout-meta-pill reliability-pill"><i class="bi bi-patch-check-fill"></i>Đúng hẹn @sc.ReliabilityPct% · @sc.CompletedLoansCount trận · @sc.CancelledLoansCount bùng</span>
-                                                    <span class="scout-meta-pill"><i class="bi bi-award"></i>@sc.Experience</span>
+                                                    <span class="scout-meta-pill">@(sc.PreferredFoot?.StartsWith("Chân", StringComparison.OrdinalIgnoreCase) == true ? sc.PreferredFoot : $"Chân {sc.PreferredFoot}")</span>
+                                                    <span class="scout-meta-pill rep-pill">Uy tín @sc.ReputationStars.ToString("0.0") (@sc.RepStat REP)</span>
+                                                    <span class="scout-meta-pill reliability-pill">Đúng hẹn @sc.ReliabilityPct% · @sc.CompletedLoansCount trận · @sc.CancelledLoansCount bùng</span>
+                                                    <span class="scout-meta-pill">@sc.Experience</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -581,7 +580,7 @@
                                 {
                                     <div class="border-top pt-3 mt-2 mb-3">
                                         <div class="small fw-bold text-uppercase text-secondary mb-2">
-                                            <i class="bi bi-people me-1"></i>Ứng viên đăng ký (@item.Applications.Count)
+                                            Ứng viên đăng ký (@item.Applications.Count)
                                         </div>
                                         <div class="d-flex flex-column gap-2">
                                             @foreach (var app in item.Applications)
@@ -597,8 +596,8 @@
                                                             <div class="fw-bold text-white">@sc.FullName</div>
                                                             <div class="scout-meta-pills">
                                                                 <span class="scout-meta-pill">@(sc.PreferredFoot?.StartsWith("Chân", StringComparison.OrdinalIgnoreCase) == true ? sc.PreferredFoot : $"Chân {sc.PreferredFoot}")</span>
-                                                                <span class="scout-meta-pill rep-pill"><i class="bi bi-star-fill"></i>@sc.ReputationStars.ToString("0.0")★ (@sc.RepStat REP)</span>
-                                                                <span class="scout-meta-pill reliability-pill"><i class="bi bi-patch-check-fill"></i>Đúng hẹn @sc.ReliabilityPct% · @sc.CancelledLoansCount bùng</span>
+                                                                <span class="scout-meta-pill rep-pill">@sc.ReputationStars.ToString("0.0") (@sc.RepStat REP)</span>
+                                                                <span class="scout-meta-pill reliability-pill">Đúng hẹn @sc.ReliabilityPct% · @sc.CancelledLoansCount bùng</span>
                                                                 @if (sc.PlayStyles.Any())
                                                                 {
                                                                     @foreach (var ps in sc.PlayStyles)
@@ -624,7 +623,7 @@
                                                             <input type="hidden" name="applicationId" value="@app.Id" />
                                                             <input type="hidden" name="returnTab" value="teams" />
                                                             <button type="submit" class="btn btn-sm btn-success loan-action-btn px-3">
-                                                                <i class="bi bi-check2-circle"></i> Chốt mượn
+                                                                <i data-lucide="check-circle" aria-hidden="true"></i> Chốt mượn
                                                             </button>
                                                         </form>
                                                     }
@@ -640,7 +639,7 @@
                                 <button type="button"
                                         class="btn btn-outline-success btn-sm loan-action-btn js-copy-zalo-loan"
                                         data-zalo-text="@item.ZaloShareMessage">
-                                    <i class="bi bi-clipboard-check"></i> Copy tin nhắn chốt kèo mượn Zalo
+                                    <i data-lucide="clipboard-check" aria-hidden="true"></i> Copy tin nhắn chốt kèo mượn Zalo
                                 </button>
 
                                 <div class="d-flex flex-wrap gap-2">
@@ -657,27 +656,27 @@
                                                 }
                                             </select>
                                             <button type="submit" class="btn btn-primary btn-sm loan-action-btn px-3">
-                                                <i class="bi bi-lightning-charge-fill"></i> Ứng tuyển đá ngay
+                                                <i data-lucide="zap" aria-hidden="true"></i> Ứng tuyển đá ngay
                                             </button>
                                         </form>
                                     }
                                     else if (item.HasApplied && item.Status == LoanListingStatus.Open)
                                     {
                                         <span class="badge bg-info-subtle text-info border border-info-subtle d-inline-flex align-items-center px-3" style="min-height: 44px;">
-                                            <i class="bi bi-hourglass-split me-1"></i>Đã gửi ứng tuyển
+                                            Đã gửi ứng tuyển
                                         </span>
                                     }
                                     else if (!isAuth && item.Status == LoanListingStatus.Open)
                                     {
                                         <a asp-controller="Account" asp-action="OtpLogin" asp-route-returnUrl="@($"/LoanMarket?tab={Model.ActiveTab}&listingId={item.Id}")" asp-route-intent="player" class="btn btn-primary btn-sm loan-action-btn px-3">
-                                            <i class="bi bi-lightning-charge-fill"></i> Vào nhanh 10s để ứng tuyển
+                                            <i data-lucide="zap" aria-hidden="true"></i> Vào nhanh 10s để ứng tuyển
                                         </a>
                                     }
 
                                     @if (item.Status == LoanListingStatus.Matched && item.WaitlistApplications.Any())
                                     {
                                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning d-inline-flex align-items-center px-2" style="min-height: 44px;">
-                                            <i class="bi bi-clock-history me-1"></i>Dự bị chờ: @item.WaitlistApplications.Count
+                                            Dự bị chờ: @item.WaitlistApplications.Count
                                         </span>
                                     }
 
@@ -689,14 +688,14 @@
                                             <input type="hidden" name="position" value="@(item.PositionBadges.FirstOrDefault() ?? "MID")" />
                                             <input type="hidden" name="returnTab" value="teams" />
                                             <button type="submit" class="btn btn-outline-warning btn-sm loan-action-btn px-3">
-                                                <i class="bi bi-hourglass-split"></i> Vào danh sách chờ
+                                                <i data-lucide="hourglass" aria-hidden="true"></i> Vào danh sách chờ
                                             </button>
                                         </form>
                                     }
                                     else if (item.IsOnWaitlist)
                                     {
                                         <span class="badge bg-info-subtle text-info border border-info-subtle d-inline-flex align-items-center px-3" style="min-height: 44px;">
-                                            <i class="bi bi-check2-circle me-1"></i>Đang trong danh sách chờ
+                                            Đang trong danh sách chờ
                                         </span>
                                     }
 
@@ -707,7 +706,7 @@
                                             <input type="hidden" name="listingId" value="@item.Id" />
                                             <input type="hidden" name="returnTab" value="teams" />
                                             <button type="submit" class="btn btn-success btn-sm loan-action-btn">
-                                                <i class="bi bi-shield-check"></i> Hoàn tất &amp; Mở cọc AB Coin
+                                                <i data-lucide="shield-check" aria-hidden="true"></i> Hoàn tất &amp; Mở cọc AB Coin
                                             </button>
                                         </form>
                                     }
@@ -719,7 +718,7 @@
                                             <input type="hidden" name="listingId" value="@item.Id" />
                                             <input type="hidden" name="returnTab" value="teams" />
                                             <button type="submit" class="btn btn-outline-danger btn-sm loan-action-btn">
-                                                <i class="bi bi-x-circle"></i> Hủy
+                                                <i data-lucide="x-circle" aria-hidden="true"></i> Hủy
                                             </button>
                                         </form>
                                     }
@@ -737,13 +736,13 @@
         @if (!Model.PlayerAvailableListings.Any())
         {
             <div class="text-center py-5 bg-white rounded-4 border">
-                <i class="bi bi-person-bounding-box display-5 text-secondary"></i>
+                <i data-lucide="scan-face" class="display-5 text-secondary" aria-hidden="true"></i>
                 <h3 class="h5 fw-bold mt-3">Chưa có cầu thủ nào đăng lịch rảnh trong khung lọc này</h3>
                 <p class="text-muted small mb-3">Bạn muốn ra sân rèn thể lực khi đội nhà nghỉ? Đăng lịch rảnh để các Đội trưởng mời đá ngay!</p>
                 @if (isAuth)
                 {
                     <button type="button" class="btn btn-warning text-dark loan-action-btn" data-bs-toggle="modal" data-bs-target="#postPlayerAvailableModal">
-                        <i class="bi bi-person-raised-hand"></i> Đăng lịch rảnh của tôi
+                        <i data-lucide="hand" aria-hidden="true"></i> Đăng lịch rảnh của tôi
                     </button>
                 }
             </div>
@@ -774,10 +773,10 @@
                                                 }
                                             </div>
                                             <div class="scout-meta-pills">
-                                                <span class="scout-meta-pill"><i class="bi bi-universal-access"></i>@(sc.PreferredFoot?.StartsWith("Chân", StringComparison.OrdinalIgnoreCase) == true ? sc.PreferredFoot : $"Chân {sc.PreferredFoot}")</span>
-                                                <span class="scout-meta-pill rep-pill"><i class="bi bi-star-fill"></i>Uy tín @sc.ReputationStars.ToString("0.0")★ (@sc.RepStat REP)</span>
-                                                <span class="scout-meta-pill reliability-pill"><i class="bi bi-patch-check-fill"></i>Đúng hẹn @sc.ReliabilityPct% · @sc.CompletedLoansCount trận · @sc.CancelledLoansCount bùng</span>
-                                                <span class="scout-meta-pill"><i class="bi bi-lightning-fill text-warning"></i>@sc.Experience</span>
+                                                <span class="scout-meta-pill">@(sc.PreferredFoot?.StartsWith("Chân", StringComparison.OrdinalIgnoreCase) == true ? sc.PreferredFoot : $"Chân {sc.PreferredFoot}")</span>
+                                                <span class="scout-meta-pill rep-pill">Uy tín @sc.ReputationStars.ToString("0.0") (@sc.RepStat REP)</span>
+                                                <span class="scout-meta-pill reliability-pill">Đúng hẹn @sc.ReliabilityPct% · @sc.CompletedLoansCount trận · @sc.CancelledLoansCount bùng</span>
+                                                <span class="scout-meta-pill">@sc.Experience</span>
                                             </div>
                                         </div>
                                     </div>
@@ -786,7 +785,7 @@
                                         @if (item.IsUrgentSos && !string.IsNullOrEmpty(item.SosCountdownLabel))
                                         {
                                             <span class="sos-countdown-badge">
-                                                <i class="bi bi-lightning-charge-fill"></i> @item.SosCountdownLabel
+                                                @item.SosCountdownLabel
                                             </span>
                                         }
                                         @if (item.Status == LoanListingStatus.Open)
@@ -820,10 +819,10 @@
                                 <!-- Availability Details -->
                                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                                     <span class="badge bg-light text-dark border px-2 py-1">
-                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>@item.Region
+                                        @item.Region
                                     </span>
                                     <span class="badge bg-light text-dark border px-2 py-1">
-                                        <i class="bi bi-calendar3 text-primary me-1"></i>@item.PlayDate.ToString("dd/MM/yyyy") · @item.TimeSlot
+                                        @item.PlayDate.ToString("dd/MM/yyyy") · @item.TimeSlot
                                     </span>
                                     @foreach (var pos in item.PositionBadges)
                                     {
@@ -831,16 +830,15 @@
                                     }
                                     @if (item.FeeType == LoanFeeType.SplitPitch)
                                     {
-                                        <span class="fee-badge-split"><i class="bi bi-people-fill me-1"></i>Share tiền sân (0đ)</span>
+                                        <span class="fee-badge-split">Share tiền sân (0đ)</span>
                                     }
                                     else
                                     {
-                                        <span class="fee-badge-paid"><i class="bi bi-cash-stack me-1"></i>Phí mượn: @item.LoanFeeAmount.ToString("N0")đ</span>
+                                        <span class="fee-badge-paid">Phí mượn: @item.LoanFeeAmount.ToString("N0")đ</span>
                                     }
                                     @if (item.EscrowAbCoin > 0)
                                     {
                                         <span class="escrow-badge">
-                                            <i class="bi bi-shield-lock-fill"></i>
                                             Cam kết cọc @item.EscrowAbCoin AB Coin
                                             @if (item.IsEscrowReleased)
                                             {
@@ -865,7 +863,7 @@
                                 {
                                     <div class="small mb-3">
                                         <a asp-controller="Matches" asp-action="Detail" asp-route-id="@item.EffectiveMatchId.Value" class="text-decoration-none fw-semibold text-success">
-                                            <i class="bi bi-check-circle-fill me-1"></i>Đã thêm vào danh sách thi đấu &amp; chia tiền sân Matchday
+                                            <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i>Đã thêm vào danh sách thi đấu &amp; chia tiền sân Matchday
                                         </a>
                                     </div>
                                 }
@@ -916,7 +914,7 @@
                                         </div>
                                         <div class="col-12 col-sm-4">
                                             <button type="submit" class="btn btn-success btn-sm w-100 loan-action-btn">
-                                                <i class="bi bi-lightning-charge-fill"></i> Chốt mượn 1 chạm
+                                                <i data-lucide="zap" aria-hidden="true"></i> Chốt mượn 1 chạm
                                             </button>
                                         </div>
                                     </form>
@@ -924,21 +922,21 @@
                                 else if (item.Status == LoanListingStatus.Open && isAuth && !Model.ManagedTeams.Any() && !isOwnPlayerListing)
                                 {
                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 px-3 py-2 rounded-3 loan-captain-hint">
-                                        <span class="small"><i class="bi bi-info-circle me-1"></i>Chỉ Đội trưởng / Quản lý đội mới chốt mượn được cầu thủ.</span>
+                                        <span class="small"><i data-lucide="info" class="me-1" aria-hidden="true"></i>Chỉ Đội trưởng / Quản lý đội mới chốt mượn được cầu thủ.</span>
                                         <a asp-controller="Teams" asp-action="Create" class="btn btn-sm btn-outline-success">Tạo đội ngay</a>
                                     </div>
                                 }
                                 else if (item.Status == LoanListingStatus.Open && isOwnPlayerListing)
                                 {
                                     <div class="small text-muted mb-2">
-                                        <i class="bi bi-person-check-fill text-success me-1"></i>Đây là lịch rảnh của bạn · Đang chờ đội trưởng chốt mượn.
+                                        <i data-lucide="user-check" class="text-success me-1" aria-hidden="true"></i>Đây là lịch rảnh của bạn · Đang chờ đội trưởng chốt mượn.
                                     </div>
                                 }
                                 else if (item.Status == LoanListingStatus.Open && !isAuth)
                                 {
                                     <div class="mb-2">
                                         <a asp-controller="Account" asp-action="Login" class="btn btn-success btn-sm loan-action-btn">
-                                            <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để chốt mượn cầu thủ
+                                            <i data-lucide="log-in" aria-hidden="true"></i> Đăng nhập để chốt mượn cầu thủ
                                         </a>
                                     </div>
                                 }
@@ -947,7 +945,7 @@
                                     <button type="button"
                                             class="btn btn-outline-success btn-sm loan-action-btn js-copy-zalo-loan"
                                             data-zalo-text="@item.ZaloShareMessage">
-                                        <i class="bi bi-clipboard-check"></i> Copy tin nhắn chốt kèo mượn Zalo
+                                        <i data-lucide="clipboard-check" aria-hidden="true"></i> Copy tin nhắn chốt kèo mượn Zalo
                                     </button>
 
                                     <div class="d-flex gap-2">
@@ -958,7 +956,7 @@
                                                 <input type="hidden" name="listingId" value="@item.Id" />
                                                 <input type="hidden" name="returnTab" value="players" />
                                                 <button type="submit" class="btn btn-success btn-sm loan-action-btn">
-                                                    <i class="bi bi-shield-check"></i> Hoàn tất &amp; Mở cọc AB Coin
+                                                    <i data-lucide="shield-check" aria-hidden="true"></i> Hoàn tất &amp; Mở cọc AB Coin
                                                 </button>
                                             </form>
                                         }
@@ -969,7 +967,7 @@
                                                 <input type="hidden" name="listingId" value="@item.Id" />
                                                 <input type="hidden" name="returnTab" value="players" />
                                                 <button type="submit" class="btn btn-outline-danger btn-sm loan-action-btn">
-                                                    <i class="bi bi-x-circle"></i> Hủy lịch
+                                                    <i data-lucide="x-circle" aria-hidden="true"></i> Hủy lịch
                                                 </button>
                                             </form>
                                         }
@@ -994,7 +992,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="ListingType" value="@LoanListingType.TeamRecruiting" />
                     <div class="modal-header bg-dark text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold" id="postTeamRecruitLabel"><i class="bi bi-megaphone-fill text-success me-2"></i>Đội bóng đăng tuyển cầu thủ tăng cường</h5>
+                        <h5 class="modal-title fw-bold" id="postTeamRecruitLabel">Đội bóng đăng tuyển cầu thủ tăng cường</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
                     <div class="modal-body p-4">
@@ -1076,7 +1074,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light loan-action-btn" data-bs-dismiss="modal">Đóng</button>
-                        <button type="submit" class="btn btn-success loan-action-btn px-4"><i class="bi bi-check2-circle"></i> Đăng tin tuyển người</button>
+                        <button type="submit" class="btn btn-success loan-action-btn px-4"><i data-lucide="check-circle" aria-hidden="true"></i> Đăng tin tuyển người</button>
                     </div>
                 </form>
             </div>
@@ -1094,7 +1092,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="ListingType" value="@LoanListingType.PlayerAvailable" />
                     <div class="modal-header bg-dark text-white rounded-top-4">
-                        <h5 class="modal-title fw-bold" id="postPlayerAvailableLabel"><i class="bi bi-person-raised-hand text-warning me-2"></i>Đăng lịch rảnh đi đá ké / đá thuê</h5>
+                        <h5 class="modal-title fw-bold" id="postPlayerAvailableLabel">Đăng lịch rảnh đi đá ké / đá thuê</h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
                     </div>
                     <div class="modal-body p-4">
@@ -1157,7 +1155,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light loan-action-btn" data-bs-dismiss="modal">Đóng</button>
-                        <button type="submit" class="btn btn-warning text-dark loan-action-btn px-4"><i class="bi bi-check2-circle"></i> Đăng lịch sẵn sàng đá</button>
+                        <button type="submit" class="btn btn-warning text-dark loan-action-btn px-4"><i data-lucide="check-circle" aria-hidden="true"></i> Đăng lịch sẵn sàng đá</button>
                     </div>
                 </form>
             </div>
@@ -1176,7 +1174,7 @@
                     copyPromise.then(function () {
                         if (window.aloballToast) window.aloballToast('Đã copy tin nhắn chốt kèo mượn gửi nhóm Zalo!', 'success');
                         var originalHtml = btn.innerHTML;
-                        btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy tin nhắn Zalo!';
+                        btn.innerHTML = '<i data-lucide="check-check" aria-hidden="true"></i> Đã copy tin nhắn Zalo!';
                         btn.classList.remove('btn-outline-success');
                         btn.classList.add('btn-success');
                         setTimeout(function () {

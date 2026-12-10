@@ -26,18 +26,21 @@
 
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" asp-append-version="true" />
     <link rel="alternate icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
     <link rel="stylesheet" href="~/css/fc27-ui.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/playstyles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/fc27-cards.css" asp-append-version="true" />
     <style>
-        body { background: #0b0f19; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 10px; }
+        body { background: #0b0f19; color: #f8fafc; font-family: "Inter", system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 10px; }
+        .lucide { width: 1em; height: 1em; stroke-width: 1.65; vertical-align: -0.14em; display: inline-block; }
     </style>
 </head>
 <body>
     <div class="text-center mb-3">
-        <a href="/" class="text-decoration-none text-info fw-bold"><i class="bi bi-shield-fill-check me-1"></i> AloBall Platform</a>
+        <a href="/" class="text-decoration-none text-info fw-bold"><i data-lucide="shield-check" class="me-1" aria-hidden="true"></i> AloBall Platform</a>
         <h1 class="h4 fw-bold mt-1 text-white">Thẻ Cầu Thủ AloBall Pro Official</h1>
     </div>
 
@@ -55,7 +58,7 @@
                             }
                             else
                             {
-                                <div class="fc-crest-placeholder">⚽</div>
+                                <div class="fc-crest-placeholder"><i data-lucide="shield" aria-hidden="true"></i></div>
                             }
                         </div>
                         @if (card.PlayStyleItems.Any())
@@ -63,7 +66,7 @@
                             <div class="fc-left-playstyles" aria-label="PlayStyles">
                                 @foreach (var ps in card.PlayStyleItems.OrderByDescending(x => x.IsPlus).Take(4))
                                 {
-                                    var label = $"{ps.NameVi} ({ps.NameEn}){(ps.IsPlus ? " ★ PlayStyle+" : "")}";
+                                    var label = $"{ps.NameVi} ({ps.NameEn}){(ps.IsPlus ? " · PlayStyle+" : "")}";
                                     <span class="fc27-ps-item"
                                           data-ps-code="@ps.Code"
                                           data-ps-name-vi="@ps.NameVi"
@@ -90,7 +93,7 @@
                         }
                         else
                         {
-                            <div class="fc-portrait-avatar"><i class="bi bi-person-fill"></i></div>
+                            <div class="fc-portrait-avatar"><i data-lucide="user" aria-hidden="true"></i></div>
                         }
                     </div>
                 </div>
@@ -117,14 +120,16 @@
 
     <div class="d-flex flex-wrap gap-2 justify-content-center">
         <button type="button" class="btn btn-success fw-bold px-4 py-2 shadow" style="min-height: 44px;" onclick="shareOrDownloadCard('socialPlayerCard', '@(card.DisplayName)-Miniface.png', 'Miniface @card.DisplayName (@card.Stats.Ovr OVR) trên AloBall')">
-            <i class="bi bi-share-fill me-1"></i> Chia sẻ 1-Chạm (Zalo / FB)
+            <i data-lucide="share-2" class="me-1" aria-hidden="true"></i> Chia sẻ 1-Chạm (Zalo / FB)
         </button>
         <a href="/cau-thu/@card.Id" class="btn btn-outline-light fw-bold px-4 py-2 d-inline-flex align-items-center" style="min-height: 44px;">
-            <i class="bi bi-person-lines-fill me-1"></i> Xem hồ sơ đầy đủ
+            <i data-lucide="users" class="me-1" aria-hidden="true"></i> Xem hồ sơ đầy đủ
         </a>
     </div>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/ab-icons.js" asp-append-version="true"></script>
     <script src="~/js/share-card.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -8,15 +8,15 @@
 <div class="adm-page-head">
     <div>
         <div class="adm-eyebrow">QUẢN TRỊ CỘNG ĐỒNG &amp; UY TÍN</div>
-        <h1>Khiếu nại 1★ &amp; Blacklist</h1>
+        <h1>Khiếu nại 1 sao &amp; Blacklist</h1>
         <p class="text-muted small mb-0">Xử lý khiếu nại đánh giá đối thủ 1 sao, điều phối và gỡ hạn chế bắt đối.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <a asp-action="Moderation" class="btn btn-sm btn-outline-danger fw-semibold">
-            <i class="bi bi-shield-exclamation me-1"></i>Kiểm duyệt 24h &amp; Từ khóa
+            <i data-lucide="shield-alert" class="me-1" aria-hidden="true"></i>Kiểm duyệt 24h &amp; Từ khóa
         </a>
         <a asp-action="Teams" class="btn btn-sm btn-outline-secondary fw-semibold">
-            <i class="bi bi-shield-fill-check me-1"></i>Tất cả CLB
+            <i data-lucide="shield-check" class="me-1" aria-hidden="true"></i>Tất cả CLB
         </a>
     </div>
 </div>
@@ -26,7 +26,7 @@
     <div class="col-12 col-lg-5">
         <div class="arena-card p-4">
             <h5 class="fw-bold text-dark mb-3">
-                <i class="bi bi-slash-circle-fill text-danger me-2"></i>Đội Bị Hạn Chế Bắt Đối (@blacklistedTeams.Count())
+                Đội Bị Hạn Chế Bắt Đối (@blacklistedTeams.Count())
             </h5>
             @if (!blacklistedTeams.Any())
             {
@@ -45,12 +45,12 @@
                                 <span class="badge bg-danger">Blacklisted</span>
                             </div>
                             <small class="text-danger d-block mt-1">Lý do: @t.MatchmakingRestrictionReason</small>
-                            <small class="text-muted d-block">Đánh giá TB: @t.AverageRating ⭐ (@t.ValidReviewCount lượt)</small>
+                            <small class="text-muted d-block">Đánh giá TB: @t.AverageRating <i data-lucide="star" class="text-warning" aria-hidden="true"></i> (@t.ValidReviewCount lượt)</small>
                             <form asp-action="ManualUnrestrict" method="post" class="mt-2">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="teamId" value="@t.Id" />
                                 <button type="submit" class="btn btn-sm btn-outline-success">
-                                    <i class="bi bi-unlock me-1"></i> Gỡ Hạn Chế
+                                    <i data-lucide="unlock" class="me-1" aria-hidden="true"></i> Gỡ Hạn Chế
                                 </button>
                             </form>
                         </div>
@@ -64,7 +64,7 @@
     <div class="col-12 col-lg-7">
         <div class="arena-card p-4">
             <h5 class="fw-bold text-dark mb-3">
-                <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Yêu Cầu Giải Trình & Khiếu Nại
+                Yêu Cầu Giải Trình & Khiếu Nại
             </h5>
             @if (!Model.Any())
             {
@@ -102,10 +102,10 @@
                                 </div>
                                 <div class="d-flex gap-2">
                                     <button type="submit" name="invalidateReview" value="true" class="btn btn-success btn-sm flex-grow-1">
-                                        <i class="bi bi-check-lg me-1"></i> Chấp Thuận & Vô Hiệu 1 Sao (Gỡ Blacklist)
+                                        <i data-lucide="check" class="me-1" aria-hidden="true"></i> Chấp Thuận & Vô Hiệu 1 Sao (Gỡ Blacklist)
                                     </button>
                                     <button type="submit" name="invalidateReview" value="false" class="btn btn-outline-danger btn-sm flex-grow-1">
-                                        <i class="bi bi-x-lg me-1"></i> Bác Khiếu Nại (Giữ Blacklist)
+                                        <i data-lucide="x" class="me-1" aria-hidden="true"></i> Bác Khiếu Nại (Giữ Blacklist)
                                     </button>
                                 </div>
                             </form>
@@ -121,7 +121,7 @@
     <div class="col-12">
         <div class="arena-card p-4">
             <h5 class="fw-bold text-dark mb-3">
-                <i class="bi bi-flag-fill text-danger me-2"></i>Đánh Giá 1 Sao / Báo Cáo Cần Thẩm Định (@flaggedReviews.Count())
+                Đánh Giá 1 Sao / Báo Cáo Cần Thẩm Định (@flaggedReviews.Count())
             </h5>
             @if (!flaggedReviews.Any())
             {
@@ -150,7 +150,7 @@
                                     <td><small class="text-muted">@rev.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small></td>
                                     <td><strong>@rev.ReviewerTeam.Name</strong></td>
                                     <td><strong>@rev.TargetTeam.Name</strong></td>
-                                    <td><span class="text-danger">⭐ 1 sao:</span> @rev.Comment</td>
+                                    <td><span class="text-danger"><i data-lucide="star" class="me-1" aria-hidden="true"></i>1 sao:</span> @rev.Comment</td>
                                     <td>
                                         @if (rev.TargetTeam.IsRestrictedFromMatchmaking)
                                         {
@@ -170,7 +170,7 @@
                                                 <input type="hidden" name="isRestricted" value="true" />
                                                 <input type="hidden" name="reason" value="Bị báo cáo vi phạm qua đánh giá 1 sao: @rev.Comment" />
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                    <i class="bi bi-slash-circle me-1"></i> Áp Dụng Blacklist
+                                                    <i data-lucide="ban" class="me-1" aria-hidden="true"></i> Áp Dụng Blacklist
                                                 </button>
                                             </form>
                                         }
@@ -181,7 +181,7 @@
                                                 <input type="hidden" name="teamId" value="@rev.TargetTeamId" />
                                                 <input type="hidden" name="isRestricted" value="false" />
                                                 <button type="submit" class="btn btn-sm btn-outline-success">
-                                                    <i class="bi bi-unlock me-1"></i> Gỡ Blacklist
+                                                    <i data-lucide="unlock" class="me-1" aria-hidden="true"></i> Gỡ Blacklist
                                                 </button>
                                             </form>
                                         }

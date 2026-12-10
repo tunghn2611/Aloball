@@ -25,7 +25,7 @@
                 @if (Model.MatchId.HasValue)
                 {
                     <div class="alert alert-success-subtle border-0 mb-4 d-flex align-items-center gap-2">
-                        <i class="bi bi-link-45deg fs-4 text-success"></i>
+                        <i data-lucide="link" class="fs-4 text-success" aria-hidden="true"></i>
                         <div>
                             <strong>Đặt sân cho trận đấu đã lên lịch.</strong>
                             <div class="small text-muted">Các thông tin ngày giờ và thể thức đã được tự động điền sẵn từ lịch thi đấu.</div>
@@ -106,7 +106,7 @@
                 <!-- Combo 1 chạm (Playtomic / Spond workflow) -->
                 <div class="combo-booking-box p-3 rounded-3 mb-4">
                     <div class="small fw-bold text-uppercase text-success mb-2">
-                        <i class="bi bi-stars me-1"></i> Tiện ích Combo 1 chạm (Tiết kiệm thời gian cho Đội trưởng)
+                        Tiện ích Combo 1 chạm (Tiết kiệm thời gian cho Đội trưởng)
                     </div>
                     <div class="form-check form-switch mb-2">
                         <input asp-for="IncludeReferee" class="form-check-input" type="checkbox" role="switch" id="comboIncludeReferee" />
@@ -126,10 +126,10 @@
 
                 <div class="d-flex justify-content-between align-items-center">
                     <a asp-action="Index" asp-route-tab="stadium" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1"></i> Quay lại
+                        <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Quay lại
                     </a>
                     <button type="submit" class="btn btn-arena-primary px-4">
-                        <i class="bi bi-send-fill me-1"></i> Gửi yêu cầu đặt sân
+                        <i data-lucide="send" class="me-1" aria-hidden="true"></i> Gửi yêu cầu đặt sân
                     </button>
                 </div>
             </form>

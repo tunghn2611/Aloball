@@ -27,7 +27,7 @@
                 <div id="profileMiniFaceEmpty"
                      class="w-100 h-100 d-flex align-items-center justify-content-center @(string.IsNullOrEmpty(Model.AvatarUrl) ? "" : "d-none")"
                      style="color: #2A1A02; font-size: 46px;">
-                    <i class="bi bi-person-fill"></i>
+                    <i data-lucide="user" aria-hidden="true"></i>
                 </div>
             </div>
             <div class="flex-grow-1" style="min-width: 220px;">
@@ -38,7 +38,7 @@
                         : "Đã có ảnh đại diện AloBall MiniFace. Bạn có thể tạo lại bất cứ lúc nào.")
                 </div>
                 <button type="button" class="btn btn-warning text-dark fw-bold btn-sm px-3 shadow-sm" id="btnOpenProfileMiniFace" style="min-height: 42px;">
-                    <i class="bi bi-stars me-1"></i>Tải ảnh &amp; Tạo Miniface AI
+                    <i data-lucide="sparkles" class="me-1" aria-hidden="true"></i>Tải ảnh &amp; Tạo Miniface AI
                 </button>
             </div>
         </div>
@@ -68,7 +68,7 @@
                 <div>
                     @if (Model.HasCompletedOnboarding)
                     {
-                        <span class="badge bg-success py-2 px-3"><i class="bi bi-check-circle me-1"></i> Đã hoàn tất</span>
+                        <span class="badge bg-success py-2 px-3">Đã hoàn tất</span>
                         @if (Model.OnboardingCompletedAt.HasValue)
                         {
                             <small class="text-muted ms-2">(@Model.OnboardingCompletedAt.Value.ToString("dd/MM/yyyy HH:mm"))</small>
@@ -76,7 +76,7 @@
                     }
                     else
                     {
-                        <span class="badge bg-warning text-dark py-2 px-3"><i class="bi bi-clock-history me-1"></i> Chưa hoàn tất</span>
+                        <span class="badge bg-warning text-dark py-2 px-3">Chưa hoàn tất</span>
                         <a asp-action="Onboarding" class="btn btn-sm btn-outline-success ms-2">Đi đến Onboarding</a>
                     }
                 </div>
@@ -128,7 +128,7 @@
 
     <div class="editor-footer d-flex justify-content-between align-items-center">
         <a asp-controller="Teams" asp-action="Index" class="btn btn-arena-outline">Quay lại</a>
-        <button type="submit" class="btn btn-arena-primary">Lưu thay đổi <i class="bi bi-check-lg"></i></button>
+        <button type="submit" class="btn btn-arena-primary">Lưu thay đổi <i data-lucide="check" aria-hidden="true"></i></button>
     </div>
 </form>
 
@@ -142,7 +142,7 @@
             <div class="row g-3 mt-1">
                 <div class="col-md-6">
                     <div class="p-3 rounded-3 border h-100">
-                        <div class="fw-bold mb-1"><i class="bi bi-envelope-check me-1"></i> Trạng thái Email</div>
+                        <div class="fw-bold mb-1"><i data-lucide="mail-check" class="me-1" aria-hidden="true"></i> Trạng thái Email</div>
                         @if (Model.EmailConfirmed)
                         {
                             <span class="badge bg-success mb-2">Đã xác thực</span>
@@ -159,10 +159,10 @@
                 </div>
                 <div class="col-md-6">
                     <div class="p-3 rounded-3 border h-100">
-                        <div class="fw-bold mb-1"><i class="bi bi-phone-vibrate me-1"></i> Xác thực SĐT Việt Nam (OTP)</div>
+                        <div class="fw-bold mb-1"><i data-lucide="smartphone" class="me-1" aria-hidden="true"></i> Xác thực SĐT Việt Nam (OTP)</div>
                         @if (Model.PhoneNumberConfirmed)
                         {
-                            <span class="badge bg-success mb-2"><i class="bi bi-patch-check-fill me-1"></i> Đã xác thực (@Model.PhoneNumber)</span>
+                            <span class="badge bg-success mb-2">Đã xác thực (@Model.PhoneNumber)</span>
                         }
                         else
                         {
@@ -203,7 +203,7 @@
                         <input type="password" name="ConfirmNewPassword" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required />
                     </div>
                     <div class="col-12 d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-sm btn-arena-primary"><i class="bi bi-key-fill me-1"></i> Đặt mật khẩu cho tài khoản</button>
+                        <button type="submit" class="btn btn-sm btn-arena-primary"><i data-lucide="key" class="me-1" aria-hidden="true"></i> Đặt mật khẩu cho tài khoản</button>
                     </div>
                 </form>
             }
@@ -224,13 +224,13 @@
                         <input type="password" name="ConfirmNewPassword" class="form-control form-control-sm" autocomplete="new-password" minlength="8" required />
                     </div>
                     <div class="col-12 d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-sm btn-arena-primary"><i class="bi bi-key-fill me-1"></i> Cập nhật mật khẩu</button>
+                        <button type="submit" class="btn btn-sm btn-arena-primary"><i data-lucide="key" class="me-1" aria-hidden="true"></i> Cập nhật mật khẩu</button>
                     </div>
                 </form>
             }
             <form asp-action="SignOutAllDevices" method="post" class="mt-3">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-sm btn-outline-warning"><i class="bi bi-box-arrow-right me-1"></i> Đăng xuất khỏi tất cả thiết bị khác</button>
+                <button type="submit" class="btn btn-sm btn-outline-warning"><i data-lucide="log-out" class="me-1" aria-hidden="true"></i> Đăng xuất khỏi tất cả thiết bị khác</button>
             </form>
         </section>
 
@@ -251,13 +251,13 @@
 
             <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
                 <a asp-action="ExportPersonalData" class="btn btn-sm btn-outline-info">
-                    <i class="bi bi-download me-1"></i> Tải xuống dữ liệu cá nhân (JSON)
+                    <i data-lucide="download" class="me-1" aria-hidden="true"></i> Tải xuống dữ liệu cá nhân (JSON)
                 </a>
                 <a asp-controller="Home" asp-action="Privacy" class="btn btn-sm btn-outline-secondary">Xem Chính sách Bảo vệ DLCN</a>
             </div>
 
             <details class="border border-danger-subtle rounded-3 p-3">
-                <summary class="text-danger fw-semibold small" style="cursor:pointer;"><i class="bi bi-trash3 me-1"></i> Xóa / Khử nhận dạng vĩnh viễn tài khoản</summary>
+                <summary class="text-danger fw-semibold small" style="cursor:pointer;">Xóa / Khử nhận dạng vĩnh viễn tài khoản</summary>
                 <p class="small text-muted mt-2 mb-2">Hành động này không thể hoàn tác. Email, số điện thoại, ảnh đại diện và thông tin cá nhân của bạn sẽ bị xóa/khử nhận dạng ngay lập tức theo Luật Bảo vệ dữ liệu cá nhân.</p>
                 <form asp-action="DeleteAccount" method="post" class="d-flex flex-wrap gap-2 align-items-center">
                     @Html.AntiForgeryToken()
@@ -296,7 +296,9 @@
                             var span = document.createElement('span');
                             span.className = 'text-success fw-semibold';
                             var icon = document.createElement('i');
-                            icon.className = 'bi bi-check-circle-fill me-1';
+                            icon.setAttribute('data-lucide', 'check-circle');
+                            icon.className = 'me-1';
+                            icon.setAttribute('aria-hidden', 'true');
                             span.appendChild(icon);
                             span.appendChild(document.createTextNode(saved.message || 'Đã cập nhật ảnh Mini Face thành công!'));
                             status.appendChild(span);

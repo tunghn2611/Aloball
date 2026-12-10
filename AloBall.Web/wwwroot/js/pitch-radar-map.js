@@ -268,11 +268,11 @@
             var detailHref = (config.detailsBaseUrl || '/Contact/PitchVenueDetails') + '/' + v.id;
             var bookHref = (config.bookingBaseUrl || '/Contact/CreatePitchBookingRequest') + '?venueId=' + v.id + '&date=' + encodeURIComponent(config.tomorrowDate || '');
             return '<div class="ab-map-popup">' +
-                '<span class="ab-map-popup__badge ab-map-popup__badge--partner">⭐ Đối tác AloBall</span>' +
+                '<span class="ab-map-popup__badge ab-map-popup__badge--partner"><i data-lucide="star" class="me-1" aria-hidden="true"></i>Đối tác AloBall</span>' +
                 '<h6 class="ab-map-popup__title">' + escapeHtml(v.name) + '</h6>' +
                 '<div class="ab-map-popup__meta">' +
-                '<div>📍 ' + escapeHtml(v.fullAddress || (v.district + ', ' + v.city)) + '</div>' +
-                '<div>⚽ Sân ' + escapeHtml(v.supportedFormats || '7 người') + ' · ' + priceLine + ' · Cách <strong>' + distKm + ' km</strong></div>' +
+                '<div>' + escapeHtml(v.fullAddress || (v.district + ', ' + v.city)) + '</div>' +
+                '<div><i data-lucide="maximize" class="me-1" aria-hidden="true"></i>Sân ' + escapeHtml(v.supportedFormats || '7 người') + ' · ' + priceLine + ' · Cách <strong>' + distKm + ' km</strong></div>' +
                 '</div>' +
                 '<div class="ab-map-popup__actions">' +
                 '<button type="button" class="ab-map-popup__btn js-draw-route" data-lat="' + v.lat + '" data-lng="' + v.lng + '" data-name="' + escapeHtml(v.name) + '">Chỉ đường</button>' +
@@ -292,15 +292,15 @@
 
         function buildVnPitchPopup(p, distKm) {
             var gmaps = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.lat + ',' + p.lng);
-            var badge = p.isStadium ? '🏟 Sân vận động VN' : '⚽ Sân bóng VN';
+            var badge = p.isStadium ? '<i data-lucide="building" class="me-1" aria-hidden="true"></i>Sân vận động VN' : '<i data-lucide="map-pin" class="me-1" aria-hidden="true"></i>Sân bóng VN';
             var tip = loadSavedPitchTip(p.name);
             var tipHtml = '';
             if (tip) {
                 var parts = [];
-                if (tip.price) parts.push('💰 ~' + Number(tip.price).toLocaleString('vi-VN') + 'đ/h');
-                if (tip.phone) parts.push('📞 ' + escapeHtml(tip.phone));
-                if (tip.lighting) parts.push('💡 Đèn sáng');
-                if (tip.womenLocker) parts.push('🚺 Phòng thay đồ nữ');
+                if (tip.price) parts.push('<i data-lucide="coins" class="me-1" aria-hidden="true"></i>~' + Number(tip.price).toLocaleString('vi-VN') + 'đ/h');
+                if (tip.phone) parts.push('<i data-lucide="phone" class="me-1" aria-hidden="true"></i>' + escapeHtml(tip.phone));
+                if (tip.lighting) parts.push('<i data-lucide="lightbulb" class="me-1" aria-hidden="true"></i>Đèn sáng');
+                if (tip.womenLocker) parts.push('<i data-lucide="user" class="me-1" aria-hidden="true"></i>Phòng thay đồ nữ');
                 if (parts.length) {
                     tipHtml = '<div style="margin-top:4px;padding:4px 6px;border-radius:6px;background:#ECFDF5;color:#065F46;font-size:0.72rem;font-weight:600;">' + parts.join(' · ') + '</div>';
                 }
@@ -309,8 +309,8 @@
                 '<span class="ab-map-popup__badge ab-map-popup__badge--vn">' + badge + '</span>' +
                 '<h6 class="ab-map-popup__title">' + escapeHtml(p.name) + '</h6>' +
                 '<div class="ab-map-popup__meta">' +
-                '<div>📍 ' + escapeHtml(p.address || 'Việt Nam') + '</div>' +
-                '<div>🌱 ' + escapeHtml(p.surface || 'Cỏ nhân tạo') + ' · Cách tâm <strong>' + distKm + ' km</strong></div>' +
+                '<div>' + escapeHtml(p.address || 'Việt Nam') + '</div>' +
+                '<div><i data-lucide="grid-3x3" class="me-1" aria-hidden="true"></i>' + escapeHtml(p.surface || 'Cỏ nhân tạo') + ' · Cách tâm <strong>' + distKm + ' km</strong></div>' +
                 tipHtml +
                 '</div>' +
                 '<div class="ab-map-popup__actions">' +
@@ -747,7 +747,7 @@
             document.body.classList.toggle('aloball-map-fs-lock', on);
             if (fsBtn) {
                 fsBtn.classList.toggle('active', on);
-                fsBtn.innerHTML = on ? '<i class="bi bi-fullscreen-exit"></i>' : '<i class="bi bi-arrows-fullscreen"></i>';
+                fsBtn.innerHTML = on ? '<i data-lucide="minimize-2" aria-hidden="true"></i>' : '<i data-lucide="maximize-2" aria-hidden="true"></i>';
             }
             setTimeout(function () { map.invalidateSize({ animate: false }); }, 160);
         }
@@ -775,7 +775,7 @@
                 return;
             }
             searchDropdown.innerHTML = items.slice(0, 8).map(function (it, idx) {
-                var icon = it.kind === 'partner' ? '⭐' : it.kind === 'province' ? '🇻🇳' : it.kind === 'pitch' ? '⚽' : '📍';
+                var icon = it.kind === 'partner' ? '<i data-lucide="star" class="text-warning" aria-hidden="true"></i>' : it.kind === 'province' ? '<i data-lucide="map" class="text-success" aria-hidden="true"></i>' : it.kind === 'pitch' ? '<i data-lucide="flag" class="text-success" aria-hidden="true"></i>' : '<i data-lucide="map-pin" class="text-primary" aria-hidden="true"></i>';
                 return '<button type="button" class="radar-search-item" data-idx="' + idx + '">' +
                     '<span>' + icon + '</span><div class="min-w-0">' +
                     '<div class="radar-search-item-title text-truncate">' + escapeHtml(it.title) + '</div>' +

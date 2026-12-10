@@ -13,25 +13,25 @@
             @switch (Model.Status)
             {
                 case AloBall.Web.Data.Entities.PitchBookingStatus.Pending:
-                    <span class="badge bg-secondary-subtle text-secondary fs-6"><i class="bi bi-clock me-1"></i> Chờ tiếp nhận</span>
+                    <span class="badge bg-secondary-subtle text-secondary fs-6">Chờ tiếp nhận</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.UnderReview:
-                    <span class="badge bg-info-subtle text-info fs-6"><i class="bi bi-telephone-inbound me-1"></i> AloBall đang liên hệ sân</span>
+                    <span class="badge bg-info-subtle text-info fs-6">AloBall đang liên hệ sân</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.AwaitingTeamDecision:
-                    <span class="badge bg-warning text-dark fs-6 fw-bold"><i class="bi bi-bell-fill me-1"></i> Đã có báo giá - Chờ đội duyệt</span>
+                    <span class="badge bg-warning text-dark fs-6 fw-bold">Đã có báo giá - Chờ đội duyệt</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.Confirmed:
-                    <span class="badge bg-success text-white fs-6"><i class="bi bi-check-circle-fill me-1"></i> Đã xác nhận đặt sân</span>
+                    <span class="badge bg-success text-white fs-6">Đã xác nhận đặt sân</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.Cancelled:
-                    <span class="badge bg-danger-subtle text-danger fs-6"><i class="bi bi-x-circle me-1"></i> Đã hủy</span>
+                    <span class="badge bg-danger-subtle text-danger fs-6">Đã hủy</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.UnableToFulfill:
-                    <span class="badge bg-dark-subtle text-dark fs-6"><i class="bi bi-exclamation-octagon me-1"></i> Sân kín lịch / Không thể đặt</span>
+                    <span class="badge bg-dark-subtle text-dark fs-6">Sân kín lịch / Không thể đặt</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.Completed:
-                    <span class="badge bg-primary text-white fs-6"><i class="bi bi-award-fill me-1"></i> Hoàn thành trận đấu</span>
+                    <span class="badge bg-primary text-white fs-6">Hoàn thành trận đấu</span>
                     break;
             }
             <span class="text-muted small">Mã yêu cầu: #@Model.Id.ToString()[..8]</span>
@@ -39,7 +39,7 @@
     </div>
     <div>
         <a asp-action="Index" asp-route-tab="stadium" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Danh sách đặt sân
+            <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Danh sách đặt sân
         </a>
     </div>
 </header>
@@ -49,7 +49,7 @@
     <div class="col-12 col-lg-5">
         <div class="arena-card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-card-checklist text-primary me-2"></i>Thông Tin Đặt Sân</h5>
+                <h5 class="fw-bold mb-0 text-dark">Thông Tin Đặt Sân</h5>
                 <span class="badge bg-light text-dark border">@Model.Team?.Name</span>
             </div>
 
@@ -115,14 +115,14 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" value="@Model.Id" />
                     <button type="submit" class="btn btn-outline-danger w-100">
-                        <i class="bi bi-x-circle me-1"></i> Hủy yêu cầu đặt sân này
+                        <i data-lucide="x-circle" class="me-1" aria-hidden="true"></i> Hủy yêu cầu đặt sân này
                     </button>
                 </form>
             }
             else if (Model.Status == AloBall.Web.Data.Entities.PitchBookingStatus.Confirmed)
             {
                 <div class="alert alert-success border-0 small mt-3 mb-0">
-                    <i class="bi bi-check-circle-fill me-1"></i> <strong>Sân đã được chốt giữ chỗ!</strong> Nếu cần hủy hoặc dời lịch, vui lòng liên hệ hotline AloBall <strong>1900 6868</strong> để được hỗ trợ với ban quản lý sân.
+                    <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> <strong>Sân đã được chốt giữ chỗ!</strong> Nếu cần hủy hoặc dời lịch, vui lòng liên hệ hotline AloBall <strong>1900 6868</strong> để được hỗ trợ với ban quản lý sân.
                 </div>
             }
 
@@ -130,7 +130,7 @@
             {
                 <div class="mt-3 pt-3 border-top">
                     <a asp-controller="Admin" asp-action="PitchBookingRequestDetails" asp-route-id="@Model.Id" class="btn btn-sm btn-dark w-100">
-                        <i class="bi bi-gear-fill me-1"></i> Mở trang xử lý của Super Admin
+                        <i data-lucide="settings" class="me-1" aria-hidden="true"></i> Mở trang xử lý của Super Admin
                     </a>
                 </div>
             }
@@ -141,14 +141,14 @@
     <div class="col-12 col-lg-7">
         <div class="arena-card p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-cash-stack me-2 text-warning"></i>Phương Án Báo Giá & Xác Nhận Chỗ</h5>
+                <h5 class="fw-bold mb-0 text-dark">Phương Án Báo Giá & Xác Nhận Chỗ</h5>
                 <span class="badge bg-secondary-subtle text-secondary">@Model.Offers.Count() phương án</span>
             </div>
 
             @if (!Model.Offers.Any())
             {
                 <div class="text-center py-5 text-muted">
-                    <i class="bi bi-hourglass-split fs-1 text-secondary d-block mb-2"></i>
+                    <i data-lucide="hourglass" class="fs-1 text-secondary d-block mb-2" aria-hidden="true"></i>
                     <h6>Quản trị viên đang liên hệ xác minh chỗ với chủ sân</h6>
                     <p class="small mb-0">Khi chủ sân xác nhận lịch trống và mức giá thực tế, báo giá chính thức sẽ hiển thị tại đây để bạn duyệt.</p>
                 </div>
@@ -173,13 +173,13 @@
                                     @switch (o.Status)
                                     {
                                         case AloBall.Web.Data.Entities.PitchBookingOfferStatus.Pending:
-                                            <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i> Chờ đội duyệt</span>
+                                            <span class="badge bg-warning text-dark">Chờ đội duyệt</span>
                                             break;
                                         case AloBall.Web.Data.Entities.PitchBookingOfferStatus.Accepted:
-                                            <span class="badge bg-success text-white"><i class="bi bi-check-lg me-1"></i> Đã chấp nhận</span>
+                                            <span class="badge bg-success text-white">Đã chấp nhận</span>
                                             break;
                                         case AloBall.Web.Data.Entities.PitchBookingOfferStatus.Declined:
-                                            <span class="badge bg-danger-subtle text-danger"><i class="bi bi-x-lg me-1"></i> Đã từ chối</span>
+                                            <span class="badge bg-danger-subtle text-danger">Đã từ chối</span>
                                             break;
                                         case AloBall.Web.Data.Entities.PitchBookingOfferStatus.NotSelected:
                                             <span class="badge bg-light text-muted border">Không chọn</span>
@@ -212,7 +212,7 @@
                             @if (!string.IsNullOrWhiteSpace(o.DepositInstructions))
                             {
                                 <div class="small text-dark mb-2 bg-warning-subtle bg-opacity-25 p-2 rounded border border-warning-subtle">
-                                    <i class="bi bi-cash me-1 text-warning"></i><strong>Hướng dẫn cọc / thanh toán:</strong> @o.DepositInstructions
+                                    <i data-lucide="banknote" class="me-1 text-warning" aria-hidden="true"></i><strong>Hướng dẫn cọc / thanh toán:</strong> @o.DepositInstructions
                                 </div>
                             }
 
@@ -232,7 +232,7 @@
                                         <input type="hidden" name="offerId" value="@o.Id" />
                                         <input type="hidden" name="requestId" value="@Model.Id" />
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                            <i class="bi bi-x-circle me-1"></i> Từ chối
+                                            <i data-lucide="x-circle" class="me-1" aria-hidden="true"></i> Từ chối
                                         </button>
                                     </form>
 
@@ -241,7 +241,7 @@
                                         <input type="hidden" name="offerId" value="@o.Id" />
                                         <input type="hidden" name="requestId" value="@Model.Id" />
                                         <button type="submit" class="btn btn-sm btn-success px-3">
-                                            <i class="bi bi-check-circle-fill me-1"></i> Chấp nhận đặt sân
+                                            <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> Chấp nhận đặt sân
                                         </button>
                                     </form>
                                 </div>

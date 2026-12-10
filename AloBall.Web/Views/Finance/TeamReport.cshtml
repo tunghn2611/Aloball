@@ -9,7 +9,7 @@
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <span class="eyebrow"><i class="bi bi-wallet2 me-1"></i>QUẢN LÝ QUỸ &amp; THU CHI CLB</span>
+            <span class="eyebrow">QUẢN LÝ QUỸ &amp; THU CHI CLB</span>
             <h2 class="h3 fw-bold mb-1 text-dark">Báo Cáo Tài Chính &amp; Thu Tiền Trận</h2>
             <p class="text-muted small mb-0">Theo dõi ngân sách, số tiền các trận đấu, tình trạng đóng quỹ của từng cầu thủ và xuất dữ liệu báo cáo.</p>
         </div>
@@ -29,7 +29,7 @@
             @if (Model.IsManager)
             {
                 <a asp-action="ExportCsv" asp-route-teamId="@Model.TeamId" asp-route-month="@Model.MonthFilter" class="btn btn-outline-success btn-sm">
-                    <i class="bi bi-file-earmark-excel me-1"></i> Xuất CSV
+                    <i data-lucide="file-spreadsheet" class="me-1" aria-hidden="true"></i> Xuất CSV
                 </a>
             }
         </div>
@@ -41,7 +41,7 @@
         <div class="col-6 col-lg-3">
             <div class="arena-card p-3 h-100 border-start border-4 border-dark">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-receipt text-dark me-1"></i>Tổng chi phí trận
+                    Tổng chi phí trận
                 </span>
                 <div class="d-flex align-items-baseline gap-1">
                     <span class="fs-3 fw-bold text-dark">@Model.TotalMatchExpenses.ToString("N0")</span>
@@ -55,7 +55,7 @@
         <div class="col-6 col-lg-3">
             <div class="arena-card p-3 h-100 border-start border-4 border-primary">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-cash-stack text-primary me-1"></i>Tổng tiền phân bổ
+                    Tổng tiền phân bổ
                 </span>
                 <div class="d-flex align-items-baseline gap-1">
                     <span class="fs-3 fw-bold text-primary">@Model.TotalMemberContributionsDue.ToString("N0")</span>
@@ -69,7 +69,7 @@
         <div class="col-6 col-lg-3">
             <div class="arena-card p-3 h-100 border-start border-4 border-success">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-check-circle-fill text-success me-1"></i>Đã thu thực tế
+                    Đã thu thực tế
                 </span>
                 <div class="d-flex align-items-baseline gap-1">
                     <span class="fs-3 fw-bold text-success">@Model.TotalCollected.ToString("N0")</span>
@@ -83,7 +83,7 @@
         <div class="col-6 col-lg-3">
             <div class="arena-card p-3 h-100 border-start border-4 border-danger">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Còn thiếu / Tồn đọng
+                    <i data-lucide="alert-triangle" class="text-danger me-1" aria-hidden="true"></i>Còn thiếu / Tồn đọng
                 </span>
                 <div class="d-flex align-items-baseline gap-1">
                     <span class="fs-3 fw-bold text-danger">@Model.TotalOutstanding.ToString("N0")</span>
@@ -104,7 +104,7 @@
     {
         <div class="arena-card p-4 mb-4">
             <h5 class="fw-bold text-dark mb-3">
-                <i class="bi bi-calendar2-range-fill text-primary me-2"></i>Biểu Đồ &amp; Xu Hướng Thu Chi Theo Tháng
+                Biểu Đồ &amp; Xu Hướng Thu Chi Theo Tháng
             </h5>
 
             <div class="row g-3">
@@ -150,12 +150,12 @@
     <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active fw-bold" id="pills-matches-tab" data-bs-toggle="pill" data-bs-target="#pills-matches" type="button" role="tab" aria-controls="pills-matches" aria-selected="true">
-                <i class="bi bi-clock-history me-1"></i> Lịch Sử Quyết Toán Trận (@Model.MatchHistory.Count)
+                <i data-lucide="history" class="me-1" aria-hidden="true"></i> Lịch Sử Quyết Toán Trận (@Model.MatchHistory.Count)
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link fw-bold" id="pills-members-tab" data-bs-toggle="pill" data-bs-target="#pills-members" type="button" role="tab" aria-controls="pills-members" aria-selected="false">
-                <i class="bi bi-person-lines-fill me-1"></i> Tình Hình Nộp Quỹ Từng Cầu Thủ (@Model.MemberRecords.Count)
+                <i data-lucide="users" class="me-1" aria-hidden="true"></i> Tình Hình Nộp Quỹ Từng Cầu Thủ (@Model.MemberRecords.Count)
             </button>
         </li>
     </ul>
@@ -167,7 +167,7 @@
                 @if (!Model.MatchHistory.Any())
                 {
                     <div class="text-center py-5 text-muted">
-                        <i class="bi bi-receipt fs-1 d-block mb-2 text-muted"></i>
+                        <i data-lucide="receipt" class="fs-1 d-block mb-2 text-muted" aria-hidden="true"></i>
                         <span>Chưa có trận đấu nào được quyết toán trong kỳ báo cáo này.</span>
                     </div>
                 }
@@ -199,7 +199,7 @@
                                             <strong class="text-dark">@m.OpponentName</strong>
                                         </td>
                                         <td class="small text-muted">
-                                            <i class="bi bi-geo-alt me-1 text-danger"></i>@m.PitchName
+                                            <i data-lucide="map-pin" class="me-1 text-danger" aria-hidden="true"></i>@m.PitchName
                                         </td>
                                         <td class="text-end fw-bold text-dark">
                                             @m.TotalAmount.ToString("N0") đ
@@ -236,7 +236,7 @@
                 @if (!Model.MemberRecords.Any())
                 {
                     <div class="text-center py-5 text-muted">
-                        <i class="bi bi-people fs-1 d-block mb-2 text-muted"></i>
+                        <i data-lucide="users" class="fs-1 d-block mb-2 text-muted" aria-hidden="true"></i>
                         <span>Chưa có dữ liệu thành viên trong kỳ báo cáo này.</span>
                     </div>
                 }
@@ -291,7 +291,7 @@
                                             else
                                             {
                                                 <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                                    ✓ Đủ
+                                                    Đủ
                                                 </span>
                                             }
                                         </td>

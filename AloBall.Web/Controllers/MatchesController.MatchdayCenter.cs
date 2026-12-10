@@ -5,6 +5,7 @@ using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace AloBall.Web.Controllers;
@@ -73,12 +74,7 @@ public partial class MatchesController
         record.Response = newResponse;
         record.ResponseTime = DateTime.UtcNow;
         record.IsResponseLate = CompetitionRules.LocalNow > record.Session.ResponseDeadline;
-
-        // Nếu là Manager và muốn đồng bộ luôn trạng thái thực tế
-        if (isManager && newResponse == ResponseStatus.Attending && record.Actual == ActualStatus.NotChecked)
-        {
-            // Để ngỏ cho ngày thi đấu
-        }
+        // Không tự động gán Actual (Có mặt/Vắng mặt) — điểm danh tại sân do Lãnh đội xác nhận khi ra sân thực tế
 
         // Tự động tính lại quy chế chuyên cần & phạt vi phạm nếu có engine
         if (_calcEngine != null)
@@ -92,6 +88,36 @@ public partial class MatchesController
         else
         {
             await _db.SaveChangesAsync();
+        }
+
+        if (_scoreHub != null)
+        {
+            try
+            {
+                var allRecs = await _db.AttendanceRecords.AsNoTracking().Where(r => r.SessionId == record.SessionId).ToListAsync();
+                int presentCount = allRecs.Count(r => r.Actual == ActualStatus.Present);
+                int absentCount = allRecs.Count(r => r.Actual == ActualStatus.Absent);
+                int unvotedCount = allRecs.Count(r => r.Response == ResponseStatus.NotRecorded || r.Response == ResponseStatus.NoResponse);
+                var dto = new AloBall.Web.Hubs.AttendanceRecordBroadcastDto(
+                    record.SessionId,
+                    record.Id,
+                    record.Player.FullName,
+                    (int)record.Response,
+                    (int)record.Actual,
+                    presentCount,
+                    absentCount,
+                    presentCount + absentCount,
+                    allRecs.Count,
+                    unvotedCount,
+                    GetUserDisplayName(user),
+                    isSelf);
+                await _scoreHub.Clients.Group(AloBall.Web.Hubs.MatchScoreHub.AttendanceSessionGroup(record.SessionId))
+                    .SendAsync("AttendanceUpdated", dto);
+            }
+            catch
+            {
+                // Ignore transient SignalR error
+            }
         }
 
         TempData["Success"] = isSelf 

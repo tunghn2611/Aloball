@@ -21,12 +21,12 @@
     </div>
     <div class="d-flex flex-wrap gap-2 align-items-center">
         <button type="button" class="btn btn-arena-outline" data-bs-toggle="modal" data-bs-target="#abQuickSplitModal">
-            <i class="bi bi-qr-code-scan text-success"></i> Chia tiền VietQR
+            <i data-lucide="qr-code" class="text-success" aria-hidden="true"></i> Chia tiền VietQR
         </button>
         <button type="button" class="btn btn-arena-outline" data-bs-toggle="collapse" data-bs-target="#joinByInviteCollapse" aria-expanded="false">
-            <i class="bi bi-key"></i> Vào đội bằng mã mời
+            <i data-lucide="key" aria-hidden="true"></i> Vào đội bằng mã mời
         </button>
-        <a asp-action="Create" class="btn btn-arena-primary">Tạo đội mới <i class="bi bi-plus-lg"></i></a>
+        <a asp-action="Create" class="btn btn-arena-primary">Tạo đội mới <i data-lucide="plus" aria-hidden="true"></i></a>
     </div>
 </div>
 
@@ -37,13 +37,13 @@
             @Html.AntiForgeryToken()
             <div class="col-12 col-md-8">
                 <label class="form-label fw-bold small mb-1" for="joinInviteCodeInput">
-                    <i class="bi bi-ticket-perforated text-success me-1"></i> Nhập mã mời cầu thủ hoặc dán link CLB từ Đội trưởng
+                    Nhập mã mời cầu thủ hoặc dán link CLB từ Đội trưởng
                 </label>
                 <input id="joinInviteCodeInput" name="inviteCode" class="form-control" placeholder="VD: a1b2c3d4e5f6 hoặc dán link /doi/fc-cau-giay..." required />
             </div>
             <div class="col-12 col-md-4">
                 <button type="submit" class="btn btn-arena-primary w-100">
-                    <i class="bi bi-box-arrow-in-right me-1"></i> Gia nhập đội ngay
+                    <i data-lucide="log-in" class="me-1" aria-hidden="true"></i> Gia nhập đội ngay
                 </button>
             </div>
         </form>
@@ -58,7 +58,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
                 <div class="small fw-bold text-success text-uppercase" style="letter-spacing:.08em;">
-                    <i class="bi bi-calendar2-week-fill me-1"></i>Lịch ra sân cá nhân hợp nhất
+                    Lịch ra sân cá nhân hợp nhất
                 </div>
                 <div class="small text-muted">Gộp lịch từ tất cả các đội bạn đang chơi &amp; kèo đá ké đã chốt — tự cảnh báo khi trùng giờ.</div>
             </div>
@@ -66,17 +66,17 @@
                 @if (conflictCount > 0)
                 {
                     <span class="badge bg-warning text-dark fw-bold">
-                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Phát hiện trùng lịch!
+                        Phát hiện trùng lịch!
                     </span>
                 }
                 <button type="button" class="btn btn-sm btn-outline-success js-copy-quick-zalo" data-zalo-text="@zaloCalendarSummary" data-toast="Đã copy lịch ra sân tuần này gửi Zalo!">
-                    <i class="bi bi-clipboard-check me-1"></i>Copy lịch Zalo
+                    <i data-lucide="clipboard-check" class="me-1" aria-hidden="true"></i>Copy lịch Zalo
                 </button>
                 <a asp-action="ExportPersonalCalendarIcs" class="btn btn-sm btn-arena-outline" title="Thêm toàn bộ lịch vào Google Calendar / Apple Calendar với nhắc lịch trước 60 phút">
-                    <i class="bi bi-calendar-plus me-1"></i>Lưu lịch ĐT (.ics)
+                    <i data-lucide="calendar-plus" class="me-1" aria-hidden="true"></i>Lưu lịch ĐT (.ics)
                 </a>
                 <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-sm btn-arena-outline">
-                    <i class="bi bi-person-plus-fill me-1"></i>Tìm thêm kèo đá ké
+                    <i data-lucide="user-plus" class="me-1" aria-hidden="true"></i>Tìm thêm kèo đá ké
                 </a>
             </div>
         </div>
@@ -96,15 +96,15 @@
                                 <span class="small text-muted">· @item.Title</span>
                             </div>
                             <div class="small text-muted">
-                                <i class="bi bi-geo-alt-fill text-success me-1"></i>@item.Location
+                                @item.Location
                                 @if (item.HasConflict && !string.IsNullOrWhiteSpace(item.ConflictNote))
                                 {
-                                    <span class="ms-2 text-warning fw-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i>@item.ConflictNote</span>
+                                    <span class="ms-2 text-warning fw-semibold"><i data-lucide="alert-triangle" class="me-1" aria-hidden="true"></i>@item.ConflictNote</span>
                                 }
                             </div>
                         </div>
                     </div>
-                    <i class="bi bi-chevron-right text-muted flex-shrink-0"></i>
+                    <i data-lucide="chevron-right" class="text-muted flex-shrink-0" aria-hidden="true"></i>
                 </a>
             }
         </div>
@@ -114,14 +114,14 @@
 @if (!Model.Any())
 {
     <div class="empty-state">
-        <i class="bi bi-shield-plus"></i>
+        <i data-lucide="shield-plus" aria-hidden="true"></i>
         <h3>Đội bóng đầu tiên đang chờ bạn</h3>
         <p>Tạo CLB riêng cho lớp/nhóm bạn, nhập mã mời từ Đội trưởng, hoặc đi đá ké ngay tối nay mà không cần lập đội.</p>
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
-            <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-arena-primary"><i class="bi bi-person-plus-fill me-1"></i> Tìm kèo đá ké ngay</a>
+            <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-arena-primary"><i data-lucide="user-plus" class="me-1" aria-hidden="true"></i> Tìm kèo đá ké ngay</a>
             <a asp-action="Create" class="btn btn-arena-outline">Tạo đội bóng mới</a>
             <button type="button" class="btn btn-arena-outline" data-bs-toggle="collapse" data-bs-target="#joinByInviteCollapse">
-                <i class="bi bi-key me-1"></i> Nhập mã mời CLB
+                <i data-lucide="key" class="me-1" aria-hidden="true"></i> Nhập mã mời CLB
             </button>
         </div>
     </div>
@@ -131,9 +131,9 @@ else
     @if (membershipsList.Count >= 2)
     {
         <div class="quick-filter-bar mb-3" role="group" aria-label="Lọc nhanh đội bóng của bạn">
-            <button type="button" class="qf-chip active js-team-role-filter" data-role="all"><i class="bi bi-grid-fill"></i> Tất cả (@membershipsList.Count đội)</button>
-            <button type="button" class="qf-chip js-team-role-filter" data-role="manage"><i class="bi bi-shield-check"></i> Tôi quản lý (@membershipsList.Count(m => m.Role == TeamRole.Owner || m.Role == TeamRole.Manager))</button>
-            <button type="button" class="qf-chip js-team-role-filter" data-role="member"><i class="bi bi-person-fill"></i> Thành viên (@membershipsList.Count(m => m.Role == TeamRole.Member))</button>
+            <button type="button" class="qf-chip active js-team-role-filter" data-role="all">Tất cả (@membershipsList.Count đội)</button>
+            <button type="button" class="qf-chip js-team-role-filter" data-role="manage">Tôi quản lý (@membershipsList.Count(m => m.Role == TeamRole.Owner || m.Role == TeamRole.Manager))</button>
+            <button type="button" class="qf-chip js-team-role-filter" data-role="member">Thành viên (@membershipsList.Count(m => m.Role == TeamRole.Member))</button>
         </div>
     }
     <div class="team-collection" id="abTeamCollection">
@@ -166,7 +166,7 @@ else
                     @if (challenges > 0)
                     {
                         <span class="badge bg-warning text-dark flex-shrink-0" title="Lời mời giao lưu chờ duyệt">
-                            <i class="bi bi-bell-fill me-1"></i>@challenges kèo mới
+                            @challenges kèo mới
                         </span>
                     }
                 </div>
@@ -178,7 +178,7 @@ else
                         </div>
                         <div>
                             <span>QUÂN SỐ &amp; UY TÍN</span>
-                            <strong>@squadCount cầu thủ · <i class="bi bi-star-fill text-warning"></i> @team.AverageRating.ToString("0.0")</strong>
+                            <strong>@squadCount cầu thủ · <i data-lucide="star" class="text-warning" aria-hidden="true"></i> @team.AverageRating.ToString("0.0")</strong>
                         </div>
                         <div>
                             <span>SÂN NHÀ</span>
@@ -198,24 +198,24 @@ else
                     </div>
                     <div class="team-pass-actions">
                         <a asp-action="Dashboard" asp-route-id="@team.Id" class="btn btn-arena-primary flex-grow-1">
-                            Vào không gian đội <i class="bi bi-arrow-right"></i>
+                            Vào không gian đội <i data-lucide="arrow-right" aria-hidden="true"></i>
                         </a>
                         @if (nextSession != null)
                         {
                             <a asp-controller="Attendance" asp-action="Detail" asp-route-id="@nextSession.Id" class="btn btn-arena-outline" title="Điểm danh buổi gần nhất">
-                                <i class="bi bi-check2-square"></i>
+                                <i data-lucide="check-square" aria-hidden="true"></i>
                             </a>
                         }
                         @if (isMgr)
                         {
                             <a asp-controller="LoanMarket" asp-action="Index" asp-route-openRecruit="true" asp-route-teamId="@team.Id" asp-route-region="@team.ActivityArea" asp-route-pitch="@team.HomePitch" class="btn btn-arena-outline" title="Gọi quân đá bù SOS 15 giây cho @team.Name">
-                                <i class="bi bi-megaphone"></i>
+                                <i data-lucide="megaphone" aria-hidden="true"></i>
                             </a>
                         }
                         @if (team.IsPublic && !team.IsDraft)
                         {
                             <a asp-action="PublicProfile" asp-route-slug="@team.Slug" class="btn btn-arena-outline" aria-label="Hồ sơ công khai @team.Name">
-                                <i class="bi bi-globe2"></i>
+                                <i data-lucide="globe" aria-hidden="true"></i>
                             </a>
                         }
                     </div>

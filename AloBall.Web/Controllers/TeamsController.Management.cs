@@ -128,7 +128,9 @@ public partial class TeamsController
             }
         }
 
-        var player = input.Id.HasValue ? await _db.Players.FirstOrDefaultAsync(p => p.Id == input.Id && p.TeamId == input.TeamId) : new Player { TeamId = input.TeamId };
+        var player = input.Id.HasValue
+            ? await _db.Players.FirstOrDefaultAsync(p => p.Id == input.Id && p.TeamId == input.TeamId)
+            : new Player { TeamId = input.TeamId, IsClaimed = false, InviteToken = Guid.NewGuid().ToString("N")[..12] };
         if (player == null) return NotFound();
         player.FullName = input.FullName.Trim(); player.KitNumber = input.KitNumber; player.Position = input.Position?.Trim();
         player.HeightCm = input.HeightCm; player.WeightKg = input.WeightKg; player.ShirtName = input.ShirtName?.Trim();
@@ -174,5 +176,68 @@ public partial class TeamsController
         _db.CompetitionAchievements.Remove(achievement); await _db.SaveChangesAsync();
         TempData["Success"] = "Đã xóa thành tích.";
         return RedirectToAction("Index", "Matches", new { teamId = achievement.TeamId });
+    }
+
+    /// <summary>
+    /// Cho phép Lãnh đội (hoặc Admin) nâng cấp 1 Người chơi đã liên kết trong đội lên làm Lãnh đội (TeamLeader).
+    /// </summary>
+    [HttpPost, Authorize, ValidateAntiForgeryToken]
+    public async Task<IActionResult> PromoteToTeamLeader(Guid teamId, Guid playerId)
+    {
+        var actor = await _userManager.GetUserAsync(User);
+        if (actor == null) return Challenge();
+        if (!await _auth.HasManagerAccessAsync(teamId, actor.Id)) return Forbid();
+
+        var player = await _db.Players.FirstOrDefaultAsync(p => p.Id == playerId && p.TeamId == teamId);
+        if (player == null || string.IsNullOrWhiteSpace(player.LinkedUserId))
+        {
+            TempData["Error"] = "Cầu thủ này chưa liên kết tài khoản trên hệ thống nên chưa thể nâng cấp lên Lãnh đội.";
+            return RedirectToAction(nameof(Players), new { teamId });
+        }
+
+        var targetUser = await _userManager.FindByIdAsync(player.LinkedUserId);
+        if (targetUser == null)
+        {
+            TempData["Error"] = "Không tìm thấy tài khoản người chơi.";
+            return RedirectToAction(nameof(Players), new { teamId });
+        }
+
+        // Cập nhật quyền trong CLB lên Manager (nếu đang là Member)
+        var membership = await _db.TeamMembers.FirstOrDefaultAsync(m => m.TeamId == teamId && m.UserId == targetUser.Id);
+        if (membership == null)
+        {
+            _db.TeamMembers.Add(new TeamMember
+            {
+                TeamId = teamId,
+                UserId = targetUser.Id,
+                Role = TeamRole.Manager
+            });
+        }
+        else if (membership.Role == TeamRole.Member)
+        {
+            membership.Role = TeamRole.Manager;
+        }
+        await _db.SaveChangesAsync();
+
+        // Nâng cấp Identity Role từ Player -> TeamLeader (giữ nguyên nếu đã là Admin)
+        if (!await _auth.IsPlatformAdminAsync(targetUser.Id))
+        {
+            var currentRoles = await _userManager.GetRolesAsync(targetUser);
+            var rolesToRemove = currentRoles
+                .Where(r => !string.Equals(r, AloBall.Web.Security.AdminRoles.TeamLeader, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (rolesToRemove.Count > 0)
+            {
+                await _userManager.RemoveFromRolesAsync(targetUser, rolesToRemove);
+            }
+            if (!currentRoles.Any(r => string.Equals(r, AloBall.Web.Security.AdminRoles.TeamLeader, StringComparison.OrdinalIgnoreCase)))
+            {
+                await _userManager.AddToRoleAsync(targetUser, AloBall.Web.Security.AdminRoles.TeamLeader);
+            }
+            await _userManager.UpdateSecurityStampAsync(targetUser);
+        }
+
+        TempData["Success"] = $"Đã nâng cấp tài khoản của {player.FullName} lên Lãnh đội.";
+        return RedirectToAction(nameof(Players), new { teamId });
     }
 }

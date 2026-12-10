@@ -56,15 +56,15 @@
 <div class="auth-layout">
     <section class="auth-story">
         <div>
-            <a href="/" class="auth-back-link"><i class="bi bi-arrow-left"></i> Về trang giới thiệu AloBall</a>
-            <div class="mt-2"><span class="eyebrow">⚡ PASSWORDLESS · 10 GIÂY VÀO SÂN</span></div>
+            <a href="/" class="auth-back-link"><i data-lucide="arrow-left" aria-hidden="true"></i> Về trang giới thiệu AloBall</a>
+            <div class="mt-2"><span class="eyebrow">PASSWORDLESS · 10 GIÂY VÀO SÂN</span></div>
             <h1>Không cần nhớ<br /><em>mật khẩu.</em></h1>
             <p>Chỉ cần địa chỉ Gmail — AloBall gửi ngay mã xác thực 6 số. Tài khoản tạo nhanh bằng Gmail được liên kết trực tiếp với dữ liệu tài khoản thật, hỗ trợ đăng nhập lại bằng OTP nhiều lần và tự điền thông minh trên iPhone/Android.</p>
         </div>
         <div class="d-flex flex-wrap gap-3 small text-light opacity-75">
-            <span>✓ Tự điền thông minh từ thông báo Gmail</span>
-            <span>✓ Dùng chung dữ liệu tài khoản thật</span>
-            <span>✓ Đăng nhập OTP nhiều lần không giới hạn</span>
+            <span><i data-lucide="check" class="text-success me-1" aria-hidden="true"></i>Tự điền thông minh từ thông báo Gmail</span>
+            <span><i data-lucide="check" class="text-success me-1" aria-hidden="true"></i>Dùng chung dữ liệu tài khoản thật</span>
+            <span><i data-lucide="check" class="text-success me-1" aria-hidden="true"></i>Đăng nhập OTP nhiều lần không giới hạn</span>
         </div>
         <span class="auth-mark" aria-hidden="true">OTP</span>
     </section>
@@ -86,14 +86,14 @@
         @if (hasEmail && isExistingAccount)
         {
             <div class="alert alert-success py-2 px-3 small mb-3" id="otpExistingAccountNotice">
-                <i class="bi bi-person-check-fill me-1"></i> Đã nhận diện tài khoản AloBall hiện có cho <strong>@email</strong>. Chỉ cần nhập/tự điền mã 6 số để vào sân ngay!
+                <i data-lucide="user-check" class="me-1" aria-hidden="true"></i> Đã nhận diện tài khoản AloBall hiện có cho <strong>@email</strong>. Chỉ cần nhập/tự điền mã 6 số để vào sân ngay!
             </div>
         }
 
         @if (!string.IsNullOrWhiteSpace(devPreview))
         {
             <div class="alert alert-info py-2 px-3 small mb-3 d-flex align-items-center justify-content-between gap-2">
-                <span><i class="bi bi-terminal me-1"></i> <strong>Dev/Test OTP:</strong> <code id="devOtpCodeVal">@devPreview</code></span>
+                <span><i data-lucide="terminal" class="me-1" aria-hidden="true"></i> <strong>Dev/Test OTP:</strong> <code id="devOtpCodeVal">@devPreview</code></span>
                 <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" onclick="fillSmartOtp('@devPreview')">Tự điền</button>
             </div>
         }
@@ -113,7 +113,7 @@
                     <input id="otpReqName" name="fullName" type="text" class="form-control" placeholder="VD: Nguyễn Minh Hải (bỏ trống nếu đã có tài khoản)" maxlength="100" />
                 </div>
                 <button type="submit" class="btn btn-arena-primary w-100">
-                    <i class="bi bi-send-fill me-1"></i> Gửi mã OTP 6 số ngay
+                    <i data-lucide="send" class="me-1" aria-hidden="true"></i> Gửi mã OTP 6 số ngay
                 </button>
             </form>
         }
@@ -129,7 +129,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <label for="otpCodeInput" class="form-label mb-0 fw-semibold">Mã OTP 6 chữ số</label>
                         <button type="button" id="btnSmartPasteOtp" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold text-success" onclick="pasteSmartOtpFromClipboard()">
-                            <i class="bi bi-clipboard-check me-1"></i>Dán mã nhanh
+                            <i data-lucide="clipboard-check" class="me-1" aria-hidden="true"></i>Dán mã nhanh
                         </button>
                     </div>
                     <div class="ab-smart-otp-wrap" onclick="document.getElementById('otpCodeInput')?.focus()">
@@ -155,7 +155,7 @@
                         </div>
                     </div>
                     <div id="otpSmartHint" class="form-text text-center mt-2">
-                        <i class="bi bi-phone me-1 text-success"></i>Hỗ trợ tự điền thông minh từ thông báo Mail/Gmail trên iPhone &amp; Android — đủ 6 số sẽ tự xác nhận.
+                        <i data-lucide="smartphone" class="me-1 text-success" aria-hidden="true"></i>Hỗ trợ tự điền thông minh từ thông báo Mail/Gmail trên iPhone &amp; Android — đủ 6 số sẽ tự xác nhận.
                     </div>
                 </div>
 
@@ -177,7 +177,7 @@
                 }
 
                 <button id="btnVerifyOtpSubmit" type="submit" class="btn btn-arena-primary w-100">
-                    <i class="bi bi-check2-circle me-1"></i> Xác nhận &amp; Vào sân ngay
+                    <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> Xác nhận &amp; Vào sân ngay
                 </button>
             </form>
 
@@ -188,7 +188,7 @@
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
                     <input type="hidden" name="intent" value="@intent" />
                     <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold">
-                        <i class="bi bi-arrow-clockwise me-1"></i>Gửi lại mã OTP mới
+                        <i data-lucide="rotate-cw" class="me-1" aria-hidden="true"></i>Gửi lại mã OTP mới
                     </button>
                 </form>
                 <a asp-action="OtpLogin" asp-route-returnUrl="@returnUrl" asp-route-intent="@intent" class="small text-muted text-decoration-none">Đổi địa chỉ Email</a>
@@ -236,7 +236,7 @@
                         }
                         if (form) form.submit();
                     } else if (hintEl) {
-                        hintEl.innerHTML = '<span class="text-warning-emphasis fw-semibold"><i class="bi bi-check2-square me-1"></i>Đã điền đủ 6 số! Hãy tích đồng ý Điều khoản bên dưới để vào sân.</span>';
+                        hintEl.innerHTML = '<span class="text-warning-emphasis fw-semibold"><i data-lucide="check-square" class="me-1" aria-hidden="true"></i>Đã điền đủ 6 số! Hãy tích đồng ý Điều khoản bên dưới để vào sân.</span>';
                         termsChk.focus();
                     }
                 }

@@ -12,25 +12,25 @@
             @switch (Model.Status)
             {
                 case AloBall.Web.Data.Entities.RefereeRequestStatus.Pending:
-                    <span class="badge bg-secondary-subtle text-secondary fs-6"><i class="bi bi-clock me-1"></i> Chờ tiếp nhận</span>
+                    <span class="badge bg-secondary-subtle text-secondary fs-6">Chờ tiếp nhận</span>
                     break;
                 case AloBall.Web.Data.Entities.RefereeRequestStatus.UnderReview:
-                    <span class="badge bg-info text-white fs-6"><i class="bi bi-search me-1"></i> Đang xử lý</span>
+                    <span class="badge bg-info text-white fs-6">Đang xử lý</span>
                     break;
                 case AloBall.Web.Data.Entities.RefereeRequestStatus.AwaitingTeamDecision:
-                    <span class="badge bg-warning text-dark fs-6 fw-bold"><i class="bi bi-bell-fill me-1"></i> Đã gửi báo giá</span>
+                    <span class="badge bg-warning text-dark fs-6 fw-bold">Đã gửi báo giá</span>
                     break;
                 case AloBall.Web.Data.Entities.RefereeRequestStatus.Confirmed:
-                    <span class="badge bg-success text-white fs-6"><i class="bi bi-check-circle-fill me-1"></i> Đội đã chốt dịch vụ</span>
+                    <span class="badge bg-success text-white fs-6">Đội đã chốt dịch vụ</span>
                     break;
                 case AloBall.Web.Data.Entities.RefereeRequestStatus.Cancelled:
-                    <span class="badge bg-danger-subtle text-danger fs-6"><i class="bi bi-x-circle me-1"></i> Đã hủy</span>
+                    <span class="badge bg-danger-subtle text-danger fs-6">Đã hủy</span>
                     break;
                 case AloBall.Web.Data.Entities.RefereeRequestStatus.UnableToFulfill:
-                    <span class="badge bg-dark-subtle text-dark fs-6"><i class="bi bi-exclamation-octagon me-1"></i> Không thể đáp ứng</span>
+                    <span class="badge bg-dark-subtle text-dark fs-6">Không thể đáp ứng</span>
                     break;
                 case AloBall.Web.Data.Entities.RefereeRequestStatus.Completed:
-                    <span class="badge bg-primary text-white fs-6"><i class="bi bi-award-fill me-1"></i> Hoàn thành</span>
+                    <span class="badge bg-primary text-white fs-6">Hoàn thành</span>
                     break;
             }
             <span class="text-muted small">Đội bóng: <strong>@Model.Team?.Name</strong></span>
@@ -38,7 +38,7 @@
     </div>
     <div>
         <a asp-action="RefereeRequests" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Quay lại hộp thư
+            <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Quay lại hộp thư
         </a>
     </div>
 </div>
@@ -47,7 +47,7 @@
     <!-- Cột trái: Chi tiết yêu cầu & Hành động quản trị -->
     <div class="col-12 col-lg-5">
         <div class="arena-card p-4 mb-4">
-            <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-clipboard-data text-primary me-2"></i>Chi Tiết Yêu Cầu</h5>
+            <h5 class="fw-bold mb-3 text-dark">Chi Tiết Yêu Cầu</h5>
             <div class="list-group list-group-flush mb-3">
                 <div class="list-group-item px-0 py-2 d-flex justify-content-between">
                     <span class="text-muted">Đội bóng:</span>
@@ -101,7 +101,7 @@
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="requestId" value="@Model.Id" />
                         <button type="submit" class="btn btn-success w-100">
-                            <i class="bi bi-check2-all me-1"></i> Đánh dấu hoàn thành dịch vụ
+                            <i data-lucide="check-check" class="me-1" aria-hidden="true"></i> Đánh dấu hoàn thành dịch vụ
                         </button>
                     </form>
                 }
@@ -111,7 +111,7 @@
                     && Model.Status != AloBall.Web.Data.Entities.RefereeRequestStatus.UnableToFulfill)
                 {
                     <button class="btn btn-outline-danger btn-sm w-100" type="button" data-bs-toggle="collapse" data-bs-target="#unableForm">
-                        <i class="bi bi-x-octagon me-1"></i> Đánh dấu không thể đáp ứng (Hết trọng tài / Hủy)
+                        <i data-lucide="x-octagon" class="me-1" aria-hidden="true"></i> Đánh dấu không thể đáp ứng (Hết trọng tài / Hủy)
                     </button>
                     <div class="collapse mt-2" id="unableForm">
                         <form asp-action="MarkUnableToFulfill" method="post" class="border p-3 rounded bg-light">
@@ -136,7 +136,7 @@
         {
             <div class="arena-card p-4 mb-4 border-primary">
                 <h5 class="fw-bold text-dark mb-2">
-                    <i class="bi bi-send-plus text-primary me-2"></i>Tạo Phương Án Báo Giá Mới
+                    Tạo Phương Án Báo Giá Mới
                 </h5>
                 <p class="small text-muted mb-3">
                     Lựa chọn đúng <strong>@Model.RefereeCount</strong> trọng tài từ danh bạ và đưa ra tổng giá trọn gói (VNĐ) gửi cho đội bóng xem xét.
@@ -181,7 +181,7 @@
                                                 <span class="badge bg-light text-dark border">@refItem.SupportedFormats · Giá chuẩn: @(refItem.DefaultPriceVND.HasValue ? $"{refItem.DefaultPriceVND.Value:N0}đ" : "-")</span>
                                             </div>
                                             <small class="text-muted d-block">@refItem.ExperienceSummary</small>
-                                            <small class="text-secondary d-block"><i class="bi bi-telephone"></i> @refItem.ContactInfo</small>
+                                            <small class="text-secondary d-block">@refItem.ContactInfo</small>
                                         </label>
                                     </div>
                                 }
@@ -190,7 +190,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-arena-primary w-100" @(!activeReferees.Any() ? "disabled" : "")>
-                        <i class="bi bi-check2-circle me-1"></i> Gửi báo giá cho Đội bóng
+                        <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> Gửi báo giá cho Đội bóng
                     </button>
                 </form>
             </div>
@@ -199,7 +199,7 @@
         <!-- Lịch sử các Đề xuất đã gửi -->
         <div class="arena-card p-4">
             <h5 class="fw-bold text-dark mb-3">
-                <i class="bi bi-clock-history text-secondary me-2"></i>Lịch Sử Báo Giá Cho Yêu Cầu Này (@Model.Proposals.Count())
+                Lịch Sử Báo Giá Cho Yêu Cầu Này (@Model.Proposals.Count())
             </h5>
 
             @if (!Model.Proposals.Any())
@@ -224,7 +224,7 @@
                                             <span class="badge bg-warning text-dark">Chờ đội duyệt</span>
                                             break;
                                         case AloBall.Web.Data.Entities.RefereeProposalStatus.Accepted:
-                                            <span class="badge bg-success text-white"><i class="bi bi-check-lg"></i> Đội đã chấp nhận</span>
+                                            <span class="badge bg-success text-white">Đội đã chấp nhận</span>
                                             break;
                                         case AloBall.Web.Data.Entities.RefereeProposalStatus.Declined:
                                             <span class="badge bg-danger-subtle text-danger">Đội đã từ chối</span>

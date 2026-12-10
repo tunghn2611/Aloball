@@ -11,10 +11,10 @@
     </div>
     <div class="d-flex gap-2 align-items-center">
         <a asp-action="RefereeRequests" class="btn btn-outline-secondary">
-            <i class="bi bi-inbox me-1"></i> Hộp thư yêu cầu
+            <i data-lucide="inbox" class="me-1" aria-hidden="true"></i> Hộp thư yêu cầu
         </a>
         <a asp-action="CreateReferee" class="btn btn-arena-primary">
-            <i class="bi bi-person-plus-fill me-1"></i> Thêm trọng tài mới
+            <i data-lucide="user-plus" class="me-1" aria-hidden="true"></i> Thêm trọng tài mới
         </a>
     </div>
 </div>
@@ -22,7 +22,7 @@
 <!-- Navigation Tabs for Admin Sections -->
 <div class="d-flex gap-2 border-bottom pb-2 mb-4 flex-wrap">
     <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Khiếu nại & Blacklist</a>
-    <a asp-action="CoinDistribution" class="btn btn-sm btn-outline-warning"><i class="bi bi-coin me-1"></i>Phân phối AB Coin</a>
+    <a asp-action="CoinDistribution" class="btn btn-sm btn-outline-warning"><i data-lucide="coins" class="me-1" aria-hidden="true"></i>Phân phối AB Coin</a>
     <a asp-action="RefereeRequests" class="btn btn-sm btn-outline-secondary">Hộp thư trọng tài</a>
     <a asp-action="Referees" class="btn btn-sm btn-dark">Danh bạ trọng tài (@Model.Count())</a>
     <a asp-action="PitchBookingRequests" class="btn btn-sm btn-outline-secondary">Hộp thư đặt sân</a>
@@ -32,11 +32,11 @@
 @if (!Model.Any())
 {
     <div class="arena-empty-state">
-        <i class="bi bi-person-badge"></i>
+        <i data-lucide="id-card" aria-hidden="true"></i>
         <h3>Chưa có trọng tài nào trong danh bạ</h3>
         <p>Thêm trọng tài đầu tiên để sẵn sàng tạo phương án báo giá cho các đội bóng.</p>
         <a asp-action="CreateReferee" class="btn btn-arena-primary mt-3">
-            <i class="bi bi-person-plus-fill me-1"></i> Thêm trọng tài
+            <i data-lucide="user-plus" class="me-1" aria-hidden="true"></i> Thêm trọng tài
         </a>
     </div>
 }
@@ -81,17 +81,17 @@ else
                         <td>
                             @if (r.IsActive)
                             {
-                                <span class="badge bg-success text-white"><i class="bi bi-check-circle me-1"></i> Sẵn sàng</span>
+                                <span class="badge bg-success text-white">Sẵn sàng</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary text-white"><i class="bi bi-pause-circle me-1"></i> Tạm ngưng</span>
+                                <span class="badge bg-secondary text-white">Tạm ngưng</span>
                             }
                         </td>
                         <td class="text-end">
                             <div class="d-flex gap-2 justify-content-end">
                                 <a asp-action="EditReferee" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">
-                                    <i class="bi bi-pencil"></i> Sửa
+                                    <i data-lucide="pencil" aria-hidden="true"></i> Sửa
                                 </a>
                                 <form asp-action="ToggleRefereeStatus" asp-route-id="@r.Id" method="post">
                                     @Html.AntiForgeryToken()

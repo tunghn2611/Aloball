@@ -5,7 +5,7 @@
             <div class="modal-header bg-dark text-white rounded-top-4">
                 <div>
                     <h5 class="modal-title fw-bold mb-0 d-flex align-items-center gap-2" id="abQuickSplitTitle">
-                        <i class="bi bi-qr-code-scan text-success flex-shrink-0"></i>
+                        <i data-lucide="qr-code" class="text-success flex-shrink-0" aria-hidden="true"></i>
                         <span>Chia tiền sân &amp; Tạo VietQR (1 chạm)</span>
                     </h5>
                     <div class="small text-white-50">Tính ngay tiền mỗi người · Tự động tạo mã VietQR · Copy hóa đơn gửi thẳng nhóm Zalo</div>
@@ -14,8 +14,8 @@
             </div>
             <div class="modal-body p-3 p-md-4">
                 <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Mẫu chia sân nhanh">
-                    <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="300000" data-water="50000" data-players="10" data-ratio="100">🎒 Học sinh · Sân 5 (35k)</button>
-                    <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="800000" data-water="110000" data-players="14" data-ratio="100">🏢 Văn phòng · Sân 7 (65k)</button>
+                    <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="300000" data-water="50000" data-players="10" data-ratio="100"><i data-lucide="graduation-cap" class="me-1" aria-hidden="true"></i>Học sinh · Sân 5 (35k)</button>
+                    <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="800000" data-water="110000" data-players="14" data-ratio="100"><i data-lucide="building" class="me-1" aria-hidden="true"></i>Văn phòng · Sân 7 (65k)</button>
                     <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="450000" data-water="80000" data-players="10" data-ratio="100">Sân 5 · 10 người</button>
                     <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="650000" data-water="100000" data-players="14" data-ratio="100">Sân 7 · 14 người</button>
                     <button type="button" class="btn btn-sm btn-outline-success js-split-preset" data-pitch="700000" data-water="100000" data-players="8" data-ratio="50">Đá đối 50/50 · 8 người/đội</button>
@@ -73,7 +73,7 @@
                                 </div>
                             </div>
                             <div class="col-12 pt-2 border-top mt-2">
-                                <div class="small fw-bold text-success mb-1"><i class="bi bi-bank me-1"></i>Tạo mã VietQR thu quỹ (lưu sẵn trên máy của bạn)</div>
+                                <div class="small fw-bold text-success mb-1"><i data-lucide="landmark" class="me-1" aria-hidden="true"></i>Tạo mã VietQR thu quỹ (lưu sẵn trên máy của bạn)</div>
                             </div>
                             <div class="col-5">
                                 <select id="abSplitBank" class="form-select form-select-sm" aria-label="Chọn ngân hàng">
@@ -92,7 +92,7 @@
                             <div class="col-7">
                                 <div class="input-group input-group-sm">
                                     <input id="abSplitAccount" type="text" class="form-control form-control-sm" placeholder="Nhập STK của thủ quỹ..." inputmode="numeric" autocomplete="off" />
-                                    <button type="button" class="btn btn-outline-secondary" id="abSplitClearAcc" title="Xóa số tài khoản đã lưu" aria-label="Xóa số tài khoản"><i class="bi bi-x-lg"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary" id="abSplitClearAcc" title="Xóa số tài khoản đã lưu" aria-label="Xóa số tài khoản"><i data-lucide="x" aria-hidden="true"></i></button>
                                 </div>
                             </div>
                             <div class="col-12">
@@ -110,21 +110,21 @@
                             <div class="small text-warning mb-2 d-none" id="abSplitRoundingNote"></div>
                             <div id="abSplitQrBox" class="mt-2 d-none">
                                 <img id="abSplitQrImg" alt="Mã VietQR chuyển khoản chia tiền sân" class="img-fluid rounded-3 bg-white p-1 mb-2" style="max-height:200px;" loading="lazy" />
-                                <div id="abSplitQrOfflineHint" class="small text-warning mb-2 d-none"><i class="bi bi-info-circle me-1"></i>Không tải được ảnh QR lúc này — vẫn copy hóa đơn + STK bên dưới để chuyển nhanh!</div>
+                                <div id="abSplitQrOfflineHint" class="small text-warning mb-2 d-none"><i data-lucide="info" class="me-1" aria-hidden="true"></i>Không tải được ảnh QR lúc này — vẫn copy hóa đơn + STK bên dưới để chuyển nhanh!</div>
                                 <div id="abSplitBankSummary" class="small text-white fw-semibold px-2 py-1 rounded-3" style="background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.35);"></div>
                                 <a id="abSplitQrOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="small text-success text-decoration-none d-inline-block mt-1">
-                                    <i class="bi bi-box-arrow-up-right me-1"></i>Mở ảnh VietQR toàn màn hình
+                                    <i data-lucide="external-link" class="me-1" aria-hidden="true"></i>Mở ảnh VietQR toàn màn hình
                                 </a>
                             </div>
                             <div id="abSplitQrPlaceholder" class="small text-white-50 py-3 px-2 rounded-3 mt-2" style="border:1px dashed rgba(16,185,129,.35);">
-                                <i class="bi bi-qr-code fs-3 d-block text-success mb-1"></i>
+                                <i data-lucide="qr-code" class="fs-3 d-block text-success mb-1" aria-hidden="true"></i>
                                 Nhập <strong>Số tài khoản thủ quỹ</strong> bên trái để hiện mã VietQR điền sẵn đúng số tiền mỗi người (tuyệt đối không dùng STK mẫu).
                             </div>
                         </div>
 
                         <div class="d-grid gap-2 mt-3">
                             <button type="button" class="btn btn-arena-primary fw-bold" id="abSplitCopyZalo">
-                                <i class="bi bi-clipboard-check me-1"></i> Copy hóa đơn gửi nhóm Zalo
+                                <i data-lucide="clipboard-check" class="me-1" aria-hidden="true"></i> Copy hóa đơn gửi nhóm Zalo
                             </button>
                         </div>
                     </div>
@@ -138,45 +138,45 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
             <div class="p-3 border-bottom d-flex align-items-center gap-2">
-                <i class="bi bi-search text-success fs-5"></i>
+                <i data-lucide="search" class="text-success fs-5" aria-hidden="true"></i>
                 <input id="abCmdInput" type="search" class="form-control border-0 shadow-none bg-transparent" placeholder="Tìm nhanh kèo đá ké, sân bóng, công cụ... (gõ tên quận rồi chọn)" autocomplete="off" aria-label="Tìm nhanh trên AloBall" />
                 <kbd class="small px-2 py-1 rounded border text-muted d-none d-sm-inline">ESC</kbd>
             </div>
             <div class="p-2" id="abCmdList" role="listbox" aria-label="Lối tắt nhanh AloBall">
                 <div class="px-2 py-1 small fw-bold text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.08em;">Lối tắt phổ biến trên AloBall</div>
                 <a class="ab-cmd-item" href="/LoanMarket?quickFilter=urgent" data-keywords="da ke muon quan sos hom nay thieu nguoi">
-                    <span><i class="bi bi-lightning-charge-fill text-danger me-2"></i><strong>Đá ké SOS hôm nay</strong> <small class="text-muted">Đội thiếu người gọi quân</small></span>
-                    <i class="bi bi-arrow-right-short"></i>
+                    <span><i data-lucide="zap" class="text-danger me-2" aria-hidden="true"></i><strong>Đá ké SOS hôm nay</strong> <small class="text-muted">Đội thiếu người gọi quân</small></span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </a>
                 <a class="ab-cmd-item" href="/Matchmaking?quick=tonight" data-keywords="cap keo tim doi toi nay giao huu">
-                    <span><i class="bi bi-intersect text-success me-2"></i><strong>Cáp kèo đối tối nay</strong> <small class="text-muted">Lọc đối cân trình</small></span>
-                    <i class="bi bi-arrow-right-short"></i>
+                    <span><i data-lucide="swords" class="text-success me-2" aria-hidden="true"></i><strong>Cáp kèo đối tối nay</strong> <small class="text-muted">Lọc đối cân trình</small></span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </a>
                 <button type="button" class="ab-cmd-item w-100 text-start border-0 bg-transparent" id="abCmdOpenSplit" data-keywords="chia tien san vietqr quy doi hoa don zalo">
-                    <span><i class="bi bi-qr-code-scan text-info me-2"></i><strong>Chia tiền sân &amp; Tạo VietQR 1 chạm</strong> <small class="text-muted">Copy gửi Zalo ngay</small></span>
-                    <i class="bi bi-arrow-right-short"></i>
+                    <span><i data-lucide="qr-code" class="text-info me-2" aria-hidden="true"></i><strong>Chia tiền sân &amp; Tạo VietQR 1 chạm</strong> <small class="text-muted">Copy gửi Zalo ngay</small></span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </button>
                 <a class="ab-cmd-item" href="/Contact" data-keywords="dat san bong radar ban do trong tai gan day">
-                    <span><i class="bi bi-geo-alt-fill text-primary me-2"></i><strong>Radar Tìm sân &amp; Trọng tài</strong> <small class="text-muted">Có sẵn giá chia/người</small></span>
-                    <i class="bi bi-arrow-right-short"></i>
+                    <span><i data-lucide="map-pin" class="text-primary me-2" aria-hidden="true"></i><strong>Radar Tìm sân &amp; Trọng tài</strong> <small class="text-muted">Có sẵn giá chia/người</small></span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </a>
                 <a class="ab-cmd-item" href="/Teams" data-keywords="doi cua toi lich ca nhan trung gio clb">
-                    <span><i class="bi bi-calendar2-week-fill text-success me-2"></i><strong>Đội của tôi &amp; Lịch nhiều đội</strong> <small class="text-muted">Cảnh báo trùng giờ · Xuất .ics</small></span>
-                    <i class="bi bi-arrow-right-short"></i>
+                    <span><i data-lucide="calendar" class="text-success me-2" aria-hidden="true"></i><strong>Đội của tôi &amp; Lịch nhiều đội</strong> <small class="text-muted">Cảnh báo trùng giờ · Xuất .ics</small></span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </a>
                 <a class="ab-cmd-item" href="/PartnerPortal" data-keywords="flash deals san san gio chot giam gia re">
-                    <span><i class="bi bi-fire text-warning me-2"></i><strong>Flash Deals · Săn sân giờ chót</strong> <small class="text-muted">Giảm tới 40%</small></span>
-                    <i class="bi bi-arrow-right-short"></i>
+                    <span><i data-lucide="flame" class="text-warning me-2" aria-hidden="true"></i><strong>Flash Deals · Săn sân giờ chót</strong> <small class="text-muted">Giảm tới 40%</small></span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </a>
                 <a class="ab-cmd-item" href="/Account/OtpLogin" data-keywords="dang nhap otp email nhanh khong mat khau tao nick">
-                    <span><i class="bi bi-key-fill text-warning me-2"></i><strong>Đăng nhập / Tạo nick 10 giây (OTP Email)</strong> <small class="text-muted">Không cần mật khẩu</small></span>
-                    <i class="bi bi-arrow-right-short"></i>
+                    <span><i data-lucide="key" class="text-warning me-2" aria-hidden="true"></i><strong>Đăng nhập / Tạo nick 10 giây (OTP Email)</strong> <small class="text-muted">Không cần mật khẩu</small></span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </a>
                 <div id="abCmdDynamicSearch" class="d-none border-top mt-2 pt-2">
                     <div class="px-2 py-1 small fw-bold text-muted text-uppercase" style="font-size:.7rem;letter-spacing:.08em;">Tìm theo từ khóa</div>
-                    <a id="abCmdSearchLoan" class="ab-cmd-item" href="/LoanMarket"><span><i class="bi bi-person-plus text-success me-2"></i>Tìm kèo đá ké ở "<strong class="js-cmd-term"></strong>"</span><i class="bi bi-arrow-right-short"></i></a>
-                    <a id="abCmdSearchMatch" class="ab-cmd-item" href="/Matchmaking"><span><i class="bi bi-lightning-charge text-warning me-2"></i>Tìm đối giao hữu ở "<strong class="js-cmd-term"></strong>"</span><i class="bi bi-arrow-right-short"></i></a>
-                    <a id="abCmdSearchVenue" class="ab-cmd-item" href="/Contact"><span><i class="bi bi-geo-alt text-info me-2"></i>Tìm sân bóng "<strong class="js-cmd-term"></strong>"</span><i class="bi bi-arrow-right-short"></i></a>
+                    <a id="abCmdSearchLoan" class="ab-cmd-item" href="/LoanMarket"><span><i data-lucide="user-plus" class="text-success me-2" aria-hidden="true"></i>Tìm kèo đá ké ở "<strong class="js-cmd-term"></strong>"</span><i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                    <a id="abCmdSearchMatch" class="ab-cmd-item" href="/Matchmaking"><span>Tìm đối giao hữu ở "<strong class="js-cmd-term"></strong>"</span><i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                    <a id="abCmdSearchVenue" class="ab-cmd-item" href="/Contact"><span>Tìm sân bóng "<strong class="js-cmd-term"></strong>"</span><i data-lucide="arrow-right" aria-hidden="true"></i></a>
                 </div>
             </div>
         </div>
@@ -195,6 +195,6 @@
     </div>
     <div class="d-flex align-items-center gap-1 flex-shrink-0">
         <button type="button" class="btn btn-sm btn-success fw-bold px-2 py-1" id="abPwaInstallBtn">Cài ngay</button>
-        <button type="button" class="btn btn-sm btn-link text-muted p-1" id="abPwaDismissBtn" aria-label="Ẩn gợi ý"><i class="bi bi-x-lg"></i></button>
+        <button type="button" class="btn btn-sm btn-link text-muted p-1" id="abPwaDismissBtn" aria-label="Ẩn gợi ý"><i data-lucide="x" aria-hidden="true"></i></button>
     </div>
 </div>

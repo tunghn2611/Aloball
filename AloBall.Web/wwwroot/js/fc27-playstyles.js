@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ALOBALL EA ALOBALL PLAYSTYLES & UI CONTROLLER
  */
 (function () {
@@ -47,7 +47,7 @@
                                 <div class="d-flex gap-2">
                                     <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
                                     <button type="button" class="btn btn-sm fw-bold px-3" id="fc27BtnSavePlayStyles" onclick="window.fc27SavePlayStyles()" style="background: #a3e635; color: #090d16;">
-                                        <i class="bi bi-check2-circle me-1"></i>Lưu Kỹ Năng
+                                        <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i>Lưu Kỹ Năng
                                     </button>
                                 </div>
                             </div>
@@ -342,7 +342,7 @@
             if (!def) return;
 
             const diamondClass = isPlus ? 'fc27-ps-gold' : 'fc27-ps-cyan';
-            const title = `${def.nameVi} (${def.nameEn})${isPlus ? ' ★ PlayStyle+' : ''}`;
+            const title = `${def.nameVi} (${def.nameEn})${isPlus ? ' · PlayStyle+' : ''}`;
             const escAttr = (v) => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             html += `
                 <span class="fc27-ps-item"
@@ -373,7 +373,7 @@
         toast.innerHTML = `
             <div class="toast align-items-center text-white border-0 show" style="background: #111827; border-left: 4px solid #a3e635 !important; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
                 <div class="d-flex">
-                    <div class="toast-body"><i class="bi bi-gem text-warning me-2"></i>${msg}</div>
+                    <div class="toast-body"><i data-lucide="gem" class="text-warning me-2" aria-hidden="true"></i>${msg}</div>
                     <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
                 </div>
             </div>
@@ -523,11 +523,11 @@
 
             if (info.rich) {
                 const tierHtml = info.isPlus
-                    ? '<span class="fc27-tt-tier tier-gold">★ PlayStyle+</span>'
+                    ? '<span class="fc27-tt-tier tier-gold"><i data-lucide="star" class="me-1" aria-hidden="true"></i>PlayStyle+</span>'
                     : '<span class="fc27-tt-tier tier-cyan">PlayStyle</span>';
                 const subText = [info.nameEn, info.cat].filter(Boolean).join(' · ');
                 const plusBlock = info.plusDesc
-                    ? `<div class="fc27-tt-plus"><strong>★ PlayStyle+ (Gold):</strong> ${escHtml(info.plusDesc)}</div>`
+                    ? `<div class="fc27-tt-plus"><strong><i data-lucide="star" class="me-1" aria-hidden="true"></i>PlayStyle+ (Gold):</strong> ${escHtml(info.plusDesc)}</div>`
                     : '';
                 el.innerHTML = `
                     <div class="fc27-tt-head">
@@ -539,7 +539,7 @@
                     </div>
                     <div class="fc27-tt-desc">${escHtml(info.desc)}</div>
                     ${plusBlock}
-                    <div class="fc27-tt-source"><i class="bi bi-controller"></i><span>Nguồn: ${escHtml(info.source)}</span></div>
+                    <div class="fc27-tt-source"><i data-lucide="gamepad-2" aria-hidden="true"></i><span>Nguồn: ${escHtml(info.source)}</span></div>
                 `;
             } else {
                 el.textContent = info.text;

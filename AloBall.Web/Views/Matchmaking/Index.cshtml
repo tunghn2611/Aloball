@@ -29,19 +29,19 @@
         @if (isAuth && managedTeams.Any())
         {
             <button class="btn btn-arena-primary" data-bs-toggle="modal" data-bs-target="#newPostModal">
-                <i class="bi bi-plus-lg"></i> Đăng lịch giao lưu
+                <i data-lucide="plus" aria-hidden="true"></i> Đăng lịch giao lưu
             </button>
         }
         else if (isAuth)
         {
             <a asp-controller="Teams" asp-action="Create" class="btn btn-arena-primary">
-                <i class="bi bi-shield-plus"></i> Tạo đội để đăng lịch
+                <i data-lucide="shield-plus" aria-hidden="true"></i> Tạo đội để đăng lịch
             </a>
         }
         else
         {
             <a asp-controller="Account" asp-action="Login" class="btn btn-arena-primary">
-                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để đăng lịch
+                <i data-lucide="log-in" aria-hidden="true"></i> Đăng nhập để đăng lịch
             </a>
         }
     </div>
@@ -52,14 +52,14 @@
     string? rivalSlug = ViewBag.RivalTeamSlug as string;
     <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" id="rematchContextBanner">
         <div class="small">
-            <i class="bi bi-lightning-charge-fill text-warning me-1"></i>
+            <i data-lucide="zap" class="text-warning me-1" aria-hidden="true"></i>
             <strong>Mời tái đấu đối thủ:</strong> <span class="fw-bold">@rivalName</span>
         </div>
         <div class="d-flex gap-2">
             @if (!string.IsNullOrWhiteSpace(rivalSlug))
             {
                 <a href="/doi/@rivalSlug#inviteFriendlyModal" class="btn btn-success btn-sm fw-bold">
-                    <i class="bi bi-send-fill me-1"></i> Gửi lời mời trực tiếp tới @rivalName
+                    <i data-lucide="send" class="me-1" aria-hidden="true"></i> Gửi lời mời trực tiếp tới @rivalName
                 </a>
             }
             <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Bỏ chọn đối thủ</a>
@@ -70,40 +70,40 @@
 <!-- 1-Tap Quick-Filter Chips (AB-09: giữ nguyên bộ lọc khu vực/ngày/sân hiện có khi bật tiêu chí nhanh) -->
 <div class="quick-filter-bar mb-3" role="group" aria-label="Bộ lọc nhanh tìm đối">
     <a asp-action="Index" class="qf-chip @(string.IsNullOrEmpty(selectedQuick) && activeFilterCount == 0 ? "active" : "")">
-        <i class="bi bi-grid-fill"></i> Tất cả
+        Tất cả
     </a>
     <a asp-action="Index" asp-route-quick="tonight" asp-route-area="@ViewBag.SelectedArea" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip qf-chip-sos @(selectedQuick == "tonight" ? "active" : "")">
-        <i class="bi bi-lightning-charge-fill"></i> Đá tối nay
+        Đá tối nay
     </a>
     <a asp-action="Index" asp-route-quick="afternoon" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "afternoon" ? "active" : "")">
-        🌇 Chiều tan học (16h–18h30)
+        Chiều tan học (16h–18h30)
     </a>
     <a asp-action="Index" asp-route-quick="school" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "school" ? "active" : "")">
-        🎒 Học đường (U18/SV)
+        Học đường (U18/SV)
     </a>
     <a asp-action="Index" asp-route-quick="women" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "women" ? "active" : "")">
-        ⚽ Bóng đá nữ
+        Bóng đá nữ
     </a>
     <a asp-action="Index" asp-route-quick="evening" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "evening" ? "active" : "")">
-        🌙 Sau giờ làm (18h30–22h)
+        Sau giờ làm (18h30–22h)
     </a>
     <a asp-action="Index" asp-route-quick="office" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "office" ? "active" : "")">
-        🏢 Văn phòng · Fair-play
+        Văn phòng · Fair-play
     </a>
     <a asp-action="Index" asp-route-quick="weekend" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "weekend" ? "active" : "")">
-        <i class="bi bi-calendar2-week"></i> Cuối tuần
+        Cuối tuần
     </a>
     <a asp-action="Index" asp-route-quick="@(selectedQuick == "casual" || hideHardTackle ? "" : "casual")" asp-route-hideHardTackle="@(selectedQuick == "casual" || hideHardTackle ? "false" : "true")" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "casual" || hideHardTackle ? "active" : "")">
-        🌿 Dưỡng sinh · Ẩn đá rát
+        Dưỡng sinh · Ẩn đá rát
     </a>
     <a asp-action="Index" asp-route-quick="home" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "home" || selectedArrangement == "home" ? "active" : "")">
-        <i class="bi bi-house-check"></i> Có sẵn sân nhà
+        Có sẵn sân nhà
     </a>
     <a asp-action="Index" asp-route-quick="split50" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "split50" ? "active" : "")">
-        <i class="bi bi-cash-coin"></i> Chia 50/50
+        Chia 50/50
     </a>
     <button type="button" class="qf-chip d-lg-none ms-auto" data-bs-toggle="collapse" data-bs-target="#matchmakingFilterCollapse" aria-expanded="@(activeFilterCount > 0 ? "true" : "false")">
-        <i class="bi bi-sliders"></i> Bộ lọc @(activeFilterCount > 0 ? $"({activeFilterCount})" : "")
+        <i data-lucide="sliders-horizontal" aria-hidden="true"></i> Bộ lọc @(activeFilterCount > 0 ? $"({activeFilterCount})" : "")
     </button>
 </div>
 
@@ -156,11 +156,11 @@
                         Ẩn đội ≥ 35% đánh giá đá rát
                     </label>
                 </div>
-                <button class="btn btn-arena-dark" type="submit"><i class="bi bi-search"></i> Tìm trận</button>
+                <button class="btn btn-arena-dark" type="submit"><i data-lucide="search" aria-hidden="true"></i> Tìm trận</button>
                 <a asp-action="Index" class="text-center small text-muted">Xóa bộ lọc</a>
             </form>
             <div class="filter-note">
-                <i class="bi bi-stars"></i>
+                <i data-lucide="sparkles" aria-hidden="true"></i>
                 <p>Giao lưu có trách nhiệm.<br />Chỉ số % Cân kèo &amp; Vibe sau mỗi trận giúp đội chọn đúng đối thủ hợp gu.</p>
             </div>
         </aside>
@@ -175,13 +175,13 @@
         @if (!Model.Any())
         {
             <div class="arena-empty-state">
-                <i class="bi bi-calendar2-plus"></i>
+                <i data-lucide="calendar-plus" aria-hidden="true"></i>
                 <h3>Chưa có lịch phù hợp</h3>
                 <p>Thử mở rộng khu vực hoặc bộ lọc, hoặc đăng lịch của đội bạn để các CLB khác gửi thách đấu.</p>
                 @if (isAuth && managedTeams.Any())
                 {
                     <button class="btn btn-arena-primary mt-2" data-bs-toggle="modal" data-bs-target="#newPostModal">
-                        <i class="bi bi-plus-lg"></i> Đăng lịch giao lưu ngay
+                        <i data-lucide="plus" aria-hidden="true"></i> Đăng lịch giao lưu ngay
                     </button>
                 }
             </div>
@@ -196,12 +196,12 @@
             string arrangementLabel = post.PitchArrangement == PitchArrangement.AwayPitch ? "Đi khách" : post.PitchArrangement == PitchArrangement.HomePitch ? "Sân nhà" : "Linh hoạt";
             var eligibleMyTeams = managedTeams.Where(t => t.Id != post.TeamId).ToList();
             string postUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/Matchmaking/Details/{post.Id}";
-            string zaloChallengeMsg = $"⚽ [ALOBALL] KÈO GIAO LƯU TÌM ĐỐI\n" +
-                                      $"🏆 Đội mời: {post.Team.Name} ({post.Team.AverageRating:0.0}★)\n" +
-                                      $"🗓 Thời gian: {post.StartTime:hh\\:mm}–{post.EndTime:hh\\:mm} · {post.MatchDate:dd/MM/yyyy}\n" +
-                                      $"📍 Sân/Khu vực: {post.PitchName ?? post.Area} ({post.PitchType} · {arrangementLabel})\n" +
-                                      $"🎯 Trình độ: {post.DesiredLevel} | 💰 Tiền sân: {post.CostSharing}\n" +
-                                      $"👉 Xem & nhận kèo tại: {postUrl}";
+            string zaloChallengeMsg = $"[ALOBALL] KÈO GIAO LƯU TÌM ĐỐI\n" +
+                                      $"- Đội mời: {post.Team.Name} ({post.Team.AverageRating:0.0} sao)\n" +
+                                      $"- Thời gian: {post.StartTime:hh\\:mm}–{post.EndTime:hh\\:mm} · {post.MatchDate:dd/MM/yyyy}\n" +
+                                      $"- Sân/Khu vực: {post.PitchName ?? post.Area} ({post.PitchType} · {arrangementLabel})\n" +
+                                      $"- Trình độ: {post.DesiredLevel} | Tiền sân: {post.CostSharing}\n" +
+                                      $"Xem & nhận kèo tại: {postUrl}";
 
             <article class="invitation-card">
                 <div class="invitation-date">
@@ -217,7 +217,7 @@
                             }
                             else if (post.MatchDate.Date == AloBall.Web.Services.CompetitionRules.LocalNow.Date)
                             {
-                                <span class="badge bg-danger text-white"><i class="bi bi-lightning-charge-fill me-1"></i>Đá tối nay</span>
+                                <span class="badge bg-danger text-white">Đá tối nay</span>
                             }
                             else
                             {
@@ -226,7 +226,7 @@
                             <span class="small text-muted">@post.PitchType · @arrangementLabel</span>
                         </div>
                         <span class="compat-pill @compatTier" title="Tính từ khu vực, trình độ, uy tín sao & gu đá Vibe">
-                            <i class="bi bi-bullseye"></i> @compatPct% Cân kèo
+                            <i data-lucide="target" aria-hidden="true"></i> @compatPct% Cân kèo
                         </span>
                     </div>
 
@@ -249,7 +249,7 @@
                             }
                             @if (vibeInfo.HardTacklePercentage >= 35.0)
                             {
-                                <span class="badge bg-warning text-dark border"><i class="bi bi-exclamation-triangle-fill me-1"></i>@vibeInfo.HardTacklePercentage% đá rát</span>
+                                <span class="badge bg-warning text-dark border">@vibeInfo.HardTacklePercentage% đá rát</span>
                                 @if (ViewBag.HasCasualManagedTeam == true)
                                 {
                                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Không hợp đội đá dưỡng sinh</span>
@@ -259,13 +259,13 @@
                     }
 
                     <div class="invitation-meta">
-                        <span><i class="bi bi-clock"></i> @post.StartTime.ToString(@"hh\:mm") – @post.EndTime.ToString(@"hh\:mm")</span>
-                        <span><i class="bi bi-geo-alt"></i> @(post.PitchName ?? post.Area)</span>
+                        <span>@post.StartTime.ToString(@"hh\:mm") – @post.EndTime.ToString(@"hh\:mm")</span>
+                        <span>@(post.PitchName ?? post.Area)</span>
                     </div>
                     <div class="invitation-meta">
                         <span>Trình độ: @post.DesiredLevel</span>
                         <span>Tiền sân: @post.CostSharing</span>
-                        <span><i class="bi bi-star-fill text-warning"></i> @post.Team.AverageRating.ToString("0.0") · @post.Team.ValidReviewCount đánh giá</span>
+                        <span><i data-lucide="star" class="text-warning" aria-hidden="true"></i> @post.Team.AverageRating.ToString("0.0") · @post.Team.ValidReviewCount đánh giá</span>
                     </div>
                     @if (!string.IsNullOrWhiteSpace(post.Notes))
                     {
@@ -284,14 +284,14 @@
                                 data-pitch="@(post.PitchName ?? post.Area)"
                                 data-bs-toggle="modal"
                                 data-bs-target="#quickProposalModal">
-                            <i class="bi bi-lightning-charge-fill"></i> Bắt kèo ngay
+                            <i data-lucide="zap" aria-hidden="true"></i> Bắt kèo ngay
                         </button>
                     }
                     <a asp-action="Details" asp-route-id="@post.Id" class="btn btn-arena-outline btn-sm">
-                        Xem lịch <i class="bi bi-arrow-up-right"></i>
+                        Xem lịch <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                     </a>
                     <button type="button" class="btn btn-outline-success btn-sm js-copy-match-zalo" data-zalo-text="@zaloChallengeMsg" title="Copy tin nhắn kèo gửi nhóm Zalo đội">
-                        <i class="bi bi-clipboard-check"></i> Copy Zalo
+                        <i data-lucide="clipboard-check" aria-hidden="true"></i> Copy Zalo
                     </button>
                 </div>
             </article>
@@ -306,7 +306,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="quickProposalTitle"><i class="bi bi-lightning-charge-fill text-success me-1"></i> Gửi lời mời bắt kèo nhanh</h5>
+                    <h5 class="modal-title fw-bold" id="quickProposalTitle">Gửi lời mời bắt kèo nhanh</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
                 <form asp-action="SendProposal" method="post">
@@ -316,7 +316,7 @@
                         <div class="p-3 rounded-3 mb-3 quick-proposal-summary">
                             <div class="small text-muted">ĐỐI THỦ ĐÃ CHỌN</div>
                             <div class="fw-bold fs-5" id="qpHostName">—</div>
-                            <div class="small mt-1"><i class="bi bi-calendar3 me-1"></i><span id="qpSchedule">—</span> · <i class="bi bi-geo-alt me-1"></i><span id="qpPitch">—</span></div>
+                            <div class="small mt-1"><i data-lucide="calendar" class="me-1" aria-hidden="true"></i><span id="qpSchedule">—</span> · <i data-lucide="map-pin" class="me-1" aria-hidden="true"></i><span id="qpPitch">—</span></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="qpChallengingTeam">Chọn đội bóng của bạn <span class="text-danger">*</span></label>
@@ -334,7 +334,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-arena-outline" data-bs-dismiss="modal">Hủy</button>
-                        <button type="submit" class="btn btn-arena-primary"><i class="bi bi-send-fill me-1"></i> Gửi đề nghị bắt kèo</button>
+                        <button type="submit" class="btn btn-arena-primary"><i data-lucide="send" class="me-1" aria-hidden="true"></i> Gửi đề nghị bắt kèo</button>
                     </div>
                 </form>
             </div>
@@ -459,7 +459,7 @@
                     (window.aloballCopyText ? window.aloballCopyText(text) : navigator.clipboard.writeText(text)).then(function () {
                         if (window.aloballToast) window.aloballToast('Đã copy tin nhắn kèo đối gửi nhóm Zalo!', 'success');
                         var prev = btn.innerHTML;
-                        btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy!';
+                        btn.innerHTML = '<i data-lucide="check-check" aria-hidden="true"></i> Đã copy!';
                         setTimeout(function () { btn.innerHTML = prev; }, 2000);
                     });
                 });

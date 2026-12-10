@@ -16,13 +16,13 @@
 <section id="splitBillSection" class="arena-card p-3 p-md-4 mb-3 border-top border-4 border-success bg-white">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
         <div>
-            <span class="eyebrow text-success"><i class="bi bi-qr-code-scan me-1"></i>CHIA TIỀN SÂN &amp; VIETQR</span>
+            <span class="eyebrow text-success">CHIA TIỀN SÂN &amp; VIETQR</span>
             <h5 class="fw-bold text-dark mb-1">Thu chi trận đấu · @Model.TeamName</h5>
             <div class="d-flex flex-wrap align-items-center gap-2 small">
                 @if (Model.HasBankSetup)
                 {
                     <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                        <i class="bi bi-bank me-1"></i>@Model.BankCode · @Model.AccountNumber
+                        @Model.BankCode · @Model.AccountNumber
                         @if (!string.IsNullOrWhiteSpace(Model.AccountHolderName))
                         {
                             <span>(@Model.AccountHolderName)</span>
@@ -32,7 +32,7 @@
                 else
                 {
                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
-                        <i class="bi bi-exclamation-triangle me-1"></i>Chưa cài tài khoản ngân hàng CLB
+                        Chưa cài tài khoản ngân hàng CLB
                     </span>
                 }
             </div>
@@ -45,7 +45,7 @@
                         class="btn btn-outline-success btn-sm fw-bold d-inline-flex align-items-center shadow-sm"
                         style="min-height: 44px;"
                         onclick="copyZaloPaymentReminder()">
-                    <i class="bi bi-chat-dots-fill me-1"></i> Copy nhắc tiền sân Zalo
+                    <i data-lucide="message-circle" class="me-1" aria-hidden="true"></i> Copy nhắc tiền sân Zalo
                 </button>
             }
             @if (canManage)
@@ -55,7 +55,7 @@
                         style="min-height: 44px;"
                         data-bs-toggle="collapse"
                         data-bs-target="#quickBankCollapse">
-                    <i class="bi bi-bank2 me-1"></i> @(Model.HasBankSetup ? "Đổi TK ngân hàng" : "Cài TK ngân hàng CLB")
+                    <i data-lucide="landmark" class="me-1" aria-hidden="true"></i> @(Model.HasBankSetup ? "Đổi TK ngân hàng" : "Cài TK ngân hàng CLB")
                 </button>
                 @if (Model.HasExpense)
                 {
@@ -64,7 +64,7 @@
                             style="min-height: 44px;"
                             data-bs-toggle="collapse"
                             data-bs-target="#splitBillEditorCollapse">
-                        <i class="bi bi-sliders me-1"></i> Sửa chia tiền &amp; Tăng 2
+                        <i data-lucide="sliders-horizontal" class="me-1" aria-hidden="true"></i> Sửa chia tiền &amp; Tăng 2
                     </button>
                 }
             }
@@ -76,9 +76,9 @@
         <div class="collapse @(!Model.HasBankSetup ? "show" : "") mb-3" id="quickBankCollapse">
             <div class="p-3 rounded-3 border bg-light">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <strong class="small text-dark"><i class="bi bi-qr-code text-success me-1"></i>Thiết lập nhanh tài khoản nhận tiền VietQR của CLB</strong>
+                    <strong class="small text-dark"><i data-lucide="qr-code" class="text-success me-1" aria-hidden="true"></i>Thiết lập nhanh tài khoản nhận tiền VietQR của CLB</strong>
                     <a asp-controller="Teams" asp-action="Edit" asp-route-id="@Model.TeamId" class="small text-decoration-none">
-                        Hoặc mở Cài đặt CLB <i class="bi bi-arrow-up-right"></i>
+                        Hoặc mở Cài đặt CLB <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                     </a>
                 </div>
                 <form asp-controller="Matches" asp-action="SaveClubBankQuickSetup" method="post" class="row g-2 align-items-end">
@@ -124,13 +124,13 @@
             </div>
             <div class="col-6 col-md-3">
                 <div class="p-2 p-md-3 rounded-3 border bg-success-subtle border-success-subtle h-100">
-                    <span class="d-block text-success small fw-semibold">⚽ Tiền sân / người</span>
+                    <span class="d-block text-success small fw-semibold">Tiền sân / người</span>
                     <strong class="fs-5 text-success">@Model.MatchPerPersonShare.ToString("N0")đ</strong>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="p-2 p-md-3 rounded-3 border @(Model.Tang2Fee > 0 ? "bg-warning-subtle border-warning-subtle" : "bg-light") h-100">
-                    <span class="d-block text-dark small fw-semibold">🍻 Tăng 2 / người</span>
+                    <span class="d-block text-dark small fw-semibold"><i data-lucide="cup-soda" class="me-1" aria-hidden="true"></i>Tăng 2 / người</span>
                     <strong class="fs-5 text-dark">@(Model.Tang2Fee > 0 ? $"{Model.Tang2PerPersonShare:N0}đ" : "Không có")</strong>
                 </div>
             </div>
@@ -160,7 +160,7 @@
                 <div class="d-flex align-items-center gap-2">
                     @if (myShare.PaymentStatus == ExpenseSharePaymentStatus.Paid)
                     {
-                        <span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-check-circle-fill me-1"></i>Đã đóng</span>
+                        <span class="badge bg-success fs-6 px-3 py-2">Đã đóng</span>
                     }
                     else if (!string.IsNullOrEmpty(myShare.VietQrUrl))
                     {
@@ -176,7 +176,7 @@
                                 data-holder="@Model.AccountHolderName"
                                 data-breakdown="Sân: @myShare.MatchAmount.ToString("N0")đ@(myShare.ParticipatesInTang2 ? $" + Tăng 2: {myShare.Tang2Amount:N0}đ" : "")"
                                 onclick="openVietQrModal(this)">
-                            <i class="bi bi-qr-code-scan me-2"></i>Quét mã VietQR
+                            <i data-lucide="qr-code" class="me-2" aria-hidden="true"></i>Quét mã VietQR
                         </button>
                     }
                 </div>
@@ -213,11 +213,11 @@
                                 <div class="d-flex flex-wrap gap-1">
                                     @if (s.ParticipatesInMatch)
                                     {
-                                        <span class="badge bg-light text-dark border">⚽ Sân: @s.MatchAmount.ToString("N0")đ</span>
+                                        <span class="badge bg-light text-dark border">Sân: @s.MatchAmount.ToString("N0")đ</span>
                                     }
                                     @if (s.ParticipatesInTang2)
                                     {
-                                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle">🍻 Tăng 2: @s.Tang2Amount.ToString("N0")đ</span>
+                                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle">Tăng 2: @s.Tang2Amount.ToString("N0")đ</span>
                                     }
                                     else if (Model.Tang2Fee > 0)
                                     {
@@ -230,7 +230,7 @@
                                 @if (isPaid)
                                 {
                                     <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                        <i class="bi bi-check-circle-fill me-1"></i>Đã thu
+                                        Đã thu
                                         @if (s.PaidAt.HasValue)
                                         {
                                             <small class="ms-1">(@CompetitionRules.ToLocal(s.PaidAt.Value).ToString("HH:mm dd/MM"))</small>
@@ -240,7 +240,7 @@
                                 else
                                 {
                                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
-                                        <i class="bi bi-hourglass-split me-1"></i>Chưa đóng
+                                        Chưa đóng
                                     </span>
                                 }
                             </td>
@@ -260,7 +260,7 @@
                                                 data-holder="@Model.AccountHolderName"
                                                 data-breakdown="Sân: @s.MatchAmount.ToString("N0")đ@(s.ParticipatesInTang2 ? $" + Tăng 2: {s.Tang2Amount:N0}đ" : "")"
                                                 onclick="openVietQrModal(this)">
-                                            <i class="bi bi-qr-code-scan me-1"></i> Quét mã VietQR
+                                            <i data-lucide="qr-code" class="me-1" aria-hidden="true"></i> Quét mã VietQR
                                         </button>
                                     }
                                     @if (canManage)
@@ -273,7 +273,7 @@
                                             <button type="submit"
                                                     class="btn btn-sm fw-bold d-inline-flex align-items-center @(isPaid ? "btn-outline-secondary" : "btn-success")"
                                                     style="min-height: 48px; min-width: 108px; justify-content: center;">
-                                                <i class="bi @(isPaid ? "bi-arrow-counterclockwise" : "bi-check2-circle") me-1"></i>
+                                                <i data-lucide="@(isPaid ? "rotate-ccw" : "check-circle")" class="me-1" aria-hidden="true"></i>
                                                 @(isPaid ? "Hoàn tác" : "Đã thu")
                                             </button>
                                         </form>
@@ -289,7 +289,7 @@
     else
     {
         <div class="alert alert-light border mb-3 small text-muted">
-            <i class="bi bi-info-circle me-1 text-success"></i>
+            <i data-lucide="info" class="me-1 text-success" aria-hidden="true"></i>
             Chưa có bảng chia tiền cho trận này. @(canManage ? "Nhập chi phí sân, nước, trọng tài và kèo Tăng 2 (nếu có) bên dưới để tạo mã VietQR tự động." : "Đội trưởng chưa lập bảng chia tiền trận này.")
         </div>
     }
@@ -303,7 +303,7 @@
                 <input type="hidden" name="TeamId" value="@Model.TeamId" />
                 <input type="hidden" name="RsvpToken" value="@rsvpToken" />
 
-                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-calculator me-1 text-success"></i>Thiết lập chia tiền sân &amp; Tăng 2 (bảo toàn chính xác tổng chi)</h6>
+                <h6 class="fw-bold text-dark mb-3">Thiết lập chia tiền sân &amp; Tăng 2 (bảo toàn chính xác tổng chi)</h6>
 
                 <div class="row g-3 mb-3">
                     <div class="col-6 col-md-3">
@@ -336,7 +336,7 @@
                     <div class="row g-2 align-items-center">
                         <div class="col-12 col-md-5">
                             <label class="form-label small fw-bold text-dark mb-1">
-                                🍻 Kèo Tăng 2 (Ăn uống hậu trận - Tùy chọn)
+                                Kèo Tăng 2 (Ăn uống hậu trận - Tùy chọn)
                             </label>
                             <input type="number" min="0" step="1" name="Tang2Fee" id="sbTang2Fee" value="@((long)Model.Tang2Fee)" class="form-control js-sb-input" placeholder="0" />
                         </div>
@@ -361,8 +361,8 @@
                         <thead class="bg-light sticky-top small text-muted">
                             <tr>
                                 <th class="ps-3">Cầu thủ</th>
-                                <th class="text-center" style="width: 110px;">⚽ Đá sân</th>
-                                <th class="text-center" style="width: 110px;">🍻 Tăng 2</th>
+                                <th class="text-center" style="width: 110px;">Đá sân</th>
+                                <th class="text-center" style="width: 110px;">Tăng 2</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -402,7 +402,7 @@
                         <span id="sbPreviewTang2Wrap" class="d-none"> · +<strong class="text-warning-emphasis" id="sbPreviewTang2Share">0đ</strong>/người Tăng 2</span>
                     </div>
                     <button type="submit" class="btn btn-primary fw-bold px-4" style="min-height: 48px;">
-                        <i class="bi bi-check2-all me-1"></i> Lưu chia tiền &amp; Tạo VietQR
+                        <i data-lucide="check-check" class="me-1" aria-hidden="true"></i> Lưu chia tiền &amp; Tạo VietQR
                     </button>
                 </div>
             </form>
@@ -415,7 +415,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg overflow-hidden">
             <div class="modal-header text-white" style="background: linear-gradient(135deg, #064E3B 0%, #0F172A 100%);">
-                <h5 class="modal-title fw-bold mb-0"><i class="bi bi-qr-code-scan me-2 text-warning"></i>Chuyển khoản VietQR</h5>
+                <h5 class="modal-title fw-bold mb-0">Chuyển khoản VietQR</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body text-center p-4">
@@ -454,7 +454,7 @@
 
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-primary flex-fill fw-bold" style="min-height: 48px;" onclick="downloadVietQrImage()">
-                        <i class="bi bi-download me-1"></i> Tải / Lưu ảnh QR
+                        <i data-lucide="download" class="me-1" aria-hidden="true"></i> Tải / Lưu ảnh QR
                     </button>
                     <button type="button" class="btn btn-outline-secondary fw-semibold" style="min-height: 48px;" data-bs-dismiss="modal">Đóng</button>
                 </div>
@@ -583,7 +583,7 @@
         const toastEl = document.getElementById('zaloCopyToast');
         if (toastEl && window.bootstrap) {
             const body = toastEl.querySelector('.toast-body');
-            if (body) body.innerHTML = '<i class="bi bi-check2-circle me-2 fs-5"></i> Đã copy nhắc tiền sân chuẩn Zalo! Hãy dán vào nhóm chat.';
+            if (body) body.innerHTML = '<i data-lucide="check-circle" class="me-2 fs-5" aria-hidden="true"></i> Đã copy nhắc tiền sân chuẩn Zalo! Hãy dán vào nhóm chat.';
             bootstrap.Toast.getOrCreateInstance(toastEl).show();
         } else {
             alert('Đã copy tin nhắn nhắc tiền sân Zalo!');
@@ -618,17 +618,17 @@
                     const statusCell = document.getElementById('share-status-' + shareId);
                     if (data.isPaid) {
                         row?.classList.add('table-success', 'bg-opacity-25');
-                        if (statusCell) statusCell.innerHTML = `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="bi bi-check-circle-fill me-1"></i>Đã thu <small class="ms-1">(${data.paidAtText || ''})</small></span>`;
+                        if (statusCell) statusCell.innerHTML = `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Đã thu <small class="ms-1">(${data.paidAtText || ''})</small></span>`;
                         if (btn) {
                             btn.className = 'btn btn-sm fw-bold d-inline-flex align-items-center btn-outline-secondary';
-                            btn.innerHTML = '<i class="bi bi-arrow-counterclockwise me-1"></i> Hoàn tác';
+                            btn.innerHTML = '<i data-lucide="rotate-ccw" class="me-1" aria-hidden="true"></i> Hoàn tác';
                         }
                     } else {
                         row?.classList.remove('table-success', 'bg-opacity-25');
-                        if (statusCell) statusCell.innerHTML = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1"><i class="bi bi-hourglass-split me-1"></i>Chưa đóng</span>';
+                        if (statusCell) statusCell.innerHTML = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">Chưa đóng</span>';
                         if (btn) {
                             btn.className = 'btn btn-sm fw-bold d-inline-flex align-items-center btn-success';
-                            btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Đã thu';
+                            btn.innerHTML = '<i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> Đã thu';
                         }
                     }
                     // Cập nhật lại tổng tiến độ thu ngay trên trang

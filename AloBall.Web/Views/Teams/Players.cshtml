@@ -1,4 +1,4 @@
-﻿@model IEnumerable<AloBall.Web.Data.Entities.Player>
+@model IEnumerable<AloBall.Web.Data.Entities.Player>
 @{
     var team = ViewBag.Team as AloBall.Web.Data.Entities.Team;
     ViewData["Title"] = $"Danh sách Thành viên - {team?.Name}";
@@ -13,17 +13,20 @@
     @if (isManager)
     {
         <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-success btn-sm shadow-sm fw-bold d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#teamInviteCodeModal" style="min-height: 38px;">
+                <i data-lucide="key" class="me-1" aria-hidden="true"></i> Mã mời vào đội
+            </button>
             <button class="btn btn-primary btn-sm shadow-sm fw-bold d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#bulkAddModal" style="min-height: 38px;">
-                <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Thêm nhanh (30s)
+                <i data-lucide="zap" class="me-1 text-warning" aria-hidden="true"></i> Thêm nhanh (30s)
             </button>
             <button class="btn btn-arena-outline btn-sm" data-bs-toggle="modal" data-bs-target="#importExcelModal">
-                <i class="bi bi-file-earmark-arrow-up me-1"></i> Nhập từ Excel
+                <i data-lucide="file-up" class="me-1" aria-hidden="true"></i> Nhập từ Excel
             </button>
             <a asp-controller="Sheets" asp-action="ExportPlayers" asp-route-teamId="@team?.Id" class="btn btn-arena-outline btn-sm">
-                <i class="bi bi-file-earmark-arrow-down me-1"></i> Xuất Excel
+                <i data-lucide="file-down" class="me-1" aria-hidden="true"></i> Xuất Excel
             </a>
             <a asp-action="PlayerEditor" asp-route-teamId="@team?.Id" class="btn btn-arena-outline btn-sm">
-                <i class="bi bi-person-plus me-1"></i> Thêm cầu thủ
+                <i data-lucide="user-plus" class="me-1" aria-hidden="true"></i> Thêm cầu thủ
             </a>
         </div>
     }
@@ -31,7 +34,7 @@
     {
         <div>
             <a asp-action="Messages" asp-route-teamId="@team?.Id" class="btn btn-arena-primary btn-sm shadow-sm">
-                <i class="bi bi-chat-left-text-fill me-1"></i> Liên hệ Đội trưởng
+                <i data-lucide="message-square-text" class="me-1" aria-hidden="true"></i> Liên hệ Đội trưởng
             </a>
         </div>
     }
@@ -43,7 +46,7 @@
     <div class="row g-2 align-items-center">
         <div class="col-12 col-md-5">
             <div class="input-group">
-                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <span class="input-group-text bg-white border-end-0 text-muted"><i data-lucide="search" aria-hidden="true"></i></span>
                 <input type="text" id="memberSearch" class="form-control border-start-0" placeholder="Tìm theo tên cầu thủ, tên in áo, số áo..." oninput="filterMembers()" onkeydown="if(event.key==='Enter'){event.preventDefault();filterMembers();}" />
                 <button type="button" id="btnSearchMembers" class="btn btn-arena-primary px-3" onclick="filterMembers()">Tìm</button>
                 <button type="button" id="btnClearMemberFilter" class="btn btn-outline-secondary d-none" onclick="clearMemberFilters()" title="Xóa bộ lọc">Xóa lọc</button>
@@ -69,17 +72,17 @@
         <div class="col-12 col-md-3">
             <div class="dropdown">
                 <button class="btn btn-arena-outline w-100 dropdown-toggle d-flex align-items-center justify-content-between text-truncate" type="button" id="rosterViewModeBtn" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span id="activeViewModeLabel" class="text-truncate"><i class="bi bi-table text-primary me-1"></i> Chi tiết</span>
+                    <span id="activeViewModeLabel" class="text-truncate"><i data-lucide="table" class="text-primary me-1" aria-hidden="true"></i> Chi tiết</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="rosterViewModeBtn">
                     <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 10px; letter-spacing: 1px;">Chế độ xem</h6></li>
-                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item active bg-light" type="button" data-mode="details" onclick="setRosterViewMode('details')"><i class="bi bi-table text-primary"></i> <span>Chi tiết (Details) <small class="text-muted">(Mặc định)</small></span></button></li>
-                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="content" onclick="setRosterViewMode('content')"><i class="bi bi-card-text text-primary"></i> <span>Nội dung (Content)</span></button></li>
-                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="list" onclick="setRosterViewMode('list')"><i class="bi bi-list-ul text-primary"></i> <span>Danh sách (List)</span></button></li>
-                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="tiles" onclick="setRosterViewMode('tiles')"><i class="bi bi-grid-fill text-primary"></i> <span>Ô gạch (Tiles)</span></button></li>
-                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="large-icons" onclick="setRosterViewMode('large-icons')"><i class="bi bi-grid text-primary"></i> <span>Biểu tượng lớn (Large icons)</span></button></li>
-                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="medium-icons" onclick="setRosterViewMode('medium-icons')"><i class="bi bi-grid-3x2-gap text-primary"></i> <span>Biểu tượng vừa (Medium icons)</span></button></li>
-                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="small-icons" onclick="setRosterViewMode('small-icons')"><i class="bi bi-grid-3x3 text-primary"></i> <span>Biểu tượng nhỏ (Small icons)</span></button></li>
+                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item active bg-light" type="button" data-mode="details" onclick="setRosterViewMode('details')"><i data-lucide="table" class="text-primary" aria-hidden="true"></i> <span>Chi tiết (Details) <small class="text-muted">(Mặc định)</small></span></button></li>
+                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="content" onclick="setRosterViewMode('content')"><i data-lucide="file-text" class="text-primary" aria-hidden="true"></i> <span>Nội dung (Content)</span></button></li>
+                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="list" onclick="setRosterViewMode('list')"><i data-lucide="list" class="text-primary" aria-hidden="true"></i> <span>Danh sách (List)</span></button></li>
+                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="tiles" onclick="setRosterViewMode('tiles')"><i data-lucide="layout-grid" class="text-primary" aria-hidden="true"></i> <span>Ô gạch (Tiles)</span></button></li>
+                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="large-icons" onclick="setRosterViewMode('large-icons')"><i data-lucide="layout-grid" class="text-primary" aria-hidden="true"></i> <span>Biểu tượng lớn (Large icons)</span></button></li>
+                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="medium-icons" onclick="setRosterViewMode('medium-icons')"><i data-lucide="grid-3x3" class="text-primary" aria-hidden="true"></i> <span>Biểu tượng vừa (Medium icons)</span></button></li>
+                    <li><button class="dropdown-item d-flex align-items-center gap-2 view-mode-item" type="button" data-mode="small-icons" onclick="setRosterViewMode('small-icons')"><i data-lucide="grid-3x3" class="text-primary" aria-hidden="true"></i> <span>Biểu tượng nhỏ (Small icons)</span></button></li>
                 </ul>
             </div>
         </div>
@@ -117,7 +120,7 @@
                                 <div>
                                     <div class="d-flex align-items-center flex-wrap gap-1">
                                         <a href="/cau-thu/@p.Id" class="fw-bold text-dark text-decoration-none hover-primary d-inline-flex align-items-center gap-1" title="Xem hồ sơ cầu thủ">
-                                            @p.FullName <i class="bi bi-box-arrow-up-right small text-muted"></i>
+                                            @p.FullName <i data-lucide="external-link" class="small text-muted" aria-hidden="true"></i>
                                         </a>
                                         <span id="ps-inline-@p.Id" class="ms-1">
                                             @await Html.PartialAsync("_PlayStyleBadges", p.PlayStyles)
@@ -126,11 +129,11 @@
                                 </div>
                                 @if (!string.IsNullOrEmpty(p.LinkedUserId))
                                 {
-                                    <small class="text-success"><i class="bi bi-check-circle-fill"></i> Đã liên kết tài khoản</small>
+                                    <small class="text-success">Đã liên kết tài khoản</small>
                                 }
                                 else
                                 {
-                                    <small class="text-warning-emphasis"><i class="bi bi-person-dash"></i> Chưa nhận hồ sơ</small>
+                                    <small class="text-warning-emphasis"><i data-lucide="user-minus" aria-hidden="true"></i> Chưa nhận hồ sơ</small>
                                 }
                             </td>
                             <td><span class="text-muted">@(p.Position ?? "Chưa đặt")</span></td>
@@ -150,18 +153,24 @@
                             <td class="text-end pe-3">
                                 <div class="d-inline-flex align-items-center gap-1">
                                     <button type="button" class="btn btn-warning btn-sm fw-bold px-2 py-1 shadow-sm text-dark d-inline-flex align-items-center gap-1" onclick="openPlayerCardModal('@p.Id')" title="Xem Miniface">
-                                        <i class="bi bi-person-badge-fill"></i> <span class="d-none d-sm-inline">Miniface</span>
+                                        <i data-lucide="id-card" aria-hidden="true"></i> <span class="d-none d-sm-inline">Miniface</span>
                                     </button>
                                     <a href="/cau-thu/@p.Id" class="btn btn-arena-outline btn-sm py-1 px-2" title="Xem hồ sơ cá nhân">
-                                        <i class="bi bi-eye"></i>
+                                        <i data-lucide="eye" aria-hidden="true"></i>
                                     </a>
                                     @if(isManager) {
                                         <button type="button" class="btn btn-outline-info btn-sm fw-bold px-2 py-1 text-nowrap d-inline-flex align-items-center gap-1 fc27-btn-assign-ps" onclick="openPlayStyleModal('@p.Id', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(p.FullName))', '@(p.PlayStyles ?? "")')" title="Gán kỹ năng AloBall PlayStyles">
-                                            <i class="bi bi-gem"></i> <span class="d-none d-md-inline">Kỹ năng</span>
+                                            <i data-lucide="gem" aria-hidden="true"></i> <span class="d-none d-md-inline">Kỹ năng</span>
                                         </button>
                                         @if (!string.IsNullOrEmpty(p.LinkedUserId))
                                         {
-                                            <a asp-action="Messages" asp-route-teamId="@team?.Id" asp-route-contactUserId="@p.LinkedUserId" class="btn btn-arena-outline btn-sm py-1 px-2" title="Nhắn tin cho cầu thủ"><i class="bi bi-chat-dots"></i></a>
+                                            <a asp-action="Messages" asp-route-teamId="@team?.Id" asp-route-contactUserId="@p.LinkedUserId" class="btn btn-arena-outline btn-sm py-1 px-2" title="Nhắn tin cho cầu thủ"><i data-lucide="message-circle" aria-hidden="true"></i></a>
+                                            <form asp-action="PromoteToTeamLeader" method="post" class="d-inline" onsubmit="return confirm('Nâng cấp tài khoản của @p.FullName lên Lãnh đội và cấp quyền quản lý CLB?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="teamId" value="@team?.Id" />
+                                                <input type="hidden" name="playerId" value="@p.Id" />
+                                                <button type="submit" class="btn btn-outline-success btn-sm py-1 px-2 text-nowrap" title="Cho phép thành viên này lên làm Lãnh đội">Lên Lãnh đội</button>
+                                            </form>
                                         }
                                         <a asp-action="PlayerEditor" asp-route-teamId="@team?.Id" asp-route-id="@p.Id" class="btn btn-arena-outline btn-sm py-1 px-2 text-nowrap" title="Chỉnh sửa thông tin">Sửa</a>
                                     }
@@ -187,7 +196,7 @@
                     }
                     else
                     {
-                        <i class="bi bi-person-fill"></i>
+                        <i data-lucide="user" aria-hidden="true"></i>
                     }
                 </a>
 
@@ -204,10 +213,10 @@
                     </div>
 
                     <div class="card-pos-badge mb-1">
-                        <small class="text-muted"><i class="bi bi-shield-fill me-1 text-success"></i>@(p.Position ?? "Cầu thủ")</small>
+                        <small class="text-muted">@(p.Position ?? "Cầu thủ")</small>
                         @if (!string.IsNullOrEmpty(p.LinkedUserId))
                         {
-                            <span class="badge bg-success-subtle text-success border ms-1" style="font-size: 9px;" title="Đã liên kết tài khoản"><i class="bi bi-check"></i> Liên kết</span>
+                            <span class="badge bg-success-subtle text-success border ms-1" style="font-size: 9px;" title="Đã liên kết tài khoản">Liên kết</span>
                         }
                     </div>
 
@@ -232,24 +241,30 @@
                 <!-- Action Buttons -->
                 <div class="card-action-btn mt-2 mt-sm-0 flex-shrink-0 d-flex flex-wrap gap-1 align-items-center">
                     <button type="button" class="btn btn-warning btn-sm fw-bold py-1 px-2 text-dark shadow-sm" onclick="openPlayerCardModal('@p.Id')" title="Xem Miniface" style="font-size: 11px;">
-                        <i class="bi bi-person-badge-fill me-1"></i>Miniface
+                        <i data-lucide="id-card" class="me-1" aria-hidden="true"></i>Miniface
                     </button>
                     <a href="/cau-thu/@p.Id" class="btn btn-arena-outline btn-sm py-1 px-2" style="font-size: 11px;" title="Xem hồ sơ cá nhân">
-                        <i class="bi bi-eye"></i>
+                        <i data-lucide="eye" aria-hidden="true"></i>
                     </a>
                     @if (isManager)
                     {
                         <button type="button" class="btn btn-outline-info btn-sm fw-bold py-1 px-2 text-nowrap fc27-btn-assign-ps" onclick="openPlayStyleModal('@p.Id', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(p.FullName))', '@(p.PlayStyles ?? "")')" title="Gán kỹ năng AloBall PlayStyles" style="font-size: 11px;">
-                            <i class="bi bi-gem me-1"></i>Kỹ năng
+                            <i data-lucide="gem" class="me-1" aria-hidden="true"></i>Kỹ năng
                         </button>
                         @if (!string.IsNullOrEmpty(p.LinkedUserId))
                         {
                             <a asp-action="Messages" asp-route-teamId="@team?.Id" asp-route-contactUserId="@p.LinkedUserId" class="btn btn-arena-outline btn-sm py-1 px-2" style="font-size: 11px;" title="Nhắn tin cho cầu thủ">
-                                <i class="bi bi-chat-dots"></i>
+                                <i data-lucide="message-circle" aria-hidden="true"></i>
                             </a>
+                            <form asp-action="PromoteToTeamLeader" method="post" class="d-inline" onsubmit="return confirm('Nâng cấp tài khoản của @p.FullName lên Lãnh đội và cấp quyền quản lý CLB?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="teamId" value="@team?.Id" />
+                                <input type="hidden" name="playerId" value="@p.Id" />
+                                <button type="submit" class="btn btn-outline-success btn-sm py-1 px-2 text-nowrap" style="font-size: 11px;" title="Cho phép thành viên này lên làm Lãnh đội">Lên Lãnh đội</button>
+                            </form>
                         }
                         <a asp-action="PlayerEditor" asp-route-teamId="@team?.Id" asp-route-id="@p.Id" class="btn btn-arena-outline btn-sm py-1 px-2" style="font-size: 11px;">
-                            <i class="bi bi-pencil-square me-1"></i>Sửa
+                            <i data-lucide="square-pen" class="me-1" aria-hidden="true"></i>Sửa
                         </a>
                     }
                 </div>
@@ -260,11 +275,11 @@
 
 <!-- Empty state khi lọc không khớp cầu thủ nào (AB-11: đặt ngoài #rosterViewContainer để luôn hiển thị ở cả 7 chế độ xem) -->
 <div id="memberEmptyState" class="arena-card p-4 text-center d-none mt-2">
-    <i class="bi bi-search text-muted" style="font-size: 2rem;"></i>
+    <i data-lucide="search" class="text-muted" style="font-size: 2rem;" aria-hidden="true"></i>
     <h6 class="fw-bold text-dark mt-2 mb-1">Không tìm thấy cầu thủ</h6>
     <p class="small text-muted mb-3" id="memberEmptyStateDetail">Không có hồ sơ nào khớp với từ khóa hoặc bộ lọc hiện tại.</p>
     <button type="button" class="btn btn-arena-outline btn-sm" onclick="clearMemberFilters()">
-        <i class="bi bi-x-circle me-1"></i> Xóa bộ lọc
+        <i data-lucide="x-circle" class="me-1" aria-hidden="true"></i> Xóa bộ lọc
     </button>
 </div>
 
@@ -340,7 +355,7 @@
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-bold" id="bulkAddModalLabel">
-                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Thêm Nhanh Đội Hình (30s)
+                        Thêm Nhanh Đội Hình (30s)
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -371,7 +386,7 @@
                     <div class="modal-footer border-top bg-light">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" id="btnSubmitBulkRoster" class="btn btn-primary fw-bold px-4" style="min-height: 44px;">
-                            <i class="bi bi-check2-circle me-1"></i> Lưu Vào Đội Hình
+                            <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> Lưu Vào Đội Hình
                         </button>
                     </div>
                 </form>
@@ -404,6 +419,57 @@
                         <button type="submit" class="btn btn-arena-primary">Tải lên & Xem trước</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Mã mời chung vào đội -->
+    <div class="modal fade" id="teamInviteCodeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Mã mời gia nhập @team?.Name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-3">
+                        Gửi mã hoặc link dưới đây cho cầu thủ mới. Nếu tài khoản đã có thông tin hoặc từng đá đội khác, cầu thủ chỉ cần bấm <strong>Chấp nhận</strong> là vào đội ngay; nếu tài khoản mới, cầu thủ sẽ tự điền thông tin của mình rồi vào đội.
+                    </p>
+
+                    <div class="p-3 rounded-3 border text-center mb-3" style="background: rgba(16, 185, 129, 0.08);">
+                        <div class="small text-muted text-uppercase mb-1" style="letter-spacing: 0.08em;">Mã mời của đội</div>
+                        <div id="teamInviteCodeDisplay" class="fs-2 fw-bold" style="font-family: 'JetBrains Mono', monospace; letter-spacing: 0.1em;">@(team?.JoinInviteCode ?? "—")</div>
+                        <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                            <button type="button" class="btn btn-arena-primary btn-sm px-3 fw-bold" onclick="copyTeamInviteValue('code')">
+                                <i data-lucide="copy" class="me-1" aria-hidden="true"></i> Copy mã mời
+                            </button>
+                            <button type="button" class="btn btn-arena-outline btn-sm px-3" onclick="copyTeamInviteValue('link')">
+                                <i data-lucide="link" class="me-1" aria-hidden="true"></i> Copy link mời Zalo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-semibold">Link mời trực tiếp</label>
+                        <input type="text" id="teamInviteLinkInput" class="form-control form-control-sm" value="@(ViewBag.TeamInviteUrl as string ?? "")" readonly />
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top gap-2 flex-wrap">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="teamInviteEnabledSwitch" checked="@(team?.IsInviteCodeEnabled ?? true)" onchange="toggleTeamInviteCode(this.checked)" />
+                            <label class="form-check-label small fw-semibold" for="teamInviteEnabledSwitch">Cho phép vào đội bằng mã mời</label>
+                        </div>
+                        <button type="button" id="btnRegenerateTeamInvite" class="btn btn-outline-warning btn-sm" onclick="regenerateTeamInviteCode()">
+                            <i data-lucide="refresh-cw" class="me-1" aria-hidden="true"></i> Đổi mã mới
+                        </button>
+                    </div>
+
+                    <div id="teamInviteModalFeedback" class="d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-arena-outline" data-bs-dismiss="modal">Đóng</button>
+                </div>
             </div>
         </div>
     </div>
@@ -585,13 +651,13 @@
         }
 
         const labels = {
-            'details': '<i class="bi bi-table text-primary me-1"></i> Chi tiết',
-            'content': '<i class="bi bi-card-text text-primary me-1"></i> Nội dung',
-            'list': '<i class="bi bi-list-ul text-primary me-1"></i> Danh sách',
-            'tiles': '<i class="bi bi-grid-fill text-primary me-1"></i> Ô gạch',
-            'large-icons': '<i class="bi bi-grid text-primary me-1"></i> Biểu tượng lớn',
-            'medium-icons': '<i class="bi bi-grid-3x2-gap text-primary me-1"></i> Biểu tượng vừa',
-            'small-icons': '<i class="bi bi-grid-3x3 text-primary me-1"></i> Biểu tượng nhỏ'
+            'details': '<i data-lucide="table" class="text-primary me-1" aria-hidden="true"></i> Chi tiết',
+            'content': '<i data-lucide="file-text" class="text-primary me-1" aria-hidden="true"></i> Nội dung',
+            'list': '<i data-lucide="list" class="text-primary me-1" aria-hidden="true"></i> Danh sách',
+            'tiles': '<i data-lucide="layout-grid" class="text-primary me-1" aria-hidden="true"></i> Ô gạch',
+            'large-icons': '<i data-lucide="layout-grid" class="text-primary me-1" aria-hidden="true"></i> Biểu tượng lớn',
+            'medium-icons': '<i data-lucide="grid-3x3" class="text-primary me-1" aria-hidden="true"></i> Biểu tượng vừa',
+            'small-icons': '<i data-lucide="grid-3x3" class="text-primary me-1" aria-hidden="true"></i> Biểu tượng nhỏ'
         };
 
         const labelEl = document.getElementById('activeViewModeLabel');
@@ -611,6 +677,76 @@
             try {
                 localStorage.setItem('aloball_roster_view_mode', mode);
             } catch (e) { }
+        }
+    }
+
+    // === QUẢN LÝ MÃ MỜI CHUNG CỦA ĐỘI ===
+    const teamInviteTeamId = '@team?.Id';
+    function getTeamInviteCsrf() {
+        return document.querySelector('#teamInviteCodeModal input[name="__RequestVerificationToken"]')?.value
+            || document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+    }
+    function copyTeamInviteValue(type) {
+        const el = document.getElementById(type === 'link' ? 'teamInviteLinkInput' : 'teamInviteCodeDisplay');
+        const val = el ? (el.value || el.textContent || '').trim() : '';
+        if (!val) return;
+        const p = typeof window.aloballCopyText === 'function' ? window.aloballCopyText(val) : navigator.clipboard.writeText(val);
+        p.then(() => {
+            const fb = document.getElementById('teamInviteModalFeedback');
+            if (fb) {
+                fb.className = 'alert alert-success py-2 px-3 small mb-0 mt-3';
+                fb.textContent = type === 'link'
+                    ? 'Đã copy link mời! Gửi vào nhóm Zalo để anh em bấm vào gia nhập ngay.'
+                    : 'Đã copy mã mời ' + val + '! Gửi cho cầu thủ dán vào mục "Vào đội bằng mã mời".';
+            }
+        });
+    }
+    async function regenerateTeamInviteCode() {
+        if (!confirm('Tạo mã mời mới? Mã cũ sẽ không còn hiệu lực.')) return;
+        const btn = document.getElementById('btnRegenerateTeamInvite');
+        if (btn) btn.disabled = true;
+        try {
+            const fd = new FormData();
+            fd.append('__RequestVerificationToken', getTeamInviteCsrf());
+            fd.append('teamId', teamInviteTeamId);
+            const resp = await fetch('/Teams/RegenerateTeamInviteCode', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                body: fd
+            });
+            const json = await resp.json().catch(() => ({}));
+            if (resp.ok && json.success) {
+                const codeEl = document.getElementById('teamInviteCodeDisplay');
+                const linkEl = document.getElementById('teamInviteLinkInput');
+                const sw = document.getElementById('teamInviteEnabledSwitch');
+                if (codeEl) codeEl.textContent = json.code;
+                if (linkEl) linkEl.value = json.inviteUrl;
+                if (sw) sw.checked = !!json.enabled;
+                const fb = document.getElementById('teamInviteModalFeedback');
+                if (fb) {
+                    fb.className = 'alert alert-success py-2 px-3 small mb-0 mt-3';
+                    fb.textContent = json.message || 'Đã tạo mã mời mới.';
+                }
+            }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+    async function toggleTeamInviteCode(enabled) {
+        const fd = new FormData();
+        fd.append('__RequestVerificationToken', getTeamInviteCsrf());
+        fd.append('teamId', teamInviteTeamId);
+        fd.append('enabled', enabled ? 'true' : 'false');
+        const resp = await fetch('/Teams/ToggleTeamInviteCode', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: fd
+        });
+        const json = await resp.json().catch(() => ({}));
+        const fb = document.getElementById('teamInviteModalFeedback');
+        if (fb && json.message) {
+            fb.className = `alert alert-${enabled ? 'success' : 'warning'} py-2 px-3 small mb-0 mt-3`;
+            fb.textContent = json.message;
         }
     }
 

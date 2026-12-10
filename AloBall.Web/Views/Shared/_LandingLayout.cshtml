@@ -46,8 +46,7 @@
     <link rel="manifest" href="~/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
 </head>
     <body class="lp">
@@ -67,8 +66,8 @@
                 <span>ALOBALL</span>
             </a>
             <button class="ab-theme-toggle" type="button" aria-label="Chuyển giao diện sáng/tối" title="Sáng / Tối">
-                <i class="bi bi-sun-fill ab-theme-icon--light"></i>
-                <i class="bi bi-moon-stars-fill ab-theme-icon--dark"></i>
+                <i data-lucide="sun" class="ab-theme-icon--light" aria-hidden="true"></i>
+                <i data-lucide="moon" class="ab-theme-icon--dark" aria-hidden="true"></i>
             </button>
             <nav class="lp-nav__links" aria-label="Điều hướng chính">
                 <a href="/kham-pha">Khám phá</a>
@@ -92,10 +91,10 @@
             <button class="lp-burger" type="button" aria-controls="lpDrawer" aria-expanded="false" aria-label="Mở menu"><span></span><span></span><span></span></button>
         </div>
         <div class="lp-drawer" id="lpDrawer" hidden>
-            <a href="/LoanMarket">⚡ Tìm kèo đá ké / Mượn quân</a>
-            <a href="/Matchmaking">🤝 Tìm đối giao lưu</a>
-            <a href="/Contact">📍 Danh bạ sân &amp; Trọng tài</a>
-            <a href="/kham-pha">🏟 Khám phá sân chơi</a>
+            <a href="/LoanMarket"><i data-lucide="user-plus" aria-hidden="true"></i><span>Tìm kèo đá ké / Mượn quân</span></a>
+            <a href="/Matchmaking"><i data-lucide="users" aria-hidden="true"></i><span>Tìm đối giao lưu</span></a>
+            <a href="/Contact"><i data-lucide="map-pin" aria-hidden="true"></i><span>Danh bạ sân &amp; Trọng tài</span></a>
+            <a href="/kham-pha"><i data-lucide="compass" aria-hidden="true"></i><span>Khám phá sân chơi</span></a>
             <a href="#tinh-nang">Tính năng</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
@@ -133,6 +132,8 @@
             <div class="small opacity-75 mt-1">@legal.RegistrationNotice · Hỗ trợ: @legal.SupportEmail · DPO: @legal.PrivacyEmail</div>
         </div>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/ab-icons.js" asp-append-version="true"></script>
     <script src="~/js/landing.js" asp-append-version="true"></script>
     <script src="~/js/landing-fx.js" asp-append-version="true" defer></script>
 </body>

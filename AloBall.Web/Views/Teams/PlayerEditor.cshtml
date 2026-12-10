@@ -7,10 +7,10 @@
     {
         <div class="d-flex gap-2">
             <button type="button" class="btn btn-warning btn-sm fw-bold shadow-sm text-dark d-inline-flex align-items-center gap-1" onclick="openPlayerCardModal('@Model.Id.Value')">
-                <i class="bi bi-person-badge-fill"></i> Miniface
+                <i data-lucide="id-card" aria-hidden="true"></i> Miniface
             </button>
             <a href="/cau-thu/@Model.Id.Value" class="btn btn-arena-outline btn-sm d-inline-flex align-items-center gap-1">
-                <i class="bi bi-eye"></i> Xem Hồ sơ công khai
+                <i data-lucide="eye" aria-hidden="true"></i> Xem Hồ sơ công khai
             </a>
         </div>
     }
@@ -34,7 +34,7 @@
                     <div id="playerEditorMiniFaceEmpty"
                          class="w-100 h-100 d-flex align-items-center justify-content-center @(string.IsNullOrEmpty(Model.PhotoUrl) ? "" : "d-none")"
                          style="color: #2A1A02; font-size: 42px;">
-                        <i class="bi bi-person-fill"></i>
+                        <i data-lucide="user" aria-hidden="true"></i>
                     </div>
                 </div>
                 <div class="flex-grow-1" style="min-width: 220px;">
@@ -43,7 +43,7 @@
                         @(string.IsNullOrEmpty(Model.PhotoUrl) ? "Chưa có ảnh đại diện cho cầu thủ này." : "Đã lưu AloBall MiniFace.")
                     </div>
                     <button type="button" class="btn btn-warning text-dark fw-bold btn-sm px-3 shadow-sm" id="btnOpenPlayerMiniFace" style="min-height: 42px;">
-                        <i class="bi bi-stars me-1"></i>Tải ảnh &amp; Tạo Mini Face AI
+                        <i data-lucide="sparkles" class="me-1" aria-hidden="true"></i>Tải ảnh &amp; Tạo Mini Face AI
                     </button>
                 </div>
             </div>
@@ -75,10 +75,10 @@
             @if (Model.Id.HasValue)
             {
                 <button type="button" class="btn btn-warning btn-sm fw-bold text-dark me-2" onclick="openPlayerCardModal('@Model.Id.Value')">
-                    <i class="bi bi-person-badge-fill me-1"></i>Xem Miniface
+                    <i data-lucide="id-card" class="me-1" aria-hidden="true"></i>Xem Miniface
                 </button>
                 <a href="/cau-thu/@Model.Id.Value" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-eye me-1"></i>Hồ sơ
+                    <i data-lucide="eye" class="me-1" aria-hidden="true"></i>Hồ sơ
                 </a>
             }
         </div>
@@ -117,7 +117,9 @@
                                 var span = document.createElement('span');
                                 span.className = 'text-success fw-semibold';
                                 var icon = document.createElement('i');
-                                icon.className = 'bi bi-check-circle-fill me-1';
+                                icon.setAttribute('data-lucide', 'check-circle');
+                                icon.className = 'me-1';
+                                icon.setAttribute('aria-hidden', 'true');
                                 span.appendChild(icon);
                                 span.appendChild(document.createTextNode(saved.message || 'Đã cập nhật ảnh Mini Face!'));
                                 status.appendChild(span);

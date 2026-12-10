@@ -22,14 +22,13 @@
     <div class="col-12 col-lg-7">
         <div class="adm-card">
             <div class="adm-card-head">
-                <h2><i class="bi bi-shield-exclamation text-danger me-2"></i>Hàng đợi Báo cáo Vi phạm</h2>
+                <h2>Hàng đợi Báo cáo Vi phạm</h2>
                 <span class="small text-muted">Hiển thị @Model.Reports.Count báo cáo</span>
             </div>
 
             @if (Model.Reports.Count == 0)
             {
                 <div class="p-5 text-center text-muted small">
-                    <i class="bi bi-shield-check fs-2 text-success d-block mb-2"></i>
                     Không có báo cáo vi phạm nào trong mục này.
                 </div>
             }
@@ -81,7 +80,7 @@
                                         <input type="hidden" name="takedownContent" value="true" />
                                         <input type="hidden" name="lockAuthor" value="true" />
                                         <button type="submit" class="btn btn-sm btn-danger fw-bold">
-                                            <i class="bi bi-trash-fill me-1"></i>Gỡ bài &amp; Khóa tác giả
+                                            <i data-lucide="trash-2" class="me-1" aria-hidden="true"></i>Gỡ bài &amp; Khóa tác giả
                                         </button>
                                     </form>
                                     <form asp-action="ResolveViolationReport" method="post">
@@ -106,7 +105,7 @@
                             }
                             else if (!string.IsNullOrWhiteSpace(r.AdminResolutionNote))
                             {
-                                <div class="small text-success"><i class="bi bi-check-all me-1"></i>Kết luận: @r.AdminResolutionNote</div>
+                                <div class="small text-success"><i data-lucide="check-check" class="me-1" aria-hidden="true"></i>Kết luận: @r.AdminResolutionNote</div>
                             }
                         </div>
                     }
@@ -119,7 +118,7 @@
     <div class="col-12 col-lg-5">
         <div class="adm-card">
             <div class="adm-card-head">
-                <h2><i class="bi bi-funnel-fill text-warning me-2"></i>Từ khóa Cấm Động (No-Code)</h2>
+                <h2>Từ khóa Cấm Động (No-Code)</h2>
                 <span class="small text-muted">@Model.BannedKeywords.Count từ khóa</span>
             </div>
             <div class="adm-card-pad">

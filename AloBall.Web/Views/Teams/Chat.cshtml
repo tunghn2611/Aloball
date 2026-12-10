@@ -418,7 +418,7 @@
     <div class="ig-chat-header">
         <div class="ig-header-left">
             <a asp-action="Messages" asp-route-teamId="@team?.Id" class="ig-back-btn" title="Quay lại hộp thư">
-                <i class="bi bi-chevron-left"></i>
+                <i data-lucide="chevron-left" aria-hidden="true"></i>
             </a>
 
             <div class="ig-chat-header-avatar">
@@ -437,24 +437,24 @@
                     <span class="ig-header-name">@targetDisplayName</span>
                     @if (isLeader)
                     {
-                        <i class="bi bi-patch-check-fill text-primary" title="Lãnh đạo đội bóng" style="font-size: 0.85rem;"></i>
+                        <i data-lucide="badge-check" class="text-primary" title="Lãnh đạo đội bóng" style="font-size: 0.85rem;" aria-hidden="true"></i>
                     }
                 </div>
                 <div class="ig-header-status">
-                    <span class="text-success"><i class="bi bi-dot"></i>Đang hoạt động</span> · @targetPosition · #@(targetKit?.ToString() ?? "-")
+                    <span class="text-success"><i data-lucide="dot" aria-hidden="true"></i>Đang hoạt động</span> · @targetPosition · #@(targetKit?.ToString() ?? "-")
                 </div>
             </div>
         </div>
 
         <div class="ig-header-actions">
             <button type="button" class="ig-header-action-btn" title="Gọi thoại" onclick="alert('Tính năng gọi thoại đang kết nối!')">
-                <i class="bi bi-telephone"></i>
+                <i data-lucide="phone" aria-hidden="true"></i>
             </button>
             <button type="button" class="ig-header-action-btn" title="Gọi video" onclick="alert('Tính năng gọi video đang kết nối!')">
-                <i class="bi bi-camera-video"></i>
+                <i data-lucide="video" aria-hidden="true"></i>
             </button>
             <button type="button" class="ig-header-action-btn" title="Thông tin" onclick="showProfileInfo()">
-                <i class="bi bi-info-circle"></i>
+                <i data-lucide="info" aria-hidden="true"></i>
             </button>
         </div>
     </div>
@@ -477,7 +477,7 @@
                 @targetDisplayName
                 @if (isLeader)
                 {
-                    <i class="bi bi-patch-check-fill text-primary ms-1" style="font-size: 1rem;"></i>
+                    <i data-lucide="badge-check" class="text-primary ms-1" style="font-size: 1rem;" aria-hidden="true"></i>
                 }
             </div>
             <div class="ig-profile-card-sub">
@@ -488,7 +488,7 @@
             @if (targetPlayer != null)
             {
                 <a asp-action="PlayerPublicProfile" asp-route-teamId="@team?.Id" asp-route-playerId="@targetPlayer.Id" class="btn btn-sm btn-outline-secondary rounded-pill px-3 shadow-sm">
-                    <i class="bi bi-person-badge me-1"></i> Xem trang cá nhân
+                    <i data-lucide="id-card" class="me-1" aria-hidden="true"></i> Xem trang cá nhân
                 </a>
             }
         </div>
@@ -531,7 +531,7 @@
 
     <!-- Scroll-to-bottom Floating Arrow -->
     <div class="ig-scroll-btn" id="scrollBtn" onclick="scrollToBottom()" title="Cuộn xuống dưới">
-        <i class="bi bi-arrow-down fs-5"></i>
+        <i data-lucide="arrow-down" class="fs-5" aria-hidden="true"></i>
     </div>
 
     <!-- 3. INSTAGRAM BOTTOM INPUT BAR -->
@@ -544,20 +544,20 @@
 
             <div class="ig-input-pill">
                 <button type="button" class="ig-btn-camera" title="Ảnh / Camera" onclick="document.getElementById('msgInput').focus()">
-                    <i class="bi bi-camera-fill"></i>
+                    <i data-lucide="camera" aria-hidden="true"></i>
                 </button>
 
                 <textarea id="msgInput" name="content" class="ig-text-input" placeholder="Nhắn tin..." rows="1" oninput="onInputChanged(this)" onkeydown="onInputKeydown(event)" required></textarea>
 
                 <div class="ig-input-actions">
                     <button type="button" class="ig-icon-btn" id="btnMic" title="Ghi âm" onclick="alert('Tính năng gửi ghi âm giọng nói!')">
-                        <i class="bi bi-mic"></i>
+                        <i data-lucide="mic" aria-hidden="true"></i>
                     </button>
                     <button type="button" class="ig-icon-btn" id="btnImg" title="Hình ảnh" onclick="alert('Tính năng chia sẻ hình ảnh sân bóng!')">
-                        <i class="bi bi-image"></i>
+                        <i data-lucide="image" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="ig-icon-btn" id="btnEmoji" title="Cảm xúc" onclick="addEmoji('⚽')">
-                        <i class="bi bi-emoji-smile"></i>
+                    <button type="button" class="ig-icon-btn" id="btnEmoji" title="Chèn khẩu hiệu" onclick="addEmoji('[Sẵn sàng ra sân] ')">
+                        <i data-lucide="smile" aria-hidden="true"></i>
                     </button>
                     <button type="submit" class="ig-btn-send" id="btnSend">
                         Gửi

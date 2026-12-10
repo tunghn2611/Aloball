@@ -1,16 +1,16 @@
 @model AloBall.Web.Controllers.HomeViewModel
 @using AloBall.Web.Data.Entities
 @{ ViewData["Title"] = "Khám phá sân chơi"; }
-<div class="discovery-kicker"><strong>⚡ HỆ SINH THÁI BÓNG ĐÁ PHỦI VIỆT NAM</strong><span>GHÉP CẶP ĐẤU CÂN BẰNG · ĐIỂM DANH ĐỘI BÓNG CHUYÊN NGHIỆP · CHUẨN HÓA THÔNG SỐ CẦU THỦ</span></div>
+<div class="discovery-kicker"><strong>HỆ SINH THÁI BÓNG ĐÁ PHỦI VIỆT NAM</strong><span>GHÉP CẶP ĐẤU CÂN BẰNG · ĐIỂM DANH ĐỘI BÓNG CHUYÊN NGHIỆP · CHUẨN HÓA THÔNG SỐ CẦU THỦ</span></div>
 <section class="discovery-hero">
     <div class="hero-copy">
-        <span class="hero-label">⚡ LIVE MATCHDAY DISCOVERY</span>
+        <span class="hero-label">LIVE MATCHDAY DISCOVERY</span>
         <h1>Hẹn nhau<br />trên <em>sân cỏ.</em></h1>
         <p>Khám phá các CLB đang hoạt động, nhận lời mời giao hữu đúng trình độ và theo dõi kết quả trực tiếp trên toàn hệ thống AloBall.</p>
         <div class="hero-links">
-            <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-arena-primary">Tìm kèo đá ké ngay <i class="bi bi-person-plus-fill"></i></a>
-            <a asp-controller="Matchmaking" asp-action="Index" class="btn btn-arena-outline">Tìm đối giao lưu <i class="bi bi-arrow-up-right"></i></a>
-            <a asp-controller="Teams" asp-action="Index" class="text-link">Vào đội của tôi <i class="bi bi-arrow-right"></i></a>
+            <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-arena-primary">Tìm kèo đá ké ngay <i data-lucide="user-plus" aria-hidden="true"></i></a>
+            <a asp-controller="Matchmaking" asp-action="Index" class="btn btn-arena-outline">Tìm đối giao lưu <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+            <a asp-controller="Teams" asp-action="Index" class="text-link">Vào đội của tôi <i data-lucide="arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
     <div class="pitch-poster" role="img" aria-label="Minh họa sân bóng chiến thuật và các vị trí cầu thủ AloBall">
@@ -29,7 +29,7 @@
         <label for="discoveryDate">02 / NGÀY RA SÂN</label>
         <input type="date" id="discoveryDate" name="date" aria-label="Ngày ra sân" />
     </div>
-    <button class="btn btn-arena-primary">Tìm kèo phù hợp <i class="bi bi-search"></i></button>
+    <button class="btn btn-arena-primary">Tìm kèo phù hợp <i data-lucide="search" aria-hidden="true"></i></button>
 </form>
 
 <section id="lich-dau-ket-qua">
@@ -68,15 +68,15 @@
                         <strong>@(match.Category == MatchCategory.Internal ? match.TeamA.Name + " · B" : match.TeamB?.Name ?? match.TeamBExternalName ?? "Chờ đối thủ")</strong>
                     </div>
                     <div class="fixture-venue">
-                        <span><i class="bi bi-geo-alt-fill text-success me-1"></i> @match.PitchName</span>
-                        <i class="bi bi-arrow-up-right"></i>
+                        <span>@match.PitchName</span>
+                        <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                     </div>
                 </a>
             }
             </div>
         } else {
             <div class="empty-state">
-                <i class="bi bi-calendar2-week"></i>
+                <i data-lucide="calendar" aria-hidden="true"></i>
                 <h3>@(completed ? "Chưa có kết quả mới" : "Trận tiếp theo đang chờ bạn")</h3>
                 <p class="mb-0">Kết nối một đội bạn và cùng tạo nên trận cầu tiếp theo.</p>
             </div>
@@ -89,12 +89,12 @@
 <section class="mb-4" id="keo-da-ke-nhanh">
     <div class="section-heading">
         <h2><span class="section-no">02</span>Đội đang thiếu người · Đá ké ngay</h2>
-        <a asp-controller="LoanMarket" asp-action="Index">Xem sàn Đá ké <i class="bi bi-arrow-up-right"></i></a>
+        <a asp-controller="LoanMarket" asp-action="Index">Xem sàn Đá ké <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
     </div>
     @if (!Model.OpenLoanListings.Any())
     {
         <div class="empty-state">
-            <i class="bi bi-person-plus"></i>
+            <i data-lucide="user-plus" aria-hidden="true"></i>
             <h3>Chưa có kèo gọi quân sát giờ</h3>
             <p class="mb-2">Đăng lịch rảnh đi đá ké để các đội thiếu người quanh khu vực gọi bạn ngay!</p>
             <a asp-controller="LoanMarket" asp-action="Index" asp-route-tab="players" class="text-link">Mở sàn Đá ké &amp; Mượn quân →</a>
@@ -108,12 +108,12 @@
                 <div class="col-12 col-md-6">
                     <a class="open-invitation h-100 d-flex flex-column justify-content-between" asp-controller="LoanMarket" asp-action="Index" asp-route-tab="teams">
                         <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                            <span class="eyebrow"><i class="bi bi-calendar-event me-1"></i>@loan.PlayDate.ToString("dd.MM") · @loan.TimeSlot</span>
+                            <span class="eyebrow">@loan.PlayDate.ToString("dd.MM") · @loan.TimeSlot</span>
                             <span class="badge bg-success-subtle text-success border border-success-subtle">@(loan.FeeType == LoanFeeType.SplitPitch ? "Share sân (0đ)" : $"{loan.LoanFeeAmount:N0}đ")</span>
                         </div>
                         <h3 class="h6 fw-bold mb-1">@(loan.Team?.Name ?? "CLB AloBall") <span class="badge bg-warning text-dark ms-1">Cần @loan.PositionsNeeded</span></h3>
                         <div class="small text-muted d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-geo-alt-fill text-success me-1"></i>@(string.IsNullOrWhiteSpace(loan.PitchName) ? loan.Region : $"{loan.PitchName} · {loan.Region}")</span>
+                            <span>@(string.IsNullOrWhiteSpace(loan.PitchName) ? loan.Region : $"{loan.PitchName} · {loan.Region}")</span>
                             <span class="text-success fw-semibold">Ứng tuyển →</span>
                         </div>
                     </a>
@@ -130,7 +130,7 @@
             <span class="eyebrow">HỒ SƠ CÔNG KHAI</span>
         </div>
         @if(!Model.PublicTeams.Any()) {
-            <div class="empty-state"><i class="bi bi-shield"></i><h3>Trở thành đội đầu tiên</h3><a asp-controller="Teams" asp-action="Create" class="text-link">Tạo hồ sơ đội →</a></div>
+            <div class="empty-state"><i data-lucide="shield" aria-hidden="true"></i><h3>Trở thành đội đầu tiên</h3><a asp-controller="Teams" asp-action="Create" class="text-link">Tạo hồ sơ đội →</a></div>
         } else {
             <div class="club-directory">
             @foreach(var team in Model.PublicTeams) {
@@ -140,8 +140,8 @@
                         <h3>@team.Name</h3>
                         <p>@(team.ActivityArea ?? "Chưa cập nhật khu vực") · @team.Players.Count cầu thủ</p>
                     </div>
-                    <span class="directory-rating badge bg-warning-subtle text-dark border border-warning-subtle"><i class="bi bi-star-fill text-warning me-1"></i>@team.AverageRating.ToString("0.0")</span>
-                    <i class="bi bi-arrow-up-right"></i>
+                    <span class="directory-rating badge bg-warning-subtle text-dark border border-warning-subtle">@team.AverageRating.ToString("0.0")</span>
+                    <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                 </a>
             }
             </div>
@@ -151,20 +151,20 @@
     <section>
         <div class="section-heading">
             <h2><span class="section-no">04</span>Kèo đang mở tìm đối</h2>
-            <a asp-controller="Matchmaking" asp-action="Index">Xem tất cả <i class="bi bi-arrow-up-right"></i></a>
+            <a asp-controller="Matchmaking" asp-action="Index">Xem tất cả <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
         </div>
         @if(!Model.RecentPosts.Any()) {
-            <div class="empty-state"><i class="bi bi-intersect"></i><h3>Mở lời giao lưu</h3><p class="mb-0">Đăng khung giờ của đội để tìm đối thủ phù hợp.</p></div>
+            <div class="empty-state"><i data-lucide="swords" aria-hidden="true"></i><h3>Mở lời giao lưu</h3><p class="mb-0">Đăng khung giờ của đội để tìm đối thủ phù hợp.</p></div>
         }
         @foreach(var post in Model.RecentPosts.Take(4)) {
             <a class="open-invitation" asp-controller="Matchmaking" asp-action="Details" asp-route-id="@post.Id">
                 <div>
-                    <span class="eyebrow"><i class="bi bi-clock me-1"></i>@post.MatchDate.ToString("dd.MM") · @post.StartTime.ToString(@"hh\:mm")</span>
+                    <span class="eyebrow">@post.MatchDate.ToString("dd.MM") · @post.StartTime.ToString(@"hh\:mm")</span>
                     <span class="badge bg-light text-dark border">@(post.PitchArrangement == PitchArrangement.HomePitch ? "Sân nhà" : post.PitchArrangement == PitchArrangement.AwayPitch ? "Đi khách" : "Linh hoạt")</span>
                 </div>
-                <h3>@post.Team.Name <i class="bi bi-arrow-up-right float-end text-success"></i></h3>
+                <h3>@post.Team.Name <i data-lucide="arrow-up-right" class="float-end text-success" aria-hidden="true"></i></h3>
                 <div>
-                    <span><i class="bi bi-geo-alt-fill text-success"></i> @post.Area</span>
+                    <span>@post.Area</span>
                     <span class="fw-semibold text-dark">@post.PitchType · @post.DesiredLevel</span>
                 </div>
             </a>
@@ -174,9 +174,9 @@
 
 <section class="editorial-banner">
     <div>
-        <span class="eyebrow">⚡ GIỮ NHỊP ĐAM MÊ</span>
+        <span class="eyebrow">GIỮ NHỊP ĐAM MÊ</span>
         <h2 class="mt-2">Đội bóng của bạn xứng đáng có một ngôi nhà chuyên nghiệp.</h2>
         <p>Hồ sơ CLB, điểm danh Zalo, chia tiền sân VietQR, Miniface và quỹ điểm AB Coin — tất cả trong một chạm.</p>
     </div>
-    <a asp-controller="Teams" asp-action="Create" class="btn btn-arena-primary">Bắt đầu với đội của bạn <i class="bi bi-arrow-up-right"></i></a>
+    <a asp-controller="Teams" asp-action="Create" class="btn btn-arena-primary">Bắt đầu với đội của bạn <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
 </section>

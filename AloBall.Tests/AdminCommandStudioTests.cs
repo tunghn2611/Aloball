@@ -51,102 +51,67 @@ public class AdminCommandStudioTests
         if (!string.IsNullOrWhiteSpace(adminRole))
         {
             Assert.True((await um.AddToRoleAsync(user, adminRole)).Succeeded);
-            if (adminRole == AdminRoles.SuperAdmin)
-            {
-                await um.AddToRoleAsync(user, AdminRoles.PlatformAdmin);
-            }
         }
 
         return user.Id;
     }
 
     // =========================================================================
-    // 1. 4-TIER RBAC ACCESS MATRIX & PRIVILEGE ESCALATION PROTECTION
+    // 1. 3-ACCOUNT-TYPE ACCESS MATRIX & PRIVILEGE ESCALATION PROTECTION
     // =========================================================================
 
     [Fact]
-    public async Task RbacMatrix_StrictlyEnforces4AdminTiers_AndBlocksPrivilegeEscalation()
+    public async Task RbacMatrix_StrictlyEnforces3AccountRoles_AndBlocksPrivilegeEscalation()
     {
         using var app = new RequirementsWebFactory();
         await app.Seed();
 
-        var superId = await SeedUserWithRoleAsync(app, "super@studio.test", AdminRoles.SuperAdmin);
-        var platformId = await SeedUserWithRoleAsync(app, "platform@studio.test", AdminRoles.PlatformAdmin);
-        var opsId = await SeedUserWithRoleAsync(app, "ops@studio.test", AdminRoles.OperationsMod);
-        var modId = await SeedUserWithRoleAsync(app, "mod@studio.test", AdminRoles.ContentModerator);
-        var regularId = await SeedUserWithRoleAsync(app, "regular@studio.test", null);
+        var adminId = await SeedUserWithRoleAsync(app, "admin@studio.test", AdminRoles.Admin);
+        var leaderId = await SeedUserWithRoleAsync(app, "leader@studio.test", AdminRoles.TeamLeader);
+        var playerId = await SeedUserWithRoleAsync(app, "player@studio.test", AdminRoles.Player);
 
-        // Regular user -> 403 on EVERY admin endpoint
-        using var regularClient = app.Client(regularId);
+        // Player -> 403 on EVERY admin endpoint, and redirected away from /Teams/Create
+        using var playerClient = app.Client(playerId);
         foreach (var route in new[] { "/Admin/Dashboard", "/Admin/Users", "/Admin/Teams", "/Admin/Moderation", "/Admin/PitchVenues", "/Admin/Settings", "/Admin/AuditLogs", "/Admin/QuickSearch" })
         {
-            var res = await regularClient.GetAsync(route);
+            var res = await playerClient.GetAsync(route);
             Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
         }
+        var playerCreateTeam = await playerClient.GetAsync("/Teams/Create");
+        Assert.Equal(HttpStatusCode.Redirect, playerCreateTeam.StatusCode);
 
-        // OperationsMod -> allowed on Dashboard, Pitches, Referees, QuickSearch; 403 on Users, Teams, Moderation, Coins, Settings, AuditLogs
-        using var opsClient = app.Client(opsId);
-        Assert.Equal(HttpStatusCode.OK, (await opsClient.GetAsync("/Admin/Dashboard")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await opsClient.GetAsync("/Admin/PitchVenues")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await opsClient.GetAsync("/Admin/PitchBookingRequests")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await opsClient.GetAsync("/Admin/Referees")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await opsClient.GetAsync("/Admin/RefereeRequests")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await opsClient.GetAsync("/Admin/Users")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await opsClient.GetAsync("/Admin/Teams")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await opsClient.GetAsync("/Admin/Moderation")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await opsClient.GetAsync("/Admin/CoinDistribution")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await opsClient.GetAsync("/Admin/Settings")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await opsClient.GetAsync("/Admin/AuditLogs")).StatusCode);
-
-        // ContentModerator -> allowed on Dashboard, Moderation, Index; 403 on Users, Teams, Pitches, Referees, Coins, Settings, AuditLogs
-        using var modClient = app.Client(modId);
-        Assert.Equal(HttpStatusCode.OK, (await modClient.GetAsync("/Admin/Dashboard")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await modClient.GetAsync("/Admin/Moderation")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await modClient.GetAsync("/Admin/Index")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await modClient.GetAsync("/Admin/Users")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await modClient.GetAsync("/Admin/PitchVenues")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await modClient.GetAsync("/Admin/Settings")).StatusCode);
-
-        // PlatformAdmin -> can view Users/Settings/AuditLogs, MUST get 403 on SuperAdmin-only UpdateUserRole & SaveOpsSettings
-        using var platformClient = app.Client(platformId);
-        var platformUsersHtml = await platformClient.GetStringAsync("/Admin/Users");
-        var platformCsrf = ExtractCsrf(platformUsersHtml);
-        Assert.Equal(HttpStatusCode.OK, (await platformClient.GetAsync("/Admin/Settings")).StatusCode);
-
-        var escalateRole = await platformClient.PostAsync("/Admin/UpdateUserRole", new FormUrlEncodedContent(new Dictionary<string, string>
+        // TeamLeader -> 403 on EVERY admin endpoint, but CAN access /Teams/Create
+        using var leaderClient = app.Client(leaderId);
+        foreach (var route in new[] { "/Admin/Dashboard", "/Admin/Users", "/Admin/PitchVenues", "/Admin/Moderation", "/Admin/Settings" })
         {
-            ["__RequestVerificationToken"] = platformCsrf,
-            ["userId"] = regularId,
-            ["newRole"] = AdminRoles.SuperAdmin,
-            ["reason"] = "Attempted escalation"
-        }));
-        Assert.Equal(HttpStatusCode.Forbidden, escalateRole.StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await leaderClient.GetAsync(route)).StatusCode);
+        }
+        Assert.Equal(HttpStatusCode.OK, (await leaderClient.GetAsync("/Teams/Create")).StatusCode);
 
-        var mutateSettings = await platformClient.PostAsync("/Admin/SaveOpsSettings", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = platformCsrf,
-            ["maintenanceMode"] = "true"
-        }));
-        Assert.Equal(HttpStatusCode.Forbidden, mutateSettings.StatusCode);
-
-        // SuperAdmin -> succeeds assigning OperationsMod to regular user, rotates SecurityStamp, records AdminAuditLog
+        // Admin -> full access to all Command Studio endpoints and can promote Player -> TeamLeader, rotating SecurityStamp & logging Audit
         string stampBefore;
         using (var scope = app.Services.CreateScope())
         {
             var um = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            stampBefore = (await um.GetSecurityStampAsync((await um.FindByIdAsync(regularId))!))!;
+            stampBefore = (await um.GetSecurityStampAsync((await um.FindByIdAsync(playerId))!))!;
         }
 
-        using var superClient = app.Client(superId);
-        var superUsersHtml = await superClient.GetStringAsync("/Admin/Users");
-        var superCsrf = ExtractCsrf(superUsersHtml);
+        using var adminClient = app.Client(adminId);
+        Assert.Equal(HttpStatusCode.OK, (await adminClient.GetAsync("/Admin/Dashboard")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await adminClient.GetAsync("/Admin/PitchVenues")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await adminClient.GetAsync("/Admin/Referees")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await adminClient.GetAsync("/Admin/Moderation")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await adminClient.GetAsync("/Admin/Settings")).StatusCode);
 
-        var promoteRes = await superClient.PostAsync("/Admin/UpdateUserRole", new FormUrlEncodedContent(new Dictionary<string, string>
+        var adminUsersHtml = await adminClient.GetStringAsync("/Admin/Users");
+        var adminCsrf = ExtractCsrf(adminUsersHtml);
+
+        var promoteRes = await adminClient.PostAsync("/Admin/UpdateUserRole", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = superCsrf,
-            ["userId"] = regularId,
-            ["newRole"] = AdminRoles.OperationsMod,
-            ["reason"] = "Bo nhiem dieu phoi san Ha Noi"
+            ["__RequestVerificationToken"] = adminCsrf,
+            ["userId"] = playerId,
+            ["newRole"] = AdminRoles.TeamLeader,
+            ["reason"] = "Bo nhiem lanh doi moi"
         }));
         Assert.Equal(HttpStatusCode.Redirect, promoteRes.StatusCode);
 
@@ -156,25 +121,25 @@ public class AdminCommandStudioTests
             var auth = scope.ServiceProvider.GetRequiredService<ITeamAuthorizationService>();
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            var updatedUser = await um.FindByIdAsync(regularId);
-            Assert.Equal(AdminRoles.OperationsMod, await auth.GetHighestAdminRoleAsync(regularId));
+            var updatedUser = await um.FindByIdAsync(playerId);
+            Assert.Equal(AdminRoles.TeamLeader, await auth.GetAccountRoleAsync(playerId));
             Assert.NotEqual(stampBefore, await um.GetSecurityStampAsync(updatedUser!));
-            Assert.True(await db.AdminAuditLogs.AnyAsync(l => l.Action == "USER.ROLE_CHANGE" && l.TargetId == regularId));
+            Assert.True(await db.AdminAuditLogs.AnyAsync(l => l.Action == "USER.ROLE_CHANGE" && l.TargetId == playerId));
         }
 
-        // Last SuperAdmin protection: SuperAdmin CANNOT demote or lock the sole SuperAdmin
-        await superClient.PostAsync("/Admin/UpdateUserRole", new FormUrlEncodedContent(new Dictionary<string, string>
+        // Last Admin protection: Admin CANNOT demote or lock the sole Admin
+        await adminClient.PostAsync("/Admin/UpdateUserRole", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = superCsrf,
-            ["userId"] = superId,
-            ["newRole"] = "User",
+            ["__RequestVerificationToken"] = adminCsrf,
+            ["userId"] = adminId,
+            ["newRole"] = AdminRoles.Player,
             ["reason"] = "Accidental self-demotion"
         }));
 
-        await superClient.PostAsync("/Admin/ToggleUserLock", new FormUrlEncodedContent(new Dictionary<string, string>
+        await adminClient.PostAsync("/Admin/ToggleUserLock", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["__RequestVerificationToken"] = superCsrf,
-            ["userId"] = superId,
+            ["__RequestVerificationToken"] = adminCsrf,
+            ["userId"] = adminId,
             ["lockAccount"] = "true",
             ["reason"] = "Accidental self-lock"
         }));
@@ -183,8 +148,8 @@ public class AdminCommandStudioTests
         {
             var auth = scope.ServiceProvider.GetRequiredService<ITeamAuthorizationService>();
             var um = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            Assert.True(await auth.IsSuperAdminAsync(superId));
-            Assert.Null((await um.FindByIdAsync(superId))!.LockoutEnd);
+            Assert.True(await auth.IsPlatformAdminAsync(adminId));
+            Assert.Null((await um.FindByIdAsync(adminId))!.LockoutEnd);
         }
     }
 
@@ -222,7 +187,7 @@ public class AdminCommandStudioTests
     {
         using var app = new RequirementsWebFactory();
         await app.Seed();
-        var superId = await SeedUserWithRoleAsync(app, "super-set@studio.test", AdminRoles.SuperAdmin);
+        var superId = await SeedUserWithRoleAsync(app, "super-set@studio.test", AdminRoles.Admin);
 
         using var superClient = app.Client(superId);
         using var anonClient = app.Client(null);
@@ -300,8 +265,8 @@ public class AdminCommandStudioTests
     {
         using var app = new RequirementsWebFactory();
         await app.Seed();
-        var superId = await SeedUserWithRoleAsync(app, "super-mod@studio.test", AdminRoles.SuperAdmin);
-        var modId = await SeedUserWithRoleAsync(app, "mod-24h@studio.test", AdminRoles.ContentModerator);
+        var superId = await SeedUserWithRoleAsync(app, "super-mod@studio.test", AdminRoles.Admin);
+        var modId = await SeedUserWithRoleAsync(app, "mod-24h@studio.test", AdminRoles.Admin);
 
         // Create a matchmaking post + violation report in DB
         Guid postId = Guid.NewGuid();
@@ -334,7 +299,7 @@ public class AdminCommandStudioTests
             {
                 ActorUserId = superId,
                 ActorEmail = "super-mod@studio.test",
-                ActorRole = AdminRoles.SuperAdmin,
+                ActorRole = AdminRoles.Admin,
                 Action = "TEST.FORMULA",
                 TargetType = "System",
                 Reason = "=CMD|' /C calc'!A0"

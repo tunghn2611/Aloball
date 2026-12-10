@@ -354,9 +354,10 @@ public class GenZStudentUxUpgradeTests
         await app.Seed();
         using var guest = app.Client(null);
 
-        // 1. Vietnamese typography: Be Vietnam Pro with full weights, ZERO Barlow Condensed fallback bug
+        // 1. Vietnamese typography: Inter + Inter Tight + JetBrains Mono, ZERO Barlow Condensed fallback bug
         var contactHtml = await guest.GetStringAsync("/Contact");
-        Assert.Contains("Be+Vietnam+Pro", contactHtml);
+        Assert.Contains("Inter+Tight", contactHtml);
+        Assert.Contains("JetBrains+Mono", contactHtml);
         Assert.DoesNotContain("Barlow+Condensed", contactHtml);
 
         // 2. Self-hosted Leaflet + MarkerCluster (ZERO flaky unpkg.com CDN!) + clean single-bar map chrome

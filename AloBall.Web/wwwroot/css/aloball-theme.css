@@ -40,7 +40,7 @@
 body.arena-app {
     background: var(--ab-bg);
     color: var(--ab-dark);
-    font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 14.5px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
@@ -67,7 +67,7 @@ h1, h2, h3, h4, h5, h6 {
     align-items: center;
     gap: 11px;
     padding: 4px 6px;
-    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    font-family: "Inter Tight", "Inter", system-ui, sans-serif;
     font-size: 26px;
     font-weight: 800;
     letter-spacing: .05em;
@@ -90,7 +90,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .arena-brand .brand-light { color: #34D399; font-weight: 800; }
 .arena-brand small {
-    font-family: "Be Vietnam Pro", sans-serif;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 9.5px;
     letter-spacing: .11em;
     color: #CBD5E1;
@@ -162,7 +162,10 @@ h1, h2, h3, h4, h5, h6 {
     place-items: center;
     background: rgba(16, 185, 129, .16);
     color: #6EE7B7;
-    font-size: 15px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     transition: background .16s ease, color .16s ease;
 }
 .nav-group-copy {
@@ -310,7 +313,8 @@ h1, h2, h3, h4, h5, h6 {
     text-decoration: none;
     transition: background .14s ease, border-color .14s ease, color .14s ease, transform .14s ease;
 }
-.primary-nav .nav-sublink > i {
+.primary-nav .nav-sublink > i,
+.primary-nav .nav-sublink > svg.lucide {
     width: 32px;
     height: 32px;
     flex-shrink: 0;
@@ -321,6 +325,9 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 15px;
     color: #047857;
     transition: background .14s ease, color .14s ease;
+}
+.primary-nav .nav-sublink > svg.lucide {
+    padding: 7px;
 }
 .nav-subcopy {
     min-width: 0;
@@ -353,7 +360,8 @@ h1, h2, h3, h4, h5, h6 {
     color: #064E3B;
     transform: translateX(2px);
 }
-.primary-nav .nav-sublink:hover > i {
+.primary-nav .nav-sublink:hover > i,
+.primary-nav .nav-sublink:hover > svg.lucide {
     background: #059669;
     color: #FFFFFF;
 }
@@ -367,7 +375,8 @@ h1, h2, h3, h4, h5, h6 {
     color: #064E3B;
     box-shadow: none;
 }
-.primary-nav .nav-sublink.active > i {
+.primary-nav .nav-sublink.active > i,
+.primary-nav .nav-sublink.active > svg.lucide {
     background: #059669;
     color: #FFFFFF;
 }
@@ -431,7 +440,8 @@ h1, h2, h3, h4, h5, h6 {
     .primary-nav .nav-sublink {
         color: #F8FAFC;
     }
-    .primary-nav .nav-sublink > i {
+    .primary-nav .nav-sublink > i,
+    .primary-nav .nav-sublink > svg.lucide {
         background: rgba(16, 185, 129, .18);
         color: #6EE7B7;
     }
@@ -455,7 +465,8 @@ h1, h2, h3, h4, h5, h6 {
         border-left: 3px solid #6EE7B7;
         color: #FFFFFF;
     }
-    .primary-nav .nav-sublink.active > i {
+    .primary-nav .nav-sublink.active > i,
+    .primary-nav .nav-sublink.active > svg.lucide {
         background: rgba(255, 255, 255, .18);
         color: #FFFFFF;
     }
@@ -623,7 +634,7 @@ h1, h2, h3, h4, h5, h6 {
     border-bottom: 1px solid var(--ab-border);
 }
 .topbar-wordmark {
-    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    font-family: "Inter Tight", "Inter", system-ui, sans-serif;
     font-size: 22px;
     font-weight: 800;
     letter-spacing: .04em;
@@ -657,7 +668,7 @@ h1, h2, h3, h4, h5, h6 {
     text-decoration: none;
 }
 .ab-coin-pill b {
-    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    font-family: "Inter Tight", "Inter", system-ui, sans-serif;
     font-size: 15px;
     color: #78350F;
 }
@@ -847,7 +858,8 @@ h1, h2, h3, h4, h5, h6 {
     border-color: #059669;
     color: #FFFFFF !important;
 }
-.btn-outline-primary:hover i, .btn-outline-success:hover i {
+.btn-outline-primary:hover i, .btn-outline-success:hover i,
+.btn-outline-primary:hover svg.lucide, .btn-outline-success:hover svg.lucide {
     color: #FFFFFF !important;
 }
 .btn-outline-info, .fc27-btn-assign-ps {
@@ -888,9 +900,12 @@ h1, h2, h3, h4, h5, h6 {
     color: #064E3B;
 }
 /* Ensure child icons inside solid buttons inherit high-contrast button color */
-.btn-warning i, .btn-warning.text-dark i { color: #1C1102 !important; }
-.btn-info i, .btn-info.text-dark i { color: #FFFFFF !important; }
-.btn-primary i:not(.text-warning), .btn-success i:not(.text-warning) { color: inherit !important; }
+.btn-warning i, .btn-warning.text-dark i,
+.btn-warning svg.lucide, .btn-warning.text-dark svg.lucide { color: #1C1102 !important; }
+.btn-info i, .btn-info.text-dark i,
+.btn-info svg.lucide, .btn-info.text-dark svg.lucide { color: #FFFFFF !important; }
+.btn-primary i:not(.text-warning), .btn-success i:not(.text-warning),
+.btn-primary svg.lucide:not(.text-warning), .btn-success svg.lucide:not(.text-warning) { color: inherit !important; }
 
 .form-control, .form-select {
     min-height: 46px;
@@ -990,7 +1005,7 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 10.5px;
 }
 .auth-story h1 {
-    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    font-family: "Inter Tight", "Inter", system-ui, sans-serif;
     font-size: clamp(36px, 4.5vw, 54px);
     font-weight: 800;
     line-height: 1.18;
@@ -1076,7 +1091,7 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 11px;
 }
 .discovery-hero .hero-copy h1 {
-    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    font-family: "Inter Tight", "Inter", system-ui, sans-serif;
     color: #FFFFFF;
     font-size: clamp(38px, 5vw, 60px);
     letter-spacing: .01em;
@@ -1110,7 +1125,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .fixture-opponents strong { font-size: 14px; color: var(--ab-dark); }
 .fixture-opponents > span {
-    font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    font-family: "Inter Tight", "Inter", system-ui, sans-serif;
     font-size: 16px;
     font-weight: 800;
     background: #ECFDF5;
@@ -1837,10 +1852,10 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 14px;
 }
 .arena-app .nav-group-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 19px;
-    border-radius: 11px;
+    width: 36px;
+    height: 36px;
+    font-size: 12px;
+    border-radius: 10px;
 }
 .arena-app .nav-group-copy strong {
     font-size: 15px;
@@ -1855,10 +1870,14 @@ h1, h2, h3, h4, h5, h6 {
     padding: 10px 12px;
     gap: 12px;
 }
-.arena-app .primary-nav .nav-sublink > i {
-    width: 36px;
-    height: 36px;
-    font-size: 17px;
+.arena-app .primary-nav .nav-sublink > i,
+.arena-app .primary-nav .nav-sublink > svg.lucide {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+}
+.arena-app .primary-nav .nav-sublink > svg.lucide {
+    padding: 8px;
 }
 .arena-app .nav-subcopy strong {
     font-size: 14.5px;
@@ -1958,4 +1977,83 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 0.72 !important;
     cursor: wait !important;
     pointer-events: none !important;
+}
+
+/* Crisp visual marks replacing raw Unicode emojis */
+.ab-card-mark {
+    display: inline-block;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    vertical-align: -2px;
+    margin-right: 4px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18);
+}
+.ab-card-mark--yellow { background: #FACC15; }
+.ab-card-mark--red { background: #EF4444; }
+.ab-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+.ab-status-dot--live { background: #10B981; box-shadow: 0 0 8px rgba(16, 185, 129, .65); }
+.ab-status-dot--paused { background: #94A3B8; }
+
+/* Lucide Icons base geometry */
+.lucide {
+    width: 1em;
+    height: 1em;
+    stroke-width: 1.65;
+    vertical-align: -0.14em;
+    flex-shrink: 0;
+    display: inline-block;
+}
+.empty-state > svg.lucide,
+.arena-empty-state > svg.lucide,
+.arena-empty-icon > svg.lucide {
+    width: 54px;
+    height: 54px;
+    padding: 14px;
+    margin: 0 auto 18px;
+    background: #e8f4e9;
+    color: var(--grass);
+    border-radius: 50%;
+    display: block;
+}
+.quick-action > svg.lucide:first-child {
+    width: 22px;
+    height: 22px;
+    color: var(--grass);
+}
+.passport-art > svg.lucide {
+    width: 72px;
+    height: 72px;
+    color: var(--grass);
+}
+.club-nav-scroll a svg.lucide {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: #059669;
+}
+.club-nav-scroll a.active svg.lucide {
+    color: #34d399;
+}
+.ab-mobile-tab svg.lucide {
+    width: 18px;
+    height: 18px;
+}
+.sidebar-quick-tile {
+    justify-content: space-between;
+}
+.sidebar-quick-tile .tile-arrow {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    opacity: .45;
+    flex-shrink: 0;
+}
+.sidebar-quick-tile:hover .tile-arrow {
+    opacity: 1;
 }

@@ -98,6 +98,12 @@ public partial class AccountController : Controller
             _audit?.LogEvent(SecurityEventType.LoginSucceeded, HttpContext, signedUser?.Id ?? normalizedEmail, "User signed in successfully.");
             if (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
+            if (signedUser != null)
+            {
+                var acctRole = await _auth.GetAccountRoleAsync(signedUser.Id);
+                if (acctRole == AdminRoles.Admin) return RedirectToAction("Dashboard", "Admin");
+                if (acctRole == AdminRoles.Player) return RedirectToAction("Index", "LoanMarket");
+            }
             return RedirectToAction("Index", "Teams");
         }
 
@@ -145,7 +151,10 @@ public partial class AccountController : Controller
     public async Task<IActionResult> Register(string? returnUrl = null, string? intent = null)
     {
         ViewData["ReturnUrl"] = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
-        ViewData["Intent"] = string.Equals(intent, "player", StringComparison.OrdinalIgnoreCase) ? "player" : "captain";
+        bool isCaptain = string.Equals(intent, "captain", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(intent, "create-team", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(intent, AdminRoles.TeamLeader, StringComparison.OrdinalIgnoreCase);
+        ViewData["Intent"] = isCaptain ? "captain" : "player";
         var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
         ViewBag.GoogleAuthEnabled = schemes.Any(s => string.Equals(s.Name, "Google", StringComparison.OrdinalIgnoreCase));
         return View();
@@ -155,7 +164,7 @@ public partial class AccountController : Controller
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(SecurityPolicyNames.AuthStrict)]
-    public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
+    public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null, string? intent = null)
     {
         var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
         if (!schemes.Any(s => string.Equals(s.Name, provider, StringComparison.OrdinalIgnoreCase)))
@@ -165,14 +174,14 @@ public partial class AccountController : Controller
         }
 
         var safeReturn = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
-        var redirectUrl = Url?.Action(nameof(ExternalLoginCallback), "Account", new { returnUrl = safeReturn });
+        var redirectUrl = Url?.Action(nameof(ExternalLoginCallback), "Account", new { returnUrl = safeReturn, intent });
         var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
         return Challenge(properties, provider);
     }
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
+    public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null, string? intent = null)
     {
         var safeReturn = (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)) ? returnUrl : null;
         if (!string.IsNullOrEmpty(remoteError))
@@ -229,6 +238,7 @@ public partial class AccountController : Controller
                 TempData["Error"] = "Không thể khởi tạo tài khoản từ Google. Vui lòng thử lại.";
                 return RedirectToAction(nameof(Login));
             }
+            await AssignAccountRoleOnRegistrationAsync(user, intent);
             if (_consentService != null)
             {
                 await _consentService.RecordConsentAsync(user.Id, HttpContext);
@@ -389,6 +399,7 @@ public partial class AccountController : Controller
                 TempData["Error"] = "Không thể khởi tạo tài khoản nhanh. Vui lòng thử lại.";
                 return RedirectToAction(nameof(OtpLogin), new { email = verify.NormalizedEmail, returnUrl = safeReturn, intent = cleanIntent });
             }
+            await AssignAccountRoleOnRegistrationAsync(user, cleanIntent);
 
             if (_consentService != null)
             {
@@ -454,6 +465,7 @@ public partial class AccountController : Controller
         var result = await _userManager.CreateAsync(user, model.Password);
         if (result.Succeeded)
         {
+            await AssignAccountRoleOnRegistrationAsync(user, model.AccountType);
             // Task #10: Lưu bằng chứng đồng ý Policy vào bảng UserPolicyConsents (Luật 91/2025/QH15)
             if (_consentService != null)
             {
@@ -684,6 +696,26 @@ public partial class AccountController : Controller
         return RedirectToAction(nameof(Profile), new { userId = (targetUser.Id == currentUser.Id ? null : targetUser.Id) });
     }
 
+    private async Task AssignAccountRoleOnRegistrationAsync(ApplicationUser user, string? requestedRoleOrIntent)
+    {
+        bool isTeamLeader = string.Equals(requestedRoleOrIntent, AdminRoles.TeamLeader, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(requestedRoleOrIntent, "captain", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(requestedRoleOrIntent, "create-team", StringComparison.OrdinalIgnoreCase);
+
+        string targetRole = isTeamLeader ? AdminRoles.TeamLeader : AdminRoles.Player;
+
+        var roleManager = HttpContext?.RequestServices?.GetService<RoleManager<IdentityRole>>();
+        if (roleManager != null && !await roleManager.RoleExistsAsync(targetRole))
+        {
+            await roleManager.CreateAsync(new IdentityRole(targetRole));
+        }
+
+        if (!await _userManager.IsInRoleAsync(user, targetRole))
+        {
+            await _userManager.AddToRoleAsync(user, targetRole);
+        }
+    }
+
     private static bool IsUnassignedPosition(string? position)
     {
         if (string.IsNullOrWhiteSpace(position))
@@ -729,6 +761,9 @@ public class RegisterViewModel
     public string ConfirmPassword { get; set; } = string.Empty;
 
     public bool AcceptTerms { get; set; }
+
+    [MaxLength(20)]
+    public string? AccountType { get; set; }
 }
 
 public class UserProfileViewModel

@@ -76,7 +76,7 @@
 </style>
 
 <div class="mb-2">
-    <a asp-action="Index" class="btn btn-sm btn-outline-secondary" style="min-height:40px;"><i class="bi bi-arrow-left me-1"></i>Danh sách giải đấu</a>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary" style="min-height:40px;"><i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i>Danh sách giải đấu</a>
 </div>
 
 <section class="th-hero">
@@ -86,20 +86,20 @@
                 <span class="badge bg-warning text-dark fw-bold">@Model.StatusLabel</span>
                 <span class="badge bg-success-subtle text-success border border-success">@Model.FormatLabel</span>
                 <button type="button" class="badge bg-dark text-warning border border-warning" style="cursor:pointer;" onclick="copyInviteCode()" title="Bấm để copy mã mời">
-                    <i class="bi bi-key-fill me-1"></i>Mã mời: @t.InviteCode
+                    <i data-lucide="key" class="me-1" aria-hidden="true"></i>Mã mời: @t.InviteCode
                 </button>
             </div>
             <h1 class="h2 fw-bold text-white mb-1">@t.Name</h1>
             <p class="small text-white-50 mb-0">
-                <i class="bi bi-geo-alt-fill text-warning me-1"></i>@t.PitchVenue · @t.Region &nbsp;|&nbsp;
-                <i class="bi bi-calendar3 text-warning me-1"></i>Khai mạc: @t.StartDate.ToString("dd/MM/yyyy") &nbsp;|&nbsp;
-                <i class="bi bi-cash-coin text-warning me-1"></i>@(t.EntryFeeVnd <= 0 ? "Miễn phí" : $"{t.EntryFeeVnd:N0}đ/đội") &nbsp;|&nbsp;
-                <i class="bi bi-person-badge text-warning me-1"></i>BTC: @Model.OrganizerName
+                @t.PitchVenue · @t.Region &nbsp;|&nbsp;
+                <i data-lucide="calendar" class="text-warning me-1" aria-hidden="true"></i>Khai mạc: @t.StartDate.ToString("dd/MM/yyyy") &nbsp;|&nbsp;
+                <i data-lucide="coins" class="text-warning me-1" aria-hidden="true"></i>@(t.EntryFeeVnd <= 0 ? "Miễn phí" : $"{t.EntryFeeVnd:N0}đ/đội") &nbsp;|&nbsp;
+                <i data-lucide="id-card" class="text-warning me-1" aria-hidden="true"></i>BTC: @Model.OrganizerName
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <button type="button" id="copyZaloBtn" class="btn btn-warning text-dark th-btn shadow-sm" onclick="copyZaloStandings()">
-                <i class="bi bi-chat-dots-fill"></i> Copy BXH chuẩn Zalo
+                <i data-lucide="message-circle" aria-hidden="true"></i> Copy BXH chuẩn Zalo
             </button>
             @if (Model.IsOrganizer && t.Status == TournamentStatus.Ongoing)
             {
@@ -107,7 +107,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="tournamentId" value="@t.Id" />
                     <button type="submit" class="btn btn-outline-light th-btn" onclick="return confirm('Đánh dấu giải đấu đã kết thúc?');">
-                        <i class="bi bi-flag-fill"></i> Kết thúc giải
+                        <i data-lucide="flag" aria-hidden="true"></i> Kết thúc giải
                     </button>
                 </form>
             }
@@ -120,7 +120,7 @@
     <section class="arena-card p-3 mb-3 bg-white">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <h2 class="h6 fw-bold text-dark mb-0">
-                <i class="bi bi-people-fill text-success me-1"></i>Đội tham dự (@Model.ParticipatingTeams.Count đội)
+                Đội tham dự (@Model.ParticipatingTeams.Count đội)
             </h2>
             @if (Model.CanGenerateFixtures)
             {
@@ -128,7 +128,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="tournamentId" value="@t.Id" />
                     <button type="submit" class="btn btn-arena-primary th-btn shadow-sm">
-                        <i class="bi bi-magic"></i> Sinh lịch thi đấu 1 chạm
+                        <i data-lucide="wand-sparkles" aria-hidden="true"></i> Sinh lịch thi đấu 1 chạm
                     </button>
                 </form>
             }
@@ -138,7 +138,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="tournamentId" value="@t.Id" />
                     <button type="submit" class="btn btn-warning text-dark th-btn shadow-sm">
-                        <i class="bi bi-diagram-3-fill"></i> @Model.NextRoundButtonLabel
+                        <i data-lucide="git-fork" aria-hidden="true"></i> @Model.NextRoundButtonLabel
                     </button>
                 </form>
             }
@@ -193,7 +193,7 @@
                     </div>
                 }
                 <div class="col-12 col-md-3">
-                    <button type="submit" class="btn btn-outline-success th-btn w-100"><i class="bi bi-plus-lg"></i> Thêm đội</button>
+                    <button type="submit" class="btn btn-outline-success th-btn w-100"><i data-lucide="plus" aria-hidden="true"></i> Thêm đội</button>
                 </div>
             </form>
         }
@@ -212,7 +212,7 @@
                     </select>
                 </div>
                 <div class="col-12 col-md-4">
-                    <button type="submit" class="btn btn-arena-primary th-btn w-100"><i class="bi bi-check2-circle"></i> Tham gia giải</button>
+                    <button type="submit" class="btn btn-arena-primary th-btn w-100"><i data-lucide="check-circle" aria-hidden="true"></i> Tham gia giải</button>
                 </div>
             </form>
         }
@@ -221,13 +221,13 @@
 
 <nav class="th-tabs" aria-label="Điều hướng giải đấu">
     <a class="th-tab @(Model.ActiveTab == "standings" ? "active" : "")" asp-action="Details" asp-route-id="@t.Id" asp-route-tab="standings">
-        <i class="bi bi-table"></i> Bảng xếp hạng
+        <i data-lucide="table" aria-hidden="true"></i> Bảng xếp hạng
     </a>
     <a class="th-tab @(Model.ActiveTab == "fixtures" ? "active" : "")" asp-action="Details" asp-route-id="@t.Id" asp-route-tab="fixtures">
-        <i class="bi bi-calendar2-week"></i> Lịch thi đấu &amp; Kết quả (@Model.FixtureRounds.Sum(r => r.Matches.Count))
+        <i data-lucide="calendar" aria-hidden="true"></i> Lịch thi đấu &amp; Kết quả (@Model.FixtureRounds.Sum(r => r.Matches.Count))
     </a>
     <a class="th-tab @(Model.ActiveTab == "scorers" ? "active" : "")" asp-action="Details" asp-route-id="@t.Id" asp-route-tab="scorers">
-        <i class="bi bi-award-fill"></i> Vua phá lưới &amp; Thẻ (@Model.Scorers.Count)
+        <i data-lucide="award" aria-hidden="true"></i> Vua phá lưới &amp; Thẻ (@Model.Scorers.Count)
     </a>
 </nav>
 
@@ -237,14 +237,14 @@
     if (hasStandingsWithoutFixtures)
     {
         <div class="alert alert-info d-flex align-items-center gap-2 mb-3 small" id="tournamentStandingsSourceNotice" role="alert">
-            <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+            <i data-lucide="info" class="flex-shrink-0" aria-hidden="true"></i>
             <span><strong>Lưu ý nguồn dữ liệu (dữ liệu mẫu / nhập ngoài):</strong> Giải đấu hiện chưa khởi tạo lịch thi đấu chi tiết (0 trận trong tab Lịch thi đấu). Số trận và điểm trên BXH bên dưới chỉ là dữ liệu mẫu tham khảo cho tới khi Ban tổ chức bấm <strong>Sinh lịch thi đấu 1 chạm</strong>.</span>
         </div>
     }
     if (!Model.StandingGroups.Any(g => g.Rows.Any()))
     {
         <div class="empty-state">
-            <i class="bi bi-table"></i>
+            <i data-lucide="table" aria-hidden="true"></i>
             <h3>Chưa có đội nào trong bảng xếp hạng</h3>
             <p>Hãy thêm ít nhất @(t.Format == TournamentFormat.GroupPlusKnockout ? 4 : 2) đội bóng và bấm <strong>Sinh lịch thi đấu 1 chạm</strong>.</p>
         </div>
@@ -254,7 +254,7 @@
         foreach (var grp in Model.StandingGroups)
         {
             <div class="arena-card p-3 mb-3 bg-white">
-                <h2 class="h5 fw-bold text-dark mb-3"><i class="bi bi-trophy-fill text-warning me-2"></i>@grp.Title</h2>
+                <h2 class="h5 fw-bold text-dark mb-3">@grp.Title</h2>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
                         <thead>
@@ -292,7 +292,7 @@
                                     <td class="text-center small">
                                         @if (r.YellowCards > 0 || r.RedCards > 0)
                                         {
-                                            <span>🟨@r.YellowCards · 🟥@r.RedCards</span>
+                                            <span><span class="ab-card-mark ab-card-mark--yellow" aria-hidden="true"></span>@r.YellowCards · <span class="ab-card-mark ab-card-mark--red" aria-hidden="true"></span>@r.RedCards</span>
                                         }
                                         else
                                         {
@@ -315,7 +315,7 @@ else if (Model.ActiveTab == "fixtures")
     {
         bool hasSampleStandings = Model.StandingGroups.Any(g => g.Rows.Any(r => r.Played > 0));
         <div class="empty-state">
-            <i class="bi bi-calendar2-week"></i>
+            <i data-lucide="calendar" aria-hidden="true"></i>
             <h3>Lịch thi đấu chưa được khởi tạo</h3>
             <p>Khi giải đủ số đội tối thiểu, Ban tổ chức có thể bấm <strong>Sinh lịch thi đấu 1 chạm</strong> ở phía trên.</p>
             @if (hasSampleStandings)
@@ -329,14 +329,14 @@ else if (Model.ActiveTab == "fixtures")
         foreach (var round in Model.FixtureRounds)
         {
             <section class="arena-card p-3 mb-3 bg-white">
-                <h2 class="h6 fw-bold text-success text-uppercase mb-3"><i class="bi bi-calendar-event me-2"></i>@round.RoundLabel</h2>
+                <h2 class="h6 fw-bold text-success text-uppercase mb-3">@round.RoundLabel</h2>
                 <div class="row g-2">
                     @foreach (var fx in round.Matches)
                     {
                         <div class="col-12 col-lg-6">
                             <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between gap-2">
                                 <div class="d-flex justify-content-between align-items-center small text-muted">
-                                    <span><i class="bi bi-clock me-1"></i>@fx.MatchDateTime.ToString("HH:mm · dd/MM/yyyy")</span>
+                                    <span>@fx.MatchDateTime.ToString("HH:mm · dd/MM/yyyy")</span>
                                     @if (fx.IsConfirmedResult)
                                     {
                                         <span class="badge bg-success">Đã chốt</span>
@@ -352,15 +352,15 @@ else if (Model.ActiveTab == "fixtures")
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center gap-2 my-1">
                                     <strong class="text-dark flex-fill text-end">@fx.TeamAName</strong>
-                                    <span class="score-pill text-center">
+                                    <span class="score-pill text-center" data-live-match-id="@fx.MatchId" data-live-sep=" - ">
                                         @(fx.ScoreA.HasValue && fx.ScoreB.HasValue ? $"{fx.ScoreA} - {fx.ScoreB}" : "VS")
                                     </span>
                                     <strong class="text-dark flex-fill text-start">@fx.TeamBName</strong>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center gap-2 pt-2 border-top small">
-                                    <span class="text-muted text-truncate"><i class="bi bi-geo-alt me-1"></i>@fx.PitchName</span>
+                                    <span class="text-muted text-truncate">@fx.PitchName</span>
                                     <a asp-controller="Matches" asp-action="Detail" asp-route-id="@fx.MatchId" class="btn btn-sm btn-arena-primary" style="min-height:40px;">
-                                        Matchday Center <i class="bi bi-arrow-up-right"></i>
+                                        Matchday Center <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                                     </a>
                                 </div>
                             </div>
@@ -376,7 +376,7 @@ else
     if (!Model.Scorers.Any())
     {
         <div class="empty-state">
-            <i class="bi bi-award"></i>
+            <i data-lucide="award" aria-hidden="true"></i>
             <h3>Chưa có thống kê bàn thắng / thẻ phạt</h3>
             <p>Khi trận đấu giải được cập nhật bàn thắng, kiến tạo hoặc thẻ phạt và xác nhận trên <strong>Matchday Center</strong>, bảng Vua phá lưới sẽ tự động hiển thị.</p>
         </div>
@@ -384,7 +384,7 @@ else
     else
     {
         <div class="arena-card p-3 bg-white">
-            <h2 class="h5 fw-bold text-dark mb-3"><i class="bi bi-award-fill text-warning me-2"></i>Vua phá lưới, Kiến tạo &amp; Kỷ luật</h2>
+            <h2 class="h5 fw-bold text-dark mb-3">Vua phá lưới, Kiến tạo &amp; Kỷ luật</h2>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead>
@@ -395,8 +395,8 @@ else
                             <th class="text-center">Bàn thắng</th>
                             <th class="text-center">Kiến tạo</th>
                             <th class="text-center">G+A</th>
-                            <th class="text-center">🟨 Vàng</th>
-                            <th class="text-center">🟥 Đỏ</th>
+                            <th class="text-center"><span class="ab-card-mark ab-card-mark--yellow" aria-hidden="true"></span>Vàng</th>
+                            <th class="text-center"><span class="ab-card-mark ab-card-mark--red" aria-hidden="true"></span>Đỏ</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -431,7 +431,7 @@ else
                 const btn = document.getElementById('copyZaloBtn');
                 if (btn) {
                     const prev = btn.innerHTML;
-                    btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy BXH Zalo!';
+                    btn.innerHTML = '<i data-lucide="check-check" aria-hidden="true"></i> Đã copy BXH Zalo!';
                     setTimeout(() => { btn.innerHTML = prev; }, 2000);
                 }
             });

@@ -17,25 +17,25 @@
             </nav>
             <h2 class="h3 fw-bold mb-1 text-dark">Dự Báo Chi Phí &amp; Quỹ Trận</h2>
             <p class="text-muted small mb-0">
-                <i class="bi bi-calendar3 me-1"></i>@Model.MatchDateTime.ToString("dd/MM/yyyy HH:mm") · 
-                <i class="bi bi-geo-alt me-1 text-danger"></i>@Model.PitchName (@Model.PitchType) · 
+                @Model.MatchDateTime.ToString("dd/MM/yyyy HH:mm") · 
+                <i data-lucide="map-pin" class="me-1 text-danger" aria-hidden="true"></i>@Model.PitchName (@Model.PitchType) · 
                 vs <strong>@Model.OpponentName</strong>
             </p>
         </div>
         <div class="d-flex align-items-center gap-2">
             <a asp-controller="Matches" asp-action="Detail" asp-route-id="@Model.MatchId" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left me-1"></i> Về Matchday Center
+                <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Về Matchday Center
             </a>
             @if (Model.IsSettled && Model.SettlementId.HasValue)
             {
                 <a asp-controller="Finance" asp-action="SettlementDetail" asp-route-matchId="@Model.MatchId" asp-route-teamId="@Model.TeamId" class="btn btn-arena-primary btn-sm px-3 shadow-sm">
-                    <i class="bi bi-receipt me-1"></i> Xem Bảng Quyết Toán
+                    <i data-lucide="receipt" class="me-1" aria-hidden="true"></i> Xem Bảng Quyết Toán
                 </a>
             }
             else if (Model.CanManage)
             {
                 <a asp-controller="Finance" asp-action="CreateSettlement" asp-route-matchId="@Model.MatchId" asp-route-teamId="@Model.TeamId" class="btn btn-arena-primary btn-sm px-3 fw-bold shadow-sm">
-                    <i class="bi bi-wallet2 me-1"></i> Bắt Đầu Quyết Toán
+                    <i data-lucide="wallet" class="me-1" aria-hidden="true"></i> Bắt Đầu Quyết Toán
                 </a>
             }
         </div>
@@ -45,7 +45,7 @@
     {
         <div class="alert alert-success d-flex align-items-center justify-content-between mb-4 shadow-sm" role="alert">
             <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-check-circle-fill fs-4 text-success"></i>
+                <i data-lucide="check-circle" class="fs-4 text-success" aria-hidden="true"></i>
                 <div>
                     <strong>Trận đấu này đã được quyết toán chính thức!</strong>
                     <div class="small">Số liệu dưới đây là dự báo ban đầu trước trận. Vui lòng mở bảng quyết toán để xem các khoản thu chi thực tế của từng cầu thủ.</div>
@@ -63,7 +63,7 @@
         <div class="col-12 col-md-4">
             <div class="arena-card p-3 h-100 border-start border-4 border-primary">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-calculator text-primary me-1"></i>Tổng chi phí ước tính
+                    Tổng chi phí ước tính
                 </span>
                 <div class="d-flex align-items-baseline gap-2">
                     <span class="fs-2 fw-bold text-dark">@Model.TotalEstimatedCost.ToString("N0")</span>
@@ -77,7 +77,7 @@
         <div class="col-12 col-md-4">
             <div class="arena-card p-3 h-100 border-start border-4 border-info">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-people-fill text-info me-1"></i>Quân số dự kiến (RSVP)
+                    Quân số dự kiến (RSVP)
                 </span>
                 <div class="d-flex align-items-baseline gap-2">
                     <span class="fs-2 fw-bold text-dark">@Model.ExpectedParticipants</span>
@@ -91,7 +91,7 @@
         <div class="col-12 col-md-4">
             <div class="arena-card p-3 h-100 border-start border-4 border-success">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-person-check text-success me-1"></i>Ước tính mỗi người
+                    <i data-lucide="user-check" class="text-success me-1" aria-hidden="true"></i>Ước tính mỗi người
                 </span>
                 <div class="d-flex align-items-baseline gap-2">
                     <span class="fs-2 fw-bold text-success">@Model.EstimatedCostPerPerson.ToString("N0")</span>
@@ -107,14 +107,14 @@
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div>
                 <h5 class="fw-bold mb-0 text-dark">
-                    <i class="bi bi-receipt-cutoff text-primary me-2"></i>Chi Tiết Các Khoản Chi Phí
+                    Chi Tiết Các Khoản Chi Phí
                 </h5>
                 <p class="text-muted small mb-0">Các dịch vụ đã xác nhận qua sàn AloBall và phụ phí do BHL ghi nhận</p>
             </div>
             @if (Model.CanManage && !Model.IsSettled)
             {
                 <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addEstimateModal">
-                    <i class="bi bi-plus-lg me-1"></i> Thêm khoản chi dự kiến
+                    <i data-lucide="plus" class="me-1" aria-hidden="true"></i> Thêm khoản chi dự kiến
                 </button>
             }
         </div>
@@ -137,7 +137,7 @@
                     <!-- 1. Tiền sân bóng -->
                     <tr>
                         <td>
-                            <div class="fw-bold text-dark"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Thuê sân bóng thi đấu</div>
+                            <div class="fw-bold text-dark">Thuê sân bóng thi đấu</div>
                             <small class="text-muted">@Model.PitchName</small>
                         </td>
                         <td><span class="badge bg-light text-dark border">Tiền sân</span></td>
@@ -145,13 +145,13 @@
                             @if (Model.HasConfirmedPitch)
                             {
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                    <i class="bi bi-check-circle-fill me-1"></i>@Model.PitchCostNote
+                                    @Model.PitchCostNote
                                 </span>
                             }
                             else
                             {
                                 <span class="badge bg-warning-subtle text-dark border">
-                                    <i class="bi bi-dash-circle me-1"></i>Tự thỏa thuận / Chưa chốt
+                                    Tự thỏa thuận / Chưa chốt
                                 </span>
                             }
                         </td>
@@ -167,7 +167,7 @@
                     <!-- 2. Tiền trọng tài -->
                     <tr>
                         <td>
-                            <div class="fw-bold text-dark"><i class="bi bi-person-badge-fill text-info me-2"></i>Thù lao tổ trọng tài</div>
+                            <div class="fw-bold text-dark">Thù lao tổ trọng tài</div>
                             <small class="text-muted">Điều hành trận đấu chuyên nghiệp</small>
                         </td>
                         <td><span class="badge bg-light text-dark border">Trọng tài</span></td>
@@ -175,7 +175,7 @@
                             @if (Model.HasConfirmedReferee)
                             {
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                    <i class="bi bi-check-circle-fill me-1"></i>@Model.RefereeCostNote
+                                    @Model.RefereeCostNote
                                 </span>
                             }
                             else
@@ -199,7 +199,7 @@
                     {
                         <tr>
                             <td>
-                                <div class="fw-bold text-dark"><i class="bi bi-basket-fill text-warning me-2"></i>@est.Description</div>
+                                <div class="fw-bold text-dark"><i data-lucide="shopping-basket" class="text-warning me-2" aria-hidden="true"></i>@est.Description</div>
                                 <small class="text-muted">Ghi nhận: @est.CreatedAt.ToString("dd/MM/yyyy")</small>
                             </td>
                             <td><span class="badge bg-light text-dark border">Chi phí khác</span></td>
@@ -214,7 +214,7 @@
                                         <input type="hidden" name="matchId" value="@Model.MatchId" />
                                         <input type="hidden" name="teamId" value="@Model.TeamId" />
                                         <button type="submit" class="btn btn-outline-danger btn-sm p-1 px-2" title="Xóa khoản dự kiến">
-                                            <i class="bi bi-trash3"></i>
+                                            <i data-lucide="trash-2" aria-hidden="true"></i>
                                         </button>
                                     </form>
                                 </td>
@@ -250,7 +250,7 @@
 
                     <div class="modal-header">
                         <h5 class="modal-title" id="addEstimateModalLabel">
-                            <i class="bi bi-plus-circle-fill text-primary me-2"></i>Thêm Khoản Chi Dự Kiến
+                            Thêm Khoản Chi Dự Kiến
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>

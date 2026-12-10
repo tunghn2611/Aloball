@@ -1,10 +1,13 @@
+using System.Collections.Concurrent;
 using AloBall.Web.Data;
 using AloBall.Web.Data.Entities;
+using AloBall.Web.Hubs;
 using AloBall.Web.Security;
 using AloBall.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace AloBall.Web.Controllers;
@@ -12,6 +15,14 @@ namespace AloBall.Web.Controllers;
 [ServiceFilter(typeof(DomainMutationFilter))]
 public partial class MatchesController : Controller
 {
+    private sealed record RecentScoreSnapshot(int ScoreA, int ScoreB, int Revision, string UpdatedBy, DateTime UpdatedAtUtc, string? ClientRequestId);
+    private sealed record RecentGoalSnapshot(Guid MatchId, Guid TeamId, Guid ScorerPlayerId, Guid? AssistPlayerId, int? Minute, DateTime CreatedAtUtc);
+
+    private static readonly ConcurrentDictionary<Guid, SemaphoreSlim> _matchScoreLocks = new();
+    private static readonly ConcurrentDictionary<string, DateTime> _processedScoreRequests = new();
+    private static readonly ConcurrentDictionary<Guid, RecentScoreSnapshot> _recentScoreUpdates = new();
+    private static readonly ConcurrentDictionary<string, RecentGoalSnapshot> _recentGoalSubmissions = new();
+
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ITeamAuthorizationService _auth;
@@ -23,6 +34,7 @@ public partial class MatchesController : Controller
     private readonly IMatchSplitBillService _splitBill;
     private readonly ILoanMarketService _loanMarket;
     private readonly ITournamentService _tournament;
+    private readonly IHubContext<MatchScoreHub>? _scoreHub;
 
     public MatchesController(
         ApplicationDbContext db,
@@ -35,7 +47,8 @@ public partial class MatchesController : Controller
         IAttendanceCalculationEngine? calcEngine = null,
         IMatchSplitBillService? splitBill = null,
         ILoanMarketService? loanMarket = null,
-        ITournamentService? tournament = null)
+        ITournamentService? tournament = null,
+        IHubContext<MatchScoreHub>? scoreHub = null)
     {
         _db = db;
         _userManager = userManager;
@@ -48,6 +61,118 @@ public partial class MatchesController : Controller
         _splitBill = splitBill ?? new MatchSplitBillService(db, auth);
         _loanMarket = loanMarket ?? new LoanMarketService(db, auth);
         _tournament = tournament ?? new TournamentService(db, auth);
+        _scoreHub = scoreHub;
+    }
+
+    private bool WantsJsonResponse()
+    {
+        var requestedWith = Request.Headers["X-Requested-With"].ToString();
+        if (string.Equals(requestedWith, "XMLHttpRequest", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var accept = Request.Headers["Accept"].ToString();
+        return accept.Contains("application/json", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task<bool> IsMatchParticipantAsync(MatchGame match, string userId)
+    {
+        if (User.IsInRole(AdminRoles.Admin))
+            return true;
+
+        if (match.Tournament != null && match.Tournament.OrganizerUserId == userId)
+            return true;
+
+        if (await _auth.HasMemberAccessAsync(match.TeamAId, userId))
+            return true;
+
+        if (match.TeamBId.HasValue && await _auth.HasMemberAccessAsync(match.TeamBId.Value, userId))
+            return true;
+
+        if (await _db.MatchPlayerLineups.AnyAsync(l => l.MatchId == match.Id && l.Player.LinkedUserId == userId))
+            return true;
+
+        if (await _db.AttendanceRecords.AnyAsync(r => r.Session.MatchId == match.Id && r.Player.LinkedUserId == userId))
+            return true;
+
+        return false;
+    }
+
+    private static string GetUserDisplayName(ApplicationUser user)
+    {
+        if (!string.IsNullOrWhiteSpace(user.FullName)) return user.FullName.Trim();
+        if (!string.IsNullOrWhiteSpace(user.UserName)) return user.UserName.Trim();
+        return "Thành viên";
+    }
+
+    private static void PruneDeduplicationCaches()
+    {
+        if (_processedScoreRequests.Count > 500)
+        {
+            var cutoff = DateTime.UtcNow.AddMinutes(-3);
+            foreach (var kv in _processedScoreRequests)
+            {
+                if (kv.Value < cutoff)
+                    _processedScoreRequests.TryRemove(kv.Key, out _);
+            }
+        }
+
+        if (_recentGoalSubmissions.Count > 500)
+        {
+            var cutoff = DateTime.UtcNow.AddSeconds(-30);
+            foreach (var kv in _recentGoalSubmissions)
+            {
+                if (kv.Value.CreatedAtUtc < cutoff)
+                    _recentGoalSubmissions.TryRemove(kv.Key, out _);
+            }
+        }
+    }
+
+    private async Task BroadcastScoreUpdateAsync(MatchScoreBroadcastDto payload)
+    {
+        if (_scoreHub == null) return;
+        try
+        {
+            await Task.WhenAll(
+                _scoreHub.Clients.Group(MatchScoreHub.MatchGroup(payload.MatchId)).SendAsync("ScoreUpdated", payload),
+                _scoreHub.Clients.Group(MatchScoreHub.GlobalScoreboardGroup).SendAsync("ScoreUpdated", payload)
+            );
+        }
+        catch
+        {
+            // Không làm lỗi thao tác lưu tỉ số nếu SignalR broadcast gặp sự cố tạm thời
+        }
+    }
+
+    private async Task BroadcastGoalEventsAsync(Guid matchId, string updatedBy)
+    {
+        if (_scoreHub == null) return;
+        try
+        {
+            var goals = await _db.MatchGoalEvents
+                .AsNoTracking()
+                .Include(g => g.Team)
+                .Include(g => g.Scorer)
+                .Include(g => g.Assist)
+                .Where(g => g.MatchId == matchId)
+                .OrderBy(g => g.Minute ?? 999)
+                .Select(g => new MatchGoalEventItemDto(
+                    g.Id,
+                    g.TeamId,
+                    g.Team != null ? g.Team.Name : "",
+                    g.ScorerPlayerId,
+                    g.Scorer != null ? g.Scorer.FullName : "Cầu thủ",
+                    g.Assist != null ? g.Assist.FullName : null,
+                    g.Minute
+                ))
+                .ToListAsync();
+
+            var payload = new MatchGoalEventsBroadcastDto(matchId, goals, updatedBy, DateTime.UtcNow.ToString("O"));
+            await _scoreHub.Clients.Group(MatchScoreHub.MatchGroup(matchId)).SendAsync("GoalEventsUpdated", payload);
+        }
+        catch
+        {
+            // Ignore transient broadcast failures
+        }
     }
 
     // 1. Chi tiết trận đấu & Đội hình 2 bên (Matchday Center)
@@ -101,11 +226,19 @@ public partial class MatchesController : Controller
         bool memberB = user != null && match.TeamBId.HasValue && await _auth.HasMemberAccessAsync(match.TeamBId.Value, user.Id);
 
         bool isTournamentOrganizer = user != null && match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
+        bool canUpdateScore = user != null && await IsMatchParticipantAsync(match, user.Id);
         ViewBag.IsManagerA = isManagerA || isTournamentOrganizer;
         ViewBag.IsManagerB = isManagerB || (isTournamentOrganizer && match.TeamBId.HasValue);
         ViewBag.IsTournamentOrganizer = isTournamentOrganizer;
         ViewBag.MemberA = memberA;
         ViewBag.MemberB = memberB;
+        ViewBag.CanUpdateScore = canUpdateScore;
+        ViewBag.MatchRevision = match.Revision;
+        if (_recentScoreUpdates.TryGetValue(match.Id, out var recentScore))
+        {
+            ViewBag.LastScoreUpdatedBy = recentScore.UpdatedBy;
+            ViewBag.LastScoreUpdatedAt = recentScore.UpdatedAtUtc.ToString("O");
+        }
         ViewBag.CanReview = (isManagerA || isManagerB) && match.Status == MatchStatus.Completed && match.TeamBId.HasValue && match.ConfirmedByTeamA && match.ConfirmedByTeamB && match.MatchDateTime <= CompetitionRules.LocalNow;
         ViewBag.RsvpToken = match.RsvpToken;
         ViewBag.HasTokenAccess = hasTokenAccess;
@@ -317,70 +450,273 @@ public partial class MatchesController : Controller
         return View(match);
     }
 
-    // 2. Cập nhật tỉ số trận đấu (Đề xuất & Xác nhận & Đồng bộ sổ điểm AB)
+    // 2. Cập nhật tỉ số trận đấu (Real-time, mọi thành viên tham gia trận đều cập nhật được, chống trùng & xung đột đồng thời)
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateScore(Guid matchId, int scoreA, int scoreB, string? reason)
+    public async Task<IActionResult> UpdateScore(
+        Guid matchId,
+        int scoreA,
+        int scoreB,
+        string? reason = null,
+        int? expectedRevision = null,
+        string? clientRequestId = null)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
 
-        var match = await _db.Matches.Include(m => m.Tournament).FirstOrDefaultAsync(m => m.Id == matchId);
-        if (match == null) return NotFound();
-
-        bool isManagerA = await _auth.HasManagerAccessAsync(match.TeamAId, user.Id);
-        bool isManagerB = match.TeamBId.HasValue && await _auth.HasManagerAccessAsync(match.TeamBId.Value, user.Id);
-        bool isTournamentOrganizer = match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
-
-        if (!isManagerA && !isManagerB && !isTournamentOrganizer) return Forbid();
-
-        if (await CompetitionRules.IsMatchClosedAsync(_db, match)) return Conflict(new { message = "Kỳ đã chốt. Hãy mở lại kỳ trong Giữ Lửa trước khi sửa." });
-        if (scoreA < 0 || scoreB < 0 || scoreA > 99 || scoreB > 99 || match.MatchDateTime > CompetitionRules.LocalNow)
-            return BadRequest(new { message = "Tỉ số phải từ 0–99 và chỉ được ghi nhận sau giờ thi đấu." });
-
-        match.ScoreA = scoreA;
-        match.ScoreB = scoreB;
-        match.Status = MatchStatus.Completed;
-
-        if (isTournamentOrganizer)
+        PruneDeduplicationCaches();
+        var matchLock = _matchScoreLocks.GetOrAdd(matchId, _ => new SemaphoreSlim(1, 1));
+        await matchLock.WaitAsync();
+        try
         {
-            match.ConfirmedByTeamA = true;
-            match.ConfirmedByTeamB = true;
-        }
-        else if (isManagerA)
-        {
-            match.ConfirmedByTeamA = true;
-            match.ConfirmedByTeamB = !match.TeamBId.HasValue; // Nếu là đối ngoài thì tự chốt
-        }
-        else if (isManagerB)
-        {
-            match.ConfirmedByTeamB = true;
-            match.ConfirmedByTeamA = false;
-        }
+            var match = await _db.Matches.Include(m => m.Tournament).FirstOrDefaultAsync(m => m.Id == matchId);
+            if (match == null) return NotFound(new { success = false, message = "Không tìm thấy trận đấu." });
 
-        match.ConfirmedAt = null;
+            bool isParticipant = await IsMatchParticipantAsync(match, user.Id);
+            if (!isParticipant) return Forbid();
 
-        if (match.ConfirmedByTeamA && match.ConfirmedByTeamB)
-        {
-            match.ConfirmedAt = DateTime.UtcNow;
-            await _loanMarket.CompleteLoansForMatchAsync(match.Id);
-        }
+            if (await CompetitionRules.IsMatchClosedAsync(_db, match))
+                return Conflict(new { success = false, code = "PERIOD_CLOSED", message = "Kỳ đã chốt. Hãy mở lại kỳ trong Giữ Lửa trước khi sửa." });
 
-        if (!string.IsNullOrEmpty(reason))
-        {
-            match.ScoreChangeReason = reason;
+            if (scoreA < 0 || scoreB < 0 || scoreA > 99 || scoreB > 99 || match.MatchDateTime > CompetitionRules.LocalNow.AddMinutes(30))
+                return BadRequest(new { success = false, message = "Tỉ số phải từ 0–99 và chỉ được ghi nhận khi đến giờ thi đấu." });
+
+            string requestKey = !string.IsNullOrWhiteSpace(clientRequestId)
+                ? $"{matchId:D}:{clientRequestId.Trim()}"
+                : string.Empty;
+
+            string actorName = GetUserDisplayName(user);
+
+            // Chống gửi lặp cùng một clientRequestId (double-click / retry mạng)
+            if (!string.IsNullOrEmpty(requestKey) && _processedScoreRequests.ContainsKey(requestKey))
+            {
+                var dupDto = new MatchScoreBroadcastDto(
+                    match.Id,
+                    match.ScoreA ?? scoreA,
+                    match.ScoreB ?? scoreB,
+                    match.Revision,
+                    match.Status.ToString(),
+                    match.ConfirmedByTeamA,
+                    match.ConfirmedByTeamB,
+                    match.TeamBId.HasValue,
+                    _recentScoreUpdates.TryGetValue(matchId, out var snap) ? snap.UpdatedBy : actorName,
+                    (match.ScoreChangedAt ?? DateTime.UtcNow).ToString("O"),
+                    match.Category.ToString(),
+                    clientRequestId
+                );
+
+                if (WantsJsonResponse())
+                    return Ok(new { success = true, deduplicated = true, message = "Tỉ số đã được đồng bộ trước đó.", data = dupDto });
+
+                TempData["Success"] = "Tỉ số đã được đồng bộ trước đó.";
+                return RedirectToAction(nameof(Detail), new { id = matchId });
+            }
+
+            // Kiểm tra xung đột / trùng khi 2 người cập nhật cùng 1 lúc
+            if (expectedRevision.HasValue && expectedRevision.Value != match.Revision)
+            {
+                var recentUpdater = _recentScoreUpdates.TryGetValue(matchId, out var recentSnap)
+                    ? recentSnap.UpdatedBy
+                    : "một thành viên khác";
+
+                // Nếu 2 người cùng nhập đúng cùng một tỉ số -> gộp thành công, không trùng, không báo lỗi
+                if (match.ScoreA == scoreA && match.ScoreB == scoreB)
+                {
+                    if (!string.IsNullOrEmpty(requestKey))
+                        _processedScoreRequests[requestKey] = DateTime.UtcNow;
+
+                    var mergedDto = new MatchScoreBroadcastDto(
+                        match.Id,
+                        match.ScoreA.Value,
+                        match.ScoreB.Value,
+                        match.Revision,
+                        match.Status.ToString(),
+                        match.ConfirmedByTeamA,
+                        match.ConfirmedByTeamB,
+                        match.TeamBId.HasValue,
+                        recentUpdater,
+                        (match.ScoreChangedAt ?? DateTime.UtcNow).ToString("O"),
+                        match.Category.ToString(),
+                        clientRequestId
+                    );
+
+                    if (WantsJsonResponse())
+                    {
+                        return Ok(new
+                        {
+                            success = true,
+                            deduplicated = true,
+                            message = $"Tỉ số {scoreA} - {scoreB} vừa được đồng bộ bởi {recentUpdater}.",
+                            data = mergedDto
+                        });
+                    }
+
+                    TempData["Success"] = $"Tỉ số {scoreA} - {scoreB} vừa được đồng bộ bởi {recentUpdater}.";
+                    return RedirectToAction(nameof(Detail), new { id = matchId });
+                }
+
+                // Nếu 2 người nhập 2 tỉ số khác nhau cùng lúc -> trả 409 Conflict kèm tỉ số mới nhất để tránh ghi đè âm thầm
+                return Conflict(new
+                {
+                    success = false,
+                    code = "SCORE_CONFLICT",
+                    message = $"Tỉ số vừa được {recentUpdater} cập nhật thành {match.ScoreA ?? 0} - {match.ScoreB ?? 0}. Bảng tỉ số đã đồng bộ lại, vui lòng kiểm tra trước khi lưu.",
+                    currentScoreA = match.ScoreA ?? 0,
+                    currentScoreB = match.ScoreB ?? 0,
+                    revision = match.Revision,
+                    updatedBy = recentUpdater,
+                    status = match.Status.ToString(),
+                    confirmedByTeamA = match.ConfirmedByTeamA,
+                    confirmedByTeamB = match.ConfirmedByTeamB
+                });
+            }
+
+            // Chống ghi đè lặp không cần thiết nếu 2 người vừa gửi cùng tỉ số trong vòng 8 giây
+            if (match.Status == MatchStatus.Completed
+                && match.ScoreA == scoreA
+                && match.ScoreB == scoreB
+                && _recentScoreUpdates.TryGetValue(matchId, out var latestSnap)
+                && (DateTime.UtcNow - latestSnap.UpdatedAtUtc).TotalSeconds <= 8)
+            {
+                if (!string.IsNullOrEmpty(requestKey))
+                    _processedScoreRequests[requestKey] = DateTime.UtcNow;
+
+                var sameDto = new MatchScoreBroadcastDto(
+                    match.Id,
+                    match.ScoreA.Value,
+                    match.ScoreB.Value,
+                    match.Revision,
+                    match.Status.ToString(),
+                    match.ConfirmedByTeamA,
+                    match.ConfirmedByTeamB,
+                    match.TeamBId.HasValue,
+                    latestSnap.UpdatedBy,
+                    latestSnap.UpdatedAtUtc.ToString("O"),
+                    match.Category.ToString(),
+                    clientRequestId
+                );
+
+                if (WantsJsonResponse())
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        deduplicated = true,
+                        message = $"Tỉ số {scoreA} - {scoreB} đã được cập nhật bởi {latestSnap.UpdatedBy}.",
+                        data = sameDto
+                    });
+                }
+
+                TempData["Success"] = $"Tỉ số {scoreA} - {scoreB} đã được cập nhật.";
+                return RedirectToAction(nameof(Detail), new { id = matchId });
+            }
+
+            bool isMemberA = await _auth.HasMemberAccessAsync(match.TeamAId, user.Id);
+            bool isMemberB = match.TeamBId.HasValue && await _auth.HasMemberAccessAsync(match.TeamBId.Value, user.Id);
+            bool isTournamentOrganizer = match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
+            bool isSystemAdmin = User.IsInRole(AdminRoles.Admin);
+
+            match.ScoreA = scoreA;
+            match.ScoreB = scoreB;
+            match.Status = MatchStatus.Completed;
+            match.Revision += 1;
+
+            if (isTournamentOrganizer || isSystemAdmin || match.Category == MatchCategory.Internal || !match.TeamBId.HasValue)
+            {
+                match.ConfirmedByTeamA = true;
+                match.ConfirmedByTeamB = true;
+            }
+            else if (isMemberA && isMemberB)
+            {
+                match.ConfirmedByTeamA = true;
+                match.ConfirmedByTeamB = true;
+            }
+            else if (isMemberA)
+            {
+                match.ConfirmedByTeamA = true;
+                match.ConfirmedByTeamB = false;
+            }
+            else if (isMemberB)
+            {
+                match.ConfirmedByTeamB = true;
+                match.ConfirmedByTeamA = false;
+            }
+            else
+            {
+                // Cầu thủ tham gia qua danh sách thi đấu / điểm danh
+                match.ConfirmedByTeamA = true;
+                match.ConfirmedByTeamB = !match.TeamBId.HasValue;
+            }
+
+            match.ConfirmedAt = null;
+
+            if (match.ConfirmedByTeamA && match.ConfirmedByTeamB)
+            {
+                match.ConfirmedAt = DateTime.UtcNow;
+                await _loanMarket.CompleteLoansForMatchAsync(match.Id);
+            }
+
             match.ScoreChangedAt = DateTime.UtcNow;
+            if (!string.IsNullOrWhiteSpace(reason))
+            {
+                match.ScoreChangeReason = reason.Trim();
+            }
+
+            await _db.SaveChangesAsync();
+
+            // Đồng bộ điểm thưởng thắng / bàn thắng vào sổ AB & BXH Giải đấu
+            await _fireKeeping.SyncMatchPointsAsync(match.Id, user.Id);
+            await _tournament.SyncTournamentForMatchAsync(match.Id);
+
+            // Đọc lại Revision mới nhất sau khi SyncMatchPointsAsync có thể đã tăng Revision
+            var updatedAtUtc = DateTime.UtcNow;
+            if (!string.IsNullOrEmpty(requestKey))
+                _processedScoreRequests[requestKey] = updatedAtUtc;
+
+            _recentScoreUpdates[matchId] = new RecentScoreSnapshot(
+                scoreA,
+                scoreB,
+                match.Revision,
+                actorName,
+                updatedAtUtc,
+                clientRequestId);
+
+            var payload = new MatchScoreBroadcastDto(
+                match.Id,
+                scoreA,
+                scoreB,
+                match.Revision,
+                match.Status.ToString(),
+                match.ConfirmedByTeamA,
+                match.ConfirmedByTeamB,
+                match.TeamBId.HasValue,
+                actorName,
+                updatedAtUtc.ToString("O"),
+                match.Category.ToString(),
+                clientRequestId
+            );
+
+            await BroadcastScoreUpdateAsync(payload);
+
+            if (WantsJsonResponse())
+            {
+                return Ok(new
+                {
+                    success = true,
+                    deduplicated = false,
+                    message = $"Đã cập nhật tỉ số {scoreA} - {scoreB} và đồng bộ tức thì!",
+                    data = payload
+                });
+            }
+
+            TempData["Success"] = "Đã cập nhật tỉ số và đồng bộ điểm AB thi đua thành công!";
+            return RedirectToAction(nameof(Detail), new { id = matchId });
         }
-
-        await _db.SaveChangesAsync();
-
-        // Đồng bộ điểm thưởng thắng / bàn thắng vào sổ AB & BXH Giải đấu
-        await _fireKeeping.SyncMatchPointsAsync(match.Id, user.Id);
-        await _tournament.SyncTournamentForMatchAsync(match.Id);
-
-        TempData["Success"] = "Đã cập nhật tỉ số và đồng bộ điểm AB thi đua thành công!";
-        return RedirectToAction(nameof(Detail), new { id = matchId });
+        finally
+        {
+            matchLock.Release();
+        }
     }
 
     // 2.0. Xác nhận đối chiếu tỉ số từ đội bạn
@@ -392,51 +728,88 @@ public partial class MatchesController : Controller
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
 
-        var match = await _db.Matches.Include(m => m.Tournament).FirstOrDefaultAsync(m => m.Id == matchId);
-        if (match == null) return NotFound();
-
-        bool isManagerA = await _auth.HasManagerAccessAsync(match.TeamAId, user.Id);
-        bool isManagerB = match.TeamBId.HasValue && await _auth.HasManagerAccessAsync(match.TeamBId.Value, user.Id);
-        bool isTournamentOrganizer = match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
-
-        if (!isManagerA && !isManagerB && !isTournamentOrganizer) return Forbid();
-
-        if (await CompetitionRules.IsMatchClosedAsync(_db, match)) return Conflict(new { message = "Kỳ đã chốt. Hãy mở lại kỳ trước khi xác nhận." });
-        if (match.Status != MatchStatus.Completed || !match.ScoreA.HasValue || !match.ScoreB.HasValue || match.MatchDateTime > CompetitionRules.LocalNow)
-            return BadRequest(new { message = "Trận chưa có kết quả hợp lệ để xác nhận." });
-
-        // Idempotent: double-click/retry after this side already confirmed is a no-op (no extra ledger sync)
-        if (isTournamentOrganizer
-            ? (match.ConfirmedByTeamA && match.ConfirmedByTeamB)
-            : ((!isManagerA || match.ConfirmedByTeamA) && (!isManagerB || match.ConfirmedByTeamB)))
+        var matchLock = _matchScoreLocks.GetOrAdd(matchId, _ => new SemaphoreSlim(1, 1));
+        await matchLock.WaitAsync();
+        try
         {
-            TempData["Success"] = "Tỉ số đã được xác nhận trước đó.";
+            var match = await _db.Matches.Include(m => m.Tournament).FirstOrDefaultAsync(m => m.Id == matchId);
+            if (match == null) return NotFound();
+
+            bool isManagerA = await _auth.HasManagerAccessAsync(match.TeamAId, user.Id);
+            bool isManagerB = match.TeamBId.HasValue && await _auth.HasManagerAccessAsync(match.TeamBId.Value, user.Id);
+            bool isTournamentOrganizer = match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
+
+            if (!isManagerA && !isManagerB && !isTournamentOrganizer && !User.IsInRole(AdminRoles.Admin)) return Forbid();
+
+            if (await CompetitionRules.IsMatchClosedAsync(_db, match))
+                return Conflict(new { success = false, message = "Kỳ đã chốt. Hãy mở lại kỳ trước khi xác nhận." });
+            if (match.Status != MatchStatus.Completed || !match.ScoreA.HasValue || !match.ScoreB.HasValue || match.MatchDateTime > CompetitionRules.LocalNow.AddMinutes(30))
+                return BadRequest(new { success = false, message = "Trận chưa có kết quả hợp lệ để xác nhận." });
+
+            string actorName = GetUserDisplayName(user);
+
+            // Idempotent: double-click/retry after this side already confirmed is a no-op (no extra ledger sync)
+            if (isTournamentOrganizer || User.IsInRole(AdminRoles.Admin)
+                ? (match.ConfirmedByTeamA && match.ConfirmedByTeamB)
+                : ((!isManagerA || match.ConfirmedByTeamA) && (!isManagerB || match.ConfirmedByTeamB)))
+            {
+                if (WantsJsonResponse())
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        message = "Tỉ số đã được xác nhận trước đó.",
+                        data = new MatchScoreBroadcastDto(
+                            match.Id, match.ScoreA.Value, match.ScoreB.Value, match.Revision,
+                            match.Status.ToString(), match.ConfirmedByTeamA, match.ConfirmedByTeamB,
+                            match.TeamBId.HasValue, actorName, DateTime.UtcNow.ToString("O"), match.Category.ToString(), null)
+                    });
+                }
+
+                TempData["Success"] = "Tỉ số đã được xác nhận trước đó.";
+                return RedirectToAction(nameof(Detail), new { id = matchId });
+            }
+
+            if (isTournamentOrganizer || User.IsInRole(AdminRoles.Admin))
+            {
+                match.ConfirmedByTeamA = true;
+                match.ConfirmedByTeamB = true;
+            }
+            else
+            {
+                if (isManagerA) match.ConfirmedByTeamA = true;
+                if (isManagerB) match.ConfirmedByTeamB = true;
+            }
+
+            if (match.ConfirmedByTeamA && (match.ConfirmedByTeamB || !match.TeamBId.HasValue))
+            {
+                match.ConfirmedAt = DateTime.UtcNow;
+                await _loanMarket.CompleteLoansForMatchAsync(match.Id);
+            }
+
+            await _db.SaveChangesAsync();
+            await _fireKeeping.SyncMatchPointsAsync(match.Id, user.Id);
+            await _tournament.SyncTournamentForMatchAsync(match.Id);
+
+            var payload = new MatchScoreBroadcastDto(
+                match.Id, match.ScoreA.Value, match.ScoreB.Value, match.Revision,
+                match.Status.ToString(), match.ConfirmedByTeamA, match.ConfirmedByTeamB,
+                match.TeamBId.HasValue, actorName, DateTime.UtcNow.ToString("O"), match.Category.ToString(), null);
+
+            await BroadcastScoreUpdateAsync(payload);
+
+            if (WantsJsonResponse())
+            {
+                return Ok(new { success = true, message = "Đã xác nhận tỉ số trận đấu thành công!", data = payload });
+            }
+
+            TempData["Success"] = "Đã xác nhận tỉ số trận đấu thành công!";
             return RedirectToAction(nameof(Detail), new { id = matchId });
         }
-
-        if (isTournamentOrganizer)
+        finally
         {
-            match.ConfirmedByTeamA = true;
-            match.ConfirmedByTeamB = true;
+            matchLock.Release();
         }
-        else
-        {
-            if (isManagerA) match.ConfirmedByTeamA = true;
-            if (isManagerB) match.ConfirmedByTeamB = true;
-        }
-
-        if (match.ConfirmedByTeamA && (match.ConfirmedByTeamB || !match.TeamBId.HasValue))
-        {
-            match.ConfirmedAt = DateTime.UtcNow;
-            await _loanMarket.CompleteLoansForMatchAsync(match.Id);
-        }
-
-        await _db.SaveChangesAsync();
-        await _fireKeeping.SyncMatchPointsAsync(match.Id, user.Id);
-        await _tournament.SyncTournamentForMatchAsync(match.Id);
-
-        TempData["Success"] = "Đã xác nhận tỉ số trận đấu thành công!";
-        return RedirectToAction(nameof(Detail), new { id = matchId });
     }
 
     // 2.1. Cập nhật đội hình tham gia thi đấu thực tế của 1 đội (trận giao hữu)
@@ -1278,7 +1651,7 @@ public partial class MatchesController : Controller
         return RedirectToAction(nameof(Detail), new { id = matchId });
     }
 
-    // 2.2. Thêm sự kiện bàn thắng / kiến tạo
+    // 2.2. Thêm sự kiện bàn thắng / kiến tạo (chống trùng 6s, hỗ trợ AJAX & SignalR real-time)
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -1287,43 +1660,72 @@ public partial class MatchesController : Controller
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
 
-        var match = await _db.Matches.Include(m => m.Tournament).FirstOrDefaultAsync(m => m.Id == matchId);
-        if (match == null) return NotFound();
-
-        bool isTournamentOrganizer = match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
-        if (!isTournamentOrganizer && !await _auth.HasManagerAccessAsync(teamId, user.Id))
-            return Forbid();
-
-        if (teamId != match.TeamAId && teamId != match.TeamBId) return BadRequest();
-        if (await CompetitionRules.IsMatchClosedAsync(_db, match)) return Conflict(new { message = "Kỳ đã chốt. Hãy mở lại kỳ trước khi sửa bàn thắng." });
-        if (match.Status == MatchStatus.Cancelled || minute is < 0 or > 180 || scorerPlayerId == assistPlayerId) return BadRequest();
-        if (!await _db.Players.AnyAsync(p => p.Id == scorerPlayerId && p.TeamId == teamId && p.IsActive) ||
-            (assistPlayerId.HasValue && !await _db.Players.AnyAsync(p => p.Id == assistPlayerId && p.TeamId == teamId && p.IsActive)))
-            return BadRequest(new { message = "Người ghi bàn và kiến tạo phải thuộc đội thi đấu." });
-
-        var goal = new MatchGoalEvent
+        var matchLock = _matchScoreLocks.GetOrAdd(matchId, _ => new SemaphoreSlim(1, 1));
+        await matchLock.WaitAsync();
+        try
         {
-            MatchId = matchId,
-            TeamId = teamId,
-            ScorerPlayerId = scorerPlayerId,
-            AssistPlayerId = assistPlayerId,
-            Minute = minute,
-            Description = description,
-            Revision = 1
-        };
+            var match = await _db.Matches.Include(m => m.Tournament).FirstOrDefaultAsync(m => m.Id == matchId);
+            if (match == null) return NotFound();
 
-        _db.MatchGoalEvents.Add(goal);
-        await _db.SaveChangesAsync();
+            bool isTournamentOrganizer = match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
+            if (!isTournamentOrganizer && !User.IsInRole(AdminRoles.Admin) && !await _auth.HasMemberAccessAsync(teamId, user.Id))
+                return Forbid();
 
-        // Đồng bộ điểm bàn thắng/kiến tạo vào sổ AB & BXH Vua phá lưới giải
-        await _fireKeeping.SyncMatchPointsAsync(matchId, user.Id);
-        await _tournament.SyncTournamentForMatchAsync(matchId);
+            if (teamId != match.TeamAId && teamId != match.TeamBId) return BadRequest();
+            if (await CompetitionRules.IsMatchClosedAsync(_db, match)) return Conflict(new { success = false, message = "Kỳ đã chốt. Hãy mở lại kỳ trước khi sửa bàn thắng." });
+            if (match.Status == MatchStatus.Cancelled || minute is < 0 or > 180 || scorerPlayerId == assistPlayerId) return BadRequest();
+            if (!await _db.Players.AnyAsync(p => p.Id == scorerPlayerId && p.TeamId == teamId && p.IsActive) ||
+                (assistPlayerId.HasValue && !await _db.Players.AnyAsync(p => p.Id == assistPlayerId && p.TeamId == teamId && p.IsActive)))
+                return BadRequest(new { success = false, message = "Người ghi bàn và kiến tạo phải thuộc đội thi đấu." });
 
-        TempData["Success"] = "Đã ghi nhận bàn thắng và cộng điểm AB tương ứng!";
-        return RedirectToAction(nameof(Detail), new { id = matchId });
+            // Chống trùng bàn thắng khi 2 người cùng bấm thêm cùng 1 cầu thủ trong 6 giây
+            string goalKey = $"{matchId:D}:{teamId:D}:{scorerPlayerId:D}:{assistPlayerId?.ToString("D") ?? "-"}:{minute?.ToString() ?? "-"}";
+            if (_recentGoalSubmissions.TryGetValue(goalKey, out var recentGoal) && (DateTime.UtcNow - recentGoal.CreatedAtUtc).TotalSeconds <= 6)
+            {
+                if (WantsJsonResponse())
+                    return Ok(new { success = true, deduplicated = true, message = "Bàn thắng này vừa được ghi nhận trước đó vài giây." });
+
+                TempData["Success"] = "Bàn thắng này vừa được ghi nhận trước đó vài giây.";
+                return RedirectToAction(nameof(Detail), new { id = matchId });
+            }
+
+            var goal = new MatchGoalEvent
+            {
+                MatchId = matchId,
+                TeamId = teamId,
+                ScorerPlayerId = scorerPlayerId,
+                AssistPlayerId = assistPlayerId,
+                Minute = minute,
+                Description = description,
+                Revision = 1
+            };
+
+            _db.MatchGoalEvents.Add(goal);
+            await _db.SaveChangesAsync();
+
+            // Đồng bộ điểm bàn thắng/kiến tạo vào sổ AB & BXH Vua phá lưới giải
+            await _fireKeeping.SyncMatchPointsAsync(matchId, user.Id);
+            await _tournament.SyncTournamentForMatchAsync(matchId);
+
+            _recentGoalSubmissions[goalKey] = new RecentGoalSnapshot(matchId, teamId, scorerPlayerId, assistPlayerId, minute, DateTime.UtcNow);
+            string actorName = GetUserDisplayName(user);
+            await BroadcastGoalEventsAsync(matchId, actorName);
+
+            if (WantsJsonResponse())
+            {
+                return Ok(new { success = true, deduplicated = false, message = "Đã ghi nhận bàn thắng và đồng bộ tức thì!" });
+            }
+
+            TempData["Success"] = "Đã ghi nhận bàn thắng và cộng điểm AB tương ứng!";
+            return RedirectToAction(nameof(Detail), new { id = matchId });
+        }
+        finally
+        {
+            matchLock.Release();
+        }
     }
 
-    // 2.3. Xóa sự kiện bàn thắng (Thu hồi điểm an toàn qua bút toán đảo)
+    // 2.3. Xóa sự kiện bàn thắng (Thu hồi điểm an toàn qua bút toán đảo, hỗ trợ AJAX & SignalR)
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -1333,27 +1735,57 @@ public partial class MatchesController : Controller
         if (user == null) return Challenge();
 
         var goal = await _db.MatchGoalEvents.FindAsync(goalId);
-        if (goal == null) return NotFound();
-
-        var match = await _db.Matches.Include(m => m.Tournament).FirstOrDefaultAsync(m => m.Id == goal.MatchId);
-        if (match == null || (goal.TeamId != match.TeamAId && goal.TeamId != match.TeamBId)) return BadRequest();
-
-        bool isTournamentOrganizer = match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
-        if (!isTournamentOrganizer && !await _auth.HasManagerAccessAsync(goal.TeamId, user.Id))
-            return Forbid();
-
-        if (await CompetitionRules.IsMatchClosedAsync(_db, match)) return Conflict(new { message = "Kỳ đã chốt. Hãy mở lại kỳ trước khi xóa bàn thắng." });
+        if (goal == null)
+        {
+            if (WantsJsonResponse())
+                return Ok(new { success = true, deduplicated = true, message = "Bàn thắng đã được xóa trước đó." });
+            return NotFound();
+        }
 
         Guid matchId = goal.MatchId;
-        _db.MatchGoalEvents.Remove(goal);
-        await _db.SaveChangesAsync();
+        var matchLock = _matchScoreLocks.GetOrAdd(matchId, _ => new SemaphoreSlim(1, 1));
+        await matchLock.WaitAsync();
+        try
+        {
+            goal = await _db.MatchGoalEvents.FindAsync(goalId);
+            if (goal == null)
+            {
+                if (WantsJsonResponse())
+                    return Ok(new { success = true, deduplicated = true, message = "Bàn thắng đã được xóa trước đó." });
+                return RedirectToAction(nameof(Detail), new { id = matchId });
+            }
 
-        // Đồng bộ sổ AB & giải đấu
-        await _fireKeeping.SyncMatchPointsAsync(matchId, user.Id);
-        await _tournament.SyncTournamentForMatchAsync(matchId);
+            var match = await _db.Matches.Include(m => m.Tournament).FirstOrDefaultAsync(m => m.Id == goal.MatchId);
+            if (match == null || (goal.TeamId != match.TeamAId && goal.TeamId != match.TeamBId)) return BadRequest();
 
-        TempData["Success"] = "Đã xóa bàn thắng và thu hồi điểm AB tương ứng.";
-        return RedirectToAction(nameof(Detail), new { id = matchId });
+            bool isTournamentOrganizer = match.Tournament != null && match.Tournament.OrganizerUserId == user.Id;
+            if (!isTournamentOrganizer && !User.IsInRole(AdminRoles.Admin) && !await _auth.HasManagerAccessAsync(goal.TeamId, user.Id))
+                return Forbid();
+
+            if (await CompetitionRules.IsMatchClosedAsync(_db, match))
+                return Conflict(new { success = false, message = "Kỳ đã chốt. Hãy mở lại kỳ trước khi xóa bàn thắng." });
+
+            _db.MatchGoalEvents.Remove(goal);
+            await _db.SaveChangesAsync();
+
+            // Đồng bộ sổ AB & giải đấu
+            await _fireKeeping.SyncMatchPointsAsync(matchId, user.Id);
+            await _tournament.SyncTournamentForMatchAsync(matchId);
+
+            await BroadcastGoalEventsAsync(matchId, GetUserDisplayName(user));
+
+            if (WantsJsonResponse())
+            {
+                return Ok(new { success = true, message = "Đã xóa bàn thắng và thu hồi điểm AB tương ứng." });
+            }
+
+            TempData["Success"] = "Đã xóa bàn thắng và thu hồi điểm AB tương ứng.";
+            return RedirectToAction(nameof(Detail), new { id = matchId });
+        }
+        finally
+        {
+            matchLock.Release();
+        }
     }
 
     // 2.4. Ghi nhận & xóa thẻ phạt (Vàng / Đỏ) đồng bộ Kỷ luật Giải đấu

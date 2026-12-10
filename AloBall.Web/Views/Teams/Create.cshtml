@@ -5,7 +5,7 @@
         <h1>Câu chuyện bắt đầu từ đây.</h1>
         <p>Tạo ngôi nhà chung cho đội bóng của bạn.</p>
     </div>
-    <a asp-action="Index" class="btn btn-arena-outline">Đội của tôi <i class="bi bi-arrow-up-right"></i></a>
+    <a asp-action="Index" class="btn btn-arena-outline">Đội của tôi <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
 </header>
 
 <div class="creation-layout">
@@ -57,7 +57,7 @@
                 <!-- TẢI ẢNH LOGO LÊN (THAY THẾ ĐƯỜNG DẪN LOGO) -->
                 <div class="col-md-6">
                     <label class="form-label fw-bold d-block">
-                        <i class="bi bi-shield-shaded me-1 text-primary"></i> Logo đội bóng
+                        Logo đội bóng
                     </label>
 
                     <div class="logo-upload-card border rounded-3 p-3 text-center position-relative" id="logoUploadCard" style="border: 2px dashed #cbd5e1; background: #f8fafc; transition: all 0.2s ease;">
@@ -67,12 +67,12 @@
                         <!-- Trạng thái 1: Chưa chọn ảnh -->
                         <div id="logoPrompt" onclick="document.getElementById('logoFileInput').click()" style="cursor: pointer;">
                             <div class="mb-2">
-                                <i class="bi bi-cloud-arrow-up-fill text-primary" style="font-size: 2.2rem;"></i>
+                                <i data-lucide="upload-cloud" class="text-primary" style="font-size: 2.2rem;" aria-hidden="true"></i>
                             </div>
                             <div class="fw-bold text-dark small mb-1">Tải ảnh logo lên</div>
                             <div class="text-muted" style="font-size: 0.75rem;">Hỗ trợ PNG, JPG, WEBP (Tối đa 5MB)</div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2 px-3 rounded-pill shadow-sm">
-                                <i class="bi bi-folder2-open me-1"></i> Chọn tệp từ máy
+                                <i data-lucide="folder-open" class="me-1" aria-hidden="true"></i> Chọn tệp từ máy
                             </button>
                         </div>
 
@@ -81,13 +81,13 @@
                             <div class="position-relative d-inline-block">
                                 <img id="logoPreviewImage" src="#" alt="Xem trước logo" class="rounded-circle border shadow-sm" style="width: 82px; height: 82px; object-fit: cover; border: 2px solid #ffffff !important;" />
                                 <button type="button" class="btn btn-sm btn-danger rounded-circle position-absolute top-0 end-0 p-0 shadow" style="transform: translate(25%, -25%); width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;" onclick="clearLogoPreview(event)" title="Xóa logo">
-                                    <i class="bi bi-x fs-6"></i>
+                                    <i data-lucide="x" class="fs-6" aria-hidden="true"></i>
                                 </button>
                             </div>
                             <div class="small fw-semibold text-dark mt-2 text-truncate px-2" id="logoPreviewFilename">logo.png</div>
                             <div class="text-muted small" id="logoPreviewFilesize" style="font-size: 0.72rem;">-- KB</div>
                             <button type="button" class="btn btn-sm btn-link text-primary p-0 mt-1 text-decoration-none" onclick="document.getElementById('logoFileInput').click()">
-                                <i class="bi bi-arrow-repeat me-1"></i> Chọn ảnh khác
+                                <i data-lucide="repeat" class="me-1" aria-hidden="true"></i> Chọn ảnh khác
                             </button>
                         </div>
                     </div>
@@ -117,7 +117,7 @@
         <div class="editor-footer">
             <a asp-action="Index" class="btn btn-arena-outline">Để sau</a>
             <button type="submit" class="btn btn-arena-primary">
-                Thành lập đội <i class="bi bi-arrow-right"></i>
+                Thành lập đội <i data-lucide="arrow-right" aria-hidden="true"></i>
             </button>
         </div>
     </form>

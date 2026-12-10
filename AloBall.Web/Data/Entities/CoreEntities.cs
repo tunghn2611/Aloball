@@ -65,6 +65,11 @@ public class Team
     [MaxLength(120)]
     public string? AccountHolderName { get; set; }
 
+    // Mã mời chung vào đội (Lãnh đội chia sẻ cho cầu thủ tự nhập thông tin hoặc bấm chấp nhận vào đội)
+    [MaxLength(24)]
+    public string? JoinInviteCode { get; set; }
+    public bool IsInviteCodeEnabled { get; set; } = true;
+
     public bool IsPublic { get; set; } = true;
     public bool IsDraft { get; set; } = false;
     public PlanTier PlanTier { get; set; } = PlanTier.Free; // Gói CLB (Phase 3B)

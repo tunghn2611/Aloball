@@ -8,16 +8,16 @@
     <div>
         <span class="eyebrow">KHÁM PHÁ CỤM SÂN BÓNG</span>
         <h1>@Model.Name</h1>
-        <p class="text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>@Model.FullAddress · @Model.District, @Model.City</p>
+        <p class="text-muted">@Model.FullAddress · @Model.District, @Model.City</p>
     </div>
     <div class="d-flex gap-2">
         <a asp-action="Index" asp-route-tab="stadium" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Danh sách sân
+            <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Danh sách sân
         </a>
         @if (canBook)
         {
             <a asp-action="CreatePitchBookingRequest" asp-route-venueId="@Model.Id" class="btn btn-arena-primary px-3">
-                <i class="bi bi-calendar-plus me-1"></i> Yêu cầu đặt sân
+                <i data-lucide="calendar-plus" class="me-1" aria-hidden="true"></i> Yêu cầu đặt sân
             </a>
         }
     </div>
@@ -33,7 +33,7 @@
             else
             {
                 <div class="bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center text-muted" style="height: 300px;">
-                    <i class="bi bi-image fs-1"></i>
+                    <i data-lucide="image" class="fs-1" aria-hidden="true"></i>
                 </div>
             }
 
@@ -45,14 +45,14 @@
 
                 <hr />
 
-                <h5 class="fw-bold mb-3"><i class="bi bi-stars text-warning me-2"></i>Tiện ích & Dịch vụ tại sân</h5>
+                <h5 class="fw-bold mb-3">Tiện ích & Dịch vụ tại sân</h5>
                 @if (!string.IsNullOrWhiteSpace(Model.Facilities))
                 {
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         @foreach (var fac in Model.Facilities.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
                         {
                             <span class="badge bg-success-subtle text-success p-2">
-                                <i class="bi bi-check-circle-fill me-1"></i> @fac.Trim()
+                                @fac.Trim()
                             </span>
                         }
                     </div>
@@ -67,7 +67,7 @@
 
     <div class="col-12 col-lg-5">
         <div class="arena-card p-4 mb-4">
-            <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-info-circle text-primary me-2"></i>Thông Tin Kỹ Thuật & Giá</h5>
+            <h5 class="fw-bold mb-3 text-dark">Thông Tin Kỹ Thuật & Giá</h5>
 
             <div class="list-group list-group-flush mb-4">
                 <div class="list-group-item px-0 py-2 d-flex justify-content-between">
@@ -108,20 +108,20 @@
             @if (!string.IsNullOrWhiteSpace(Model.MapLink))
             {
                 <a href="@Model.MapLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary w-100 mb-3">
-                    <i class="bi bi-map me-1 text-danger"></i> Xem vị trí trên Google Maps <i class="bi bi-box-arrow-up-right small"></i>
+                    <i data-lucide="map" class="me-1 text-danger" aria-hidden="true"></i> Xem vị trí trên Google Maps <i data-lucide="external-link" class="small" aria-hidden="true"></i>
                 </a>
             }
 
             @if (canBook)
             {
                 <a asp-action="CreatePitchBookingRequest" asp-route-venueId="@Model.Id" class="btn btn-arena-primary w-100 py-2">
-                    <i class="bi bi-calendar-check me-1"></i> Gửi yêu cầu đặt sân này
+                    <i data-lucide="calendar-check" class="me-1" aria-hidden="true"></i> Gửi yêu cầu đặt sân này
                 </a>
             }
             else
             {
                 <div class="alert alert-warning border-0 small mb-0">
-                    <i class="bi bi-shield-lock me-1"></i> Chỉ Ban cán sự hoặc Đội trưởng của đội bóng mới có quyền gửi yêu cầu đặt sân.
+                    <i data-lucide="shield-check" class="me-1" aria-hidden="true"></i> Chỉ Ban cán sự hoặc Đội trưởng của đội bóng mới có quyền gửi yêu cầu đặt sân.
                 </div>
             }
         </div>

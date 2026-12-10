@@ -24,7 +24,7 @@
                 @if (ViewBag.SelectedRefereeName is string chosenRefName && !string.IsNullOrWhiteSpace(chosenRefName))
                 {
                     <div class="alert alert-info border-0 mb-4 d-flex align-items-center gap-2">
-                        <i class="bi bi-person-badge-fill fs-4"></i>
+                        <i data-lucide="id-card" class="fs-4" aria-hidden="true"></i>
                         <div>
                             <strong>Đề xuất đích danh trọng tài: @chosenRefName</strong>
                             <div class="small">Thông tin liên hệ cá nhân của trọng tài sẽ được mở khóa bảo mật ngay sau khi đội xác nhận báo giá.</div>
@@ -35,7 +35,7 @@
                 @if (Model.MatchId.HasValue)
                 {
                     <div class="alert alert-success-subtle border-0 mb-4 d-flex align-items-center gap-2">
-                        <i class="bi bi-link-45deg fs-4 text-success"></i>
+                        <i data-lucide="link" class="fs-4 text-success" aria-hidden="true"></i>
                         <div>
                             <strong>Yêu cầu gắn liền với trận đấu đã lên lịch.</strong>
                             <div class="small text-muted">Các thông tin ngày giờ, địa điểm và sân đã được tự động điền sẵn. Bạn có thể điều chỉnh trước khi gửi.</div>
@@ -123,10 +123,10 @@
 
                 <div class="d-flex justify-content-between align-items-center">
                     <a asp-action="Index" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1"></i> Quay lại
+                        <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Quay lại
                     </a>
                     <button type="submit" class="btn btn-arena-primary px-4">
-                        <i class="bi bi-send-fill me-1"></i> Gửi yêu cầu trọng tài
+                        <i data-lucide="send" class="me-1" aria-hidden="true"></i> Gửi yêu cầu trọng tài
                     </button>
                 </div>
             </form>

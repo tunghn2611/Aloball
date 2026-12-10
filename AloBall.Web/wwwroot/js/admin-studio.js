@@ -185,11 +185,9 @@
             const csrf = getCsrfToken();
 
             const roleDescriptions = [
-                { val: 'SuperAdmin', desc: 'Toàn quyền hệ thống, cấp vai trò quản trị & sửa Cài đặt No-Code' },
-                { val: 'PlatformAdmin', desc: 'Quản trị vận hành, CLB, AB Coin, kiểm duyệt & khiếu nại' },
-                { val: 'OperationsMod', desc: 'Chỉ quản lý Sân bóng, Đơn đặt sân & Trọng tài' },
-                { val: 'ContentModerator', desc: 'Chỉ xử lý Báo cáo vi phạm 24h & Từ khóa cấm động' },
-                { val: 'User', desc: 'Người dùng / đội trưởng thông thường' }
+                { val: 'Admin', label: 'Admin hệ thống', desc: 'Toàn quyền Command Studio: tài khoản, CLB, kiểm duyệt, cài đặt, sân & trọng tài' },
+                { val: 'TeamLeader', label: 'Tài khoản Lãnh đội', desc: 'Tạo & quản lý CLB, điểm danh, chia tiền sân, cáp kèo, giải đấu & nâng cấp người chơi' },
+                { val: 'Player', label: 'Tài khoản Người chơi', desc: 'Hồ sơ cá nhân, Miniface, tham gia CLB, điểm danh 1 chạm & đi đá ké' }
             ];
 
             const roleLocked = !u.canAssignRoles || u.isLastSuperAdmin;
@@ -199,15 +197,15 @@
                     <input type="hidden" name="__RequestVerificationToken" value="${escapeHtml(csrf)}" />
                     <input type="hidden" name="userId" value="${escapeHtml(u.id)}" />
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <strong class="small text-uppercase">Phân quyền Quản trị (RBAC)</strong>
-                        ${!u.canAssignRoles ? '<span class="badge bg-warning text-dark">Chỉ SuperAdmin</span>' : ''}
+                        <strong class="small text-uppercase">Loại tài khoản (3 vai trò)</strong>
+                        ${!u.canAssignRoles ? '<span class="badge bg-warning text-dark">Chỉ Admin hệ thống</span>' : ''}
                     </div>
-                    ${u.isLastSuperAdmin ? '<div class="alert alert-warning py-2 px-3 small mb-2">Khóa an toàn: Không thể hạ quyền của SuperAdmin duy nhất còn lại.</div>' : ''}
+                    ${u.isLastSuperAdmin ? '<div class="alert alert-warning py-2 px-3 small mb-2">Khóa an toàn: Không thể hạ quyền Admin hệ thống duy nhất còn lại.</div>' : ''}
                     ${roleDescriptions.map(r => `
                         <label class="adm-role-option ${u.highestRole === r.val ? 'is-active' : ''} ${roleLocked ? 'opacity-50' : ''}">
                             <input type="radio" name="newRole" value="${r.val}" ${u.highestRole === r.val ? 'checked' : ''} ${roleLocked ? 'disabled' : ''} class="mt-1" />
                             <div>
-                                <div class="fw-bold small">${r.val}</div>
+                                <div class="fw-bold small">${r.label} <span class="text-muted font-monospace">(${r.val})</span></div>
                                 <div class="text-muted" style="font-size:12px;">${r.desc}</div>
                             </div>
                         </label>
@@ -230,7 +228,7 @@
                                     <input type="hidden" name="userId" value="${escapeHtml(u.id)}" />
                                     <input type="hidden" name="type" value="email" />
                                     <button type="submit" class="btn btn-sm btn-outline-secondary w-100" ${u.emailConfirmed ? 'disabled' : ''}>
-                                        ${u.emailConfirmed ? '✓ Email đã X.Thực' : 'Xác thực hộ Email'}
+                                        ${u.emailConfirmed ? '<i data-lucide="check" class="me-1" aria-hidden="true"></i>Email đã X.Thực' : 'Xác thực hộ Email'}
                                     </button>
                                 </form>
                             </div>
@@ -240,7 +238,7 @@
                                     <input type="hidden" name="userId" value="${escapeHtml(u.id)}" />
                                     <input type="hidden" name="type" value="phone" />
                                     <button type="submit" class="btn btn-sm btn-outline-secondary w-100" ${u.phoneConfirmed ? 'disabled' : ''}>
-                                        ${u.phoneConfirmed ? '✓ SĐT đã X.Thực' : 'Xác thực hộ SĐT'}
+                                        ${u.phoneConfirmed ? '<i data-lucide="check" class="me-1" aria-hidden="true"></i>SĐT đã X.Thực' : 'Xác thực hộ SĐT'}
                                     </button>
                                 </form>
                             </div>
@@ -249,17 +247,17 @@
                             <input type="hidden" name="__RequestVerificationToken" value="${escapeHtml(csrf)}" />
                             <input type="hidden" name="userId" value="${escapeHtml(u.id)}" />
                             <button type="submit" class="btn btn-sm btn-outline-warning w-100 fw-semibold">
-                                <i class="bi bi-box-arrow-right me-1"></i>Ép đăng xuất khỏi mọi thiết bị
+                                <i data-lucide="log-out" class="me-1" aria-hidden="true"></i>Ép đăng xuất khỏi mọi thiết bị
                             </button>
                         </form>
-                        ${u.highestRole !== 'SuperAdmin' ? `
+                        ${u.highestRole !== 'Admin' ? `
                             <form method="post" action="/Admin/ToggleUserLock">
                                 <input type="hidden" name="__RequestVerificationToken" value="${escapeHtml(csrf)}" />
                                 <input type="hidden" name="userId" value="${escapeHtml(u.id)}" />
                                 <input type="hidden" name="lockAccount" value="${u.isLocked ? 'false' : 'true'}" />
                                 <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="Lý do ${u.isLocked ? 'mở khóa' : 'khóa'} tài khoản..." />
                                 <button type="submit" class="btn btn-sm ${u.isLocked ? 'btn-outline-success' : 'btn-outline-danger'} w-100 fw-semibold">
-                                    <i class="bi ${u.isLocked ? 'bi-unlock-fill' : 'bi-lock-fill'} me-1"></i>${u.isLocked ? 'Mở khóa tài khoản' : 'Khóa tài khoản vĩnh viễn'}
+                                    <i data-lucide="${u.isLocked ? 'unlock' : 'lock'}" class="me-1" aria-hidden="true"></i>${u.isLocked ? 'Mở khóa tài khoản' : 'Khóa tài khoản vĩnh viễn'}
                                 </button>
                             </form>
                         ` : ''}

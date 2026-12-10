@@ -66,14 +66,14 @@
 <section class="pp-hero">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <span class="badge bg-warning text-dark fw-bold mb-2"><i class="bi bi-lightning-charge-fill me-1"></i>SĂN SÂN GIỜ CHÓT &amp; ĐỐI TÁC</span>
-            <h1 class="h2 fw-bold text-white mb-1"><i class="bi bi-building-check text-warning me-2"></i>Săn Sân Flash Deals &amp; Cổng Đối Tác</h1>
+            <span class="badge bg-warning text-dark fw-bold mb-2">SĂN SÂN GIỜ CHÓT &amp; ĐỐI TÁC</span>
+            <h1 class="h2 fw-bold text-white mb-1">Săn Sân Flash Deals &amp; Cổng Đối Tác</h1>
             <p class="small text-white-50 mb-0">Săn khung giờ sân trống giảm giá sát giờ bóng lăn · Dành cho Đội bóng đặt sân tiết kiệm &amp; Chủ sân, Trọng tài hợp tác.</p>
         </div>
         @if (!Model.IsAuthenticated)
         {
             <a asp-controller="Account" asp-action="Login" class="btn btn-warning text-dark pp-btn shadow-sm">
-                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập để quản lý
+                <i data-lucide="log-in" aria-hidden="true"></i> Đăng nhập để quản lý
             </a>
         }
     </div>
@@ -81,10 +81,10 @@
 
 <nav class="pp-tabs" aria-label="Phân khu Đối tác B2B">
     <a class="pp-tab @(!isRefTab ? "active" : "")" asp-action="Index" asp-route-tab="pitch">
-        <i class="bi bi-fire"></i> Săn Flash Deals &amp; Chủ sân (@Model.MarketplaceFlashDeals.Count suất mở)
+        <i data-lucide="flame" aria-hidden="true"></i> Săn Flash Deals &amp; Chủ sân (@Model.MarketplaceFlashDeals.Count suất mở)
     </a>
     <a class="pp-tab @(isRefTab ? "active" : "")" asp-action="Index" asp-route-tab="referee">
-        <i class="bi bi-flag-fill"></i> Trọng tài (@Model.UpcomingAssignments.Count sắp tới)
+        <i data-lucide="flag" aria-hidden="true"></i> Trọng tài (@Model.UpcomingAssignments.Count sắp tới)
     </a>
 </nav>
 
@@ -93,14 +93,14 @@
     <!-- SÀN FLASH DEALS ĐANG MỞ (DÀNH CHO ĐỘI TRƯỞNG SĂN 1 CHẠM) -->
     <section class="mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-            <h2 class="h5 fw-bold text-dark mb-0"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Săn sân hủy kèo giờ chót (Flash Deals)</h2>
+            <h2 class="h5 fw-bold text-dark mb-0">Săn sân hủy kèo giờ chót (Flash Deals)</h2>
             <span class="badge bg-danger-subtle text-danger border border-danger">@Model.MarketplaceFlashDeals.Count suất ưu đãi</span>
         </div>
 
         @if (!Model.MarketplaceFlashDeals.Any())
         {
             <div class="empty-state mb-3">
-                <i class="bi bi-lightning-charge"></i>
+                <i data-lucide="zap" aria-hidden="true"></i>
                 <h3>Hiện chưa có Flash Deal giờ chót nào</h3>
                 @if (Model.IsAuthenticated)
                 {
@@ -112,10 +112,10 @@
                 }
                 <div class="d-flex flex-wrap justify-content-center gap-2">
                     <a asp-controller="Contact" asp-action="Index" class="btn btn-arena-primary">
-                        <i class="bi bi-geo-alt-fill me-1"></i> Xem danh bạ sân &amp; giá thuê
+                        <i data-lucide="map-pin" class="me-1" aria-hidden="true"></i> Xem danh bạ sân &amp; giá thuê
                     </a>
                     <a asp-controller="LoanMarket" asp-action="Index" class="btn btn-arena-outline">
-                        <i class="bi bi-person-plus-fill me-1"></i> Tìm kèo đá ké hôm nay
+                        <i data-lucide="user-plus" class="me-1" aria-hidden="true"></i> Tìm kèo đá ké hôm nay
                     </a>
                 </div>
             </div>
@@ -135,7 +135,7 @@
                                 <h3 class="h6 fw-bold text-dark mb-1">@d.PitchName</h3>
                                 <div class="small text-muted mb-2">
                                     @if (!string.IsNullOrWhiteSpace(d.FieldCode)) { <span class="badge bg-light text-dark border me-1">@d.FieldCode</span> }
-                                    <i class="bi bi-clock-fill text-warning me-1"></i><strong>@d.KickoffAt.ToString("HH:mm · dd/MM/yyyy")</strong> (@d.DurationMinutes')
+                                    <i data-lucide="clock" class="text-warning me-1" aria-hidden="true"></i><strong>@d.KickoffAt.ToString("HH:mm · dd/MM/yyyy")</strong> (@d.DurationMinutes')
                                 </div>
                                 <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
                                     <strong class="h4 text-success fw-bold mb-0">@d.DealPriceVnd.ToString("N0")đ</strong>
@@ -164,7 +164,7 @@
                                             }
                                         </select>
                                         <button type="submit" class="btn btn-arena-primary pp-btn flex-shrink-0">
-                                            ⚡ Chốt sân 1 chạm
+                                            <i data-lucide="zap" class="me-1" aria-hidden="true"></i>Chốt sân 1 chạm
                                         </button>
                                     </form>
                                 }
@@ -177,9 +177,9 @@
                                     <a asp-controller="Account" asp-action="Login" class="btn btn-arena-primary pp-btn">Đăng nhập để chốt sân</a>
                                 }
                                 <button type="button" class="btn btn-outline-success pp-btn btn-sm"
-                                        onclick="navigator.clipboard?.writeText(this.dataset.zalo).then(()=>{this.innerText='✅ Đã copy tin nhắn Zalo!'});"
+                                        onclick="navigator.clipboard?.writeText(this.dataset.zalo).then(()=>{this.innerHTML='<i data-lucide=\'check-circle\' class=\'me-1\' aria-hidden=\'true\'></i>Đã copy tin nhắn Zalo!'});"
                                         data-zalo="@d.ZaloShareText">
-                                    <i class="bi bi-chat-dots-fill"></i> Copy tin nhắn săn sân giờ chót Zalo
+                                    <i data-lucide="message-circle" aria-hidden="true"></i> Copy tin nhắn săn sân giờ chót Zalo
                                 </button>
                             </div>
                         </article>
@@ -193,7 +193,7 @@
     {
         <!-- DASHBOARD CHỦ SÂN -->
         <section class="mb-4">
-            <h2 class="h5 fw-bold text-dark mb-3"><i class="bi bi-bar-chart-line-fill text-success me-2"></i>Tổng quan vận hành Chủ sân</h2>
+            <h2 class="h5 fw-bold text-dark mb-3">Tổng quan vận hành Chủ sân</h2>
             <div class="row g-3 mb-4">
                 <div class="col-12 col-md-4">
                     <div class="pp-kpi">
@@ -218,7 +218,7 @@
             <div class="row g-4">
                 <div class="col-12 col-lg-5">
                     <div class="arena-card p-3 bg-white">
-                        <h3 class="h6 fw-bold text-dark mb-1"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Tạo Flash Deal hủy kèo giờ chót (15s)</h3>
+                        <h3 class="h6 fw-bold text-dark mb-1">Tạo Flash Deal hủy kèo giờ chót (15s)</h3>
                         <p class="small text-muted mb-3">Chỉ áp dụng cho khung giờ trong 24 giờ tới (theo giờ Việt Nam). % giảm giá được tính tự động.</p>
 
                         <form asp-action="CreateFlashDeal" method="post" class="row g-2">
@@ -258,7 +258,7 @@
                             </div>
                             <div class="col-12 pt-2">
                                 <button type="submit" class="btn btn-warning text-dark pp-btn w-100">
-                                    <i class="bi bi-send-fill"></i> Phát hành Flash Deal ngay
+                                    <i data-lucide="send" aria-hidden="true"></i> Phát hành Flash Deal ngay
                                 </button>
                             </div>
                         </form>
@@ -267,7 +267,7 @@
 
                 <div class="col-12 col-lg-7">
                     <div class="arena-card p-3 bg-white mb-3">
-                        <h3 class="h6 fw-bold text-dark mb-3"><i class="bi bi-calendar-check-fill text-success me-1"></i>Lịch đặt khung giờ sân (@Model.Bookings.Count)</h3>
+                        <h3 class="h6 fw-bold text-dark mb-3">Lịch đặt khung giờ sân (@Model.Bookings.Count)</h3>
                         @if (!Model.Bookings.Any())
                         {
                             <p class="small text-muted mb-0">Chưa có yêu cầu đặt sân nào cho cụm sân của bạn.</p>
@@ -355,7 +355,7 @@
     else if (Model.IsAuthenticated)
     {
         <section class="arena-card p-4 bg-white">
-            <h2 class="h5 fw-bold text-dark mb-1"><i class="bi bi-building-add text-success me-2"></i>Đăng ký Cụm sân Đối tác B2B</h2>
+            <h2 class="h5 fw-bold text-dark mb-1">Đăng ký Cụm sân Đối tác B2B</h2>
             <p class="small text-muted mb-3">Bạn là chủ sân bóng phủi? Đăng ký cụm sân của bạn để quản lý lịch đặt và phát hành Flash Deal giờ chót.</p>
             <form asp-action="RegisterPartnerVenue" method="post" class="row g-2">
                 @Html.AntiForgeryToken()
@@ -396,7 +396,7 @@ else
     @if (!Model.IsAuthenticated)
     {
         <div class="empty-state">
-            <i class="bi bi-flag"></i>
+            <i data-lucide="flag" aria-hidden="true"></i>
             <h3>Đăng nhập tài khoản Trọng tài đối tác</h3>
             <p class="mb-3">Theo dõi lịch phân công trận từ Matchmaking, Concierge Pro &amp; Giải đấu, bật/tắt trạng thái rảnh và tổng hợp thu nhập.</p>
             <a asp-controller="Account" asp-action="Login" class="btn btn-arena-primary pp-btn">Đăng nhập ngay</a>
@@ -405,7 +405,7 @@ else
     else if (Model.ActiveRefereeProfile == null)
     {
         <section class="arena-card p-4 bg-white">
-            <h2 class="h5 fw-bold text-dark mb-1"><i class="bi bi-person-badge-fill text-success me-2"></i>Đăng ký Hồ sơ Trọng tài Đối tác</h2>
+            <h2 class="h5 fw-bold text-dark mb-1">Đăng ký Hồ sơ Trọng tài Đối tác</h2>
             <p class="small text-muted mb-3">Tạo hồ sơ trọng tài liên kết tài khoản để nhận lịch bắt chính từ Matchmaking, Concierge Pro và Giải đấu phủi.</p>
             <form asp-action="RegisterRefereePartner" method="post" class="row g-2">
                 @Html.AntiForgeryToken()
@@ -437,7 +437,7 @@ else
         <section class="arena-card p-3 mb-3 bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge @(refProf.IsAvailable ? "bg-success" : "bg-secondary")">@(refProf.IsAvailable ? "🟢 Đang sẵn sàng nhận kèo" : "⏸ Tạm ngưng nhận kèo")</span>
+                    <span class="badge @(refProf.IsAvailable ? "bg-success" : "bg-secondary")"><span class="ab-status-dot @(refProf.IsAvailable ? "ab-status-dot--live" : "ab-status-dot--paused")" aria-hidden="true"></span>@(refProf.IsAvailable ? "Đang sẵn sàng nhận kèo" : "Tạm ngưng nhận kèo")</span>
                     <span class="small text-muted">@refProf.SupportedFormats</span>
                 </div>
                 <h2 class="h5 fw-bold text-dark mb-0">@refProf.Name</h2>
@@ -447,7 +447,7 @@ else
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="refereeId" value="@refProf.Id" />
                 <button type="submit" class="btn @(refProf.IsAvailable ? "btn-outline-secondary" : "btn-success") pp-btn">
-                    <i class="bi bi-toggle-on"></i> @(refProf.IsAvailable ? "Tạm chuyển sang Bận" : "Bật Sẵn sàng nhận kèo")
+                    <i data-lucide="toggle-right" aria-hidden="true"></i> @(refProf.IsAvailable ? "Tạm chuyển sang Bận" : "Bật Sẵn sàng nhận kèo")
                 </button>
             </form>
         </section>
@@ -474,14 +474,14 @@ else
         </div>
 
         <section class="arena-card p-3 bg-white">
-            <h3 class="h6 fw-bold text-dark mb-3"><i class="bi bi-calendar2-check-fill text-success me-2"></i>Lịch phân công điều hành trận đấu</h3>
+            <h3 class="h6 fw-bold text-dark mb-3">Lịch phân công điều hành trận đấu</h3>
             @{
                 var allRefItems = Model.UpcomingAssignments.Concat(Model.PastAssignments).ToList();
             }
             @if (!allRefItems.Any())
             {
                 <div class="empty-state">
-                    <i class="bi bi-flag"></i>
+                    <i data-lucide="flag" aria-hidden="true"></i>
                     <h3>Chưa có trận phân công mới</h3>
                     <p class="mb-0">Khi Ban quản trị hoặc hệ thống Concierge Pro gán trận cho bạn, lịch sẽ hiển thị ngay tại đây.</p>
                 </div>
@@ -500,8 +500,8 @@ else
                                     </div>
                                     <strong class="text-dark d-block">@item.MatchTitle</strong>
                                     <div class="small text-muted">
-                                        <i class="bi bi-clock me-1"></i>@item.KickoffAt.ToString("HH:mm · dd/MM/yyyy") ·
-                                        <i class="bi bi-geo-alt me-1"></i>@item.VenueName
+                                        @item.KickoffAt.ToString("HH:mm · dd/MM/yyyy") ·
+                                        <i data-lucide="map-pin" class="me-1" aria-hidden="true"></i>@item.VenueName
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center pt-2 border-top">
@@ -509,7 +509,7 @@ else
                                     @if (item.MatchId.HasValue)
                                     {
                                         <a asp-controller="Matches" asp-action="Detail" asp-route-id="@item.MatchId" class="btn btn-sm btn-arena-primary" style="min-height:40px;">
-                                            Vào Matchday Center <i class="bi bi-arrow-up-right"></i>
+                                            Vào Matchday Center <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                                         </a>
                                     }
                                 </div>

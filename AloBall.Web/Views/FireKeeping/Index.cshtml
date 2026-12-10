@@ -16,17 +16,17 @@
             <form method="get" class="period-picker"><input type="hidden" name="teamId" value="@Model.Id" /><label class="form-label" for="firePeriod">Tháng thi đua</label><div class="d-flex gap-2"><input id="firePeriod" type="month" name="period" value="@period" class="form-control" /><button class="btn btn-arena-dark" type="submit">Xem</button></div></form>
         </header>
         <div class="coin-rules">
-            <div><i class="bi bi-person-check"></i><span>Có mặt</span><strong>+@(regulation?.PointsPerAttendance ?? 2) <small>AB</small></strong></div>
-            <div><i class="bi bi-bullseye"></i><span>Ghi bàn</span><strong>+@(regulation?.PointsPerGoal ?? 3) <small>AB</small></strong></div>
-            <div><i class="bi bi-arrow-up-right-circle"></i><span>Kiến tạo</span><strong>+@(regulation?.PointsPerAssist ?? 1) <small>AB</small></strong></div>
-            <div><i class="bi bi-trophy"></i><span>Thắng trận</span><strong>+@(regulation?.PointsPerWin ?? 1) <small>AB</small></strong></div>
+            <div><i data-lucide="user-check" aria-hidden="true"></i><span>Có mặt</span><strong>+@(regulation?.PointsPerAttendance ?? 2) <small>AB</small></strong></div>
+            <div><i data-lucide="target" aria-hidden="true"></i><span>Ghi bàn</span><strong>+@(regulation?.PointsPerGoal ?? 3) <small>AB</small></strong></div>
+            <div><i data-lucide="arrow-up-right" aria-hidden="true"></i><span>Kiến tạo</span><strong>+@(regulation?.PointsPerAssist ?? 1) <small>AB</small></strong></div>
+            <div><i data-lucide="trophy" aria-hidden="true"></i><span>Thắng trận</span><strong>+@(regulation?.PointsPerWin ?? 1) <small>AB</small></strong></div>
         </div>
         <p class="small text-muted mb-4">Điểm được tính từ điểm danh và kết quả trận đấu đã xác nhận · Quy chế phiên bản @(regulation?.Version ?? 1).</p>
         <!-- Cảnh báo nếu kỳ có dữ liệu chưa chốt -->
         @if (leaderboard?.HasIncompleteData == true)
         {
             <div class="alert alert-warning border-warning-subtle d-flex align-items-center gap-2 py-2 mb-3">
-                <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
+                <i data-lucide="alert-triangle" class="fs-5 text-warning" aria-hidden="true"></i>
                 <div class="small">
                     <strong>Kỳ thi đua chưa đủ dữ liệu:</strong>
                     @string.Join(" • ", leaderboard.IncompleteDataWarnings)
@@ -38,17 +38,17 @@
         <ul class="nav nav-pills mb-4 nav-justified bg-white p-2 rounded-3 border" id="fireTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active fw-bold py-2" id="tab-ranking-btn" data-bs-toggle="pill" data-bs-target="#tab-ranking" type="button" role="tab">
-                    <i class="bi bi-bar-chart-line-fill me-2"></i>Bảng Xếp Hạng Tháng @period
+                    <i data-lucide="line-chart" class="me-2" aria-hidden="true"></i>Bảng Xếp Hạng Tháng @period
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold py-2" id="tab-awards-btn" data-bs-toggle="pill" data-bs-target="#tab-awards" type="button" role="tab">
-                    <i class="bi bi-trophy-fill me-2 text-warning"></i>Danh Hiệu & Cúp Tháng (@allAwards.Count)
+                    <i data-lucide="trophy" class="me-2 text-warning" aria-hidden="true"></i>Danh Hiệu & Cúp Tháng (@allAwards.Count)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold py-2" id="tab-penalty-btn" data-bs-toggle="pill" data-bs-target="#tab-penalty" type="button" role="tab">
-                    <i class="bi bi-controller me-2 text-success"></i>Minigame Penalty
+                    <i data-lucide="gamepad-2" class="me-2 text-success" aria-hidden="true"></i>Minigame Penalty
                 </button>
             </li>
         </ul>
@@ -60,7 +60,14 @@
                 <div class="page-heading">
                     <div>
                         <span class="badge @(leaderboard?.PeriodStatus == AloBall.Web.Data.Entities.PeriodStatus.Closed ? "bg-success" : "bg-warning text-dark") px-3 py-2 rounded-pill">
-                            @(leaderboard?.PeriodStatus == AloBall.Web.Data.Entities.PeriodStatus.Closed ? "✓ Kỳ đã chốt sổ" : "Đang diễn ra (Dự kiến)")
+                            @if (leaderboard?.PeriodStatus == AloBall.Web.Data.Entities.PeriodStatus.Closed)
+                            {
+                                <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i><span>Kỳ đã chốt sổ</span>
+                            }
+                            else
+                            {
+                                <span>Đang diễn ra (Dự kiến)</span>
+                            }
                         </span>
                         @if (leaderboard?.PeriodRevision > 1)
                         {
@@ -74,13 +81,13 @@
                             @if (leaderboard?.PeriodStatus == AloBall.Web.Data.Entities.PeriodStatus.Open)
                             {
                                 <button class="btn btn-arena-primary btn-sm" data-bs-toggle="modal" data-bs-target="#finalizePeriodModal">
-                                    <i class="bi bi-award-fill me-1"></i> Chốt danh hiệu tháng
+                                    <i data-lucide="award" class="me-1" aria-hidden="true"></i> Chốt danh hiệu tháng
                                 </button>
                             }
                             else
                             {
                                 <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#reopenPeriodModal">
-                                    <i class="bi bi-arrow-counterclockwise me-1"></i> Mở lại kỳ thi đua
+                                    <i data-lucide="rotate-ccw" class="me-1" aria-hidden="true"></i> Mở lại kỳ thi đua
                                 </button>
                             }
                         </div>
@@ -127,9 +134,9 @@
                                         <tr>
                                             <td class="ps-3">
                                                 <span class="badge @rankBadge fs-6 px-2 py-1">
-                                                    @if (entry.Rank == 1) { <span>🥇 1</span> }
-                                                    else if (entry.Rank == 2) { <span>🥈 2</span> }
-                                                    else if (entry.Rank == 3) { <span>🥉 3</span> }
+                                                    @if (entry.Rank == 1) { <span>1</span> }
+                                                    else if (entry.Rank == 2) { <span>2</span> }
+                                                    else if (entry.Rank == 3) { <span>3</span> }
                                                     else { <span>#@entry.Rank</span> }
                                                 </span>
                                             </td>
@@ -155,7 +162,7 @@
                                             </td>
                                             <td class="text-end pe-3">
                                                 <button class="btn btn-arena-outline btn-sm py-1 px-2" onclick="showPlayerSummary('@entry.PlayerId')">
-                                                    <i class="bi bi-clock-history me-1"></i> Xem sổ
+                                                    <i data-lucide="history" class="me-1" aria-hidden="true"></i> Xem sổ
                                                 </button>
                                             </td>
                                         </tr>
@@ -172,7 +179,7 @@
                 @if (!allAwards.Any())
                 {
                     <div class="arena-card p-5 text-center text-muted">
-                        <i class="bi bi-trophy fs-1 d-block mb-2 text-warning opacity-50"></i>
+                        <i data-lucide="trophy" class="fs-1 d-block mb-2 text-warning opacity-50" aria-hidden="true"></i>
                         <h6 class="fw-bold text-dark">Chưa có danh hiệu nào được chốt</h6>
                         <p class="small mb-0">Khi kết thúc mỗi tháng thi đấu, lãnh đạo đội bóng sẽ kiểm tra và trao danh hiệu "Cầu thủ xuất sắc nhất tháng".</p>
                     </div>
@@ -187,7 +194,7 @@
                                     <div class="position-absolute top-0 end-0 m-3">
                                         <span class="badge bg-warning text-dark fw-bold">Kỳ @award.StatisticalPeriod</span>
                                     </div>
-                                    <div class="fs-1 my-2">🏆</div>
+                                    <div class="fs-1 my-2 text-warning"><i data-lucide="trophy" aria-hidden="true"></i></div>
                                     <h5 class="fw-bold text-dark mb-1">@award.Player.FullName</h5>
                                     <p class="text-muted small mb-3">Số áo: #@(award.Player.KitNumber?.ToString() ?? "-") • @(award.Player.Position ?? "Cầu thủ")</p>
 
@@ -224,7 +231,7 @@
                 <div class="arena-card p-4 penalty-lounge">
                     <div class="game-intro">
                         <div class="badge bg-warning-subtle text-dark border border-warning px-3 py-1 mb-2">
-                            <i class="bi bi-shield-fill-exclamation me-1"></i> Minigame giải trí nội bộ
+                            <i data-lucide="shield-alert" class="me-1" aria-hidden="true"></i> Minigame giải trí nội bộ
                         </div>
                         <h2>Một cú sút. Một khoảnh khắc.</h2>
                         <p class="text-muted small mb-0">
@@ -235,7 +242,7 @@
                     <!-- Khu vực chọn cầu thủ -->
                     <div class="row g-3 mb-4 justify-content-center" id="gameSetupSection">
                         <div class="col-12 col-md-5">
-                            <label for="shooterSelect" class="form-label fw-bold"><i class="bi bi-person-fill text-primary me-1"></i>Chọn Cầu Thủ Sút</label>
+                            <label for="shooterSelect" class="form-label fw-bold">Chọn Cầu Thủ Sút</label>
                             <select id="shooterSelect" class="form-select" onchange="validatePlayers()">
                                 <option value="">-- Chọn chân sút --</option>
                                 @foreach (var p in Model.Players.Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
@@ -247,7 +254,7 @@
                             </select>
                         </div>
                         <div class="col-12 col-md-5">
-                            <label for="keeperSelect" class="form-label fw-bold"><i class="bi bi-shield-shaded text-danger me-1"></i>Chọn Thủ Môn</label>
+                            <label for="keeperSelect" class="form-label fw-bold">Chọn Thủ Môn</label>
                             <select id="keeperSelect" class="form-select" onchange="validatePlayers()">
                                 <option value="">-- Chọn thủ môn --</option>
                                 @foreach (var p in Model.Players.Where(p => p.IsActive).OrderBy(p => p.KitNumber ?? 999))
@@ -260,7 +267,7 @@
                         </div>
                         <div class="col-12 text-center mt-3">
                             <button id="startGameBtn" class="btn btn-arena-primary px-4 py-2 fw-bold" onclick="startGame()" disabled>
-                                <i class="bi bi-play-circle-fill me-1"></i> Bắt Đầu Lượt Sút
+                                <i data-lucide="play-circle" class="me-1" aria-hidden="true"></i> Bắt Đầu Lượt Sút
                             </button>
                             <div id="playerConflictAlert" class="small text-danger mt-1 d-none">
                                 Không thể chọn cùng một cầu thủ ở cả hai vai trò sút và bắt môn!
@@ -293,14 +300,14 @@
                             <div class="penalty-goal">
                                 <!-- Thủ môn visual -->
                                 <div id="keeperSprite" class="position-absolute text-center" style="bottom: 0; left: 45%; transition: all 0.3s ease; width: 60px;">
-                                    <div class="badge bg-danger rounded-circle p-2 fs-4 shadow"><i class="bi bi-person-fill"></i></div>
+                                    <div class="badge bg-danger rounded-circle p-2 fs-4 shadow"><i data-lucide="user" aria-hidden="true"></i></div>
                                     <div class="small fw-bold text-white bg-dark px-1 rounded mt-1" id="keeperBadge">TM</div>
                                 </div>
                             </div>
 
                             <!-- Trái bóng -->
                             <div id="ballSprite" class="position-absolute text-center" style="bottom: 20px; left: 47%; transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); width: 40px;">
-                                <i class="bi bi-dribbble text-white fs-2 shadow-sm"></i>
+                                <i data-lucide="circle-dot" class="text-white fs-2 shadow-sm" aria-hidden="true"></i>
                             </div>
 
                             <!-- Thông báo kết quả sút -->
@@ -333,7 +340,7 @@
 
                         <div class="text-center mt-3">
                             <button class="btn btn-arena-outline btn-sm" onclick="resetGame()">
-                                <i class="bi bi-arrow-counterclockwise me-1"></i> Chọn lại đội hình sút
+                                <i data-lucide="rotate-ccw" class="me-1" aria-hidden="true"></i> Chọn lại đội hình sút
                             </button>
                         </div>
                     </div>
@@ -384,7 +391,7 @@
             <div class="modal-content border-0 shadow">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold text-dark">
-                        <i class="bi bi-award-fill text-warning me-2"></i>Chốt Danh Hiệu Tháng @period
+                        Chốt Danh Hiệu Tháng @period
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
@@ -419,7 +426,7 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-arena-outline" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-arena-primary">
-                            <i class="bi bi-check-circle-fill me-1"></i> Xác Nhận Chốt Cúp
+                            <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> Xác Nhận Chốt Cúp
                         </button>
                     </div>
                 </form>
@@ -436,7 +443,7 @@
             <div class="modal-content border-0 shadow">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold text-danger">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Mở Lại Kỳ Thi Đua @period
+                        Mở Lại Kỳ Thi Đua @period
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>

@@ -57,7 +57,7 @@
                         <td>
                             <div class="fw-bold">
                                 <a asp-controller="Teams" asp-action="PublicProfile" asp-route-slug="@t.Slug" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
-                                    @t.Name <i class="bi bi-box-arrow-up-right small"></i>
+                                    @t.Name <i data-lucide="external-link" class="small" aria-hidden="true"></i>
                                 </a>
                             </div>
                             <div class="small text-muted">@(t.ActivityArea ?? "Chưa đặt khu vực")</div>
@@ -65,7 +65,7 @@
                         <td class="small">@t.OwnerDisplay</td>
                         <td class="adm-tabular small">
                             <div>@t.PlayerCount cầu thủ · @t.MemberCount tài khoản</div>
-                            <div class="text-warning fw-bold">@t.AverageRating.ToString("0.0") ★ <span class="text-muted fw-normal">(@t.ValidReviewCount)</span></div>
+                            <div class="text-warning fw-bold">@t.AverageRating.ToString("0.0") <i data-lucide="star" aria-hidden="true"></i> <span class="text-muted fw-normal">(@t.ValidReviewCount)</span></div>
                         </td>
                         <td>
                             <form asp-action="UpdateTeamPlan" method="post" class="d-flex gap-1 align-items-center flex-wrap">
@@ -91,7 +91,7 @@
                                     <input type="hidden" name="teamId" value="@t.Id" />
                                     <input type="hidden" name="isPublic" value="@((!t.IsPublic).ToString().ToLowerInvariant())" />
                                     <button type="submit" class="btn btn-sm @(t.IsPublic ? "btn-outline-secondary" : "btn-outline-primary")" title="@(t.IsPublic ? "Ẩn đội test/nội bộ khỏi Khám phá & BXH" : "Hiện lại đội trên Khám phá & BXH")">
-                                        <i class="bi @(t.IsPublic ? "bi-eye-slash" : "bi-eye")"></i> @(t.IsPublic ? "Ẩn công khai" : "Đang ẩn")
+                                        <i data-lucide="@(t.IsPublic ? "eye-off" : "eye")" aria-hidden="true"></i> @(t.IsPublic ? "Ẩn công khai" : "Đang ẩn")
                                     </button>
                                 </form>
                                 <form asp-action="SetTeamBlacklist" method="post">

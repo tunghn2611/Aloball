@@ -38,7 +38,7 @@ body.adm-body {
   background: var(--adm-bg) !important;
   color: var(--adm-text) !important;
   margin: 0;
-  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
 }
 
@@ -101,7 +101,7 @@ body.adm-body {
   border-radius: 10px;
   background: linear-gradient(135deg, #10B981, #064E3B);
   color: #FFF;
-  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
   font-weight: 800;
   font-size: 18px;
   letter-spacing: 0.04em;
@@ -114,7 +114,7 @@ body.adm-body {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -129,7 +129,7 @@ body.adm-body {
 }
 
 .adm-brand-pill {
-  font-family: "Be Vietnam Pro", sans-serif;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10px;
   font-weight: 700;
   padding: 2px 6px;
@@ -164,7 +164,7 @@ body.adm-body {
 }
 
 .adm-cmd-trigger kbd, .adm-topbar-search kbd, .adm-cmd-input-row kbd {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
   padding: 2px 6px;
   border-radius: 6px;
@@ -413,7 +413,7 @@ body.adm-body {
 
 .adm-page-head h1 {
   font-size: 24px !important;
-  font-family: "Be Vietnam Pro", sans-serif !important;
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif !important;
   text-transform: none !important;
   font-weight: 800 !important;
   margin: 4px 0 2px;
@@ -459,7 +459,7 @@ body.adm-body {
 }
 
 .adm-kpi-val {
-  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
   font-size: 32px;
   font-weight: 800;
   line-height: 1.1;
@@ -688,4 +688,13 @@ body.adm-body {
 
 @media (max-width: 575.98px) {
   .adm-kpi-grid { grid-template-columns: 1fr; }
+}
+
+.lucide {
+  width: 1em;
+  height: 1em;
+  stroke-width: 1.65;
+  vertical-align: -0.14em;
+  flex-shrink: 0;
+  display: inline-block;
 }

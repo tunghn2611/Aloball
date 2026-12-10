@@ -189,8 +189,8 @@
         if (!region) return;
         const toast = document.createElement('div');
         toast.className = 'ab-toast ab-toast--' + (tone || 'success');
-        const icon = tone === 'warning' ? 'bi-exclamation-triangle-fill' : tone === 'info' ? 'bi-info-circle-fill' : 'bi-check-circle-fill';
-        toast.innerHTML = '<i class="bi ' + icon + '" aria-hidden="true"></i><span></span>';
+        const icon = tone === 'warning' ? 'alert-triangle' : tone === 'info' ? 'info' : 'check-circle';
+        toast.innerHTML = '<i data-lucide="' + icon + '" aria-hidden="true"></i><span></span>';
         toast.querySelector('span').textContent = message;
         region.appendChild(toast);
         requestAnimationFrame(() => toast.classList.add('is-visible'));
@@ -461,16 +461,16 @@
                 ? fmtVnd(s.baseShare) + ' – ' + fmtVnd(s.baseShare + 1) + ' (khớp tổng ' + fmtVnd(s.teamTotal) + ')'
                 : fmtVnd(s.perPerson) + (s.surplus > 0 ? ' (làm tròn lên 1.000đ, dư +' + fmtVnd(s.surplus) + ' vào quỹ đội)' : '');
             const lines = [
-                '⚽ [ALOBALL] CHIA TIỀN SÂN · ' + s.label.toUpperCase(),
-                '🏟 Tiền sân: ' + fmtVnd(s.pitch) + (s.water > 0 ? ' · Nước/bóng: ' + fmtVnd(s.water) : '') + (s.ref > 0 ? ' · Trọng tài: ' + fmtVnd(s.ref) : ''),
-                '📊 Tổng đội trả (' + s.ratio + '%): ' + fmtVnd(s.teamTotal) + ' / ' + s.players + ' anh em',
-                '💰 MỖI NGƯỜI ĐÓNG: ' + shareText
+                '[ALOBALL] CHIA TIỀN SÂN · ' + s.label.toUpperCase(),
+                '- Tiền sân: ' + fmtVnd(s.pitch) + (s.water > 0 ? ' · Nước/bóng: ' + fmtVnd(s.water) : '') + (s.ref > 0 ? ' · Trọng tài: ' + fmtVnd(s.ref) : ''),
+                '- Tổng đội trả (' + s.ratio + '%): ' + fmtVnd(s.teamTotal) + ' / ' + s.players + ' anh em',
+                '- MỖI NGƯỜI ĐÓNG: ' + shareText
             ];
             if (s.acc.length >= 6) {
-                lines.push('🏦 CK: ' + s.bank + ' - ' + s.acc + (s.holder ? ' (' + s.holder + ')' : ''));
-                lines.push('📲 Ảnh VietQR: ' + s.qrUrl);
+                lines.push('- CK: ' + s.bank + ' - ' + s.acc + (s.holder ? ' (' + s.holder + ')' : ''));
+                lines.push('- Ảnh VietQR: ' + s.qrUrl);
             }
-            lines.push('👉 Tạo miễn phí tại: ' + window.location.origin);
+            lines.push('Tạo miễn phí tại: ' + window.location.origin);
             window.aloballCopyText(lines.join('\n')).then(() => {
                 window.aloballToast('Đã copy hóa đơn chia tiền sân gửi nhóm Zalo!', 'success');
             });

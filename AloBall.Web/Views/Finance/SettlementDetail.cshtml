@@ -18,21 +18,21 @@
             </nav>
             <div class="d-flex align-items-center gap-2">
                 <h2 class="h3 fw-bold mb-0 text-dark">Quyết Toán &amp; Thu Tiền Trận Đấu</h2>
-                <span class="badge bg-success text-white px-2 py-1"><i class="bi bi-patch-check-fill me-1"></i>Đã chốt</span>
+                <span class="badge bg-success text-white px-2 py-1">Đã chốt</span>
             </div>
             <p class="text-muted small mb-0 mt-1">
-                <i class="bi bi-calendar3 me-1"></i>@Model.MatchDateTime.ToString("dd/MM/yyyy HH:mm") · 
-                <i class="bi bi-geo-alt me-1 text-danger"></i>@Model.PitchName · 
+                @Model.MatchDateTime.ToString("dd/MM/yyyy HH:mm") · 
+                <i data-lucide="map-pin" class="me-1 text-danger" aria-hidden="true"></i>@Model.PitchName · 
                 vs <strong>@Model.OpponentName</strong> · 
                 Người lập: <strong>@Model.ConfirmedByName</strong> (@Model.ConfirmedAt?.ToString("dd/MM/yyyy HH:mm"))
             </p>
         </div>
         <div class="d-flex align-items-center gap-2">
             <a asp-controller="Matches" asp-action="Detail" asp-route-id="@Model.MatchId" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left me-1"></i> Matchday Center
+                <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Matchday Center
             </a>
             <a asp-action="TeamReport" asp-route-teamId="@Model.TeamId" class="btn btn-arena-outline btn-sm">
-                <i class="bi bi-bar-chart-fill me-1"></i> Báo cáo quỹ CLB
+                <i data-lucide="bar-chart-3" class="me-1" aria-hidden="true"></i> Báo cáo quỹ CLB
             </a>
         </div>
     </div>
@@ -43,7 +43,7 @@
         <div class="col-6 col-lg-3">
             <div class="arena-card p-3 h-100 border-start border-4 border-dark">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-receipt text-dark me-1"></i>Tổng chi phí trận
+                    Tổng chi phí trận
                 </span>
                 <div class="d-flex align-items-baseline gap-1">
                     <span class="fs-3 fw-bold text-dark">@Model.TotalAmount.ToString("N0")</span>
@@ -59,7 +59,7 @@
         <div class="col-6 col-lg-3">
             <div class="arena-card p-3 h-100 border-start border-4 border-success">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-check2-circle text-success me-1"></i>Đã thu thực tế
+                    Đã thu thực tế
                 </span>
                 <div class="d-flex align-items-baseline gap-1">
                     <span class="fs-3 fw-bold text-success">@Model.TotalPaid.ToString("N0")</span>
@@ -75,7 +75,7 @@
         <div class="col-6 col-lg-3">
             <div class="arena-card p-3 h-100 border-start border-4 border-danger">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-exclamation-circle text-danger me-1"></i>Còn thiếu / Tồn đọng
+                    <i data-lucide="alert-circle" class="text-danger me-1" aria-hidden="true"></i>Còn thiếu / Tồn đọng
                 </span>
                 <div class="d-flex align-items-baseline gap-1">
                     <span class="fs-3 fw-bold text-danger">@Model.TotalRemaining.ToString("N0")</span>
@@ -91,7 +91,7 @@
         <div class="col-6 col-lg-3">
             <div class="arena-card p-3 h-100 border-start border-4 border-primary">
                 <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                    <i class="bi bi-percent text-primary me-1"></i>Tỉ lệ thu hồi quỹ
+                    <i data-lucide="percent" class="text-primary me-1" aria-hidden="true"></i>Tỉ lệ thu hồi quỹ
                 </span>
                 <div class="d-flex align-items-baseline gap-2">
                     <span class="fs-3 fw-bold text-primary">@Model.CollectionRate.ToString("0.0")%</span>
@@ -106,10 +106,10 @@
     <!-- Cơ cấu các khoản chi của quyết toán -->
     <div class="arena-card p-3 mb-4 bg-white">
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Cơ Cấu Chi Phí Trong Biên Bản</h6>
+            <h6 class="fw-bold text-dark mb-0">Cơ Cấu Chi Phí Trong Biên Bản</h6>
             @if (!string.IsNullOrEmpty(Model.Notes))
             {
-                <small class="text-muted"><i class="bi bi-chat-left-quote me-1"></i>Ghi chú: @Model.Notes</small>
+                <small class="text-muted"><i data-lucide="message-square-quote" class="me-1" aria-hidden="true"></i>Ghi chú: @Model.Notes</small>
             }
         </div>
         <div class="row g-2">
@@ -133,7 +133,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div>
                 <h5 class="fw-bold text-dark mb-1">
-                    <i class="bi bi-people-fill text-success me-2"></i>Danh Sách Thu Quỹ Cầu Thủ (@Model.Allocations.Count người)
+                    Danh Sách Thu Quỹ Cầu Thủ (@Model.Allocations.Count người)
                 </h5>
                 <p class="text-muted small mb-0">
                     @(Model.IsManager ? "Theo dõi chi tiết mức phân bổ, số tiền đã đóng và lịch sử thanh toán của từng cầu thủ." : "Bạn đang xem thông tin thanh toán cá nhân của mình.")
@@ -179,14 +179,14 @@
                                             @a.FullName
                                             @if (a.IsSelf)
                                             {
-                                                <span class="badge bg-success text-white ms-1" style="font-size: 9px;"><i class="bi bi-person-fill me-1"></i>Bạn</span>
+                                                <span class="badge bg-success text-white ms-1" style="font-size: 9px;">Bạn</span>
                                             }
                                         </span>
                                         <small class="text-muted">@(a.Position ?? "Cầu thủ")</small>
                                         @if (!string.IsNullOrEmpty(a.AdjustmentReason))
                                         {
                                             <div class="small text-warning" style="font-size: 10px;" title="@a.AdjustmentReason">
-                                                <i class="bi bi-exclamation-circle me-1"></i>@a.AdjustmentReason
+                                                <i data-lucide="alert-circle" class="me-1" aria-hidden="true"></i>@a.AdjustmentReason
                                             </div>
                                         }
                                     </div>
@@ -205,19 +205,19 @@
                                 @if (a.PaymentStatus == AloBall.Web.Data.Entities.PaymentStatus.Paid)
                                 {
                                     <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                        <i class="bi bi-check-circle-fill me-1"></i>Đã hoàn tất
+                                        Đã hoàn tất
                                     </span>
                                 }
                                 else if (a.PaymentStatus == AloBall.Web.Data.Entities.PaymentStatus.PartiallyPaid)
                                 {
                                     <span class="badge bg-warning-subtle text-dark border border-warning px-2 py-1">
-                                        <i class="bi bi-clock-history me-1"></i>Nộp một phần
+                                        Nộp một phần
                                     </span>
                                 }
                                 else
                                 {
                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
-                                        <i class="bi bi-x-circle-fill me-1"></i>Chưa nộp
+                                        Chưa nộp
                                     </span>
                                 }
                             </td>
@@ -228,7 +228,7 @@
                                         @if (a.RemainingBalance > 0)
                                         {
                                             <button type="button" class="btn btn-arena-primary btn-sm py-1 px-2 fw-semibold" style="font-size: 11px;" onclick="openRecordPaymentModal('@a.AllocationId', '@a.FullName', @a.RemainingBalance)">
-                                                <i class="bi bi-plus-lg me-1"></i> Thu tiền
+                                                <i data-lucide="plus" class="me-1" aria-hidden="true"></i> Thu tiền
                                             </button>
                                             <form asp-action="SendPaymentReminder" method="post" class="d-inline">
                                                 @Html.AntiForgeryToken()
@@ -236,7 +236,7 @@
                                                 <input type="hidden" name="matchId" value="@Model.MatchId" />
                                                 <input type="hidden" name="teamId" value="@Model.TeamId" />
                                                 <button type="submit" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 11px;" title="Gửi thông báo nhắc nộp tiền">
-                                                    <i class="bi bi-bell"></i>
+                                                    <i data-lucide="bell" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         }
@@ -244,17 +244,17 @@
                                         <!-- Dropdown mở rộng thao tác BHL -->
                                         <div class="dropdown">
                                             <button class="btn btn-light btn-sm py-1 px-2 border" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="bi bi-three-dots-vertical"></i>
+                                                <i data-lucide="more-vertical" aria-hidden="true"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                                 <li>
                                                     <button class="dropdown-item py-1 small" type="button" onclick="openAdjustModal('@a.AllocationId', '@a.FullName', @a.AdjustedAmount)">
-                                                        <i class="bi bi-pencil me-2 text-primary"></i>Điều chỉnh số tiền
+                                                        <i data-lucide="pencil" class="me-2 text-primary" aria-hidden="true"></i>Điều chỉnh số tiền
                                                     </button>
                                                 </li>
                                                 <li>
                                                     <button class="dropdown-item py-1 small" type="button" onclick="openHistoryModal('@a.AllocationId', '@a.FullName')">
-                                                        <i class="bi bi-clock-history me-2 text-info"></i>Lịch sử giao dịch (@a.Payments.Count)
+                                                        <i data-lucide="history" class="me-2 text-info" aria-hidden="true"></i>Lịch sử giao dịch (@a.Payments.Count)
                                                     </button>
                                                 </li>
                                             </ul>
@@ -288,7 +288,7 @@
 
                     <div class="modal-header">
                         <h5 class="modal-title">
-                            <i class="bi bi-cash-stack text-success me-2"></i>Ghi Nhận Thu Tiền Trận
+                            Ghi Nhận Thu Tiền Trận
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -350,7 +350,7 @@
 
                     <div class="modal-header">
                         <h5 class="modal-title">
-                            <i class="bi bi-pencil-square text-warning me-2"></i>Điều Chỉnh Số Tiền Phân Bổ
+                            Điều Chỉnh Số Tiền Phân Bổ
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -391,7 +391,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="bi bi-clock-history text-info me-2"></i>Lịch Sử Giao Dịch &amp; Đảo Khoản Thu
+                        Lịch Sử Giao Dịch &amp; Đảo Khoản Thu
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -458,7 +458,7 @@
 
         const alloc = allocationsData.find(a => a.AllocationId === allocId);
         if (!alloc || alloc.Payments.length === 0) {
-            container.innerHTML = '<div class="text-center py-4 text-muted"><i class="bi bi-inbox fs-2 d-block mb-2"></i>Chưa có giao dịch thanh toán nào được ghi nhận.</div>';
+            container.innerHTML = '<div class="text-center py-4 text-muted"><i data-lucide="inbox" class="fs-2 d-block mb-2" aria-hidden="true"></i>Chưa có giao dịch thanh toán nào được ghi nhận.</div>';
         } else {
             let html = '<div class="table-responsive"><table class="table table-sm table-bordered align-middle">';
             html += '<thead class="bg-light"><tr><th>Ngày nộp</th><th>Số tiền</th><th>Phương thức</th><th>Mã GD</th><th>Ghi chú</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>';

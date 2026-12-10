@@ -636,7 +636,7 @@
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                font-family: 'Barlow Condensed', sans-serif;
+                font-family: 'Inter Tight', 'Inter', sans-serif;
                 line-height: 0.95;
                 z-index: 3;
             }
@@ -657,7 +657,7 @@
                 text-align: center;
                 border-top: 1px solid rgba(42, 26, 2, 0.25);
                 padding-top: 6px;
-                font-family: 'Barlow Condensed', sans-serif;
+                font-family: 'Inter Tight', 'Inter', sans-serif;
                 font-size: 20px;
                 font-weight: 900;
                 text-transform: uppercase;
@@ -708,7 +708,7 @@
                     <div class="modal-header border-bottom">
                         <div>
                             <h5 class="modal-title fw-bold mb-0" id="mfModalLabel">
-                                <i class="bi bi-stars text-warning me-2"></i>Tạo Ảnh Đại Diện Miniface AI
+                                Tạo Ảnh Đại Diện Miniface AI
                             </h5>
                             <small class="text-muted">AI tự nhận diện khuôn mặt thật, tách nền &amp; dựng chân dung Miniface sắc nét</small>
                         </div>
@@ -718,16 +718,16 @@
                         <input type="file" id="mfFileInput" accept="image/jpeg,image/png,image/webp" class="d-none" />
 
                         <div id="mfErrorBox" class="alert alert-danger d-none align-items-center gap-2 mb-3" role="alert">
-                            <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+                            <i data-lucide="alert-octagon" class="fs-5" aria-hidden="true"></i>
                             <div id="mfErrorText" class="fw-semibold"></div>
                         </div>
 
                         <div id="mfDropzone" class="mf-dropzone mb-3">
-                            <div class="fs-1 text-success mb-1"><i class="bi bi-person-bounding-box"></i></div>
+                            <div class="fs-1 text-success mb-1"><i data-lucide="scan-face" aria-hidden="true"></i></div>
                             <div class="fw-bold mb-1">Chọn hoặc kéo thả ảnh chân dung có mặt thật</div>
                             <div class="small text-muted mb-2">Hỗ trợ JPG, PNG, WebP · Chụp thẳng mặt, đủ sáng để AI tách nền đẹp nhất</div>
                             <button type="button" class="btn btn-success btn-sm px-4 fw-bold" id="mfPickBtn">
-                                <i class="bi bi-upload me-1"></i>Chọn ảnh từ thiết bị
+                                <i data-lucide="upload" class="me-1" aria-hidden="true"></i>Chọn ảnh từ thiết bị
                             </button>
                         </div>
 
@@ -740,10 +740,10 @@
                         <div id="mfEditorBox" class="d-none">
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                                 <span class="badge bg-success px-3 py-2" id="mfVerifiedBadge">
-                                    <i class="bi bi-patch-check-fill me-1"></i>Đã xác thực khuôn mặt thật
+                                    Đã xác thực khuôn mặt thật
                                 </span>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" id="mfChangePhotoBtn">
-                                    <i class="bi bi-arrow-repeat me-1"></i>Chọn ảnh khác
+                                    <i data-lucide="repeat" class="me-1" aria-hidden="true"></i>Chọn ảnh khác
                                 </button>
                             </div>
 
@@ -769,11 +769,11 @@
                                     <div class="small fw-bold text-muted mb-2 text-uppercase">Phong cách Mini Face AI</div>
                                     <div class="d-grid gap-2 mb-3">
                                         <button type="button" class="mf-style-pill active" data-mf-style="pro">
-                                            <div class="fw-bold small"><i class="bi bi-camera-fill text-success me-1"></i>AloBall Pro Cutout</div>
+                                            <div class="fw-bold small"><i data-lucide="camera" class="text-success me-1" aria-hidden="true"></i>AloBall Pro Cutout</div>
                                             <div class="small text-muted" style="font-size:11.5px;">Tách nền sạch, ánh sáng studio &amp; mờ chân áo chuẩn thẻ cầu thủ AloBall</div>
                                         </button>
                                         <button type="button" class="mf-style-pill" data-mf-style="game3d">
-                                            <div class="fw-bold small"><i class="bi bi-magic text-warning me-1"></i>AloBall 3D Pro Render</div>
+                                            <div class="fw-bold small"><i data-lucide="wand-sparkles" class="text-warning me-1" aria-hidden="true"></i>AloBall 3D Pro Render</div>
                                             <div class="small text-muted" style="font-size:11.5px;">AI xử lý bề mặt mượt &amp; viền sáng phong cách đồ họa game EA Sports</div>
                                         </button>
                                     </div>
@@ -808,7 +808,7 @@
                     <div class="modal-footer border-top d-flex justify-content-between">
                         <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Đóng</button>
                         <button type="button" class="btn btn-success px-4 fw-bold d-none" id="mfSaveBtn">
-                            <i class="bi bi-check2-circle me-1"></i>Lưu AloBall MiniFace
+                            <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i>Lưu AloBall MiniFace
                         </button>
                     </div>
                 </div>
@@ -896,7 +896,7 @@
 
             const pct = Math.round(faceInfo.confidence * 100);
             document.getElementById('mfVerifiedBadge').innerHTML =
-                `<i class="bi bi-patch-check-fill me-1"></i>Đã xác thực khuôn mặt thật (${pct}%)`;
+                `<i data-lucide="badge-check" class="me-1" aria-hidden="true"></i>Đã xác thực khuôn mặt thật (${pct}%)`;
 
             updateRenderedPreview();
 

@@ -75,6 +75,8 @@ public static class DbInitializer
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Teams"" ADD COLUMN IF NOT EXISTS ""BankCode"" VARCHAR(30) NULL;"); } catch { }
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Teams"" ADD COLUMN IF NOT EXISTS ""AccountNumber"" VARCHAR(40) NULL;"); } catch { }
             try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Teams"" ADD COLUMN IF NOT EXISTS ""AccountHolderName"" VARCHAR(120) NULL;"); } catch { }
+            try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Teams"" ADD COLUMN IF NOT EXISTS ""JoinInviteCode"" VARCHAR(24) NULL;"); } catch { }
+            try { await db.Database.ExecuteSqlRawAsync(@"ALTER TABLE ""Teams"" ADD COLUMN IF NOT EXISTS ""IsInviteCodeEnabled"" boolean NOT NULL DEFAULT TRUE;"); } catch { }
             try
             {
                 await db.Database.ExecuteSqlRawAsync(@"
@@ -407,6 +409,8 @@ public static class DbInitializer
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Teams ADD COLUMN AccountHolderName TEXT NULL;"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Teams ADD COLUMN PlanTier INTEGER NOT NULL DEFAULT 0;"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Teams ADD COLUMN PlanExpiresAt TEXT NULL;"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Teams ADD COLUMN JoinInviteCode TEXT NULL;"); } catch { }
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE Teams ADD COLUMN IsInviteCodeEnabled INTEGER NOT NULL DEFAULT 1;"); } catch { }
 
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE AspNetUsers ADD COLUMN PreferredFoot TEXT NULL;"); } catch { }
         try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE AspNetUsers ADD COLUMN Experience TEXT NULL;"); } catch { }

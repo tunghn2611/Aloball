@@ -72,7 +72,7 @@
         width: 36px;
         height: 36px;
         border-radius: 10px;
-        font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+        font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
         font-size: 1.25rem;
         font-weight: 800;
     }
@@ -250,10 +250,10 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.4); color: #FDE68A; font-size: 0.78rem; font-weight: 700;">
-                    <i class="bi bi-trophy-fill"></i> ALOBALL STARS &amp; CHỐNG CÀY ĐIỂM ẢO
+                    ALOBALL STARS &amp; CHỐNG CÀY ĐIỂM ẢO
                 </div>
                 <h1 class="h3 fw-bold text-white mb-1">Bảng Xếp Hạng Sao Aloball</h1>
-                <p class="mb-0 text-white-50 small">Thắng = +3★ · Hòa = +1★ · Thua = 0★ · Chỉ tính trận xác nhận 2 đội hoặc có trọng tài · Tối đa 2 trận tính sao/tháng với cùng đối thủ.</p>
+                <p class="mb-0 text-white-50 small">Thắng = +3 sao · Hòa = +1 sao · Thua = 0 sao · Chỉ tính trận xác nhận 2 đội hoặc có trọng tài · Tối đa 2 trận tính sao/tháng với cùng đối thủ.</p>
             </div>
             @if (Model.ManagedTeams.Any())
             {
@@ -274,7 +274,7 @@
            asp-route-onlyRanked="@Model.OnlyRankedMatches"
            asp-route-preview="@Model.ShowPreview"
            asp-route-myTeamId="@Model.SelectedMyTeamId">
-            <i class="bi bi-shield-fill-check"></i> BXH Câu Lạc Bộ (@Model.Standings.Count)
+            <i data-lucide="shield-check" aria-hidden="true"></i> BXH Câu Lạc Bộ (@Model.Standings.Count)
         </a>
         <a class="lb-mode-tab @(isPlayersTab ? "active" : "")"
            asp-controller="Leaderboard" asp-action="Index"
@@ -283,7 +283,7 @@
            asp-route-onlyRanked="@Model.OnlyRankedMatches"
            asp-route-preview="@Model.ShowPreview"
            asp-route-myTeamId="@Model.SelectedMyTeamId">
-            <i class="bi bi-person-badge-fill"></i> BXH Cầu Thủ &amp; Thẻ Miniface (@Model.TopPlayers.Count)
+            <i data-lucide="id-card" aria-hidden="true"></i> BXH Cầu Thủ &amp; Thẻ Miniface (@Model.TopPlayers.Count)
         </a>
     </nav>
 
@@ -321,7 +321,7 @@
             </div>
             <div class="col-12 col-md-2">
                 <button type="submit" class="btn btn-dark w-100 lb-control fw-bold text-nowrap">
-                    <i class="bi bi-funnel-fill me-1"></i> Lọc BXH
+                    <i data-lucide="filter" class="me-1" aria-hidden="true"></i> Lọc BXH
                 </button>
             </div>
         </div>
@@ -334,7 +334,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
                 <div>
                     <div class="fw-bold text-dark">
-                        <i class="bi bi-unlock-fill text-success me-1"></i>
+                        <i data-lucide="unlock" class="text-success me-1" aria-hidden="true"></i>
                         Tiến độ mở khóa BXH chính thức @(string.IsNullOrEmpty(prog.Region) ? "Toàn hệ thống" : $"Khu vực {prog.Region}")
                     </div>
                     <div class="small text-muted">Cần tối thiểu <strong>@prog.TargetMatches trận chuẩn</strong> được xác nhận 2 đội hoặc trọng tài để mở bảng chính thức (hiện có <strong>@prog.CurrentRankedMatches/@prog.TargetMatches</strong> trận).</div>
@@ -346,7 +346,7 @@
                    asp-route-preview="@(!Model.ShowPreview)"
                    asp-route-myTeamId="@Model.SelectedMyTeamId"
                    class="btn @(Model.ShowPreview ? "btn-success" : "btn-outline-success") fw-bold lb-control d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-eye-fill"></i>
+                    <i data-lucide="eye" aria-hidden="true"></i>
                     <span>@(Model.ShowPreview ? "Đang bật: Bảng tạm tính (Preview)" : "Bảng tạm tính (Preview)")</span>
                 </a>
             </div>
@@ -365,18 +365,18 @@
     {
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-                <h2 class="h5 fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Top Cầu Thủ &amp; Thẻ Miniface AloBall</h2>
+                <h2 class="h5 fw-bold mb-0">Top Cầu Thủ &amp; Thẻ Miniface AloBall</h2>
                 <div class="small text-muted">Bấm <strong>Tải Story 9:16</strong> trên bất kỳ thẻ nào để lưu ảnh PNG siêu nét đăng Instagram Story, TikTok hoặc nhóm Zalo lớp!</div>
             </div>
             <a asp-controller="Teams" asp-action="Create" class="btn btn-sm btn-arena-primary fw-bold">
-                <i class="bi bi-person-plus-fill me-1"></i>Tạo thẻ của bạn
+                <i data-lucide="user-plus" class="me-1" aria-hidden="true"></i>Tạo thẻ của bạn
             </a>
         </div>
 
         @if (!Model.TopPlayers.Any())
         {
             <div class="bg-white rounded-4 border p-5 text-center">
-                <i class="bi bi-person-badge display-5 text-success"></i>
+                <i data-lucide="id-card" class="display-5 text-success" aria-hidden="true"></i>
                 <h3 class="h5 fw-bold mt-3">Chưa có hồ sơ cầu thủ công khai ở khu vực này</h3>
                 <p class="small text-muted mb-3">Thử chọn “Tất cả khu vực” hoặc tạo CLB để mở khóa thẻ Miniface OVR cho cả đội.</p>
                 <a asp-action="Index" asp-route-tab="players" class="btn btn-success fw-bold">Xem tất cả cầu thủ</a>
@@ -409,7 +409,7 @@
                             </div>
                             <h3 class="h6 fw-bold text-white mb-0 text-truncate">@pl.FullName</h3>
                             <div class="small text-white-50 text-truncate mb-2">
-                                <i class="bi bi-shield-fill text-success me-1"></i>@pl.TeamName · @pl.Region
+                                @pl.TeamName · @pl.Region
                             </div>
                             <div class="lb-fut-stats mb-2">
                                 <div><b>@pl.Pac</b><span>PAC</span></div>
@@ -420,7 +420,7 @@
                                 <div><b>@pl.Phy</b><span>PHY</span></div>
                             </div>
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 small">
-                                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50">⚡ @pl.PlayStyleBadge</span>
+                                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50">@pl.PlayStyleBadge</span>
                                 <span class="text-white-50">@pl.Goals bàn · @pl.Assists KT</span>
                             </div>
                         </div>
@@ -441,12 +441,12 @@
                                     data-style="@pl.PlayStyleBadge"
                                     data-ab="@pl.AbPoints"
                                     data-rank="@pl.Rank">
-                                <i class="bi bi-download me-1"></i>Tải Story 9:16
+                                <i data-lucide="download" class="me-1" aria-hidden="true"></i>Tải Story 9:16
                             </button>
                             @if (!string.IsNullOrWhiteSpace(pl.TeamSlug))
                             {
                                 <a href="/doi/@pl.TeamSlug" class="btn btn-sm btn-outline-light" title="Xem hồ sơ CLB">
-                                    <i class="bi bi-arrow-up-right"></i>
+                                    <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                                 </a>
                             }
                         </div>
@@ -458,7 +458,7 @@
     else if (!canShowStandings)
     {
         <div class="bg-white rounded-4 border p-5 text-center">
-            <i class="bi bi-hourglass-split display-5 text-success"></i>
+            <i data-lucide="hourglass" class="display-5 text-success" aria-hidden="true"></i>
             <h2 class="h5 fw-bold mt-3">Khu vực đang tích lũy đủ @prog.TargetMatches trận chuẩn để mở BXH chính thức</h2>
             <p class="text-muted small mb-3">Bạn vẫn có thể nhấn nút <strong>“Bảng tạm tính (Preview)”</strong> ở trên để xem thứ hạng hiện tại của các CLB.</p>
             <a asp-controller="Leaderboard"
@@ -468,14 +468,14 @@
                asp-route-preview="true"
                asp-route-myTeamId="@Model.SelectedMyTeamId"
                class="btn btn-success fw-bold lb-control d-inline-flex align-items-center px-4">
-                <i class="bi bi-eye-fill me-2"></i> Xem Bảng tạm tính (Preview)
+                <i data-lucide="eye" class="me-2" aria-hidden="true"></i> Xem Bảng tạm tính (Preview)
             </a>
         </div>
     }
     else if (!Model.Standings.Any())
     {
         <div class="bg-white rounded-4 border p-5 text-center">
-            <i class="bi bi-shield-exclamation display-5 text-secondary"></i>
+            <i data-lucide="shield-alert" class="display-5 text-secondary" aria-hidden="true"></i>
             <h2 class="h5 fw-bold mt-3">Chưa có đội bóng công khai nào trong khu vực này</h2>
         </div>
     }
@@ -493,7 +493,7 @@
                          data-rival-slug="@top.TeamSlug">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <div class="lb-rank-medal">#@top.Rank</div>
-                            <span class="lb-star-pill"><i class="bi bi-star-fill"></i> @top.AloballStars</span>
+                            <span class="lb-star-pill"><i data-lucide="star" aria-hidden="true"></i> @top.AloballStars</span>
                         </div>
                         <div class="d-flex align-items-center gap-2 mb-2">
                             @if (!string.IsNullOrEmpty(top.LogoUrl))
@@ -514,12 +514,12 @@
                                         <span class="badge bg-warning text-dark ms-1">@top.PlanTier</span>
                                     }
                                 </div>
-                                <div class="small text-white-50">@top.Region · Uy tín @top.AverageRating.ToString("0.0")★</div>
+                                <div class="small text-white-50">@top.Region · Uy tín @top.AverageRating.ToString("0.0") <i data-lucide="star" class="text-warning" aria-hidden="true"></i></div>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center small pt-2 border-top border-secondary">
                             <span>@top.MatchesPlayed trận (@top.Wins-@top.Draws-@top.Losses) · HS @(top.GoalDiff >= 0 ? "+" : "")@top.GoalDiff</span>
-                            <span class="text-warning fw-semibold">Xem đối đầu <i class="bi bi-chevron-right"></i></span>
+                            <span class="text-warning fw-semibold">Xem đối đầu <i data-lucide="chevron-right" aria-hidden="true"></i></span>
                         </div>
                     </div>
                 }
@@ -575,7 +575,7 @@
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="lb-star-pill"><i class="bi bi-star-fill"></i> @row.AloballStars</span>
+                                    <span class="lb-star-pill"><i data-lucide="star" aria-hidden="true"></i> @row.AloballStars</span>
                                 </td>
                                 <td class="text-center fw-semibold small d-none d-md-table-cell">
                                     <div>@row.MatchesPlayed trận (@row.Wins-@row.Draws-@row.Losses)</div>
@@ -613,12 +613,12 @@
                                 </td>
                                 <td class="text-center d-none d-sm-table-cell">
                                     <span class="badge bg-light text-dark border px-2 py-1">
-                                        <i class="bi bi-star-fill text-warning me-1"></i>@row.AverageRating.ToString("0.0")
+                                        @row.AverageRating.ToString("0.0")
                                     </span>
                                 </td>
                                 <td class="text-end">
                                     <button type="button" class="btn btn-sm btn-outline-success fw-bold px-2 py-1 text-nowrap">
-                                        <i class="bi bi-bar-chart-line me-1"></i>H2H
+                                        <i data-lucide="line-chart" class="me-1" aria-hidden="true"></i>H2H
                                     </button>
                                 </td>
                             </tr>
@@ -635,7 +635,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content rounded-4 border-0 shadow">
             <div class="modal-header bg-dark text-white rounded-top-4">
-                <h5 class="modal-title fw-bold" id="h2hModalTitle"><i class="bi bi-shield-shaded text-warning me-2"></i>Lịch sử đối đầu (Head-to-Head)</h5>
+                <h5 class="modal-title fw-bold" id="h2hModalTitle">Lịch sử đối đầu (Head-to-Head)</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
             <div class="modal-body p-4" id="h2hModalBody">
@@ -643,10 +643,10 @@
             </div>
             <div class="modal-footer justify-content-between flex-wrap gap-2" id="h2hModalFooter">
                 <a href="/Matchmaking" id="h2hProfileBtn" class="btn btn-outline-dark fw-bold lb-control d-inline-flex align-items-center">
-                    <i class="bi bi-globe2 me-2"></i> Xem hồ sơ CLB
+                    <i data-lucide="globe" class="me-2" aria-hidden="true"></i> Xem hồ sơ CLB
                 </a>
                 <a href="/Matchmaking" id="h2hRematchBtn" class="btn btn-success fw-bold lb-control d-inline-flex align-items-center px-4">
-                    <i class="bi bi-lightning-charge-fill me-2"></i> Mời tái đấu
+                    <i data-lucide="zap" class="me-2" aria-hidden="true"></i> Mời tái đấu
                 </a>
             </div>
         </div>
@@ -676,7 +676,7 @@
                     var rivalName = el.getAttribute('data-rival-name') || 'Đối thủ';
                     var rivalSlug = el.getAttribute('data-rival-slug') || '';
 
-                    if (titleEl) titleEl.innerHTML = '<i class="bi bi-shield-shaded text-warning me-2"></i>Đối đầu: ' + escapeHtml(rivalName);
+                    if (titleEl) titleEl.innerHTML = '<i data-lucide="shield" class="text-warning me-2" aria-hidden="true"></i>Đối đầu: ' + escapeHtml(rivalName);
                     if (profileBtn) profileBtn.href = rivalSlug ? ('/doi/' + encodeURIComponent(rivalSlug)) : '/Matchmaking';
                     if (rematchBtn) {
                         // AB-13: Luôn giữ đúng mã đội đối thủ khi chuyển sang Mời tái đấu
@@ -721,8 +721,8 @@
                                     var dt = new Date(m.kickoffLocal);
                                     var dtStr = dt.toLocaleDateString('vi-VN') + ' ' + dt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
                                     var capBadge = m.wasCappedByMonthlyLimit
-                                        ? '<span class="badge bg-secondary ms-1">Vượt 2 trận/tháng (0★)</span>'
-                                        : '<span class="badge bg-warning text-dark ms-1">+' + m.awardedStars + '★</span>';
+                                        ? '<span class="badge bg-secondary ms-1">Vượt 2 trận/tháng (0 sao)</span>'
+                                        : '<span class="badge bg-warning text-dark ms-1">+' + m.awardedStars + ' sao</span>';
                                     rowsHtml += '<div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">' +
                                         '<div><div class="fw-bold">' + m.myScore + ' - ' + m.rivalScore + ' (' + escapeHtml(m.resultCode) + ')' + capBadge + '</div>' +
                                         '<div class="small text-muted">' + escapeHtml(m.pitchName) + ' · ' + dtStr + ' · ' + escapeHtml(m.verificationLabel) + '</div></div>' +
@@ -785,11 +785,11 @@
 
                     // Top Brand Header
                     ctx.fillStyle = '#34D399';
-                    ctx.font = '800 44px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '800 44px "Inter Tight", "Inter", sans-serif';
                     ctx.textAlign = 'center';
                     ctx.fillText('ALOBALL® · PLAYER CARD 2026', 540, 210);
                     ctx.fillStyle = '#FDE68A';
-                    ctx.font = '700 32px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '700 32px "Inter", system-ui, sans-serif';
                     ctx.fillText('TOP #' + rank + ' · ' + ab + ' AB COIN UY TÍN', 540, 270);
 
                     // Shield Card Container
@@ -808,10 +808,10 @@
                     // OVR + Position
                     ctx.textAlign = 'left';
                     ctx.fillStyle = '#FDE68A';
-                    ctx.font = '900 170px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '900 170px "Inter Tight", "Inter", sans-serif';
                     ctx.fillText(ovr, 215, 535);
                     ctx.fillStyle = '#FFFFFF';
-                    ctx.font = '800 54px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '800 54px "Inter Tight", "Inter", sans-serif';
                     ctx.fillText(pos, 225, 605);
 
                     // Player Monogram Badge
@@ -822,23 +822,23 @@
                     ctx.beginPath(); ctx.arc(695, 520, 130, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     ctx.fillStyle = '#FFFFFF';
                     ctx.textAlign = 'center';
-                    ctx.font = '900 100px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '900 100px "Inter Tight", "Inter", sans-serif';
                     ctx.fillText(initials, 695, 555);
 
                     // Name & Club
                     ctx.fillStyle = '#FFFFFF';
-                    ctx.font = '900 66px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '900 66px "Inter Tight", "Inter", sans-serif';
                     ctx.fillText(name.slice(0, 24), 540, 780);
                     ctx.fillStyle = '#6EE7B7';
-                    ctx.font = '700 36px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '700 36px "Inter", system-ui, sans-serif';
                     ctx.fillText(team.slice(0, 32) + ' · ' + region.slice(0, 24), 540, 845);
 
                     // PlayStyle Pill
                     ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
                     ctx.beginPath(); ctx.roundRect(240, 890, 600, 72, 36); ctx.fill();
                     ctx.fillStyle = '#FDE68A';
-                    ctx.font = '800 34px "Be Vietnam Pro", "Segoe UI", sans-serif';
-                    ctx.fillText('⚡ ' + style.slice(0, 28), 540, 938);
+                    ctx.font = '800 34px "Inter", system-ui, sans-serif';
+                    ctx.fillText(style.slice(0, 28), 540, 938);
 
                     // 6 Stats Grid (2 rows x 3 cols)
                     stats.forEach(function (st, idx) {
@@ -849,19 +849,19 @@
                         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
                         ctx.beginPath(); ctx.roundRect(cx - 95, cy - 85, 190, 150, 24); ctx.fill();
                         ctx.fillStyle = '#FFFFFF';
-                        ctx.font = '900 68px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                        ctx.font = '900 68px "Inter Tight", "Inter", sans-serif';
                         ctx.fillText(st[1], cx, cy);
                         ctx.fillStyle = '#94A3B8';
-                        ctx.font = '800 30px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                        ctx.font = '800 30px "Inter", system-ui, sans-serif';
                         ctx.fillText(st[0], cx, cy + 46);
                     });
 
                     // Footer CTA
                     ctx.fillStyle = '#E2E8F0';
-                    ctx.font = '700 34px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '700 34px "Inter", system-ui, sans-serif';
                     ctx.fillText('Tạo thẻ cầu thủ & chia tiền sân VietQR miễn phí tại', 540, 1650);
                     ctx.fillStyle = '#C6FF3D';
-                    ctx.font = '900 44px "Be Vietnam Pro", "Segoe UI", sans-serif';
+                    ctx.font = '900 44px "Inter Tight", "Inter", sans-serif';
                     ctx.fillText('aloball.vercel.app', 540, 1715);
 
                     var link = document.createElement('a');

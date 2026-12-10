@@ -11,25 +11,25 @@
             @switch (Model.Status)
             {
                 case AloBall.Web.Data.Entities.PitchBookingStatus.Pending:
-                    <span class="badge bg-secondary-subtle text-secondary fs-6"><i class="bi bi-clock me-1"></i> Chờ tiếp nhận</span>
+                    <span class="badge bg-secondary-subtle text-secondary fs-6">Chờ tiếp nhận</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.UnderReview:
-                    <span class="badge bg-info text-white fs-6"><i class="bi bi-telephone-outbound me-1"></i> Đang liên hệ chủ sân</span>
+                    <span class="badge bg-info text-white fs-6">Đang liên hệ chủ sân</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.AwaitingTeamDecision:
-                    <span class="badge bg-warning text-dark fs-6 fw-bold"><i class="bi bi-bell-fill me-1"></i> Đã gửi báo giá</span>
+                    <span class="badge bg-warning text-dark fs-6 fw-bold">Đã gửi báo giá</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.Confirmed:
-                    <span class="badge bg-success text-white fs-6"><i class="bi bi-check-circle-fill me-1"></i> Đội đã xác nhận</span>
+                    <span class="badge bg-success text-white fs-6">Đội đã xác nhận</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.Cancelled:
-                    <span class="badge bg-danger-subtle text-danger fs-6"><i class="bi bi-x-circle me-1"></i> Đã hủy</span>
+                    <span class="badge bg-danger-subtle text-danger fs-6">Đã hủy</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.UnableToFulfill:
-                    <span class="badge bg-dark-subtle text-dark fs-6"><i class="bi bi-exclamation-octagon me-1"></i> Sân kín lịch</span>
+                    <span class="badge bg-dark-subtle text-dark fs-6">Sân kín lịch</span>
                     break;
                 case AloBall.Web.Data.Entities.PitchBookingStatus.Completed:
-                    <span class="badge bg-primary text-white fs-6"><i class="bi bi-award-fill me-1"></i> Hoàn thành</span>
+                    <span class="badge bg-primary text-white fs-6">Hoàn thành</span>
                     break;
             }
             <span class="text-muted small">Đội bóng: <strong>@Model.Team?.Name</strong></span>
@@ -37,7 +37,7 @@
     </div>
     <div>
         <a asp-action="PitchBookingRequests" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Quay lại hộp thư
+            <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Quay lại hộp thư
         </a>
     </div>
 </div>
@@ -46,7 +46,7 @@
     <!-- Cột trái: Thông tin Snapshot & Hành động -->
     <div class="col-12 col-lg-5">
         <div class="arena-card p-4 mb-4">
-            <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-building text-primary me-2"></i>Thông Tin Yêu Cầu Đặt Sân</h5>
+            <h5 class="fw-bold mb-3 text-dark">Thông Tin Yêu Cầu Đặt Sân</h5>
             <div class="list-group list-group-flush mb-3">
                 <div class="list-group-item px-0 py-2 d-flex justify-content-between">
                     <span class="text-muted">Đội bóng:</span>
@@ -108,7 +108,7 @@
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="requestId" value="@Model.Id" />
                         <button type="submit" class="btn btn-success w-100">
-                            <i class="bi bi-check2-all me-1"></i> Đánh dấu hoàn tất trận đấu
+                            <i data-lucide="check-check" class="me-1" aria-hidden="true"></i> Đánh dấu hoàn tất trận đấu
                         </button>
                     </form>
                 }
@@ -118,7 +118,7 @@
                     && Model.Status != AloBall.Web.Data.Entities.PitchBookingStatus.UnableToFulfill)
                 {
                     <button class="btn btn-outline-danger btn-sm w-100" type="button" data-bs-toggle="collapse" data-bs-target="#unableForm">
-                        <i class="bi bi-x-octagon me-1"></i> Đánh dấu không thể đáp ứng (Hết sân / Kín lịch)
+                        <i data-lucide="x-octagon" class="me-1" aria-hidden="true"></i> Đánh dấu không thể đáp ứng (Hết sân / Kín lịch)
                     </button>
                     <div class="collapse mt-2" id="unableForm">
                         <form asp-action="MarkPitchBookingUnableToFulfill" method="post" class="border p-3 rounded bg-light">
@@ -142,7 +142,7 @@
         {
             <div class="arena-card p-4 mb-4 border-primary">
                 <h5 class="fw-bold text-dark mb-2">
-                    <i class="bi bi-send-plus text-primary me-2"></i>Gửi Phương Án Báo Giá Đặt Sân
+                    Gửi Phương Án Báo Giá Đặt Sân
                 </h5>
                 <p class="small text-muted mb-3">
                     Sau khi liên hệ chủ sân xác minh giờ và giá thực tế, nhập thông tin xác nhận để gửi đội bóng duyệt.
@@ -213,7 +213,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-arena-primary w-100">
-                        <i class="bi bi-send-check me-1"></i> Gửi báo giá cho Đội bóng
+                        <i data-lucide="send" class="me-1" aria-hidden="true"></i> Gửi báo giá cho Đội bóng
                     </button>
                 </form>
             </div>
@@ -222,7 +222,7 @@
         <!-- Lịch sử báo giá đã gửi -->
         <div class="arena-card p-4">
             <h5 class="fw-bold text-dark mb-3">
-                <i class="bi bi-clock-history text-secondary me-2"></i>Lịch Sử Báo Giá Cho Yêu Cầu Này (@Model.Offers.Count())
+                Lịch Sử Báo Giá Cho Yêu Cầu Này (@Model.Offers.Count())
             </h5>
 
             @if (!Model.Offers.Any())
@@ -247,7 +247,7 @@
                                             <span class="badge bg-warning text-dark">Chờ đội duyệt</span>
                                             break;
                                         case AloBall.Web.Data.Entities.PitchBookingOfferStatus.Accepted:
-                                            <span class="badge bg-success text-white"><i class="bi bi-check-lg"></i> Đã chấp nhận</span>
+                                            <span class="badge bg-success text-white">Đã chấp nhận</span>
                                             break;
                                         case AloBall.Web.Data.Entities.PitchBookingOfferStatus.Declined:
                                             <span class="badge bg-danger-subtle text-danger">Đã từ chối</span>

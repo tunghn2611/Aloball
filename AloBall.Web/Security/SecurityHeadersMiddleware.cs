@@ -138,7 +138,7 @@ public sealed class SecurityHeadersMiddleware
             "img-src 'self' data: blob: https://img.vietqr.io https://images.unsplash.com https://*.tile.openstreetmap.org https://*.openstreetmap.org https://mt0.google.com https://mt1.google.com https://mt2.google.com https://mt3.google.com https://maps.googleapis.com https://*.basemaps.cartocdn.com https:",
             "media-src 'self' blob:",
             "worker-src 'self' blob:",
-            "connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://nominatim.openstreetmap.org https://photon.komoot.io https://overpass-api.de https://overpass.kumi.systems https://router.project-osrm.org"
+            "connect-src 'self' ws: wss: https://cdn.jsdelivr.net https://storage.googleapis.com https://nominatim.openstreetmap.org https://photon.komoot.io https://overpass-api.de https://overpass.kumi.systems https://router.project-osrm.org"
         };
 
         if (isProduction)

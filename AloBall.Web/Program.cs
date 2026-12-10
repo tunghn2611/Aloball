@@ -174,6 +174,7 @@ builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add<AloBall.Web.Services.AntiforgeryValidationFailedFilter>();
 });
+builder.Services.AddSignalR();
 builder.Services.AddScoped<DomainMutationFilter>();
 
 // Hỗ trợ biến môi trường PORT (Vercel Container quy định)
@@ -233,9 +234,8 @@ using (var scope = app.Services.CreateScope())
             logger?.LogInformation("CSDL chưa có dữ liệu đội bóng. Đang khởi tạo dữ liệu chuẩn AloBall...");
             await DbInitializer.SeedDemoDataAsync(app.Services, db);
         }
-        // Đảm bảo 4 vai trò RBAC quản trị luôn tồn tại trong AspNetRoles
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-        await AdminBootstrap.EnsureAdminRolesSeededAsync(roleManager);
+        // Đảm bảo đúng 3 vai trò tài khoản (Admin, TeamLeader, Player) tồn tại và đồng bộ dữ liệu cũ
+        await AdminBootstrap.EnsureAccountRolesAndMigrateAsync(app.Services);
 
         if (app.Environment.IsProduction())
         {
@@ -305,6 +305,8 @@ app.MapControllerRoute(
     name: "player_public",
     pattern: "cau-thu/{id}",
     defaults: new { controller = "Teams", action = "PlayerPublicProfile" });
+
+app.MapHub<AloBall.Web.Hubs.MatchScoreHub>("/hubs/match-score");
 
 app.MapGet("/api/health", async (IServiceProvider sp) =>
 {

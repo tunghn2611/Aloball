@@ -12,13 +12,24 @@ public class PartnerPortalController : Controller
 {
     private readonly IPartnerPortalService _partnerPortal;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ITeamAuthorizationService? _auth;
 
     public PartnerPortalController(
         IPartnerPortalService partnerPortal,
         UserManager<ApplicationUser> userManager)
+        : this(partnerPortal, userManager, null)
+    {
+    }
+
+    [Microsoft.Extensions.DependencyInjection.ActivatorUtilitiesConstructor]
+    public PartnerPortalController(
+        IPartnerPortalService partnerPortal,
+        UserManager<ApplicationUser> userManager,
+        ITeamAuthorizationService? auth)
     {
         _partnerPortal = partnerPortal;
         _userManager = userManager;
+        _auth = auth;
     }
 
     [HttpGet]
@@ -38,6 +49,11 @@ public class PartnerPortalController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+        if (_auth != null && !await _auth.IsPlatformAdminAsync(user.Id))
+        {
+            TempData["Error"] = "Chức năng quản lý sân & trọng tài hiện do Admin hệ thống phụ trách.";
+            return RedirectToAction(nameof(Index), new { tab = "pitch" });
+        }
 
         var (success, message, _) = await _partnerPortal.CreateFlashDealAsync(input, user.Id);
         TempData[success ? "Success" : "Error"] = message;
@@ -51,6 +67,11 @@ public class PartnerPortalController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+        if (_auth != null && !await _auth.IsPlatformAdminAsync(user.Id))
+        {
+            TempData["Error"] = "Chức năng quản lý sân & trọng tài hiện do Admin hệ thống phụ trách.";
+            return RedirectToAction(nameof(Index), new { tab = "pitch" });
+        }
 
         var (success, message) = await _partnerPortal.CancelFlashDealAsync(dealId, user.Id);
         TempData[success ? "Success" : "Error"] = message;
@@ -81,6 +102,11 @@ public class PartnerPortalController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+        if (_auth != null && !await _auth.IsPlatformAdminAsync(user.Id))
+        {
+            TempData["Error"] = "Chức năng quản lý sân & trọng tài hiện do Admin hệ thống phụ trách.";
+            return RedirectToAction(nameof(Index), new { tab = "pitch" });
+        }
 
         var (success, message) = await _partnerPortal.UpdateBookingStatusByOwnerAsync(requestId, approve, fieldCode, offerPriceVnd, user.Id);
         TempData[success ? "Success" : "Error"] = message;
@@ -94,6 +120,11 @@ public class PartnerPortalController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+        if (_auth != null && !await _auth.IsPlatformAdminAsync(user.Id))
+        {
+            TempData["Error"] = "Chức năng quản lý sân & trọng tài hiện do Admin hệ thống phụ trách.";
+            return RedirectToAction(nameof(Index), new { tab = "referee" });
+        }
 
         var (success, message) = await _partnerPortal.ToggleRefereeAvailabilityAsync(refereeId, user.Id);
         TempData[success ? "Success" : "Error"] = message;
@@ -107,6 +138,11 @@ public class PartnerPortalController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+        if (_auth != null && !await _auth.IsPlatformAdminAsync(user.Id))
+        {
+            TempData["Error"] = "Chức năng đăng ký quản lý sân đối tác hiện do Admin hệ thống phụ trách.";
+            return RedirectToAction(nameof(Index), new { tab = "pitch" });
+        }
 
         if (!ModelState.IsValid)
         {
@@ -126,6 +162,11 @@ public class PartnerPortalController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+        if (_auth != null && !await _auth.IsPlatformAdminAsync(user.Id))
+        {
+            TempData["Error"] = "Chức năng đăng ký đối tác trọng tài hiện do Admin hệ thống phụ trách.";
+            return RedirectToAction(nameof(Index), new { tab = "referee" });
+        }
 
         if (!ModelState.IsValid)
         {

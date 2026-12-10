@@ -7,7 +7,7 @@
     <span class="fc27-ps-cluster" aria-label="PlayStyles">
         @foreach (var s in styles)
         {
-            var fullTitle = $"{s.Definition.NameVi} ({s.Definition.NameEn}){(s.IsPlus ? " ★ PlayStyle+" : "")}";
+            var fullTitle = $"{s.Definition.NameVi} ({s.Definition.NameEn}){(s.IsPlus ? " · PlayStyle+" : "")}";
             <span class="fc27-ps-item"
                   data-ps-code="@s.Definition.Code"
                   data-ps-name-vi="@s.Definition.NameVi"

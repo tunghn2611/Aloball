@@ -54,10 +54,18 @@ public partial class AdminController
         int adminCount = 0;
         int lockedCount = 0;
 
+        var leaderUserIds = (await _db.TeamMembers
+            .AsNoTracking()
+            .Where(m => m.Role == TeamRole.Owner || m.Role == TeamRole.Manager)
+            .Select(m => m.UserId)
+            .Distinct()
+            .ToListAsync())
+            .ToHashSet(StringComparer.Ordinal);
+
         foreach (var u in allUsers)
         {
             var rList = rolesByUser.TryGetValue(u.Id, out var rl) ? rl : [];
-            var resolvedRole = ResolveDisplayRoleFromList(rList, u.UserName);
+            var resolvedRole = ResolveDisplayRoleFromList(rList, u.UserName, leaderUserIds.Contains(u.Id));
             bool isLocked = u.LockoutEnd.HasValue && u.LockoutEnd.Value > DateTimeOffset.UtcNow;
 
             if (AdminRoles.IsAdminRole(resolvedRole)) adminCount++;
@@ -121,9 +129,9 @@ public partial class AdminController
         var target = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
         if (target == null) return NotFound();
 
-        var targetRole = await _auth.GetHighestAdminRoleAsync(target.Id) ?? "User";
-        var superAdminCount = await CountSuperAdminsAsync();
-        bool isLastSuperAdmin = targetRole == AdminRoles.SuperAdmin && superAdminCount <= 1;
+        var targetRole = await _auth.GetAccountRoleAsync(target.Id);
+        var adminCount = await CountAdminsAsync();
+        bool isLastSuperAdmin = targetRole == AdminRoles.Admin && adminCount <= 1;
 
         var memberships = await _db.TeamMembers
             .AsNoTracking()
@@ -200,13 +208,13 @@ public partial class AdminController
             return RedirectToAction(nameof(Users));
         }
 
-        var currentRole = await _auth.GetHighestAdminRoleAsync(target.Id) ?? "User";
-        if (currentRole == AdminRoles.SuperAdmin && normalizedNewRole != AdminRoles.SuperAdmin)
+        var currentRole = await _auth.GetAccountRoleAsync(target.Id);
+        if (currentRole == AdminRoles.Admin && normalizedNewRole != AdminRoles.Admin)
         {
-            int superCount = await CountSuperAdminsAsync();
-            if (superCount <= 1)
+            int adminCount = await CountAdminsAsync();
+            if (adminCount <= 1 || target.Id == actor.Id)
             {
-                TempData["Error"] = "Khóa an toàn: Không thể hạ quyền SuperAdmin duy nhất còn lại của hệ thống.";
+                TempData["Error"] = "Khóa an toàn: Không thể hạ quyền Admin hệ thống duy nhất còn lại hoặc tự hạ quyền của chính mình.";
                 return RedirectToAction(nameof(Users));
             }
         }
@@ -217,39 +225,29 @@ public partial class AdminController
             await AdminBootstrap.EnsureAdminRolesSeededAsync(roleManager);
         }
 
-        // Remove all existing admin roles & admin claims cleanly before applying target role
+        // Remove all existing account/legacy roles & admin claims cleanly before applying target role
         var currentRoles = await _userManager.GetRolesAsync(target);
-        var adminRolesToRemove = currentRoles.Where(AdminRoles.IsAdminRole).ToList();
-        if (adminRolesToRemove.Count > 0)
+        if (currentRoles.Count > 0)
         {
-            await _userManager.RemoveFromRolesAsync(target, adminRolesToRemove);
+            await _userManager.RemoveFromRolesAsync(target, currentRoles);
         }
 
         var existingClaims = await _userManager.GetClaimsAsync(target);
-        var adminClaimsToRemove = existingClaims.Where(c =>
+        var roleClaimsToRemove = existingClaims.Where(c =>
+            c.Type == AdminRoles.Admin ||
             c.Type == AdminRoles.SuperAdmin ||
             c.Type == AdminRoles.PlatformAdmin ||
-            (c.Type == ClaimTypes.Role && AdminRoles.IsAdminRole(c.Value))).ToList();
-        if (adminClaimsToRemove.Count > 0)
+            c.Type == ClaimTypes.Role).ToList();
+        if (roleClaimsToRemove.Count > 0)
         {
-            await _userManager.RemoveClaimsAsync(target, adminClaimsToRemove);
+            await _userManager.RemoveClaimsAsync(target, roleClaimsToRemove);
         }
 
-        if (normalizedNewRole != "User")
+        await _userManager.AddToRoleAsync(target, normalizedNewRole);
+        await _userManager.AddClaimAsync(target, new Claim(ClaimTypes.Role, normalizedNewRole));
+        if (normalizedNewRole == AdminRoles.Admin)
         {
-            await _userManager.AddToRoleAsync(target, normalizedNewRole);
-            await _userManager.AddClaimAsync(target, new Claim(ClaimTypes.Role, normalizedNewRole));
-
-            if (normalizedNewRole == AdminRoles.SuperAdmin)
-            {
-                await _userManager.AddToRoleAsync(target, AdminRoles.PlatformAdmin);
-                await _userManager.AddClaimAsync(target, new Claim(AdminRoles.SuperAdmin, "true"));
-                await _userManager.AddClaimAsync(target, new Claim(AdminRoles.PlatformAdmin, "true"));
-            }
-            else if (normalizedNewRole == AdminRoles.PlatformAdmin)
-            {
-                await _userManager.AddClaimAsync(target, new Claim(AdminRoles.PlatformAdmin, "true"));
-            }
+            await _userManager.AddClaimAsync(target, new Claim(AdminRoles.Admin, "true"));
         }
 
         await _userManager.UpdateSecurityStampAsync(target);
@@ -284,16 +282,10 @@ public partial class AdminController
             return RedirectToAction(nameof(Users));
         }
 
-        var targetRole = await _auth.GetHighestAdminRoleAsync(target.Id) ?? "User";
-        if (lockAccount && (targetRole == AdminRoles.SuperAdmin || target.Id == actor.Id))
+        var targetRole = await _auth.GetAccountRoleAsync(target.Id);
+        if (lockAccount && (targetRole == AdminRoles.Admin || target.Id == actor.Id))
         {
-            TempData["Error"] = "Không thể khóa tài khoản SuperAdmin hoặc tự khóa tài khoản của chính mình.";
-            return RedirectToAction(nameof(Users));
-        }
-
-        if (lockAccount && AdminRoles.GetRank(targetRole) >= AdminRoles.GetRank(actorRole))
-        {
-            TempData["Error"] = "Bạn không có thẩm quyền khóa tài khoản ngang cấp hoặc cao hơn.";
+            TempData["Error"] = "Không thể khóa tài khoản Admin hệ thống hoặc tự khóa tài khoản của chính mình.";
             return RedirectToAction(nameof(Users));
         }
 
@@ -382,31 +374,28 @@ public partial class AdminController
         return RedirectToAction(nameof(Users));
     }
 
-    private async Task<int> CountSuperAdminsAsync()
+    private async Task<int> CountAdminsAsync()
     {
-        var superRole = await _db.Roles.AsNoTracking().FirstOrDefaultAsync(r => r.Name == AdminRoles.SuperAdmin);
-        if (superRole == null) return 0;
-        return await _db.UserRoles.AsNoTracking().CountAsync(ur => ur.RoleId == superRole.Id);
+        var adminRole = await _db.Roles.AsNoTracking().FirstOrDefaultAsync(r => r.Name == AdminRoles.Admin);
+        if (adminRole == null) return 0;
+        return await _db.UserRoles.AsNoTracking().CountAsync(ur => ur.RoleId == adminRole.Id);
     }
 
-    private string ResolveDisplayRoleFromList(List<string> roles, string? userName)
+    private string ResolveDisplayRoleFromList(List<string> roles, string? userName, bool isTeamLeaderByMembership = false)
     {
-        if (roles.Any(r => r.Equals(AdminRoles.SuperAdmin, StringComparison.OrdinalIgnoreCase)))
-            return AdminRoles.SuperAdmin;
-        if (roles.Any(r => r.Equals(AdminRoles.PlatformAdmin, StringComparison.OrdinalIgnoreCase) || r.Equals(AdminRoles.LegacyAdmin, StringComparison.OrdinalIgnoreCase)))
-            return AdminRoles.PlatformAdmin;
-        if (roles.Any(r => r.Equals(AdminRoles.OperationsMod, StringComparison.OrdinalIgnoreCase)))
-            return AdminRoles.OperationsMod;
-        if (roles.Any(r => r.Equals(AdminRoles.ContentModerator, StringComparison.OrdinalIgnoreCase)))
-            return AdminRoles.ContentModerator;
+        if (roles.Any(AdminRoles.IsAdminRole))
+            return AdminRoles.Admin;
 
         var env = HttpContext?.RequestServices?.GetService<IHostEnvironment>();
         if ((env == null || env.IsDevelopment()) &&
             string.Equals(userName, "admin@aloball.vn", StringComparison.OrdinalIgnoreCase))
         {
-            return AdminRoles.SuperAdmin;
+            return AdminRoles.Admin;
         }
 
-        return "User";
+        if (isTeamLeaderByMembership || roles.Any(r => string.Equals(r, AdminRoles.TeamLeader, StringComparison.OrdinalIgnoreCase)))
+            return AdminRoles.TeamLeader;
+
+        return AdminRoles.Player;
     }
 }

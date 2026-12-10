@@ -11,6 +11,8 @@ public interface ITeamAuthorizationService
 {
     Task<bool> IsPlatformAdminAsync(string userId);
     Task<string?> GetHighestAdminRoleAsync(string userId);
+    Task<string> GetAccountRoleAsync(string userId);
+    Task<bool> IsTeamLeaderOrAdminAsync(string userId);
     Task<bool> IsSuperAdminAsync(string userId);
     Task<bool> HasAdminPortalAccessAsync(string userId);
     Task<bool> CanManageOperationsAsync(string userId);
@@ -45,7 +47,7 @@ public class TeamAuthorizationService : ITeamAuthorizationService
         if (_environment == null || _environment.IsDevelopment())
         {
             if (user.UserName?.Equals("admin@aloball.vn", StringComparison.OrdinalIgnoreCase) == true)
-                return AdminRoles.SuperAdmin;
+                return AdminRoles.Admin;
         }
 
         // 2. Gather persisted ASP.NET Core Identity Roles & Claims
@@ -64,15 +66,12 @@ public class TeamAuthorizationService : ITeamAuthorizationService
         var candidates = new List<string>(roleNames);
         foreach (var c in claims)
         {
-            if (string.Equals(c.ClaimType, AdminRoles.SuperAdmin, StringComparison.OrdinalIgnoreCase) &&
+            if ((string.Equals(c.ClaimType, AdminRoles.Admin, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(c.ClaimType, AdminRoles.SuperAdmin, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(c.ClaimType, AdminRoles.PlatformAdmin, StringComparison.OrdinalIgnoreCase)) &&
                 string.Equals(c.ClaimValue, "true", StringComparison.OrdinalIgnoreCase))
             {
-                candidates.Add(AdminRoles.SuperAdmin);
-            }
-            else if (string.Equals(c.ClaimType, AdminRoles.PlatformAdmin, StringComparison.OrdinalIgnoreCase) &&
-                     string.Equals(c.ClaimValue, "true", StringComparison.OrdinalIgnoreCase))
-            {
-                candidates.Add(AdminRoles.PlatformAdmin);
+                candidates.Add(AdminRoles.Admin);
             }
             else if (string.Equals(c.ClaimType, ClaimTypes.Role, StringComparison.OrdinalIgnoreCase) &&
                      !string.IsNullOrWhiteSpace(c.ClaimValue))
@@ -81,33 +80,48 @@ public class TeamAuthorizationService : ITeamAuthorizationService
             }
         }
 
-        // Resolve highest privilege tier (SuperAdmin > PlatformAdmin > OperationsMod/ContentModerator)
-        if (candidates.Any(r => r.Equals(AdminRoles.SuperAdmin, StringComparison.OrdinalIgnoreCase)))
-            return AdminRoles.SuperAdmin;
-
-        if (candidates.Any(r => r.Equals(AdminRoles.PlatformAdmin, StringComparison.OrdinalIgnoreCase) ||
-                                r.Equals(AdminRoles.LegacyAdmin, StringComparison.OrdinalIgnoreCase)))
-            return AdminRoles.PlatformAdmin;
-
-        if (candidates.Any(r => r.Equals(AdminRoles.OperationsMod, StringComparison.OrdinalIgnoreCase)))
-            return AdminRoles.OperationsMod;
-
-        if (candidates.Any(r => r.Equals(AdminRoles.ContentModerator, StringComparison.OrdinalIgnoreCase)))
-            return AdminRoles.ContentModerator;
+        if (candidates.Any(AdminRoles.IsAdminRole))
+            return AdminRoles.Admin;
 
         return null;
+    }
+
+    public async Task<string> GetAccountRoleAsync(string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId)) return AdminRoles.Player;
+
+        var adminRole = await GetHighestAdminRoleAsync(userId);
+        if (!string.IsNullOrEmpty(adminRole)) return AdminRoles.Admin;
+
+        var isTeamLeaderRole = await (
+            from ur in _db.UserRoles.AsNoTracking()
+            join r in _db.Roles.AsNoTracking() on ur.RoleId equals r.Id
+            where ur.UserId == userId && r.Name == AdminRoles.TeamLeader
+            select ur.RoleId
+        ).AnyAsync();
+        if (isTeamLeaderRole) return AdminRoles.TeamLeader;
+
+        var isTeamLeaderByTeam = await _db.TeamMembers.AsNoTracking()
+            .AnyAsync(m => m.UserId == userId && (m.Role == TeamRole.Owner || m.Role == TeamRole.Manager));
+        return isTeamLeaderByTeam ? AdminRoles.TeamLeader : AdminRoles.Player;
+    }
+
+    public async Task<bool> IsTeamLeaderOrAdminAsync(string userId)
+    {
+        var role = await GetAccountRoleAsync(userId);
+        return role is AdminRoles.Admin or AdminRoles.TeamLeader;
     }
 
     public async Task<bool> IsPlatformAdminAsync(string userId)
     {
         var role = await GetHighestAdminRoleAsync(userId);
-        return role is AdminRoles.SuperAdmin or AdminRoles.PlatformAdmin;
+        return AdminRoles.IsAdminRole(role);
     }
 
     public async Task<bool> IsSuperAdminAsync(string userId)
     {
         var role = await GetHighestAdminRoleAsync(userId);
-        return role == AdminRoles.SuperAdmin;
+        return AdminRoles.IsAdminRole(role);
     }
 
     public async Task<bool> HasAdminPortalAccessAsync(string userId)

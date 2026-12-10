@@ -23,13 +23,13 @@
                 }
                 else
                 {
-                    <i id="passportArtPlaceholder" class="bi bi-shield-shaded"></i>
+                    <i data-lucide="shield" id="passportArtPlaceholder" aria-hidden="true"></i>
                 }
             </div>
             @if (isManager)
             {
                 <button type="button" class="passport-art-logo-overlay" data-bs-toggle="modal" data-bs-target="#logoManageModal" title="Quản lý Logo CLB">
-                    <i class="bi bi-camera-fill"></i>
+                    <i data-lucide="camera" aria-hidden="true"></i>
                     <span>Đổi logo</span>
                 </button>
             }
@@ -49,13 +49,13 @@
                             @if (!string.IsNullOrEmpty(Model.LogoUrl)) {
                                 <img id="clubLogoImg" src="@Model.LogoUrl" alt="Logo @Model.Name" />
                             } else {
-                                <i id="clubLogoPlaceholder" class="bi bi-shield"></i>
+                                <i data-lucide="shield" id="clubLogoPlaceholder" aria-hidden="true"></i>
                             }
                         </div>
                         @if (isManager)
                         {
                             <button type="button" class="club-logo-overlay" data-bs-toggle="modal" data-bs-target="#logoManageModal" title="Quản lý Logo CLB">
-                                <i class="bi bi-camera-fill"></i>
+                                <i data-lucide="camera" aria-hidden="true"></i>
                                 <span>Đổi logo</span>
                             </button>
                         }
@@ -69,23 +69,23 @@
                     <div class="cover-actions-bar">
                         <div class="dropdown">
                             <button class="btn btn-sm btn-light bg-white border shadow-sm cover-manage-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-camera-fill me-1 text-primary"></i> Chỉnh sửa ảnh bìa
+                                <i data-lucide="camera" class="me-1 text-primary" aria-hidden="true"></i> Chỉnh sửa ảnh bìa
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
                                 <li>
                                     <button class="dropdown-item py-2" type="button" data-bs-toggle="modal" data-bs-target="#coverUploadModal">
-                                        <i class="bi bi-image me-2 text-primary"></i><span id="coverUploadMenuItemText">@(string.IsNullOrEmpty(Model.CoverImageUrl) ? "Thêm ảnh bìa" : "Thay đổi ảnh bìa")</span>
+                                        <i data-lucide="image" class="me-2 text-primary" aria-hidden="true"></i><span id="coverUploadMenuItemText">@(string.IsNullOrEmpty(Model.CoverImageUrl) ? "Thêm ảnh bìa" : "Thay đổi ảnh bìa")</span>
                                     </button>
                                 </li>
                                 <li id="coverOpacityMenuItem" style="@(string.IsNullOrEmpty(Model.CoverImageUrl) ? "display: none;" : "")">
                                     <button class="dropdown-item py-2" type="button" data-bs-toggle="modal" data-bs-target="#coverOpacityModal">
-                                        <i class="bi bi-sliders me-2 text-success"></i>Chỉnh độ mờ ảnh bìa (<span id="coverCurrentOpacityText">@((int)((Model.CoverOpacity ?? 0.7) * 100))%</span>)
+                                        <i data-lucide="sliders-horizontal" class="me-2 text-success" aria-hidden="true"></i>Chỉnh độ mờ ảnh bìa (<span id="coverCurrentOpacityText">@((int)((Model.CoverOpacity ?? 0.7) * 100))%</span>)
                                     </button>
                                 </li>
                                 <li id="coverDeleteDivider" style="@(string.IsNullOrEmpty(Model.CoverImageUrl) ? "display: none;" : "")"><hr class="dropdown-divider"></li>
                                 <li id="coverDeleteMenuItem" style="@(string.IsNullOrEmpty(Model.CoverImageUrl) ? "display: none;" : "")">
                                     <button class="dropdown-item py-2 text-danger" type="button" onclick="openDeleteCoverConfirm()">
-                                        <i class="bi bi-trash3 me-2"></i>Xóa ảnh bìa
+                                        <i data-lucide="trash-2" class="me-2" aria-hidden="true"></i>Xóa ảnh bìa
                                     </button>
                                 </li>
                             </ul>
@@ -100,7 +100,7 @@
                 <div><span>Khu vực</span><strong>@(Model.ActivityArea ?? "Chưa cập nhật")</strong></div>
                 <div><span>Sân nhà</span><strong>@(Model.HomePitch ?? "Chưa cập nhật")</strong></div>
                 <div><span>Thành lập</span><strong>@(Model.EstablishedDate?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</strong></div>
-                <div><span>Uy tín giao lưu</span><strong><i class="bi bi-star-fill"></i> @Model.AverageRating.ToString("0.0") <small>(@Model.ValidReviewCount)</small></strong></div>
+                <div><span>Uy tín giao lưu</span><strong><i data-lucide="star" aria-hidden="true"></i> @Model.AverageRating.ToString("0.0") <small>(@Model.ValidReviewCount)</small></strong></div>
             </div>
             @{ var profileTeamVibe = ViewBag.TeamVibe as AloBall.Web.Models.TeamVibeAnalysis; }
             @if (profileTeamVibe != null && (profileTeamVibe.TopVibes.Any() || profileTeamVibe.IsHighHardTackle))
@@ -112,7 +112,7 @@
             @if (ViewBag.ShowVibeWarning == true && profileTeamVibe != null)
             {
                 <div class="fc27-vibe-warning-alert mt-3">
-                    <div class="warning-icon">⚠️</div>
+                    <div class="warning-icon"><i data-lucide="alert-triangle" aria-hidden="true"></i></div>
                     <div>
                         <div class="warning-title">Cảnh báo phong cách thi đấu</div>
                         <p class="warning-desc">@Model.Name có tỷ lệ <strong>Đá rát – quyết liệt @(profileTeamVibe?.HardTacklePercentage ?? 0)%</strong>, không thật sự phù hợp với đội <strong>Đá dưỡng sinh</strong>. Hãy thống nhất luật chơi trước khi mời giao hữu.</p>
@@ -123,18 +123,18 @@
                 @if (Model.IsRestrictedFromMatchmaking) { <span class="badge bg-danger-subtle text-danger">Tạm ngưng bắt đối</span> }
                 else { <span class="availability"><i></i> Sẵn sàng giao lưu</span> }
                 @if (!Model.IsRestrictedFromMatchmaking && !isManager) {
-                    if (User.Identity?.IsAuthenticated != true) { <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"/doi/{Model.Slug}")" class="btn btn-arena-primary">Mời giao hữu <i class="bi bi-arrow-up-right"></i></a> }
-                    else { <button class="btn btn-arena-primary" data-bs-toggle="modal" data-bs-target="#inviteFriendlyModal">Mời giao hữu <i class="bi bi-arrow-up-right"></i></button> }
+                    if (User.Identity?.IsAuthenticated != true) { <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@($"/doi/{Model.Slug}")" class="btn btn-arena-primary">Mời giao hữu <i data-lucide="arrow-up-right" aria-hidden="true"></i></a> }
+                    else { <button class="btn btn-arena-primary" data-bs-toggle="modal" data-bs-target="#inviteFriendlyModal">Mời giao hữu <i data-lucide="arrow-up-right" aria-hidden="true"></i></button> }
                 }
                 @if (isMember && !isManager) {
                     <a asp-action="Messages" asp-route-teamId="@Model.Id" class="btn btn-arena-outline">
-                        <i class="bi bi-chat-left-text-fill me-1"></i> Liên hệ Đội trưởng
+                        <i data-lucide="message-square-text" class="me-1" aria-hidden="true"></i> Liên hệ Đội trưởng
                     </a>
                 }
                 @if (isManager) {
-                    <a asp-action="Dashboard" asp-route-id="@Model.Id" class="btn btn-arena-dark">Không gian đội <i class="bi bi-arrow-right"></i></a>
+                    <a asp-action="Dashboard" asp-route-id="@Model.Id" class="btn btn-arena-dark">Không gian đội <i data-lucide="arrow-right" aria-hidden="true"></i></a>
                     <a asp-action="Messages" asp-route-teamId="@Model.Id" class="btn btn-arena-outline">
-                        <i class="bi bi-chat-left-dots me-1"></i> Tin nhắn & Liên hệ
+                        <i data-lucide="message-square" class="me-1" aria-hidden="true"></i> Tin nhắn & Liên hệ
                     </a>
                 }
             </div>
@@ -148,7 +148,7 @@
     <div class="col-6 col-lg-3">
         <div class="arena-card p-3 h-100 border-start border-4 border-success">
             <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                <i class="bi bi-shield-check text-success me-1"></i>Trận chính thức
+                Trận chính thức
             </span>
             <div class="d-flex align-items-baseline gap-2">
                 <span class="fs-3 fw-bold text-dark">@reputationStats.TotalOfficialMatches</span>
@@ -166,7 +166,7 @@
     <div class="col-6 col-lg-3">
         <div class="arena-card p-3 h-100 border-start border-4 border-primary">
             <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                <i class="bi bi-graph-up-arrow text-primary me-1"></i>Tỉ lệ thắng
+                <i data-lucide="trending-up" class="text-primary me-1" aria-hidden="true"></i>Tỉ lệ thắng
             </span>
             <div class="d-flex align-items-baseline flex-wrap gap-2">
                 <span class="fs-3 fw-bold text-primary">@reputationStats.WinPercentage.ToString("0.0")%</span>
@@ -185,7 +185,7 @@
     <div class="col-6 col-lg-3">
         <div class="arena-card p-3 h-100 border-start border-4 border-info">
             <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                <i class="bi bi-clock-history text-info me-1"></i>Phản hồi lời mời
+                <i data-lucide="history" class="text-info me-1" aria-hidden="true"></i>Phản hồi lời mời
             </span>
             <div class="d-flex align-items-baseline gap-2">
                 <span class="fs-3 fw-bold text-dark">@reputationStats.ResponseRatePercentage.ToString("0.0")%</span>
@@ -202,7 +202,7 @@
     <div class="col-6 col-lg-3">
         <div class="arena-card p-3 h-100 border-start border-4 border-warning">
             <span class="text-muted small fw-semibold text-uppercase d-block mb-1">
-                <i class="bi bi-star-fill text-warning me-1"></i>Uy tín sau trận
+                <i data-lucide="star" class="text-warning me-1" aria-hidden="true"></i>Uy tín sau trận
             </span>
             <div class="d-flex align-items-baseline gap-2">
                 <span class="fs-3 fw-bold text-dark">@Model.AverageRating.ToString("0.0")</span>
@@ -211,11 +211,11 @@
             <div class="small mt-2 pt-2 border-top text-muted">
                 @if (Model.IsRestrictedFromMatchmaking)
                 {
-                    <span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i>Bị hạn chế bắt đối</span>
+                    <span class="text-danger fw-semibold"><i data-lucide="alert-triangle" class="me-1" aria-hidden="true"></i>Bị hạn chế bắt đối</span>
                 }
                 else
                 {
-                    <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>CLB thi đấu đúng hẹn &amp; văn minh</span>
+                    <span class="text-success fw-semibold">CLB thi đấu đúng hẹn &amp; văn minh</span>
                 }
             </div>
         </div>
@@ -229,7 +229,7 @@
         <div class="arena-card p-3 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="arena-sports-heading text-dark mb-0 fs-6">
-                    <i class="bi bi-calendar-event text-primary me-2"></i>Trận Sắp Tới
+                    Trận Sắp Tới
                 </h5>
                 <span class="badge bg-light text-muted border">@upcomingMatches.Count() trận</span>
             </div>
@@ -237,7 +237,7 @@
             @if (!upcomingMatches.Any())
             {
                 <div class="text-center py-4 text-muted">
-                    <i class="bi bi-calendar-x fs-2 d-block mb-2 text-muted"></i>
+                    <i data-lucide="calendar-x" class="fs-2 d-block mb-2 text-muted" aria-hidden="true"></i>
                     <span class="small">CLB chưa có lịch thi đấu sắp tới được công khai.</span>
                 </div>
             }
@@ -249,9 +249,9 @@
                         var opponentName = m.TeamAId == Model.Id ? (m.TeamB?.Name ?? m.TeamBExternalName ?? "Chờ đối thủ") : m.TeamA.Name;
                         <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-center">
                             <div>
-                                <small class="text-muted d-block"><i class="bi bi-clock me-1"></i> @m.MatchDateTime.ToString("dd/MM/yyyy - HH:mm")</small>
+                                <small class="text-muted d-block">@m.MatchDateTime.ToString("dd/MM/yyyy - HH:mm")</small>
                                 <span class="fw-bold text-dark">vs @opponentName</span>
-                                <small class="text-muted d-block mt-1"><i class="bi bi-geo-alt me-1 text-danger"></i> @m.PitchName (Sân @m.PitchType)</small>
+                                <small class="text-muted d-block mt-1">@m.PitchName (Sân @m.PitchType)</small>
                             </div>
                             <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
                                 @m.MatchDateTime.ToString("HH:mm")
@@ -268,7 +268,7 @@
         <div class="arena-card p-3 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="arena-sports-heading text-dark mb-0 fs-6">
-                    <i class="bi bi-trophy text-warning me-2"></i>Kết Quả Gần Nhất
+                    Kết Quả Gần Nhất
                 </h5>
                 <span class="badge bg-light text-muted border">@completedMatches.Count() trận</span>
             </div>
@@ -276,7 +276,7 @@
             @if (!completedMatches.Any())
             {
                 <div class="text-center py-4 text-muted">
-                    <i class="bi bi-clock-history fs-2 d-block mb-2 text-muted"></i>
+                    <i data-lucide="history" class="fs-2 d-block mb-2 text-muted" aria-hidden="true"></i>
                     <span class="small">Chưa có kết quả trận đấu giao hữu nào được hoàn tất.</span>
                 </div>
             }
@@ -295,7 +295,14 @@
                                 <small class="text-muted d-block">@m.MatchDateTime.ToString("dd/MM/yyyy") - @m.PitchName</small>
                                 <span class="fw-bold text-dark">vs @opponentName</span>
                                 <small class="d-block mt-1">
-                                    @(m.ConfirmedByTeamA && m.ConfirmedByTeamB ? "✓ Đã đối soát 2 đội" : "Tự khai báo")
+                                    @if (m.ConfirmedByTeamA && m.ConfirmedByTeamB)
+                                    {
+                                        <i data-lucide="check-circle" class="text-success me-1" aria-hidden="true"></i><span>Đã đối soát 2 đội</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Tự khai báo</span>
+                                    }
                                 </small>
                             </div>
                             <span class="badge @badgeClass fs-6 px-3 py-2 text-white flex-shrink-0">
@@ -313,7 +320,7 @@
 <div class="arena-card p-3 mb-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="arena-sports-heading text-dark mb-0 fs-6">
-            <i class="bi bi-chat-heart text-danger me-2"></i>Nhận Xét &amp; Đánh Giá Từ Đối Thủ
+            Nhận Xét &amp; Đánh Giá Từ Đối Thủ
         </h5>
         <span class="badge bg-light text-muted border">@verifiedReviews.Count() đánh giá xác minh</span>
     </div>
@@ -321,7 +328,7 @@
     @if (!verifiedReviews.Any())
     {
         <div class="text-center py-4 text-muted">
-            <i class="bi bi-star fs-2 d-block mb-2 text-muted"></i>
+            <i data-lucide="star" class="fs-2 d-block mb-2 text-muted" aria-hidden="true"></i>
             <span class="small">Chưa có đánh giá nào từ các đội đối thủ sau trận đấu.</span>
         </div>
     }
@@ -336,7 +343,7 @@
                             <div>
                                 <span class="fw-bold text-dark d-block">@(rev.ReviewerTeam?.Name ?? "Đội đối thủ")</span>
                                 <small class="text-muted">
-                                    <i class="bi bi-calendar3 me-1"></i>@rev.CreatedAt.ToString("dd/MM/yyyy")
+                                    @rev.CreatedAt.ToString("dd/MM/yyyy")
                                 </small>
                             </div>
                             <div class="text-warning">
@@ -344,11 +351,11 @@
                                 {
                                     if (i <= rev.RatingStars)
                                     {
-                                        <i class="bi bi-star-fill"></i>
+                                        <i data-lucide="star" aria-hidden="true"></i>
                                     }
                                     else
                                     {
-                                        <i class="bi bi-star text-muted"></i>
+                                        <i data-lucide="star" class="text-muted" aria-hidden="true"></i>
                                     }
                                 }
                             </div>
@@ -366,7 +373,7 @@
                             </div>
                         }
                         <p class="small text-secondary mb-0 bg-light p-2 rounded">
-                            <i class="bi bi-quote me-1 text-muted"></i>@(string.IsNullOrWhiteSpace(rev.Comment) ? "CLB thi đấu nhiệt tình, đúng giờ." : rev.Comment)
+                            <i data-lucide="quote" class="me-1 text-muted" aria-hidden="true"></i>@(string.IsNullOrWhiteSpace(rev.Comment) ? "CLB thi đấu nhiệt tình, đúng giờ." : rev.Comment)
                         </p>
                     </div>
                 </div>
@@ -377,7 +384,7 @@
 
 <!-- 3. ĐỘI HÌNH & DANH SÁCH CẦU THỦ CÔNG KHAI (CARD CẦU THỦ PHONG CÁCH CAHN) -->
 <section class="arena-card editor-panel mb-4">
-    <div class="section-heading mt-0"><h2>Lịch sử đá giải</h2><i class="bi bi-trophy text-success"></i></div>
+    <div class="section-heading mt-0"><h2>Lịch sử đá giải</h2><i data-lucide="trophy" class="text-success" aria-hidden="true"></i></div>
     @{ var tournamentMatches = ViewBag.TournamentMatches as List<AloBall.Web.Data.Entities.MatchGame> ?? new(); }
     @if(!tournamentMatches.Any()) { <p class="text-muted mb-0">Đội chưa công khai trận giải nào.</p> }
     @foreach(var match in tournamentMatches) {
@@ -388,7 +395,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
             <h4 class="arena-sports-heading text-dark mb-0">
-                <i class="bi bi-people-fill text-success me-2"></i>Đội Hình Cầu Thủ
+                Đội Hình Cầu Thủ
             </h4>
             <p class="text-muted small mb-0">Danh sách nhân sự công khai của câu lạc bộ</p>
         </div>
@@ -396,13 +403,13 @@
             @if (isMember && !isManager)
             {
                 <a asp-action="Messages" asp-route-teamId="@Model.Id" class="btn btn-arena-primary btn-sm">
-                    <i class="bi bi-chat-left-text-fill me-1"></i> Liên hệ Đội trưởng
+                    <i data-lucide="message-square-text" class="me-1" aria-hidden="true"></i> Liên hệ Đội trưởng
                 </a>
             }
             else if (isManager)
             {
                 <a asp-action="Messages" asp-route-teamId="@Model.Id" class="btn btn-arena-outline btn-sm">
-                    <i class="bi bi-chat-left-dots me-1"></i> Hộp thư đội bóng
+                    <i data-lucide="message-square" class="me-1" aria-hidden="true"></i> Hộp thư đội bóng
                 </a>
             }
             <span class="badge bg-light text-dark border">
@@ -416,7 +423,7 @@
         <div class="row g-2 align-items-center">
             <div class="col-12 col-md-5">
                 <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i data-lucide="search" aria-hidden="true"></i></span>
                     <input type="text" id="publicPlayerSearch" class="form-control border-start-0" placeholder="Tìm theo tên, số áo, vị trí..." onkeyup="filterPublicPlayers()" />
                 </div>
             </div>
@@ -433,17 +440,17 @@
             <div class="col-6 col-md-4">
                 <div class="dropdown">
                     <button class="btn btn-arena-outline w-100 dropdown-toggle d-flex align-items-center justify-content-between text-truncate" type="button" id="publicRosterViewModeBtn" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span id="activePublicViewModeLabel" class="text-truncate"><i class="bi bi-table text-primary me-1"></i> Chi tiết</span>
+                        <span id="activePublicViewModeLabel" class="text-truncate"><i data-lucide="table" class="text-primary me-1" aria-hidden="true"></i> Chi tiết</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="publicRosterViewModeBtn">
                         <li><h6 class="dropdown-header text-uppercase text-muted" style="font-size: 10px; letter-spacing: 1px;">Chế độ xem</h6></li>
-                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item active bg-light" type="button" data-mode="details" onclick="setPublicRosterViewMode('details')"><i class="bi bi-table text-primary"></i> <span>Chi tiết (Details) <small class="text-muted">(Mặc định)</small></span></button></li>
-                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="content" onclick="setPublicRosterViewMode('content')"><i class="bi bi-card-text text-primary"></i> <span>Nội dung (Content)</span></button></li>
-                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="list" onclick="setPublicRosterViewMode('list')"><i class="bi bi-list-ul text-primary"></i> <span>Danh sách (List)</span></button></li>
-                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="tiles" onclick="setPublicRosterViewMode('tiles')"><i class="bi bi-grid-fill text-primary"></i> <span>Ô gạch (Tiles)</span></button></li>
-                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="large-icons" onclick="setPublicRosterViewMode('large-icons')"><i class="bi bi-grid text-primary"></i> <span>Biểu tượng lớn (Large icons)</span></button></li>
-                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="medium-icons" onclick="setPublicRosterViewMode('medium-icons')"><i class="bi bi-grid-3x2-gap text-primary"></i> <span>Biểu tượng vừa (Medium icons)</span></button></li>
-                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="small-icons" onclick="setPublicRosterViewMode('small-icons')"><i class="bi bi-grid-3x3 text-primary"></i> <span>Biểu tượng nhỏ (Small icons)</span></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item active bg-light" type="button" data-mode="details" onclick="setPublicRosterViewMode('details')"><i data-lucide="table" class="text-primary" aria-hidden="true"></i> <span>Chi tiết (Details) <small class="text-muted">(Mặc định)</small></span></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="content" onclick="setPublicRosterViewMode('content')"><i data-lucide="file-text" class="text-primary" aria-hidden="true"></i> <span>Nội dung (Content)</span></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="list" onclick="setPublicRosterViewMode('list')"><i data-lucide="list" class="text-primary" aria-hidden="true"></i> <span>Danh sách (List)</span></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="tiles" onclick="setPublicRosterViewMode('tiles')"><i data-lucide="layout-grid" class="text-primary" aria-hidden="true"></i> <span>Ô gạch (Tiles)</span></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="large-icons" onclick="setPublicRosterViewMode('large-icons')"><i data-lucide="layout-grid" class="text-primary" aria-hidden="true"></i> <span>Biểu tượng lớn (Large icons)</span></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="medium-icons" onclick="setPublicRosterViewMode('medium-icons')"><i data-lucide="grid-3x3" class="text-primary" aria-hidden="true"></i> <span>Biểu tượng vừa (Medium icons)</span></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2 public-view-mode-item" type="button" data-mode="small-icons" onclick="setPublicRosterViewMode('small-icons')"><i data-lucide="grid-3x3" class="text-primary" aria-hidden="true"></i> <span>Biểu tượng nhỏ (Small icons)</span></button></li>
                     </ul>
                 </div>
             </div>
@@ -490,13 +497,13 @@
                                     <td>
                                         <div class="d-flex align-items-center gap-1 flex-wrap">
                                             <a href="/cau-thu/@p.Id" class="fw-bold text-dark text-decoration-none hover-primary">
-                                                @p.FullName <i class="bi bi-box-arrow-up-right small text-muted ms-1" style="font-size: 10px;"></i>
+                                                @p.FullName <i data-lucide="external-link" class="small text-muted ms-1" style="font-size: 10px;" aria-hidden="true"></i>
                                             </a>
                                             @await Html.PartialAsync("_PlayStyleBadges", p.PlayStyles)
                                         </div>
                                         @if (!string.IsNullOrEmpty(p.LinkedUserId))
                                         {
-                                            <small class="text-success d-block"><i class="bi bi-check-circle-fill"></i> Đã liên kết</small>
+                                            <small class="text-success d-block">Đã liên kết</small>
                                         }
                                     </td>
                                     <td><span class="badge bg-light text-dark border">@(p.PublicPosition ? p.Position ?? "Cầu thủ" : "Cầu thủ")</span></td>
@@ -519,17 +526,17 @@
                                     <td class="text-end pe-3">
                                         <div class="d-flex justify-content-end align-items-center gap-1 flex-wrap">
                                             <button type="button" class="btn btn-warning btn-sm fw-bold py-1 px-2 text-dark shadow-sm d-inline-flex align-items-center gap-1" style="font-size: 11px; min-height: 44px;" onclick="openPlayerCardModal('@p.Id')" title="Xem Miniface">
-                                                <i class="bi bi-person-badge-fill"></i> Miniface
+                                                <i data-lucide="id-card" aria-hidden="true"></i> Miniface
                                             </button>
                                             <a href="/cau-thu/@p.Id" class="btn btn-outline-secondary btn-sm py-1 px-2 d-inline-flex align-items-center" style="font-size: 11px; min-height: 44px;" title="Xem hồ sơ cá nhân">
-                                                <i class="bi bi-person-badge me-1"></i>Hồ sơ
+                                                <i data-lucide="id-card" class="me-1" aria-hidden="true"></i>Hồ sơ
                                             </a>
                                             @if (isManager)
                                             {
                                                 if (!string.IsNullOrEmpty(p.LinkedUserId))
                                                 {
                                                     <a asp-action="Messages" asp-route-teamId="@Model.Id" asp-route-contactUserId="@p.LinkedUserId" class="btn btn-arena-outline btn-sm py-1 px-2" style="font-size: 11px;" title="Nhắn tin cho cầu thủ">
-                                                        <i class="bi bi-chat-dots me-1"></i> Nhắn tin
+                                                        <i data-lucide="message-circle" class="me-1" aria-hidden="true"></i> Nhắn tin
                                                     </a>
                                                 }
                                             }
@@ -537,12 +544,12 @@
                                             {
                                                 if (p.LinkedUserId == currentUserId)
                                                 {
-                                                    <span class="badge bg-success-subtle text-success border py-1 px-2" style="font-size: 11px;"><i class="bi bi-person-check me-1"></i> Bạn</span>
+                                                    <span class="badge bg-success-subtle text-success border py-1 px-2" style="font-size: 11px;">Bạn</span>
                                                 }
                                                 else
                                                 {
                                                     <a asp-action="Messages" asp-route-teamId="@Model.Id" class="btn btn-arena-outline btn-sm py-1 px-2" style="font-size: 11px;" title="Liên hệ qua Đội trưởng">
-                                                        <i class="bi bi-chat-left-text me-1"></i> Liên hệ
+                                                        <i data-lucide="message-square-text" class="me-1" aria-hidden="true"></i> Liên hệ
                                                     </a>
                                                 }
                                             }
@@ -571,7 +578,7 @@
                             }
                             else
                             {
-                                <i class="bi bi-person-fill"></i>
+                                <i data-lucide="user" aria-hidden="true"></i>
                             }
                         </div>
 
@@ -580,7 +587,7 @@
                             <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                                 <div class="d-flex align-items-center gap-1 flex-grow-1 min-w-0 flex-wrap">
                                     <a href="/cau-thu/@p.Id" class="text-decoration-none text-dark min-w-0" title="Xem hồ sơ @p.FullName">
-                                        <h6 class="fw-bold mb-0 text-dark text-truncate">@p.FullName <i class="bi bi-box-arrow-up-right small text-muted" style="font-size: 9px;"></i></h6>
+                                        <h6 class="fw-bold mb-0 text-dark text-truncate">@p.FullName <i data-lucide="external-link" class="small text-muted" style="font-size: 9px;" aria-hidden="true"></i></h6>
                                     </a>
                                     @await Html.PartialAsync("_PlayStyleBadges", p.PlayStyles)
                                 </div>
@@ -590,10 +597,10 @@
                             </div>
 
                             <div class="card-pos-badge mb-1">
-                                <small class="text-muted"><i class="bi bi-shield-fill me-1 text-success"></i>@(p.PublicPosition ? p.Position ?? "Cầu thủ" : "Cầu thủ")</small>
+                                <small class="text-muted">@(p.PublicPosition ? p.Position ?? "Cầu thủ" : "Cầu thủ")</small>
                                 @if (!string.IsNullOrEmpty(p.LinkedUserId))
                                 {
-                                    <span class="badge bg-success-subtle text-success border ms-1" style="font-size: 9px;"><i class="bi bi-check"></i> Liên kết</span>
+                                    <span class="badge bg-success-subtle text-success border ms-1" style="font-size: 9px;">Liên kết</span>
                                 }
                             </div>
 
@@ -622,27 +629,27 @@
                         <!-- Contact action button -->
                         <div class="card-action-btn mt-2 mt-sm-0 flex-shrink-0 d-flex gap-1 flex-wrap">
                             <button type="button" class="btn btn-warning btn-sm fw-bold py-1 px-2 text-dark shadow-sm d-inline-flex align-items-center gap-1" style="font-size: 11px; min-height: 44px;" onclick="openPlayerCardModal('@p.Id')" title="Xem Miniface">
-                                <i class="bi bi-person-badge-fill"></i> <span class="d-none d-md-inline">Miniface</span>
+                                <i data-lucide="id-card" aria-hidden="true"></i> <span class="d-none d-md-inline">Miniface</span>
                             </button>
                             <a href="/cau-thu/@p.Id" class="btn btn-outline-secondary btn-sm py-1 px-2 d-inline-flex align-items-center" style="font-size: 11px; min-height: 44px;" title="Xem hồ sơ cá nhân">
-                                <i class="bi bi-person-badge"></i> <span class="d-none d-md-inline ms-1">Hồ sơ</span>
+                                <i data-lucide="id-card" aria-hidden="true"></i> <span class="d-none d-md-inline ms-1">Hồ sơ</span>
                             </a>
                             @if (isManager && !string.IsNullOrEmpty(p.LinkedUserId))
                             {
                                 <a asp-action="Messages" asp-route-teamId="@Model.Id" asp-route-contactUserId="@p.LinkedUserId" class="btn btn-arena-outline btn-sm py-1 px-2" style="font-size: 11px;" title="Nhắn tin cho cầu thủ">
-                                    <i class="bi bi-chat-dots"></i> <span class="d-none d-md-inline ms-1">Nhắn tin</span>
+                                    <i data-lucide="message-circle" aria-hidden="true"></i> <span class="d-none d-md-inline ms-1">Nhắn tin</span>
                                 </a>
                             }
                             else if (isMember)
                             {
                                 if (p.LinkedUserId == currentUserId)
                                 {
-                                    <span class="badge bg-success-subtle text-success border py-1 px-2" style="font-size: 10px;"><i class="bi bi-person-check me-1"></i> Bạn</span>
+                                    <span class="badge bg-success-subtle text-success border py-1 px-2" style="font-size: 10px;">Bạn</span>
                                 }
                                 else
                                 {
                                     <a asp-action="Messages" asp-route-teamId="@Model.Id" class="btn btn-arena-outline btn-sm py-1 px-2" style="font-size: 11px;" title="Liên hệ qua Đội trưởng">
-                                        <i class="bi bi-chat-left-text"></i> <span class="d-none d-md-inline ms-1">Liên hệ</span>
+                                        <i data-lucide="message-square-text" aria-hidden="true"></i> <span class="d-none d-md-inline ms-1">Liên hệ</span>
                                     </a>
                                 }
                             }
@@ -663,7 +670,7 @@
     <div class="col-12 col-lg-6">
         <div class="arena-card p-4 h-100">
             <h5 class="arena-sports-heading text-dark mb-3">
-                <i class="bi bi-award-fill text-warning me-2"></i>Thành tích & Danh hiệu
+                Thành tích & Danh hiệu
             </h5>
             @if (!Model.Achievements.Any())
             {
@@ -692,12 +699,12 @@
     <div class="col-12 col-lg-6">
         <div class="arena-card p-4 h-100">
             <h5 class="arena-sports-heading text-dark mb-3">
-                <i class="bi bi-geo-alt-fill text-danger me-2"></i>Địa Điểm & Sinh Hoạt
+                Địa Điểm & Sinh Hoạt
             </h5>
             <div class="d-flex flex-column gap-3">
                 <div class="d-flex align-items-start gap-3">
                     <div class="p-2 bg-light rounded-circle text-primary fs-5">
-                        <i class="bi bi-pin-map-fill"></i>
+                        <i data-lucide="map-pin" aria-hidden="true"></i>
                     </div>
                     <div>
                         <span class="text-muted small d-block">Sân nhà</span>
@@ -706,7 +713,7 @@
                 </div>
                 <div class="d-flex align-items-start gap-3">
                     <div class="p-2 bg-light rounded-circle text-success fs-5">
-                        <i class="bi bi-compass-fill"></i>
+                        <i data-lucide="compass" aria-hidden="true"></i>
                     </div>
                     <div>
                         <span class="text-muted small d-block">Khu vực sinh hoạt chính</span>
@@ -715,7 +722,7 @@
                 </div>
                 <div class="d-flex align-items-start gap-3">
                     <div class="p-2 bg-light rounded-circle text-warning fs-5">
-                        <i class="bi bi-shield-check"></i>
+                        <i data-lucide="shield-check" aria-hidden="true"></i>
                     </div>
                     <div>
                         <span class="text-muted small d-block">Quy tắc sinh hoạt</span>
@@ -733,7 +740,7 @@
         <div class="modal-content border-0 shadow">
             <div class="modal-header">
                 <h5 class="modal-title fw-bold text-dark">
-                    <i class="bi bi-envelope-paper text-warning me-2"></i>Mời Giao Hữu: @Model.Name
+                    Mời Giao Hữu: @Model.Name
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -748,7 +755,7 @@
                         {
                             var targetVibeAlert = ViewBag.TeamVibe as AloBall.Web.Models.TeamVibeAnalysis;
                             <div class="fc27-vibe-warning-alert mb-3">
-                                <div class="warning-icon">⚠️</div>
+                                <div class="warning-icon"><i data-lucide="alert-triangle" aria-hidden="true"></i></div>
                                 <div>
                                     <div class="warning-title">Cảnh báo mềm trước khi mời giao hữu</div>
                                     <p class="warning-desc"><strong>@Model.Name</strong> có tỷ lệ đánh giá <strong>Đá rát – quyết liệt @(targetVibeAlert?.HardTacklePercentage ?? 0)%</strong>. Hãy trao đổi rõ mức độ va chạm cho đội Đá dưỡng sinh trước khi gửi lời mời.</p>
@@ -756,7 +763,7 @@
                             </div>
                         }
                         <div class="alert alert-light border small text-dark mb-3">
-                            <i class="bi bi-info-circle-fill text-success me-1"></i>
+                            <i data-lucide="info" class="text-success me-1" aria-hidden="true"></i>
                             Tạo lời mời giao lưu trực tiếp tới <strong>@Model.Name</strong>. Kèo sẽ được ghi nhận và thông báo trên hệ thống.
                         </div>
 
@@ -765,7 +772,7 @@
                             <select name="challengingTeamId" class="form-select" required>
                                 @foreach (var t in userManagedTeams)
                                 {
-                                    <option value="@t.Id">@t.Name (@t.AverageRating.ToString("0.0") ⭐)</option>
+                                    <option value="@t.Id">@t.Name (@t.AverageRating.ToString("0.0") sao)</option>
                                 }
                             </select>
                         </div>
@@ -825,7 +832,7 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-arena-outline" data-bs-dismiss="modal">Đóng</button>
                         <button type="submit" class="btn btn-arena-primary px-4">
-                            <i class="bi bi-send-fill me-1"></i> Gửi Lời Mời Giao Hữu
+                            <i data-lucide="send" class="me-1" aria-hidden="true"></i> Gửi Lời Mời Giao Hữu
                         </button>
                     </div>
                 </form>
@@ -833,13 +840,13 @@
             else
             {
                 <div class="modal-body text-center py-4">
-                    <i class="bi bi-shield-exclamation text-warning fs-1 d-block mb-2"></i>
+                    <i data-lucide="shield-alert" class="text-warning fs-1 d-block mb-2" aria-hidden="true"></i>
                     <h6 class="fw-bold text-dark mb-2">Bạn chưa quản lý đội bóng nào</h6>
                     <p class="text-muted small mb-3">
                         Để mời giao hữu với <strong>@Model.Name</strong>, bạn cần tạo hoặc là Đội trưởng/Quản lý của một đội bóng trên hệ thống.
                     </p>
                     <a asp-controller="Teams" asp-action="Create" class="btn btn-arena-primary btn-sm px-3">
-                        <i class="bi bi-plus-lg me-1"></i> Tạo đội bóng ngay
+                        <i data-lucide="plus" class="me-1" aria-hidden="true"></i> Tạo đội bóng ngay
                     </a>
                 </div>
                 <div class="modal-footer">
@@ -860,7 +867,7 @@
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-bold text-dark" id="logoManageModalLabel">
-                        <i class="bi bi-camera-fill text-primary me-2"></i>Quản lý Logo Câu Lạc Bộ
+                        Quản lý Logo Câu Lạc Bộ
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -870,7 +877,7 @@
                         <div class="rounded-circle border p-1 shadow-sm position-relative" style="width: 120px; height: 120px; background: #f8fafc;">
                             <img id="logoModalPreview" src="@(Model.LogoUrl ?? "")" alt="Xem trước Logo" class="rounded-circle w-100 h-100" style="object-fit: cover; @(string.IsNullOrEmpty(Model.LogoUrl) ? "display: none;" : "")" />
                             <div id="logoModalPlaceholder" class="w-100 h-100 rounded-circle d-flex align-items-center justify-content-center text-muted fs-1" style="@(!string.IsNullOrEmpty(Model.LogoUrl) ? "display: none;" : "")">
-                                <i class="bi bi-shield"></i>
+                                <i data-lucide="shield" aria-hidden="true"></i>
                             </div>
                             <div id="logoLoadingSpinner" class="position-absolute top-50 start-50 translate-middle" style="display: none;">
                                 <div class="spinner-border text-primary" role="status">
@@ -892,10 +899,10 @@
                     
                     <div class="d-flex justify-content-center gap-2 flex-wrap">
                         <button type="button" class="btn btn-arena-primary btn-sm" onclick="document.getElementById('logoFileInput').click()">
-                            <i class="bi bi-upload me-1"></i> Chọn ảnh mới
+                            <i data-lucide="upload" class="me-1" aria-hidden="true"></i> Chọn ảnh mới
                         </button>
                         <button type="button" id="btnDeleteLogo" class="btn btn-outline-danger btn-sm" onclick="handleDeleteLogo()" @(string.IsNullOrEmpty(Model.LogoUrl) ? "disabled" : "")>
-                            <i class="bi bi-trash3 me-1"></i> Xóa logo
+                            <i data-lucide="trash-2" class="me-1" aria-hidden="true"></i> Xóa logo
                         </button>
                     </div>
                 </div>
@@ -915,7 +922,7 @@
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-bold text-dark" id="coverUploadModalLabel">
-                        <i class="bi bi-image text-primary me-2"></i>Chỉnh sửa Ảnh bìa CLB
+                        Chỉnh sửa Ảnh bìa CLB
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -924,7 +931,7 @@
                     <div class="mb-3 rounded-3 overflow-hidden border position-relative" style="height: 180px; background: #0f172a;">
                         <img id="coverModalPreview" src="@(Model.CoverImageUrl ?? "")" alt="Xem trước Ảnh bìa" class="w-100 h-100" style="object-fit: cover; opacity: @((Model.CoverOpacity ?? 0.7).ToString(System.Globalization.CultureInfo.InvariantCulture)); @(string.IsNullOrEmpty(Model.CoverImageUrl) ? "display: none;" : "")" />
                         <div id="coverModalPlaceholder" class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-light" style="@(!string.IsNullOrEmpty(Model.CoverImageUrl) ? "display: none;" : "")">
-                            <i class="bi bi-card-image fs-1 mb-2 text-muted"></i>
+                            <i data-lucide="image" class="fs-1 mb-2 text-muted" aria-hidden="true"></i>
                             <span class="small text-muted">Chưa có ảnh bìa hoặc đang chọn ảnh mới</span>
                         </div>
                         <div id="coverLoadingSpinner" class="position-absolute top-50 start-50 translate-middle" style="display: none;">
@@ -946,7 +953,7 @@
 
                     <div class="d-flex justify-content-between align-items-center">
                         <button type="button" class="btn btn-arena-outline btn-sm" onclick="document.getElementById('coverFileInput').click()">
-                            <i class="bi bi-folder2-open me-1"></i> Chọn tệp từ máy tính
+                            <i data-lucide="folder-open" class="me-1" aria-hidden="true"></i> Chọn tệp từ máy tính
                         </button>
                         <span id="coverSelectedFileName" class="small text-muted text-truncate ms-2" style="max-width: 300px;"></span>
                     </div>
@@ -954,7 +961,7 @@
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-arena-outline" data-bs-dismiss="modal">Hủy</button>
                     <button type="button" id="btnSaveCover" class="btn btn-arena-primary" onclick="handleUploadCover()" disabled>
-                        <i class="bi bi-cloud-arrow-up me-1"></i> Tải lên & Lưu ảnh bìa
+                        <i data-lucide="upload-cloud" class="me-1" aria-hidden="true"></i> Tải lên & Lưu ảnh bìa
                     </button>
                 </div>
             </div>
@@ -967,7 +974,7 @@
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-bold text-dark" id="coverOpacityModalLabel">
-                        <i class="bi bi-sliders text-success me-2"></i>Độ Mờ Ảnh Bìa (Opacity)
+                        Độ Mờ Ảnh Bìa (Opacity)
                     </h5>
                     <button type="button" class="btn-close" onclick="cancelCoverOpacity()"></button>
                 </div>
@@ -996,7 +1003,7 @@
                         Hủy
                     </button>
                     <button type="button" id="btnSaveOpacity" class="btn btn-arena-primary" onclick="saveCoverOpacity()">
-                        <i class="bi bi-check2 me-1"></i> Lưu cài đặt
+                        <i data-lucide="check" class="me-1" aria-hidden="true"></i> Lưu cài đặt
                     </button>
                 </div>
             </div>
@@ -1184,7 +1191,7 @@
                 // Cập nhật hiển thị về placeholder
                 const artLogoDisplay = document.getElementById('passportArtLogoDisplay');
                 if (artLogoDisplay) {
-                    artLogoDisplay.innerHTML = `<i id="passportArtPlaceholder" class="bi bi-shield-shaded"></i>`;
+                    artLogoDisplay.innerHTML = `<i data-lucide="shield" id="passportArtPlaceholder" aria-hidden="true"></i>`;
                 }
                 const artLogoWrapper = document.getElementById('passportArtLogoWrapper');
                 if (artLogoWrapper) {
@@ -1192,7 +1199,7 @@
                 }
                 const mainLogoDisplay = document.getElementById('clubLogoDisplay');
                 if (mainLogoDisplay) {
-                    mainLogoDisplay.innerHTML = `<i id="clubLogoPlaceholder" class="bi bi-shield"></i>`;
+                    mainLogoDisplay.innerHTML = `<i data-lucide="shield" id="clubLogoPlaceholder" aria-hidden="true"></i>`;
                 }
                 document.getElementById('logoModalPreview').style.display = 'none';
                 document.getElementById('logoModalPlaceholder').style.display = 'flex';
@@ -1531,13 +1538,13 @@
         }
 
         const labels = {
-            'details': '<i class="bi bi-table text-primary me-1"></i> Chi tiết',
-            'content': '<i class="bi bi-card-text text-primary me-1"></i> Nội dung',
-            'list': '<i class="bi bi-list-ul text-primary me-1"></i> Danh sách',
-            'tiles': '<i class="bi bi-grid-fill text-primary me-1"></i> Ô gạch',
-            'large-icons': '<i class="bi bi-grid text-primary me-1"></i> Biểu tượng lớn',
-            'medium-icons': '<i class="bi bi-grid-3x2-gap text-primary me-1"></i> Biểu tượng vừa',
-            'small-icons': '<i class="bi bi-grid-3x3 text-primary me-1"></i> Biểu tượng nhỏ'
+            'details': '<i data-lucide="table" class="text-primary me-1" aria-hidden="true"></i> Chi tiết',
+            'content': '<i data-lucide="file-text" class="text-primary me-1" aria-hidden="true"></i> Nội dung',
+            'list': '<i data-lucide="list" class="text-primary me-1" aria-hidden="true"></i> Danh sách',
+            'tiles': '<i data-lucide="layout-grid" class="text-primary me-1" aria-hidden="true"></i> Ô gạch',
+            'large-icons': '<i data-lucide="layout-grid" class="text-primary me-1" aria-hidden="true"></i> Biểu tượng lớn',
+            'medium-icons': '<i data-lucide="grid-3x3" class="text-primary me-1" aria-hidden="true"></i> Biểu tượng vừa',
+            'small-icons': '<i data-lucide="grid-3x3" class="text-primary me-1" aria-hidden="true"></i> Biểu tượng nhỏ'
         };
 
         const labelEl = document.getElementById('activePublicViewModeLabel');

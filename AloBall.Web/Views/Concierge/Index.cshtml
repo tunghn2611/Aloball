@@ -158,7 +158,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.45); color: #FDE68A; font-size: 0.78rem; font-weight: 700;">
-                    <i class="bi bi-stars"></i> ALOBALL CLUB PLUS / PRO
+                    ALOBALL CLUB PLUS / PRO
                 </div>
                 <h1 class="h3 fw-bold text-white mb-1">Thi Đấu Trọn Gói A–Z &amp; Xếp Cặp Tự Động</h1>
                 <p class="mb-0 text-white-50 small">Ghép đối đúng trình độ Sao Aloball &amp; độ thân thiện · Tự giữ sân trống · Điều phối trọng tài Pro · Khởi tạo Matchday &amp; Chia tiền VietQR.</p>
@@ -177,9 +177,9 @@
                         </select>
                     </form>
                     <div class="px-3 py-2 rounded-3" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);">
-                        <span class="small text-warning fw-bold">@Model.SelectedTeamStars ⭐ Aloball</span>
+                        <span class="small text-warning fw-bold">@Model.SelectedTeamStars <i data-lucide="star" aria-hidden="true"></i> Aloball</span>
                         <span class="mx-1 text-white-50">·</span>
-                        <span class="small text-white">@team.AverageRating.ToString("0.0")★</span>
+                        <span class="small text-white">@team.AverageRating.ToString("0.0") <i data-lucide="star" class="text-warning" aria-hidden="true"></i></span>
                         <span class="mx-1 text-white-50">·</span>
                         @if (hasPaidPlan)
                         {
@@ -256,9 +256,9 @@
                     <h3 class="h5 fw-bold mb-0" id="cgGuestEstTitle">Tính nhanh ngân sách trận trọn gói &amp; Copy gửi nhóm Zalo</h3>
                 </div>
                 <div class="d-flex flex-wrap gap-2 small text-muted">
-                    <span><i class="bi bi-shield-check text-success me-1"></i>Không phí ẩn</span>
-                    <span><i class="bi bi-arrow-counterclockwise text-success me-1"></i>Hoàn cọc 100% trước 12h</span>
-                    <span><i class="bi bi-receipt text-success me-1"></i>Có biên nhận quỹ đội / công ty</span>
+                    <span>Không phí ẩn</span>
+                    <span><i data-lucide="rotate-ccw" class="text-success me-1" aria-hidden="true"></i>Hoàn cọc 100% trước 12h</span>
+                    <span>Có biên nhận quỹ đội / công ty</span>
                 </div>
             </div>
             <div class="row g-3 align-items-stretch">
@@ -309,11 +309,11 @@
                         </div>
                         <div class="d-grid gap-2">
                             <button type="button" class="btn btn-warning text-dark fw-bold btn-sm py-2" id="cgEstCopyZalo">
-                                <i class="bi bi-clipboard-check me-1"></i>Copy dự toán &amp; gửi Zalo
+                                <i data-lucide="clipboard-check" class="me-1" aria-hidden="true"></i>Copy dự toán &amp; gửi Zalo
                             </button>
                             <div class="d-flex gap-2">
                                 <button type="button" class="btn btn-outline-light btn-sm flex-grow-1" data-bs-toggle="modal" data-bs-target="#abQuickSplitModal">
-                                    <i class="bi bi-qr-code-scan me-1"></i>Thử Chia VietQR
+                                    <i data-lucide="qr-code" class="me-1" aria-hidden="true"></i>Thử Chia VietQR
                                 </button>
                                 <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Concierge" class="btn btn-success btn-sm flex-grow-1 fw-bold">
                                     Đặt lịch ngay →
@@ -337,7 +337,7 @@
     else if (team == null)
     {
         <div class="cg-card text-center py-5">
-            <i class="bi bi-people display-5 text-success"></i>
+            <i data-lucide="users" class="display-5 text-success" aria-hidden="true"></i>
             <h2 class="h5 fw-bold mt-3">Bạn chưa làm Đội trưởng / Quản lý CLB nào</h2>
             <p class="text-muted small mb-3">Hãy tạo đội bóng mới để trải nghiệm tự động ghép cặp và đặt sân trọng tài trọn gói A–Z.</p>
             <a asp-controller="Teams" asp-action="Create" class="btn btn-success cg-btn">Tạo đội bóng ngay</a>
@@ -349,7 +349,7 @@
         {
             <div class="cg-upgrade-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
-                    <div class="fw-bold text-dark fs-6 mb-1"><i class="bi bi-gem text-warning me-2"></i>CLB <strong>@team.Name</strong> đang ở gói Free</div>
+                    <div class="fw-bold text-dark fs-6 mb-1"><i data-lucide="gem" class="text-warning me-2" aria-hidden="true"></i>CLB <strong>@team.Name</strong> đang ở gói Free</div>
                     <div class="small text-secondary">Kích hoạt dùng thử <strong>Club Plus 14 ngày miễn phí</strong> để mở khóa ngay tính năng Xếp cặp tự động lịch cố định &amp; Thi đấu trọn gói A–Z (bao gồm cả chế độ Chuyên nghiệp có trọng tài).</div>
                 </div>
                 <form method="post" asp-controller="Concierge" asp-action="ActivateTrial" class="d-flex flex-wrap gap-2">
@@ -358,7 +358,7 @@
                     <input type="hidden" name="tier" value="@PlanTier.Plus" />
                     <input type="hidden" name="tab" value="@Model.ActiveTab" />
                     <button type="submit" class="btn btn-warning text-dark cg-btn px-4">
-                        <i class="bi bi-lightning-charge-fill"></i> Kích hoạt dùng thử Plus 14 ngày
+                        <i data-lucide="zap" aria-hidden="true"></i> Kích hoạt dùng thử Plus 14 ngày
                     </button>
                 </form>
             </div>
@@ -369,12 +369,12 @@
         <nav class="cg-tabs" aria-label="Chế độ Thi đấu trọn gói">
             <a class="cg-tab-link @(!isAutoPairTab ? "active" : "")"
                asp-controller="Concierge" asp-action="Index" asp-route-teamId="@team.Id" asp-route-tab="concierge">
-                <i class="bi bi-trophy-fill"></i>
+                <i data-lucide="trophy" aria-hidden="true"></i>
                 <span>Thi đấu trọn gói A–Z</span>
             </a>
             <a class="cg-tab-link @(isAutoPairTab ? "active" : "")"
                asp-controller="Concierge" asp-action="Index" asp-route-teamId="@team.Id" asp-route-tab="autopair">
-                <i class="bi bi-calendar2-week-fill"></i>
+                <i data-lucide="calendar" aria-hidden="true"></i>
                 <span>Xếp cặp tự động lịch cố định</span>
             </a>
         </nav>
@@ -385,7 +385,7 @@
             <div class="row g-4">
                 <div class="col-12 col-lg-5">
                     <div class="cg-card">
-                        <h2 class="h5 fw-bold mb-1"><i class="bi bi-magic text-success me-2"></i>Đặt kèo trọn gói 1 chạm</h2>
+                        <h2 class="h5 fw-bold mb-1">Đặt kèo trọn gói 1 chạm</h2>
                         <p class="small text-muted mb-3">Hệ thống tự tìm đối xứng tầm, giữ sân trống và điều phối trọng tài (nếu chọn Chuyên nghiệp).</p>
 
                         <form method="post" asp-controller="Concierge" asp-action="CreateConciergeOrder">
@@ -427,9 +427,9 @@
                                 <div class="col-12">
                                     <label class="form-label small fw-bold">Độ thân thiện đối thủ</label>
                                     <select name="MinFriendlyRating" class="form-select" style="min-height: 48px;">
-                                        <option value="4.0" selected="@(Model.OrderInput.MinFriendlyRating >= 4.0)">&ge; 4.0★ (Rất thân thiện)</option>
-                                        <option value="3.5" selected="@(Model.OrderInput.MinFriendlyRating >= 3.5 && Model.OrderInput.MinFriendlyRating < 4.0)">&ge; 3.5★ (Thân thiện)</option>
-                                        <option value="3.0" selected="@(Model.OrderInput.MinFriendlyRating < 3.5)">&ge; 3.0★ (Mở rộng)</option>
+                                        <option value="4.0" selected="@(Model.OrderInput.MinFriendlyRating >= 4.0)">&ge; 4.0 sao (Rất thân thiện)</option>
+                                        <option value="3.5" selected="@(Model.OrderInput.MinFriendlyRating >= 3.5 && Model.OrderInput.MinFriendlyRating < 4.0)">&ge; 3.5 sao (Thân thiện)</option>
+                                        <option value="3.0" selected="@(Model.OrderInput.MinFriendlyRating < 3.5)">&ge; 3.0 sao (Mở rộng)</option>
                                     </select>
                                 </div>
                                 <div class="col-12">
@@ -445,14 +445,14 @@
                                         <div class="col-6 cg-mode-option">
                                             <input type="radio" name="IsProWithReferee" value="false" id="modeAmateur" checked="@(!Model.OrderInput.IsProWithReferee)" />
                                             <label for="modeAmateur">
-                                                <div class="fw-bold small text-dark"><i class="bi bi-people-fill text-success me-1"></i>Nghiệp dư</div>
+                                                <div class="fw-bold small text-dark">Nghiệp dư</div>
                                                 <div class="text-muted" style="font-size: 0.74rem;">Tìm đối + Giữ sân, không trọng tài</div>
                                             </label>
                                         </div>
                                         <div class="col-6 cg-mode-option">
                                             <input type="radio" name="IsProWithReferee" value="true" id="modePro" checked="@Model.OrderInput.IsProWithReferee" />
                                             <label for="modePro">
-                                                <div class="fw-bold small text-dark"><i class="bi bi-whistle-fill text-warning me-1"></i>Chuyên nghiệp</div>
+                                                <div class="fw-bold small text-dark"><i data-lucide="megaphone" class="text-warning me-1" aria-hidden="true"></i>Chuyên nghiệp</div>
                                                 <div class="text-muted" style="font-size: 0.74rem;">Tìm đối + Giữ sân + Có trọng tài</div>
                                             </label>
                                         </div>
@@ -460,7 +460,7 @@
                                 </div>
                                 <div class="col-12 pt-1">
                                     <button type="submit" class="btn btn-success w-100 cg-btn" disabled="@(!hasPaidPlan)">
-                                        <i class="bi bi-rocket-takeoff-fill"></i> Tự động ghép đối, đặt sân &amp; tạo Matchday
+                                        <i data-lucide="rocket" aria-hidden="true"></i> Tự động ghép đối, đặt sân &amp; tạo Matchday
                                     </button>
                                 </div>
                             </div>
@@ -470,13 +470,13 @@
 
                 <div class="col-12 col-lg-7">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <h2 class="h5 fw-bold mb-0"><i class="bi bi-list-check text-success me-2"></i>Kèo trọn gói đã khởi tạo (@Model.ConciergeOrders.Count)</h2>
+                        <h2 class="h5 fw-bold mb-0">Kèo trọn gói đã khởi tạo (@Model.ConciergeOrders.Count)</h2>
                     </div>
 
                     @if (!Model.ConciergeOrders.Any())
                     {
                         <div class="cg-card text-center py-5">
-                            <i class="bi bi-calendar2-check display-6 text-secondary"></i>
+                            <i data-lucide="calendar-check" class="display-6 text-secondary" aria-hidden="true"></i>
                             <p class="mt-2 mb-0 text-muted small">Chưa có kèo trọn gói nào. Hãy chọn ngày giờ &amp; khu vực ở biểu mẫu bên cạnh để hệ thống lo từ A–Z!</p>
                         </div>
                     }
@@ -492,8 +492,8 @@
                                                 @o.TeamName <span class="text-success">vs</span> @(o.MatchedOpponentName ?? "Đang tìm đối")
                                             </div>
                                             <div class="small text-muted">
-                                                <i class="bi bi-clock me-1"></i>@o.KickoffAt.ToString("HH:mm dd/MM/yyyy") (Giờ VN)
-                                                · <i class="bi bi-geo-alt-fill text-danger me-1"></i>@o.Region
+                                                @o.KickoffAt.ToString("HH:mm dd/MM/yyyy") (Giờ VN)
+                                                · <i data-lucide="map-pin" class="text-danger me-1" aria-hidden="true"></i>@o.Region
                                             </div>
                                         </div>
                                         <span class="badge @(o.IsProWithReferee ? "bg-warning text-dark" : "bg-success-subtle text-success border border-success-subtle") px-2 py-1">
@@ -504,22 +504,22 @@
                                     <!-- Live 4-step Tracker -->
                                     <div class="cg-tracker">
                                         <div class="cg-step @(o.MatchedOpponentTeamId.HasValue ? "done" : "")">
-                                            <div class="fw-bold"><i class="bi bi-1-circle-fill text-success me-1"></i>Đối thủ</div>
+                                            <div class="fw-bold"><i data-lucide="circle-dot" class="text-success me-1" aria-hidden="true"></i>Đối thủ</div>
                                             <div class="text-truncate">@(o.MatchedOpponentName ?? "Chưa có")</div>
-                                            <div class="text-muted">@o.MatchedOpponentStars⭐ · @o.MatchedOpponentRating.ToString("0.0")★</div>
+                                            <div class="text-muted">@o.MatchedOpponentStars <i data-lucide="star" class="text-warning" aria-hidden="true"></i> · @o.MatchedOpponentRating.ToString("0.0") uy tín</div>
                                         </div>
                                         <div class="cg-step @(o.BookedPitchSlotId.HasValue ? "done" : "")">
-                                            <div class="fw-bold"><i class="bi bi-2-circle-fill text-success me-1"></i>Sân bóng</div>
+                                            <div class="fw-bold"><i data-lucide="circle-dot" class="text-success me-1" aria-hidden="true"></i>Sân bóng</div>
                                             <div class="text-truncate">@(o.BookedPitchName ?? "Chưa đặt")</div>
                                             <div class="text-muted">@(o.BookedFieldCode ?? "") · @(o.PitchFeeVnd > 0 ? $"{o.PitchFeeVnd:N0}đ" : "")</div>
                                         </div>
                                         <div class="cg-step @(o.AssignedRefereeId.HasValue ? "done" : "skipped")">
-                                            <div class="fw-bold"><i class="bi bi-3-circle-fill @(o.AssignedRefereeId.HasValue ? "text-success" : "text-secondary") me-1"></i>Trọng tài</div>
+                                            <div class="fw-bold"><i data-lucide="circle-dot" class="@(o.AssignedRefereeId.HasValue ?" text-success" : "text-secondary") me-1" aria-hidden="true"></i>Trọng tài</div>
                                             <div class="text-truncate">@(o.AssignedRefereeName ?? "Bỏ qua (Nghiệp dư)")</div>
                                             <div class="text-muted">@(o.RefereeFeeVnd > 0 ? $"{o.RefereeFeeVnd:N0}đ" : "0đ")</div>
                                         </div>
                                         <div class="cg-step @(o.ResultMatchId.HasValue ? "done" : "")">
-                                            <div class="fw-bold"><i class="bi bi-4-circle-fill text-success me-1"></i>Matchday &amp; Bill</div>
+                                            <div class="fw-bold"><i data-lucide="circle-dot" class="text-success me-1" aria-hidden="true"></i>Matchday &amp; Bill</div>
                                             <div>Tổng: <strong>@o.EstimatedTotalFee.ToString("N0")đ</strong></div>
                                             <div class="text-muted">Chia sẵn 50-50</div>
                                         </div>
@@ -528,14 +528,14 @@
                                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
                                         <button type="button" class="btn btn-outline-success cg-btn js-copy-concierge-zalo"
                                                 data-zalo-text="@o.ZaloSummaryMessage">
-                                            <i class="bi bi-clipboard-check"></i> Copy thông báo kèo trọn gói Zalo
+                                            <i data-lucide="clipboard-check" aria-hidden="true"></i> Copy thông báo kèo trọn gói Zalo
                                         </button>
 
                                         @if (o.ResultMatchId.HasValue)
                                         {
                                             <a asp-controller="Matches" asp-action="Detail" asp-route-id="@o.ResultMatchId.Value"
                                                class="btn btn-dark cg-btn">
-                                                <i class="bi bi-box-arrow-up-right"></i> Mở phòng Matchday &amp; Chia tiền
+                                                <i data-lucide="external-link" aria-hidden="true"></i> Mở phòng Matchday &amp; Chia tiền
                                             </a>
                                         }
                                     </div>
@@ -552,7 +552,7 @@
             <div class="row g-4">
                 <div class="col-12 col-lg-5">
                     <div class="cg-card">
-                        <h2 class="h5 fw-bold mb-1"><i class="bi bi-sliders text-success me-2"></i>Cấu hình lịch đá cố định hàng tuần</h2>
+                        <h2 class="h5 fw-bold mb-1">Cấu hình lịch đá cố định hàng tuần</h2>
                         <p class="small text-muted mb-3">Hệ thống tự quét các CLB Plus/Pro trùng ngày, khu vực, Sao Aloball và uy tín để đề xuất cặp đấu.</p>
 
                         <form method="post" asp-controller="Concierge" asp-action="SaveRecurringSchedule">
@@ -609,9 +609,9 @@
                                 <div class="col-12">
                                     <label class="form-label small fw-bold">Độ thân thiện tối thiểu</label>
                                     <select name="MinFriendlyRating" class="form-select" style="min-height: 48px;">
-                                        <option value="4.0" selected="@(Model.ScheduleInput.MinFriendlyRating >= 4.0)">&ge; 4.0★ (Rất thân thiện)</option>
-                                        <option value="3.5" selected="@(Model.ScheduleInput.MinFriendlyRating >= 3.5 && Model.ScheduleInput.MinFriendlyRating < 4.0)">&ge; 3.5★ (Thân thiện)</option>
-                                        <option value="3.0" selected="@(Model.ScheduleInput.MinFriendlyRating < 3.5)">&ge; 3.0★</option>
+                                        <option value="4.0" selected="@(Model.ScheduleInput.MinFriendlyRating >= 4.0)">&ge; 4.0 sao (Rất thân thiện)</option>
+                                        <option value="3.5" selected="@(Model.ScheduleInput.MinFriendlyRating >= 3.5 && Model.ScheduleInput.MinFriendlyRating < 4.0)">&ge; 3.5 sao (Thân thiện)</option>
+                                        <option value="3.0" selected="@(Model.ScheduleInput.MinFriendlyRating < 3.5)">&ge; 3.0 sao</option>
                                     </select>
                                 </div>
                                 <div class="col-12">
@@ -623,7 +623,7 @@
                                 </div>
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-dark w-100 cg-btn" disabled="@(!hasPaidPlan)">
-                                        <i class="bi bi-save-fill"></i> Lưu lịch cố định
+                                        <i data-lucide="save" aria-hidden="true"></i> Lưu lịch cố định
                                     </button>
                                 </div>
                             </div>
@@ -634,14 +634,14 @@
                 <div class="col-12 col-lg-7">
                     <div class="cg-card mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div>
-                            <h2 class="h5 fw-bold mb-0"><i class="bi bi-radar text-success me-2"></i>Kèo xếp cặp tự động</h2>
+                            <h2 class="h5 fw-bold mb-0">Kèo xếp cặp tự động</h2>
                             <div class="small text-muted">Quét nhanh các CLB Plus/Pro khác có lịch khớp với @team.Name.</div>
                         </div>
                         <form method="post" asp-controller="Concierge" asp-action="RunAutoPairing">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="teamId" value="@team.Id" />
                             <button type="submit" class="btn btn-success cg-btn px-4" disabled="@(!hasPaidPlan)">
-                                <i class="bi bi-search-heart-fill"></i> Quét &amp; Ghép cặp ngay
+                                <i data-lucide="search" aria-hidden="true"></i> Quét &amp; Ghép cặp ngay
                             </button>
                         </form>
                     </div>
@@ -649,7 +649,7 @@
                     @if (!Model.AutoPairingOrders.Any())
                     {
                         <div class="cg-card text-center py-5">
-                            <i class="bi bi-calendar2-heart display-6 text-secondary"></i>
+                            <i data-lucide="calendar-heart" class="display-6 text-secondary" aria-hidden="true"></i>
                             <p class="mt-2 mb-0 text-muted small">Chưa có kèo ghép cặp tự động nào. Hãy lưu lịch cố định bên trái rồi nhấn <strong>“Quét &amp; Ghép cặp ngay”</strong>.</p>
                         </div>
                     }
@@ -665,12 +665,12 @@
                                                 @p.TeamName <span class="text-success">vs</span> @(p.MatchedOpponentName ?? "CLB đối tác")
                                             </div>
                                             <div class="small text-muted">
-                                                <i class="bi bi-calendar-event me-1"></i>@p.KickoffAt.ToString("HH:mm dd/MM/yyyy") (Giờ VN)
-                                                · <i class="bi bi-geo-alt-fill text-danger me-1"></i>@p.Region
+                                                @p.KickoffAt.ToString("HH:mm dd/MM/yyyy") (Giờ VN)
+                                                · <i data-lucide="map-pin" class="text-danger me-1" aria-hidden="true"></i>@p.Region
                                             </div>
                                             <div class="small mt-1">
-                                                <span class="badge bg-warning text-dark me-1">@p.MatchedOpponentStars ⭐ Aloball</span>
-                                                <span class="badge bg-light text-dark border me-1">Uy tín @p.MatchedOpponentRating.ToString("0.0")★</span>
+                                                <span class="badge bg-warning text-dark me-1">@p.MatchedOpponentStars <i data-lucide="star" aria-hidden="true"></i> Aloball</span>
+                                                <span class="badge bg-light text-dark border me-1">Uy tín @p.MatchedOpponentRating.ToString("0.0") <i data-lucide="star" class="text-warning" aria-hidden="true"></i></span>
                                                 <span class="badge bg-success-subtle text-success border border-success-subtle">Đá rát: @p.MatchedOpponentHardTacklePct%</span>
                                             </div>
                                         </div>
@@ -681,7 +681,7 @@
                                             }
                                             else
                                             {
-                                                <span class="badge bg-success px-2 py-1"><i class="bi bi-check2-circle me-1"></i>Đã tạo Matchday</span>
+                                                <span class="badge bg-success px-2 py-1">Đã tạo Matchday</span>
                                             }
                                         </div>
                                     </div>
@@ -689,7 +689,7 @@
                                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
                                         <button type="button" class="btn btn-outline-success cg-btn js-copy-concierge-zalo"
                                                 data-zalo-text="@p.ZaloSummaryMessage">
-                                            <i class="bi bi-clipboard-check"></i> Copy tin nhắn Zalo
+                                            <i data-lucide="clipboard-check" aria-hidden="true"></i> Copy tin nhắn Zalo
                                         </button>
 
                                         <div class="d-flex flex-wrap gap-2">
@@ -700,7 +700,7 @@
                                                     <input type="hidden" name="orderId" value="@p.Id" />
                                                     <input type="hidden" name="teamId" value="@team.Id" />
                                                     <button type="submit" class="btn btn-success cg-btn">
-                                                        <i class="bi bi-check2-circle"></i> Chốt kèo &amp; Tạo phòng Matchday
+                                                        <i data-lucide="check-circle" aria-hidden="true"></i> Chốt kèo &amp; Tạo phòng Matchday
                                                     </button>
                                                 </form>
                                                 <form method="post" asp-controller="Concierge" asp-action="CancelOrder">
@@ -714,7 +714,7 @@
                                             else if (p.ResultMatchId.HasValue)
                                             {
                                                 <a asp-controller="Matches" asp-action="Detail" asp-route-id="@p.ResultMatchId.Value" class="btn btn-dark cg-btn">
-                                                    <i class="bi bi-box-arrow-up-right"></i> Mở phòng Matchday
+                                                    <i data-lucide="external-link" aria-hidden="true"></i> Mở phòng Matchday
                                                 </a>
                                             }
                                         </div>
@@ -738,7 +738,7 @@
                     if (!txt) return;
                     navigator.clipboard.writeText(txt).then(function () {
                         var oldHtml = btn.innerHTML;
-                        btn.innerHTML = '<i class="bi bi-check2-all"></i> Đã copy tin nhắn Zalo!';
+                        btn.innerHTML = '<i data-lucide="check-check" aria-hidden="true"></i> Đã copy tin nhắn Zalo!';
                         btn.classList.remove('btn-outline-success');
                         btn.classList.add('btn-success');
                         setTimeout(function () {
@@ -783,17 +783,17 @@
                     var res = calcConciergeEst();
                     if (!res) return;
                     var slotLabel = estSlot.options[estSlot.selectedIndex].text;
-                    var msg = '⚽ [ALOBALL TRỌN GÓI A-Z] DỰ TOÁN & YÊU CẦU TƯ VẤN\n'
-                        + '📍 Khu vực: ' + estCity.value + ' · ' + (res.is7 ? 'Sân 7 (14 người)' : 'Sân 5 (10 người)') + '\n'
-                        + '🗓 Khung giờ: ' + slotLabel + '\n'
-                        + '👨‍⚖️ Trọng tài: ' + (res.refFee > 0 ? 'Có trọng tài AloBall' : 'Không cần trọng tài') + '\n'
-                        + (estReceipt && estReceipt.checked ? '🧾 Yêu cầu: Xuất biên nhận điện tử cho thủ quỹ / đối tác\n' : '')
-                        + '💰 Dự toán: ~' + res.total.toLocaleString('vi-VN') + 'đ (~' + res.per.toLocaleString('vi-VN') + 'đ/người)\n'
-                        + '👉 Xem gói & đặt lịch tại: ' + window.location.origin + '/Concierge';
+                    var msg = '[ALOBALL TRỌN GÓI A-Z] DỰ TOÁN & YÊU CẦU TƯ VẤN\n'
+                        + '- Khu vực: ' + estCity.value + ' · ' + (res.is7 ? 'Sân 7 (14 người)' : 'Sân 5 (10 người)') + '\n'
+                        + '- Khung giờ: ' + slotLabel + '\n'
+                        + '- Trọng tài: ' + (res.refFee > 0 ? 'Có trọng tài AloBall' : 'Không cần trọng tài') + '\n'
+                        + (estReceipt && estReceipt.checked ? '- Yêu cầu: Xuất biên nhận điện tử cho thủ quỹ / đối tác\n' : '')
+                        + '- Dự toán: ~' + res.total.toLocaleString('vi-VN') + 'đ (~' + res.per.toLocaleString('vi-VN') + 'đ/người)\n'
+                        + 'Xem gói & đặt lịch tại: ' + window.location.origin + '/Concierge';
                     (window.aloballCopyText ? window.aloballCopyText(msg) : navigator.clipboard.writeText(msg)).then(function () {
                         if (window.aloballToast) window.aloballToast('Đã copy dự toán trọn gói gửi nhóm Zalo!', 'success');
                         var old = estCopyBtn.innerHTML;
-                        estCopyBtn.innerHTML = '<i class="bi bi-check2-all me-1"></i>Đã copy dự toán gửi Zalo!';
+                        estCopyBtn.innerHTML = '<i data-lucide="check-check" class="me-1" aria-hidden="true"></i>Đã copy dự toán gửi Zalo!';
                         setTimeout(function () { estCopyBtn.innerHTML = old; }, 2200);
                     });
                 });

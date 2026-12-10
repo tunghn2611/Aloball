@@ -1,4 +1,4 @@
-﻿@model AloBall.Web.Data.Entities.MatchGame
+@model AloBall.Web.Data.Entities.MatchGame
 @{
     bool isInternal = Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal;
     bool isManagerA = ViewBag.IsManagerA ?? false;
@@ -497,13 +497,13 @@
         <div>
             <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
                 <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2 py-1">
-                    <i class="bi bi-diagram-3-fill me-1"></i> XÂY DỰNG ĐỘI HÌNH
+                    XÂY DỰNG ĐỘI HÌNH
                 </span>
                 <span class="badge @(canEdit ? "bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50" : "bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-50")" id="badgeRoleIndicator">
-                    <i class="bi @(canEdit ? "bi-pencil-fill" : "bi-eye-fill") me-1"></i> @(canEdit ? $"Quyền Đội trưởng ({myTeamName})" : $"Thành viên (Chế độ xem - {myTeamName})")
+                    <i data-lucide="@(canEdit ? "pencil" : "eye")" class="me-1" aria-hidden="true"></i> @(canEdit ? $"Quyền Đội trưởng ({myTeamName})" : $"Thành viên (Chế độ xem - {myTeamName})")
                 </span>
                 <span class="badge @(Model.IsLineupFinalized ? "bg-success text-white" : "bg-secondary text-white")" id="badgeLineupStatus">
-                    <i class="bi @(Model.IsLineupFinalized ? "bi-patch-check-fill" : "bi-file-earmark-text") me-1"></i> @(Model.IsLineupFinalized ? "Đã chốt đội hình" : "Đội hình nháp (chưa chốt)")
+                    <i data-lucide="@(Model.IsLineupFinalized ? "badge-check" : "file-text")" class="me-1" aria-hidden="true"></i> @(Model.IsLineupFinalized ? "Đã chốt đội hình" : "Đội hình nháp (chưa chốt)")
                 </span>
             </div>
             <h5 class="fw-bold mb-0 text-white">
@@ -516,32 +516,32 @@
             <!-- MANAGER ACTION BUTTONS (QĐ-03: Chỉ hiển thị cho Đội trưởng / Quản lý) -->
             <div class="d-flex flex-wrap align-items-center gap-2" id="managerActionButtons">
                 <button type="button" class="btn btn-sm btn-outline-info" id="btnParticipantSettings" onclick="openParticipantSettingsModal()">
-                    <i class="bi bi-sliders me-1"></i> Cài đặt quân số
+                    <i data-lucide="sliders-horizontal" class="me-1" aria-hidden="true"></i> Cài đặt quân số
                 </button>
 
                 @if (isInternal)
                 {
                     <!-- 2 TÙY CHỌN XẾP NHANH ĐẤU NỘI BỘ -->
                     <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow" id="btnModeAVsB" onclick="triggerDivision('a_vs_b')" title="Đội A điểm cao nhất, Đội B kế tiếp, còn lại dự bị">
-                        <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Đội A vs Đội B
+                        <i data-lucide="zap" class="me-1 text-warning" aria-hidden="true"></i> Đội A vs Đội B
                     </button>
                     <button type="button" class="btn btn-sm btn-info text-dark fw-bold px-3 shadow" id="btnModeBalanced" onclick="triggerDivision('balanced')" title="Điểm số chia đều cân bằng cho 2 đội">
-                        <i class="bi bi-scales me-1"></i> Trận đấu cân bằng
+                        <i data-lucide="scale" class="me-1" aria-hidden="true"></i> Trận đấu cân bằng
                     </button>
                 }
                 else
                 {
                     <!-- NÚT TỰ ĐỘNG XẾP CHO GIAO HỮU -->
                     <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow" id="btnAutoDivide" onclick="triggerDivision('friendly')">
-                        <i class="bi bi-magic me-1"></i> Tự động xếp sơ đồ
+                        <i data-lucide="wand-sparkles" class="me-1" aria-hidden="true"></i> Tự động xếp sơ đồ
                     </button>
                 }
 
                 <button type="button" class="btn btn-sm btn-outline-warning fw-bold px-3 shadow-sm" id="btnSaveDraftLineup" onclick="saveLineupToServer(true)" title="Lưu bản nháp đội hình ngay cả khi chưa đủ quân">
-                    <i class="bi bi-floppy me-1"></i> Lưu nháp
+                    <i data-lucide="save" class="me-1" aria-hidden="true"></i> Lưu nháp
                 </button>
                 <button type="button" class="btn btn-sm btn-warning text-dark fw-bold px-3 shadow" id="btnFinalizeLineup" onclick="saveLineupToServer(false)" title="Chốt đội hình chính thức khi đã đủ quân theo thể thức sân">
-                    <i class="bi bi-check-circle-fill me-1"></i> Chốt đội hình
+                    <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> Chốt đội hình
                 </button>
             </div>
         }
@@ -586,15 +586,15 @@
         <div class="text-white-50 small">
             @if (canEdit)
             {
-                <span><i class="bi bi-arrows-move text-warning me-1"></i> <strong>Kéo thả tự do</strong> cầu thủ tới bất kỳ vị trí nào trên sân để tự đổi sơ đồ, hoặc thả đè lên thẻ khác để hoán đổi.</span>
+                <span><i data-lucide="move" class="text-warning me-1" aria-hidden="true"></i> <strong>Kéo thả tự do</strong> cầu thủ tới bất kỳ vị trí nào trên sân để tự đổi sơ đồ, hoặc thả đè lên thẻ khác để hoán đổi.</span>
             }
             else if (isInternal)
             {
-                <span><i class="bi bi-info-circle text-info me-1"></i> Tùy chọn <strong>"Đội A vs Đội B"</strong>: Đội A mạnh nhất, Đội B kế tiếp. Tùy chọn <strong>"Trận đấu cân bằng"</strong>: Chia đều sức mạnh 2 bên.</span>
+                <span><i data-lucide="info" class="text-info me-1" aria-hidden="true"></i> Tùy chọn <strong>"Đội A vs Đội B"</strong>: Đội A mạnh nhất, Đội B kế tiếp. Tùy chọn <strong>"Trận đấu cân bằng"</strong>: Chia đều sức mạnh 2 bên.</span>
             }
             else
             {
-                <span><i class="bi bi-info-circle text-info me-1"></i> Ưu tiên Thủ môn &rarr; Vị trí sở trường &rarr; Điểm kinh nghiệm. Cầu thủ điểm thấp hơn tự động vào dự bị.</span>
+                <span><i data-lucide="info" class="text-info me-1" aria-hidden="true"></i> Ưu tiên Thủ môn &rarr; Vị trí sở trường &rarr; Điểm kinh nghiệm. Cầu thủ điểm thấp hơn tự động vào dự bị.</span>
             }
         </div>
     </div>
@@ -611,18 +611,18 @@
         <div id="lineupReadinessText">
             @if (initMissingCount > 0)
             {
-                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                <i data-lucide="alert-triangle" class="me-1" aria-hidden="true"></i>
                 <strong>Chưa đủ quân (@activePitchFormat):</strong> @($"{initStartersCount}/{initNeededTotal} đá chính — còn thiếu {initMissingCount} người.")
                 <span> Chỉ có thể <strong>Lưu nháp</strong>, chưa thể Chốt đội hình.</span>
             }
             else if (Model.IsLineupFinalized)
             {
-                <i class="bi bi-patch-check-fill me-1"></i>
+                <i data-lucide="badge-check" class="me-1" aria-hidden="true"></i>
                 <strong>Đã chốt đội hình (@activePitchFormat):</strong> @($"Đủ {initStartersCount}/{initNeededTotal} đá chính.")
             }
             else
             {
-                <i class="bi bi-info-circle-fill me-1"></i>
+                <i data-lucide="info" class="me-1" aria-hidden="true"></i>
                 <strong>Đã đủ quân (@initStartersCount/@initNeededTotal · @activePitchFormat):</strong> <span>Bản nháp — bấm <strong>Chốt đội hình</strong> để xác nhận.</span>
             }
         </div>
@@ -631,7 +631,7 @@
     <!-- TAP-TO-SWAP NOTIFICATION BANNER -->
     <div id="swapAlertBanner" class="alert alert-info py-2 px-3 mb-3 d-none align-items-center justify-content-between shadow">
         <div class="small">
-            <i class="bi bi-arrow-left-right me-1 text-primary"></i>
+            <i data-lucide="arrow-left-right" class="me-1 text-primary" aria-hidden="true"></i>
             Đang chọn: <strong id="swapPlayerName">--</strong> (<span id="swapPlayerSide">--</span>).
             <span class="ms-1">Chạm vào cầu thủ khác trên sơ đồ đội hình hoặc Băng ghế dự bị để hoán đổi vị trí!</span>
         </div>
@@ -643,7 +643,7 @@
     {
         <div class="d-none d-xxl-flex justify-content-end mb-2">
             <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-3" id="btnTogglePitchLayout" onclick="toggleExpandedPitches()">
-                <i class="bi bi-arrows-angle-expand me-1"></i> Phóng to từng sơ đồ (1 cột)
+                <i data-lucide="maximize-2" class="me-1" aria-hidden="true"></i> Phóng to từng sơ đồ (1 cột)
             </button>
         </div>
         <!-- CHẾ ĐỘ NỘI BỘ: HIỂN THỊ ĐỒNG THỜI 2 SA BÀN (SA BÀN ĐỘI A VÀ SA BÀN ĐỘI B) -->
@@ -653,9 +653,9 @@
                 <div class="tactical-pitch-box p-3 p-md-4 rounded-4" style="background: rgba(16, 185, 129, 0.06); border: 1.5px solid rgba(16, 185, 129, 0.4); box-shadow: 0 8px 24px rgba(0,0,0,0.35);">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-1">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="badge bg-success fs-6 px-2 py-1 shadow-sm"><i class="bi bi-shield-shaded me-1"></i> ĐỘI A</span>
+                            <span class="badge bg-success fs-6 px-2 py-1 shadow-sm">ĐỘI A</span>
                             <span class="fw-bold text-white fs-6" id="labelTeamAName">@teamAName</span>
-                            <span class="tactical-formation-pill" id="formationBadgeA" title="Sơ đồ thực tế theo vị trí kéo thả trên sân Đội A"><i class="bi bi-diagram-3"></i><span>--</span></span>
+                            <span class="tactical-formation-pill" id="formationBadgeA" title="Sơ đồ thực tế theo vị trí kéo thả trên sân Đội A"><i data-lucide="git-fork" aria-hidden="true"></i><span>--</span></span>
                         </div>
                         <div class="text-end small">
                             <span class="text-white-50">Điểm TB:</span> <strong class="text-warning fs-6" id="avgScoreA">0</strong>
@@ -689,9 +689,9 @@
                 <div class="tactical-pitch-box p-3 p-md-4 rounded-4" style="background: rgba(234, 179, 8, 0.06); border: 1.5px solid rgba(234, 179, 8, 0.4); box-shadow: 0 8px 24px rgba(0,0,0,0.35);">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-1">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="badge bg-warning text-dark fs-6 px-2 py-1 shadow-sm"><i class="bi bi-shield-fill me-1"></i> ĐỘI B</span>
+                            <span class="badge bg-warning text-dark fs-6 px-2 py-1 shadow-sm">ĐỘI B</span>
                             <span class="fw-bold text-white fs-6" id="labelTeamBName">@teamBName</span>
-                            <span class="tactical-formation-pill" id="formationBadgeB" title="Sơ đồ thực tế theo vị trí kéo thả trên sân Đội B"><i class="bi bi-diagram-3"></i><span>--</span></span>
+                            <span class="tactical-formation-pill" id="formationBadgeB" title="Sơ đồ thực tế theo vị trí kéo thả trên sân Đội B"><i data-lucide="git-fork" aria-hidden="true"></i><span>--</span></span>
                         </div>
                         <div class="text-end small">
                             <span class="text-white-50">Điểm TB:</span> <strong class="text-warning fs-6" id="avgScoreB">0</strong>
@@ -726,8 +726,8 @@
         <!-- CHẾ ĐỘ GIAO HỮU: CHỈ HIỂN THỊ 1 SA BÀN DUY NHẤT CỦA ĐỘI MÌNH (BẢO VỆ TÍNH BẢO MẬT ĐỐI THỦ) -->
         <div class="d-flex justify-content-between align-items-center mb-3 mx-auto" style="max-width: 820px;">
             <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-success px-2 py-1"><i class="bi bi-shield-shaded me-1"></i> @myTeamName</span>
-                <span class="tactical-formation-pill" id="formationBadgeSingle" title="Sơ đồ thực tế theo vị trí kéo thả"><i class="bi bi-diagram-3"></i><span>--</span></span>
+                <span class="badge bg-success px-2 py-1">@myTeamName</span>
+                <span class="tactical-formation-pill" id="formationBadgeSingle" title="Sơ đồ thực tế theo vị trí kéo thả"><i data-lucide="git-fork" aria-hidden="true"></i><span>--</span></span>
             </div>
             <div class="small text-white-50">Kéo thả tự do để chỉnh sơ đồ</div>
         </div>
@@ -755,7 +755,6 @@
     <div class="smart-bench-wrapper">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <div class="small fw-bold text-white-50">
-                <i class="bi bi-people-fill text-warning me-1"></i>
                 BĂNG GHẾ DỰ BỊ (<span id="benchTotalCount">0</span> cầu thủ)
             </div>
             @if (canEdit)
@@ -779,7 +778,7 @@
         <div class="modal-content">
             <div class="modal-header py-2">
                 <h6 class="modal-title fw-bold" id="participantSettingsModalLabel">
-                    <i class="bi bi-sliders me-1 text-primary"></i> Cài Đặt Quân Số & Ràng Buộc Đội Hình · @myTeamName
+                    Cài Đặt Quân Số & Ràng Buộc Đội Hình · @myTeamName
                 </h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
             </div>
@@ -790,10 +789,10 @@
                     </p>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2" onclick="toggleSelectAllParticipants(true)">
-                            <i class="bi bi-check-all me-1"></i>Chọn tất cả
+                            <i data-lucide="check-check" class="me-1" aria-hidden="true"></i>Chọn tất cả
                         </button>
                         <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" onclick="toggleSelectAllParticipants(false)">
-                            <i class="bi bi-dash-square me-1"></i>Bỏ chọn
+                            <i data-lucide="minus-square" class="me-1" aria-hidden="true"></i>Bỏ chọn
                         </button>
                     </div>
                 </div>
@@ -878,16 +877,16 @@
                     @if (isInternal)
                     {
                         <button type="button" class="btn btn-success btn-sm fw-bold px-3" onclick="applyModalSettingsAndDivide('a_vs_b')">
-                            <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Xếp Đội A vs B
+                            <i data-lucide="zap" class="me-1 text-warning" aria-hidden="true"></i> Xếp Đội A vs B
                         </button>
                         <button type="button" class="btn btn-info btn-sm fw-bold px-3" onclick="applyModalSettingsAndDivide('balanced')">
-                            <i class="bi bi-scales me-1"></i> Xếp Trận Cân Bằng
+                            <i data-lucide="scale" class="me-1" aria-hidden="true"></i> Xếp Trận Cân Bằng
                         </button>
                     }
                     else
                     {
                         <button type="button" class="btn btn-primary btn-sm fw-bold px-3" onclick="applyModalSettingsAndDivide('friendly')">
-                            <i class="bi bi-magic me-1"></i> Áp dụng & Xếp đội hình
+                            <i data-lucide="wand-sparkles" class="me-1" aria-hidden="true"></i> Áp dụng & Xếp đội hình
                         </button>
                     }
                 </div>
@@ -953,10 +952,10 @@
         if (!statusBadge) return;
         if (isLineupFinalized) {
             statusBadge.className = 'badge bg-success text-white';
-            statusBadge.innerHTML = '<i class="bi bi-patch-check-fill me-1"></i> Đã chốt đội hình';
+            statusBadge.innerHTML = '<i data-lucide="badge-check" class="me-1" aria-hidden="true"></i> Đã chốt đội hình';
         } else {
             statusBadge.className = 'badge bg-secondary text-white';
-            statusBadge.innerHTML = '<i class="bi bi-file-earmark-text me-1"></i> Đội hình nháp (chưa chốt)';
+            statusBadge.innerHTML = '<i data-lucide="file-text" class="me-1" aria-hidden="true"></i> Đội hình nháp (chưa chốt)';
         }
     }
 
@@ -1125,10 +1124,10 @@
         if (badgeEl) {
             if (isManagerRole) {
                 badgeEl.className = 'badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50';
-                badgeEl.innerHTML = '<i class="bi bi-pencil-fill me-1"></i> Quyền Đội trưởng (' + escapeHtml(myTeamName) + ')';
+                badgeEl.innerHTML = '<i data-lucide="pencil" class="me-1" aria-hidden="true"></i> Quyền Đội trưởng (' + escapeHtml(myTeamName) + ')';
             } else {
                 badgeEl.className = 'badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-50';
-                badgeEl.innerHTML = '<i class="bi bi-eye-fill me-1"></i> Thành viên (Chế độ xem - ' + escapeHtml(myTeamName) + ')';
+                badgeEl.innerHTML = '<i data-lucide="eye" class="me-1" aria-hidden="true"></i> Thành viên (Chế độ xem - ' + escapeHtml(myTeamName) + ')';
             }
         }
 
@@ -1292,9 +1291,9 @@
         }
 
         setTimeout(() => {
-            if (btnAVsB) btnAVsB.innerHTML = `<i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Đội A vs Đội B`;
-            if (btnBalanced) btnBalanced.innerHTML = `<i class="bi bi-scales me-1"></i> Trận đấu cân bằng`;
-            if (btnAuto) btnAuto.innerHTML = `<i class="bi bi-magic me-1"></i> Tự động xếp sơ đồ`;
+            if (btnAVsB) btnAVsB.innerHTML = `<i data-lucide="zap" class="me-1 text-warning" aria-hidden="true"></i> Đội A vs Đội B`;
+            if (btnBalanced) btnBalanced.innerHTML = `<i data-lucide="scale" class="me-1" aria-hidden="true"></i> Trận đấu cân bằng`;
+            if (btnAuto) btnAuto.innerHTML = `<i data-lucide="wand-sparkles" class="me-1" aria-hidden="true"></i> Tự động xếp sơ đồ`;
         }, 300);
     }
 
@@ -1830,8 +1829,8 @@
         const expanded = wrapper.classList.toggle('expanded-pitches');
         if (btn) {
             btn.innerHTML = expanded
-                ? '<i class="bi bi-arrows-angle-contract me-1"></i> Xếp song song 2 đội hình'
-                : '<i class="bi bi-arrows-angle-expand me-1"></i> Phóng to từng sơ đồ (1 cột)';
+                ? '<i data-lucide="minimize-2" class="me-1" aria-hidden="true"></i> Xếp song song 2 đội hình'
+                : '<i data-lucide="maximize-2" class="me-1" aria-hidden="true"></i> Phóng to từng sơ đồ (1 cột)';
         }
     }
 
@@ -1988,7 +1987,7 @@
 
         const initials = getInitials(player.playerName);
         const shortName = getShortName(player.playerName);
-        const footIcon = player.preferredFoot === 'Trái' ? '👟 T' : player.preferredFoot === 'Hai chân' ? '👟 2C' : '👟 P';
+        const footIcon = player.preferredFoot === 'Trái' ? 'Chân T' : player.preferredFoot === 'Hai chân' ? '2 Chân' : 'Chân P';
         const ovr = player.ovr || getPlayerSkillScore(player) || 75;
 
         // Render up to 4 PlayStyle diamond badges stacked vertically along side edge
@@ -2009,7 +2008,7 @@
                     const desc = meta ? (meta.descriptionVi || meta.DescriptionVi || '') : '';
                     const plusDesc = meta ? (meta.plusDescriptionVi || meta.PlusDescriptionVi || '') : '';
                     const source = meta ? (meta.sourceGames || meta.SourceGames || 'AloBall Pro System') : 'AloBall Pro System';
-                    const fullTitle = `${nameVi}${nameEn ? ' (' + nameEn + ')' : ''}${isPlus ? ' ★ PlayStyle+' : ''}`;
+                    const fullTitle = `${nameVi}${nameEn ? ' (' + nameEn + ')' : ''}${isPlus ? ' · PlayStyle+' : ''}`;
                     if (iconPath) {
                         psBadgesHtml += `
                             <div class="fc27-ps-item"
@@ -2646,8 +2645,8 @@
         const btnDraft = document.getElementById('btnSaveDraftLineup');
         const btnFinalize = document.getElementById('btnFinalizeLineup');
         const activeBtn = isDraft ? btnDraft : btnFinalize;
-        const defaultDraftHtml = `<i class="bi bi-floppy me-1"></i> Lưu nháp`;
-        const defaultFinalizeHtml = `<i class="bi bi-check-circle-fill me-1"></i> Chốt đội hình`;
+        const defaultDraftHtml = `<i data-lucide="save" class="me-1" aria-hidden="true"></i> Lưu nháp`;
+        const defaultFinalizeHtml = `<i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> Chốt đội hình`;
 
         if (btnDraft) btnDraft.disabled = true;
         if (btnFinalize) btnFinalize.disabled = true;
@@ -2740,13 +2739,13 @@
                 const sideDetail = isInternalMatch
                     ? `Đội A: ${sideASlots.length}/${neededPerSide}, Đội B: ${sideBSlots.length}/${neededPerSide}`
                     : `${sideASlots.length}/${neededPerSide} đá chính`;
-                readinessText.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Chưa đủ quân (${activePitchFormat}):</strong> ${sideDetail}${missingCount > 0 ? ` — còn thiếu <strong>${missingCount} người</strong>` : ''}. Bạn vẫn có thể bấm <strong>Lưu nháp</strong>, chưa thể Chốt đội hình.`;
+                readinessText.innerHTML = `<i data-lucide="alert-triangle" class="me-1" aria-hidden="true"></i> <strong>Chưa đủ quân (${activePitchFormat}):</strong> ${sideDetail}${missingCount > 0 ? ` — còn thiếu <strong>${missingCount} người</strong>` : ''}. Bạn vẫn có thể bấm <strong>Lưu nháp</strong>, chưa thể Chốt đội hình.`;
             } else if (isLineupFinalized) {
                 readinessBanner.className = 'alert alert-success py-2 px-3 mb-3 small d-flex flex-wrap justify-content-between align-items-center gap-2';
-                readinessText.innerHTML = `<i class="bi bi-patch-check-fill me-1"></i> <strong>Đã chốt đội hình (${activePitchFormat}):</strong> Đủ ${totalStarters}/${neededTotal} cầu thủ đá chính.`;
+                readinessText.innerHTML = `<i data-lucide="badge-check" class="me-1" aria-hidden="true"></i> <strong>Đã chốt đội hình (${activePitchFormat}):</strong> Đủ ${totalStarters}/${neededTotal} cầu thủ đá chính.`;
             } else {
                 readinessBanner.className = 'alert alert-info py-2 px-3 mb-3 small d-flex flex-wrap justify-content-between align-items-center gap-2';
-                readinessText.innerHTML = `<i class="bi bi-info-circle-fill me-1"></i> <strong>Đã đủ quân (${totalStarters}/${neededTotal} cho ${activePitchFormat}):</strong> Đội hình đang ở bản nháp — bấm <strong>Chốt đội hình</strong> để xác nhận chính thức.`;
+                readinessText.innerHTML = `<i data-lucide="info" class="me-1" aria-hidden="true"></i> <strong>Đã đủ quân (${totalStarters}/${neededTotal} cho ${activePitchFormat}):</strong> Đội hình đang ở bản nháp — bấm <strong>Chốt đội hình</strong> để xác nhận chính thức.`;
             }
         }
 

@@ -18,14 +18,14 @@
             </nav>
             <h2 class="h3 fw-bold mb-1 text-dark">Quyết Toán Chi Phí Trận Đấu</h2>
             <p class="text-muted small mb-0">
-                <i class="bi bi-calendar3 me-1"></i>@Model.MatchDateTime.ToString("dd/MM/yyyy HH:mm") · 
-                <i class="bi bi-geo-alt me-1 text-danger"></i>@Model.PitchName · 
+                @Model.MatchDateTime.ToString("dd/MM/yyyy HH:mm") · 
+                <i data-lucide="map-pin" class="me-1 text-danger" aria-hidden="true"></i>@Model.PitchName · 
                 vs <strong>@Model.OpponentName</strong>
             </p>
         </div>
         <div>
             <a asp-action="MatchFinance" asp-route-matchId="@Model.MatchId" asp-route-teamId="@Model.TeamId" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-x-lg me-1"></i> Hủy quyết toán
+                <i data-lucide="x" class="me-1" aria-hidden="true"></i> Hủy quyết toán
             </a>
         </div>
     </div>
@@ -40,7 +40,7 @@
                     <small class="text-muted" style="font-size: 10px;">Kiểm tra tiền sân &amp; trọng tài</small>
                 </div>
             </div>
-            <i class="bi bi-chevron-right text-muted d-none d-md-block"></i>
+            <i data-lucide="chevron-right" class="text-muted d-none d-md-block" aria-hidden="true"></i>
 
             <div class="step-nav-item d-flex align-items-center gap-2 opacity-50" id="stepIndicator2">
                 <span class="step-badge rounded-circle d-flex align-items-center justify-content-center bg-secondary text-white fw-bold" style="width: 32px; height: 32px; font-size: 13px;">2</span>
@@ -49,7 +49,7 @@
                     <small class="text-muted" style="font-size: 10px;">Chốt người có mặt thực tế</small>
                 </div>
             </div>
-            <i class="bi bi-chevron-right text-muted d-none d-md-block"></i>
+            <i data-lucide="chevron-right" class="text-muted d-none d-md-block" aria-hidden="true"></i>
 
             <div class="step-nav-item d-flex align-items-center gap-2 opacity-50" id="stepIndicator3">
                 <span class="step-badge rounded-circle d-flex align-items-center justify-content-center bg-secondary text-white fw-bold" style="width: 32px; height: 32px; font-size: 13px;">3</span>
@@ -58,7 +58,7 @@
                     <small class="text-muted" style="font-size: 10px;">Chia đều bảo toàn VNĐ</small>
                 </div>
             </div>
-            <i class="bi bi-chevron-right text-muted d-none d-md-block"></i>
+            <i data-lucide="chevron-right" class="text-muted d-none d-md-block" aria-hidden="true"></i>
 
             <div class="step-nav-item d-flex align-items-center gap-2 opacity-50" id="stepIndicator4">
                 <span class="step-badge rounded-circle d-flex align-items-center justify-content-center bg-secondary text-white fw-bold" style="width: 32px; height: 32px; font-size: 13px;">4</span>
@@ -82,12 +82,12 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <h5 class="fw-bold text-dark mb-1">
-                        <i class="bi bi-receipt text-primary me-2"></i>Bước 1: Rà Soát Chi Phí Thực Tế Trận Đấu
+                        Bước 1: Rà Soát Chi Phí Thực Tế Trận Đấu
                     </h5>
                     <p class="text-muted small mb-0">Hệ thống tự động trích xuất các dịch vụ đã chốt trên sàn. Bạn có thể thêm các khoản chi thực tế khác.</p>
                 </div>
                 <button type="button" class="btn btn-outline-primary btn-sm" onclick="addNewExpenseRow()">
-                    <i class="bi bi-plus-lg me-1"></i> Thêm khoản chi khác
+                    <i data-lucide="plus" class="me-1" aria-hidden="true"></i> Thêm khoản chi khác
                 </button>
             </div>
 
@@ -130,7 +130,7 @@
                                     @if (!item.IsFromConfirmedService)
                                     {
                                         <button type="button" class="btn btn-outline-danger btn-sm p-1 px-2" onclick="removeExpenseRow(this)" title="Xóa khoản chi">
-                                            <i class="bi bi-trash3"></i>
+                                            <i data-lucide="trash-2" aria-hidden="true"></i>
                                         </button>
                                     }
                                 </td>
@@ -151,7 +151,7 @@
 
             <div class="d-flex justify-content-end">
                 <button type="button" class="btn btn-arena-primary btn-sm px-4 fw-bold" onclick="goToStep(2)">
-                    Tiếp tục: Chọn người tham gia <i class="bi bi-arrow-right ms-1"></i>
+                    Tiếp tục: Chọn người tham gia <i data-lucide="arrow-right" class="ms-1" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -163,7 +163,7 @@
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
                     <h5 class="fw-bold text-dark mb-1">
-                        <i class="bi bi-people-fill text-primary me-2"></i>Bước 2: Xác Nhận Thành Viên Có Mặt Thực Tế
+                        Bước 2: Xác Nhận Thành Viên Có Mặt Thực Tế
                     </h5>
                     <p class="text-muted small mb-0">
                         Chỉ phân bổ chi phí cho những thành viên thực tế có mặt trên sân. <span class="text-danger fw-semibold">Tuyệt đối không tự động chia đều cho cả danh sách CLB.</span>
@@ -171,10 +171,10 @@
                 </div>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleSelectAllParticipants(true)">
-                        <i class="bi bi-check-all me-1"></i> Chọn tất cả
+                        <i data-lucide="check-check" class="me-1" aria-hidden="true"></i> Chọn tất cả
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleSelectAllParticipants(false)">
-                        <i class="bi bi-dash me-1"></i> Bỏ chọn tất cả
+                        <i data-lucide="minus" class="me-1" aria-hidden="true"></i> Bỏ chọn tất cả
                     </button>
                 </div>
             </div>
@@ -217,11 +217,11 @@
                                 <td>
                                     @if (c.HasAuthoritativeAttendance && c.HasLineupAppearance)
                                     {
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Đủ căn cứ</span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Đủ căn cứ</span>
                                     }
                                     else if (c.HasAuthoritativeAttendance || c.HasLineupAppearance)
                                     {
-                                        <span class="badge bg-info-subtle text-info border border-info-subtle"><i class="bi bi-info-circle-fill me-1"></i>Có mặt</span>
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle">Có mặt</span>
                                     }
                                     else
                                     {
@@ -236,12 +236,12 @@
 
             <div class="d-flex justify-content-between align-items-center">
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="goToStep(1)">
-                    <i class="bi bi-arrow-left me-1"></i> Quay lại Bước 1
+                    <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Quay lại Bước 1
                 </button>
                 <div class="d-flex align-items-center gap-3">
                     <span class="small text-muted">Đã chọn: <strong class="text-primary fs-6" id="selectedCountDisplay">@Model.SelectedCount</strong> người</span>
                     <button type="button" class="btn btn-arena-primary btn-sm px-4 fw-bold" onclick="generateAllocationPreview()">
-                        Tiếp tục: Xem phân bổ tiền <i class="bi bi-arrow-right ms-1"></i>
+                        Tiếp tục: Xem phân bổ tiền <i data-lucide="arrow-right" class="ms-1" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -254,7 +254,7 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <h5 class="fw-bold text-dark mb-1">
-                        <i class="bi bi-calculator-fill text-primary me-2"></i>Bước 3: Phân Bổ Số Tiền Cho Từng Thành Viên
+                        Bước 3: Phân Bổ Số Tiền Cho Từng Thành Viên
                     </h5>
                     <p class="text-muted small mb-0">Hệ thống tự động chia đều và xử lý làm tròn theo bội số 1.000 VNĐ để tổng tiền đóng luôn khớp 100% với chi phí.</p>
                 </div>
@@ -307,7 +307,7 @@
                             <td colspan="2" class="text-end text-primary fs-5" id="sumAllocatedDisplay">0 đ</td>
                             <td id="allocationStatusCell">
                                 <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                    <i class="bi bi-check-circle-fill me-1"></i>Bảo toàn số học chính xác
+                                    Bảo toàn số học chính xác
                                 </span>
                             </td>
                         </tr>
@@ -317,10 +317,10 @@
 
             <div class="d-flex justify-content-between align-items-center">
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="goToStep(2)">
-                    <i class="bi bi-arrow-left me-1"></i> Quay lại Bước 2
+                    <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Quay lại Bước 2
                 </button>
                 <button type="button" class="btn btn-arena-primary btn-sm px-4 fw-bold" onclick="goToStep(4)">
-                    Tiếp tục: Xác nhận quyết toán <i class="bi bi-arrow-right ms-1"></i>
+                    Tiếp tục: Xác nhận quyết toán <i data-lucide="arrow-right" class="ms-1" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -331,7 +331,7 @@
         <div class="settlement-step-panel arena-card p-4 mb-4 d-none" id="stepPanel4">
             <div class="mb-4">
                 <h5 class="fw-bold text-dark mb-1">
-                    <i class="bi bi-shield-check text-success me-2"></i>Bước 4: Kiểm Tra Lại &amp; Chốt Lưu Quyết Toán
+                    Bước 4: Kiểm Tra Lại &amp; Chốt Lưu Quyết Toán
                 </h5>
                 <p class="text-muted small mb-0">Biên bản quyết toán sau khi lưu sẽ được bảo toàn bất biến dưới dạng snapshot lịch sử.</p>
             </div>
@@ -339,7 +339,7 @@
             <div class="row g-4 mb-4">
                 <div class="col-12 col-md-6">
                     <div class="border rounded p-3 bg-light h-100">
-                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle me-1 text-primary"></i>Thông tin trận đấu</h6>
+                        <h6 class="fw-bold text-dark mb-3">Thông tin trận đấu</h6>
                         <ul class="list-unstyled mb-0 small d-flex flex-column gap-2 text-dark">
                             <li><strong>Đối thủ:</strong> @Model.OpponentName</li>
                             <li><strong>Thời gian:</strong> @Model.MatchDateTime.ToString("dd/MM/yyyy HH:mm")</li>
@@ -352,23 +352,23 @@
 
                 <div class="col-12 col-md-6">
                     <div class="border rounded p-3 bg-light h-100">
-                        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-pencil-square me-1 text-primary"></i>Ghi chú quyết toán (Tùy chọn)</h6>
+                        <h6 class="fw-bold text-dark mb-2">Ghi chú quyết toán (Tùy chọn)</h6>
                         <textarea class="form-control" name="Notes" rows="4" placeholder="Ví dụ: Đội bạn chia đôi tiền sân 50-50, tiền nước tự túc. Anh Tuấn hỗ trợ thêm 50k quỹ đội..."></textarea>
                     </div>
                 </div>
             </div>
 
             <div class="alert alert-warning border border-warning-subtle small mb-4" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2 text-warning fs-5"></i>
+                <i data-lucide="alert-triangle" class="me-2 text-warning fs-5" aria-hidden="true"></i>
                 <strong>Lưu ý quan trọng:</strong> Sau khi xác nhận, biên bản quyết toán sẽ được tạo chính thức và mở giao diện theo dõi thu tiền của từng cầu thủ. Không thể tạo biên bản quyết toán thứ hai cho cùng một trận đấu này.
             </div>
 
             <div class="d-flex justify-content-between align-items-center">
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="goToStep(3)">
-                    <i class="bi bi-arrow-left me-1"></i> Quay lại Bước 3
+                    <i data-lucide="arrow-left" class="me-1" aria-hidden="true"></i> Quay lại Bước 3
                 </button>
                 <button type="submit" class="btn btn-arena-primary btn-sm px-4 fw-bold shadow">
-                    <i class="bi bi-floppy-fill me-1"></i> Xác Nhận &amp; Lưu Biên Bản Quyết Toán
+                    <i data-lucide="save" class="me-1" aria-hidden="true"></i> Xác Nhận &amp; Lưu Biên Bản Quyết Toán
                 </button>
             </div>
         </div>
@@ -461,7 +461,7 @@
             </td>
             <td class="text-end">
                 <button type="button" class="btn btn-outline-danger btn-sm p-1 px-2" onclick="removeExpenseRow(this)" title="Xóa">
-                    <i class="bi bi-trash3"></i>
+                    <i data-lucide="trash-2" aria-hidden="true"></i>
                 </button>
             </td>
         `;
@@ -567,14 +567,14 @@
         if (sum === totalExpense) {
             statusCell.innerHTML = `
                 <span class="badge bg-success-subtle text-success border border-success-subtle">
-                    <i class="bi bi-check-circle-fill me-1"></i>Bảo toàn số học chính xác (Khớp 100%)
+                    Bảo toàn số học chính xác (Khớp 100%)
                 </span>
             `;
         } else {
             const diff = totalExpense - sum;
             statusCell.innerHTML = `
                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Lệch ${Math.abs(diff).toLocaleString('vi-VN')} đ so với tổng chi phí
+                    Lệch ${Math.abs(diff).toLocaleString('vi-VN')} đ so với tổng chi phí
                 </span>
             `;
         }

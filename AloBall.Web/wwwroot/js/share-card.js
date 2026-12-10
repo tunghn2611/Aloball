@@ -77,10 +77,10 @@
                         <div class="modal-footer border-0 pt-0 d-flex flex-wrap justify-content-center gap-2">
                             <button type="button" class="btn btn-secondary px-4 fw-bold" style="min-height:44px;" data-bs-dismiss="modal">Đóng</button>
                             <button type="button" class="btn btn-warning text-dark px-3 fw-bold d-none align-items-center gap-2 shadow-sm" style="min-height:44px;" id="aloballEditMiniFaceBtn">
-                                <i class="bi bi-stars"></i> Đổi ảnh Miniface AI
+                                <i data-lucide="sparkles" aria-hidden="true"></i> Đổi ảnh Miniface AI
                             </button>
                             <button type="button" class="btn btn-success px-4 fw-bold d-flex align-items-center gap-2 shadow" style="min-height:44px;" id="aloballShareBtn">
-                                <i class="bi bi-share-fill"></i> Chia sẻ 1-Chạm (Zalo / FB)
+                                <i data-lucide="share-2" aria-hidden="true"></i> Chia sẻ 1-Chạm (Zalo / FB)
                             </button>
                         </div>
                     </div>
@@ -137,7 +137,7 @@
         let html = '<div class="fc-left-playstyles" aria-label="PlayStyles">';
         items.forEach(s => {
             if (!s.svgPath) return;
-            const label = `${s.nameVi || s.code}${s.nameEn ? ' (' + s.nameEn + ')' : ''}${s.isPlus ? ' ★ PlayStyle+' : ''}`;
+            const label = `${s.nameVi || s.code}${s.nameEn ? ' (' + s.nameEn + ')' : ''}${s.isPlus ? ' · PlayStyle+' : ''}`;
             const safeLabel = escapeHtml(label);
             html += `
                 <span class="fc27-ps-item"
@@ -198,12 +198,12 @@
                                     <div class="fc-badge">
                                         <div class="fc-ovr">${escapeHtml(data.stats.ovr)}</div>
                                         <div class="fc-pos">${escapeHtml(data.posCode)}</div>
-                                        ${logoSrc ? `<img src="${escapeHtml(logoSrc)}" class="fc-crest" alt="crest" crossorigin="anonymous" />` : '<div class="fc-crest-placeholder">⚽</div>'}
+                                        ${logoSrc ? `<img src="${escapeHtml(logoSrc)}" class="fc-crest" alt="crest" crossorigin="anonymous" />` : '<div class="fc-crest-placeholder"><i data-lucide="shield" aria-hidden="true"></i></div>'}
                                     </div>
                                     ${leftPsHtml}
                                 </div>
                                 <div class="fc-portrait-box">
-                                    ${photoSrc ? `<img src="${escapeHtml(photoSrc)}" class="fc-portrait" alt="player" crossorigin="anonymous" />` : '<div class="fc-portrait-avatar"><i class="bi bi-person-fill"></i></div>'}
+                                    ${photoSrc ? `<img src="${escapeHtml(photoSrc)}" class="fc-portrait" alt="player" crossorigin="anonymous" />` : '<div class="fc-portrait-avatar"><i data-lucide="user" aria-hidden="true"></i></div>'}
                                 </div>
                             </div>
                             <div class="fc-name-bar">
@@ -270,7 +270,7 @@
             return '<div class="text-muted small fst-italic">Chưa có bàn thắng</div>';
         }
         return list.map(s => {
-            const label = s.summaryText || `${s.playerName} (${s.goals}⚽)`;
+            const label = s.summaryText || `${s.playerName} (${s.goals} bàn)`;
             return `
                 <div class="poster-scorer-row">
                     <span class="poster-scorer-name">${escapeHtml(label)}</span>
@@ -311,10 +311,10 @@
             bodyEl.innerHTML = `
                 <div class="aloball-aspect-toggle mx-auto" style="max-width: 340px;">
                     <button type="button" class="active" id="btnAspectFeed" onclick="togglePosterAspect('feed')">
-                        <i class="bi bi-grid-fill me-1"></i> Bảng Tin (4:5)
+                        <i data-lucide="layout-grid" class="me-1" aria-hidden="true"></i> Bảng Tin (4:5)
                     </button>
                     <button type="button" id="btnAspectStory" onclick="togglePosterAspect('story')">
-                        <i class="bi bi-phone-fill me-1"></i> Story (9:16)
+                        <i data-lucide="smartphone" class="me-1" aria-hidden="true"></i> Story (9:16)
                     </button>
                 </div>
                 <div class="aloball-match-poster-wrapper">
@@ -325,12 +325,12 @@
                             <div class="poster-header">
                                 <span class="poster-category-tag">${escapeHtml(data.category)}</span>
                                 <div class="poster-venue-time">
-                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i>${escapeHtml(data.venue)} · ${escapeHtml(data.pitchType)} · ${escapeHtml(data.matchDate)}
+                                    ${escapeHtml(data.venue)} · ${escapeHtml(data.pitchType)} · ${escapeHtml(data.matchDate)}
                                 </div>
                             </div>
                             <div class="poster-scoreboard">
                                 <div class="poster-team">
-                                    ${logoASrc ? `<img src="${escapeHtml(logoASrc)}" class="poster-crest" alt="Team A" crossorigin="anonymous" />` : '<div class="poster-crest-fallback">⚽</div>'}
+                                    ${logoASrc ? `<img src="${escapeHtml(logoASrc)}" class="poster-crest" alt="Team A" crossorigin="anonymous" />` : '<div class="poster-crest-fallback"><i data-lucide="trophy" aria-hidden="true"></i></div>'}
                                     <div class="poster-team-name">${escapeHtml(data.teamA.name)}</div>
                                 </div>
                                 <div class="poster-scoreline">
@@ -339,7 +339,7 @@
                                     <span class="poster-score-digit">${escapeHtml(data.scoreB)}</span>
                                 </div>
                                 <div class="poster-team">
-                                    ${logoBSrc ? `<img src="${escapeHtml(logoBSrc)}" class="poster-crest" alt="Team B" crossorigin="anonymous" />` : '<div class="poster-crest-fallback">🛡️</div>'}
+                                    ${logoBSrc ? `<img src="${escapeHtml(logoBSrc)}" class="poster-crest" alt="Team B" crossorigin="anonymous" />` : '<div class="poster-crest-fallback"><i data-lucide="shield" aria-hidden="true"></i></div>'}
                                     <div class="poster-team-name">${escapeHtml(data.teamB.name)}</div>
                                 </div>
                             </div>
@@ -350,7 +350,7 @@
                             ${data.motm ? `
                                 <div class="poster-motm-banner">
                                     <div class="poster-motm-badge">
-                                        ${motmPhotoSrc ? `<img src="${escapeHtml(motmPhotoSrc)}" class="poster-motm-avatar" alt="MOTM" crossorigin="anonymous" />` : '⭐'}
+                                        ${motmPhotoSrc ? `<img src="${escapeHtml(motmPhotoSrc)}" class="poster-motm-avatar" alt="MOTM" crossorigin="anonymous" />` : '<i data-lucide="star" aria-hidden="true"></i>'}
                                     </div>
                                     <div class="poster-motm-info text-start">
                                         <h4>MOTM: ${escapeHtml(data.motm.playerName)}</h4>
@@ -427,7 +427,7 @@
                 if (bodyEl) {
                     bodyEl.innerHTML = `
                         <div class="alert alert-warning py-2 mb-2">
-                            <i class="bi bi-info-circle-fill me-1"></i> Nhấn giữ vào ảnh để Lưu hoặc Gửi Zalo/Facebook
+                            <i data-lucide="info" class="me-1" aria-hidden="true"></i> Nhấn giữ vào ảnh để Lưu hoặc Gửi Zalo/Facebook
                         </div>
                         <img src="${dataUrl}" class="img-fluid rounded shadow" style="max-height: 70vh;" alt="Poster" />
                     `;

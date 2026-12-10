@@ -14,7 +14,7 @@
     @if (ro)
     {
         <span class="badge bg-warning text-dark px-3 py-2">
-            <i class="bi bi-lock-fill me-1"></i>Chế độ chỉ đọc — Cần quyền SuperAdmin để lưu thay đổi
+            Chế độ chỉ đọc — Cần quyền SuperAdmin để lưu thay đổi
         </span>
     }
 </div>
@@ -22,22 +22,22 @@
 <ul class="nav nav-pills gap-2 mb-4">
     <li class="nav-item">
         <a asp-action="Settings" asp-route-tab="ops" class="nav-link @(Model.ActiveTab == "ops" ? "active" : "")">
-            <i class="bi bi-toggles2 me-1"></i>Công tắc &amp; Bảo trì
+            <i data-lucide="sliders" class="me-1" aria-hidden="true"></i>Công tắc &amp; Bảo trì
         </a>
     </li>
     <li class="nav-item">
         <a asp-action="Settings" asp-route-tab="legal" class="nav-link @(Model.ActiveTab == "legal" ? "active" : "")">
-            <i class="bi bi-building-check me-1"></i>Pháp nhân &amp; DPO
+            <i data-lucide="building-2" class="me-1" aria-hidden="true"></i>Pháp nhân &amp; DPO
         </a>
     </li>
     <li class="nav-item">
         <a asp-action="Settings" asp-route-tab="rules" class="nav-link @(Model.ActiveTab == "rules" ? "active" : "")">
-            <i class="bi bi-sliders me-1"></i>Thông số Sân chơi
+            <i data-lucide="sliders-horizontal" class="me-1" aria-hidden="true"></i>Thông số Sân chơi
         </a>
     </li>
     <li class="nav-item">
         <a asp-action="Settings" asp-route-tab="integrations" class="nav-link @(Model.ActiveTab == "integrations" ? "active" : "")">
-            <i class="bi bi-plug-fill me-1"></i>Cổng tích hợp
+            <i data-lucide="plug" class="me-1" aria-hidden="true"></i>Cổng tích hợp
         </a>
     </li>
 </ul>
@@ -88,7 +88,7 @@
 
         <div class="col-12 col-lg-5">
             <div class="adm-card adm-card-pad border-danger-subtle">
-                <h2 class="h6 fw-bold text-danger mb-2"><i class="bi bi-exclamation-octagon-fill me-1"></i>Danger Zone · Chế độ Bảo trì</h2>
+                <h2 class="h6 fw-bold text-danger mb-2">Danger Zone · Chế độ Bảo trì</h2>
                 <p class="small text-muted">Khi bật, khách truy cập thường nhận trang bảo trì HTTP 503. Quản trị viên vẫn đăng nhập và sử dụng bình thường.</p>
                 <div class="form-check form-switch mb-3">
                     <input class="form-check-input" type="checkbox" id="chkMaint" name="maintenanceMode" value="true" checked="@s.MaintenanceMode" disabled="@ro" />
@@ -101,7 +101,7 @@
                 @if (!ro)
                 {
                     <button type="submit" class="btn btn-arena-primary w-100 fw-bold">
-                        <i class="bi bi-save2-fill me-1"></i>Lưu Cài đặt Vận hành
+                        <i data-lucide="save" class="me-1" aria-hidden="true"></i>Lưu Cài đặt Vận hành
                     </button>
                 }
             </div>
@@ -160,7 +160,7 @@ else if (Model.ActiveTab == "legal")
         {
             <div class="mt-4">
                 <button type="submit" class="btn btn-arena-primary fw-bold">
-                    <i class="bi bi-save2-fill me-1"></i>Lưu &amp; Đồng bộ Pháp lý ngay
+                    <i data-lucide="save" class="me-1" aria-hidden="true"></i>Lưu &amp; Đồng bộ Pháp lý ngay
                 </button>
             </div>
         }

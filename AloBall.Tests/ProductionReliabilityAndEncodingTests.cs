@@ -366,7 +366,7 @@ public class ProductionReliabilityAndEncodingTests
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var user = await userManager.FindByEmailAsync(adminEmail);
             Assert.NotNull(user);
-            Assert.Equal("Super Administrator", user.FullName);
+            Assert.Equal("System Administrator", user.FullName);
             Assert.True(user.EmailConfirmed);
 
             // Verify password hashing

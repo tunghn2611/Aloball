@@ -17,7 +17,7 @@
         border-color: var(--n-line-2) !important;
     }
     .coin-admin-kpi__val {
-        font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+        font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
         font-size: 2rem;
         font-weight: 800;
         line-height: 1.05;
@@ -38,7 +38,7 @@
     </div>
     <div class="d-flex gap-2 align-items-center">
         <a asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-shield-exclamation me-1"></i> Quản trị tổng quan
+            <i data-lucide="shield-alert" class="me-1" aria-hidden="true"></i> Quản trị tổng quan
         </a>
     </div>
 </div>
@@ -46,7 +46,7 @@
 <!-- Navigation Tabs for Admin Sections -->
 <div class="d-flex gap-2 border-bottom pb-2 mb-4 flex-wrap">
     <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Khiếu nại &amp; Blacklist</a>
-    <a asp-action="CoinDistribution" class="btn btn-sm btn-warning text-dark fw-bold"><i class="bi bi-coin me-1"></i>Phân phối AB Coin</a>
+    <a asp-action="CoinDistribution" class="btn btn-sm btn-warning text-dark fw-bold"><i data-lucide="coins" class="me-1" aria-hidden="true"></i>Phân phối AB Coin</a>
     <a asp-action="RefereeRequests" class="btn btn-sm btn-outline-secondary">Hộp thư trọng tài</a>
     <a asp-action="Referees" class="btn btn-sm btn-outline-secondary">Danh bạ trọng tài</a>
     <a asp-action="PitchBookingRequests" class="btn btn-sm btn-outline-secondary">Hộp thư đặt sân</a>
@@ -57,25 +57,25 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="coin-admin-kpi">
-            <div class="small text-muted fw-semibold mb-1"><i class="bi bi-shield-check text-success me-1"></i>CLB có Đội trưởng</div>
+            <div class="small text-muted fw-semibold mb-1">CLB có Đội trưởng</div>
             <div class="coin-admin-kpi__val">@Model.TotalTeams</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="coin-admin-kpi">
-            <div class="small text-muted fw-semibold mb-1"><i class="bi bi-person-badge text-primary me-1"></i>Tổng Đội trưởng / Quản lý</div>
+            <div class="small text-muted fw-semibold mb-1">Tổng Đội trưởng / Quản lý</div>
             <div class="coin-admin-kpi__val">@Model.TotalCaptains</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="coin-admin-kpi">
-            <div class="small text-muted fw-semibold mb-1"><i class="bi bi-coin text-warning me-1"></i>Tổng AB Coin đã phân phối</div>
+            <div class="small text-muted fw-semibold mb-1">Tổng AB Coin đã phân phối</div>
             <div class="coin-admin-kpi__val text-warning">@Model.TotalDistributedCoins.ToString("N0") AB</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="coin-admin-kpi">
-            <div class="small text-muted fw-semibold mb-1"><i class="bi bi-journal-check text-info me-1"></i>Số lượt phân phối</div>
+            <div class="small text-muted fw-semibold mb-1"><i data-lucide="book-check" class="text-info me-1" aria-hidden="true"></i>Số lượt phân phối</div>
             <div class="coin-admin-kpi__val">@Model.TotalTransactions</div>
         </div>
     </div>
@@ -85,7 +85,7 @@
 <div class="arena-card p-3 p-md-4 mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <h5 class="fw-bold mb-1"><i class="bi bi-stars text-warning me-2"></i>Phân phối đồng loạt cho toàn bộ Đội trưởng CLB</h5>
+            <h5 class="fw-bold mb-1">Phân phối đồng loạt cho toàn bộ Đội trưởng CLB</h5>
             <p class="small text-muted mb-0">Cấp 1 lần cho tất cả đội trưởng đại diện mỗi CLB (ví dụ: thưởng mùa giải mới, hỗ trợ cọc chợ mượn quân).</p>
         </div>
         <form asp-action="DistributeCoinBulk" method="post" class="d-flex flex-wrap align-items-center gap-2">
@@ -93,7 +93,7 @@
             <input type="number" name="amount" class="form-control form-control-sm" style="width: 120px;" min="1" max="50000" value="100" required aria-label="Số AB Coin phát đồng loạt" />
             <input type="text" name="reason" class="form-control form-control-sm" style="width: 240px;" placeholder="Lý do (VD: Thưởng khai xuân 2026)" />
             <button type="submit" class="btn btn-sm btn-warning text-dark fw-bold" onclick="return confirm('Xác nhận phân phối AB Coin cho toàn bộ đội trưởng CLB?');">
-                <i class="bi bi-send-check-fill me-1"></i>Phát toàn hệ thống
+                <i data-lucide="send" class="me-1" aria-hidden="true"></i>Phát toàn hệ thống
             </button>
         </form>
     </div>
@@ -102,10 +102,10 @@
 <!-- Captains Directory & Direct Grant Table -->
 <div class="arena-card p-3 p-md-4 mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="fw-bold mb-0"><i class="bi bi-people-fill text-success me-2"></i>Danh sách Đội trưởng &amp; Quản lý CLB (@Model.Captains.Count)</h5>
+        <h5 class="fw-bold mb-0">Danh sách Đội trưởng &amp; Quản lý CLB (@Model.Captains.Count)</h5>
         <form method="get" asp-action="CoinDistribution" class="d-flex gap-2">
             <input type="text" name="search" value="@Model.SearchQuery" class="form-control form-control-sm" style="min-width: 240px;" placeholder="Tìm tên đội, tên hoặc email đội trưởng..." />
-            <button type="submit" class="btn btn-sm btn-dark"><i class="bi bi-search me-1"></i>Tìm</button>
+            <button type="submit" class="btn btn-sm btn-dark"><i data-lucide="search" class="me-1" aria-hidden="true"></i>Tìm</button>
             @if (!string.IsNullOrEmpty(Model.SearchQuery))
             {
                 <a asp-action="CoinDistribution" class="btn btn-sm btn-outline-secondary">Xóa lọc</a>
@@ -141,7 +141,7 @@
                                 <div class="fw-bold">@row.TeamName</div>
                                 @if (!string.IsNullOrEmpty(row.ActivityArea))
                                 {
-                                    <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>@row.ActivityArea</small>
+                                    <small class="text-muted">@row.ActivityArea</small>
                                 }
                             </td>
                             <td>
@@ -151,11 +151,11 @@
                             <td>
                                 @if (row.Role == TeamRole.Owner)
                                 {
-                                    <span class="badge bg-warning text-dark"><i class="bi bi-crown-fill me-1"></i>Chủ tịch</span>
+                                    <span class="badge bg-warning text-dark">Chủ tịch</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-info text-dark"><i class="bi bi-shield-check me-1"></i>Đội trưởng</span>
+                                    <span class="badge bg-info text-dark">Đội trưởng</span>
                                 }
                             </td>
                             <td class="text-end">
@@ -178,7 +178,7 @@
                                         <input type="number" id="@inputId" name="amount" class="form-control form-control-sm" style="width: 96px;" min="-100000" max="100000" value="100" required aria-label="Số lượng AB Coin" />
                                         <input type="text" name="reason" class="form-control form-control-sm flex-grow-1" style="min-width: 130px;" placeholder="Ghi chú cấp coin..." />
                                         <button type="submit" class="btn btn-sm btn-success fw-bold">
-                                            <i class="bi bi-coin me-1"></i>Cấp
+                                            <i data-lucide="coins" class="me-1" aria-hidden="true"></i>Cấp
                                         </button>
                                     </div>
                                 </form>
@@ -193,7 +193,7 @@
 
 <!-- Audit Log Table -->
 <div class="arena-card p-3 p-md-4">
-    <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-info me-2"></i>Lịch sử Admin phân phối AB Coin gần đây</h5>
+    <h5 class="fw-bold mb-3">Lịch sử Admin phân phối AB Coin gần đây</h5>
     @if (!Model.RecentTransactions.Any())
     {
         <div class="text-center py-4 text-muted small bg-light rounded-3">

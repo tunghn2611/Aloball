@@ -8,6 +8,11 @@
     bool memberB = ViewBag.MemberB ?? false;
     bool isManager = isManagerA || isManagerB;
     bool isMember = memberA || memberB;
+    bool canUpdateScore = ViewBag.CanUpdateScore ?? (isManager || isMember);
+    int matchRevision = ViewBag.MatchRevision ?? Model.Revision;
+    string? lastScoreUpdatedBy = ViewBag.LastScoreUpdatedBy as string;
+    string sideALabel = Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên A" : (Model.TeamA?.Name ?? "Đội A");
+    string sideBLabel = Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên B" : (Model.TeamB?.Name ?? Model.TeamBExternalName ?? "Đối thủ ngoài");
 
     Guid viewerTeamId = ViewBag.ViewerTeamId ?? Model.TeamAId;
     DateTime gatheringDateTime = ViewBag.GatheringDateTime ?? Model.MatchDateTime.AddMinutes(-30);
@@ -85,15 +90,15 @@
         .ToList();
 
     var sbZalo = new System.Text.StringBuilder();
-    sbZalo.AppendLine($"📢 THÔNG BÁO LỊCH ĐÁ BÓNG - {teamName.ToUpper()}");
-    sbZalo.AppendLine($"⚽ Trận: {teamName} vs {zaloOpponentName}");
-    sbZalo.AppendLine($"⏰ Giờ tập trung: {gatheringDateTime.ToString("HH:mm · dddd dd/MM/yyyy", viCulture)} (Bóng lăn: {Model.MatchDateTime.ToString("HH:mm")})");
-    sbZalo.AppendLine($"🏟 Sân: {Model.PitchName} ({Model.PitchType})");
-    sbZalo.AppendLine($"🎽 Màu áo: {kitColorText}");
+    sbZalo.AppendLine($"[THÔNG BÁO LỊCH ĐÁ BÓNG - {teamName.ToUpper()}]");
+    sbZalo.AppendLine($"- Trận: {teamName} vs {zaloOpponentName}");
+    sbZalo.AppendLine($"- Giờ tập trung: {gatheringDateTime.ToString("HH:mm · dddd dd/MM/yyyy", viCulture)} (Bóng lăn: {Model.MatchDateTime.ToString("HH:mm")})");
+    sbZalo.AppendLine($"- Sân: {Model.PitchName} ({Model.PitchType})");
+    sbZalo.AppendLine($"- Màu áo: {kitColorText}");
     sbZalo.AppendLine();
-    sbZalo.AppendLine($"📋 DANH SÁCH ĐIỂM DANH ({attendingList.Count} có mặt, {excusedList.Count} nghỉ, {unansweredList.Count} chưa báo):");
+    sbZalo.AppendLine($"DANH SÁCH ĐIỂM DANH ({attendingList.Count} có mặt, {excusedList.Count} nghỉ, {unansweredList.Count} chưa báo):");
     sbZalo.AppendLine();
-    sbZalo.AppendLine($"✅ CÓ MẶT ({attendingList.Count}):");
+    sbZalo.AppendLine($"[CÓ MẶT] ({attendingList.Count}):");
     if (attendingList.Any())
     {
         foreach (var item in attendingList) sbZalo.AppendLine(item);
@@ -103,7 +108,7 @@
         sbZalo.AppendLine("(Chưa có)");
     }
     sbZalo.AppendLine();
-    sbZalo.AppendLine($"❌ XIN NGHỈ ({excusedList.Count}):");
+    sbZalo.AppendLine($"[XIN NGHỈ] ({excusedList.Count}):");
     if (excusedList.Any())
     {
         foreach (var item in excusedList) sbZalo.AppendLine(item);
@@ -113,7 +118,7 @@
         sbZalo.AppendLine("(Không có)");
     }
     sbZalo.AppendLine();
-    sbZalo.AppendLine($"⏳ CHƯA PHẢN HỒI ({unansweredList.Count}):");
+    sbZalo.AppendLine($"[CHƯA PHẢN HỒI] ({unansweredList.Count}):");
     if (unansweredList.Any())
     {
         foreach (var item in unansweredList) sbZalo.AppendLine(item);
@@ -123,7 +128,7 @@
         sbZalo.AppendLine("(Tất cả đã báo)");
     }
     sbZalo.AppendLine();
-    sbZalo.AppendLine($"👉 Anh em bấm vào link để điểm danh 1 chạm (Có mặt / Nghỉ):");
+    sbZalo.AppendLine($"Link điểm danh 1 chạm (Có mặt / Nghỉ):");
     sbZalo.AppendLine(rsvpUrl);
     string zaloAnnouncementText = sbZalo.ToString();
 }
@@ -135,21 +140,21 @@
         <!-- MATCHDAY CENTER HEADER -->
         <header class="page-heading mb-3">
             <div>
-                <span class="eyebrow"><i class="bi bi-broadcast me-1"></i>MATCHDAY CENTER</span>
+                <span class="eyebrow">MATCHDAY CENTER</span>
                 <h1 class="h2 mb-1">Trung tâm Ngày thi đấu</h1>
                 <p class="text-muted mb-0">
-                    <i class="bi bi-calendar3 me-1"></i>@Model.MatchDateTime.ToString("dd/MM/yyyy · dddd", viCulture) · 
-                    <i class="bi bi-clock me-1"></i>Tập trung: <strong>@gatheringDateTime.ToString("HH:mm")</strong> (Bóng lăn: <strong>@Model.MatchDateTime.ToString("HH:mm")</strong>) · 
-                    <i class="bi bi-geo-alt me-1"></i>@Model.PitchName (@Model.PitchType)
+                    @Model.MatchDateTime.ToString("dd/MM/yyyy · dddd", viCulture) · 
+                    <i data-lucide="clock" class="me-1" aria-hidden="true"></i>Tập trung: <strong>@gatheringDateTime.ToString("HH:mm")</strong> (Bóng lăn: <strong>@Model.MatchDateTime.ToString("HH:mm")</strong>) · 
+                    <i data-lucide="map-pin" class="me-1" aria-hidden="true"></i>@Model.PitchName (@Model.PitchType)
                     @if (!string.IsNullOrWhiteSpace(Model.KitColor))
                     {
-                        <span> · <i class="bi bi-palette-fill text-warning me-1"></i>Áo: <strong>@Model.KitColor</strong></span>
+                        <span> · <i data-lucide="palette" class="text-warning me-1" aria-hidden="true"></i>Áo: <strong>@Model.KitColor</strong></span>
                     }
                 </p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <button type="button" class="btn btn-sm btn-outline-success fw-bold px-3 shadow-sm d-inline-flex align-items-center" onclick="copyZaloAnnouncement()" style="min-height: 38px;">
-                    <i class="bi bi-chat-dots-fill me-1 text-success"></i> Copy tin nhắn chuẩn Zalo
+                    <i data-lucide="message-circle" class="me-1 text-success" aria-hidden="true"></i> Copy tin nhắn chuẩn Zalo
                 </button>
                 @if (isManager && Model.Status == AloBall.Web.Data.Entities.MatchStatus.Scheduled)
                 {
@@ -165,22 +170,22 @@
                        asp-route-playDate="@Model.MatchDateTime.ToString("yyyy-MM-dd")"
                        asp-route-timeSlot="@matchSosSlot"
                        class="btn btn-sm btn-sos-quick fw-bold px-3 shadow-sm d-inline-flex align-items-center" style="min-height: 38px;">
-                        <i class="bi bi-lightning-charge-fill me-1"></i> Thiếu quân? Gọi SOS
+                        <i data-lucide="zap" class="me-1" aria-hidden="true"></i> Thiếu quân? Gọi SOS
                     </a>
                 }
                 @if (Model.Status == AloBall.Web.Data.Entities.MatchStatus.Completed && Model.ConfirmedByTeamA && (Model.ConfirmedByTeamB || !Model.TeamBId.HasValue))
                 {
                     <button type="button" class="btn btn-sm btn-warning fw-bold px-3 shadow-sm d-inline-flex align-items-center text-dark" style="min-height: 44px;" onclick="openMatchPosterModal('@Model.Id')">
-                        <i class="bi bi-file-earmark-image-fill me-1"></i> Xuất Poster kết quả
+                        <i data-lucide="file-image" class="me-1" aria-hidden="true"></i> Xuất Poster kết quả
                     </button>
                 }
                 <a href="#smartTacticalBoard" class="btn btn-sm btn-success fw-bold px-3 shadow-sm d-none d-sm-inline-flex align-items-center" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: 1.5px solid #34d399;">
-                    <i class="bi bi-diagram-3-fill me-1 text-warning"></i> Xây dựng đội hình
+                    <i data-lucide="git-fork" class="me-1 text-warning" aria-hidden="true"></i> Xây dựng đội hình
                 </a>
                 @if (Model.Tournament != null)
                 {
                     <a asp-controller="Tournaments" asp-action="Details" asp-route-id="@Model.TournamentId" class="badge bg-warning text-dark text-decoration-none px-3 py-2">
-                        <i class="bi bi-trophy-fill me-1"></i>@Model.Tournament.Name @(!string.IsNullOrWhiteSpace(Model.RoundLabel) ? $"· {Model.RoundLabel}" : "")
+                        <i data-lucide="trophy" class="me-1" aria-hidden="true"></i>@Model.Tournament.Name @(!string.IsNullOrWhiteSpace(Model.RoundLabel) ? $"· {Model.RoundLabel}" : "")
                     </a>
                 }
                 <span class="badge bg-dark px-3 py-2">
@@ -202,15 +207,15 @@
                         <div class="fw-semibold mt-1">
                             @if (confirmedPitchRequest != null)
                             {
-                                <i class="bi bi-check-circle-fill me-1"></i><span>Đã chốt sân</span>
+                                <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i><span>Đã chốt sân</span>
                             }
                             else if (pitchRequests.Any())
                             {
-                                <i class="bi bi-hourglass-split me-1"></i><span>Đang đặt sân</span>
+                                <i data-lucide="hourglass" class="me-1" aria-hidden="true"></i><span>Đang đặt sân</span>
                             }
                             else
                             {
-                                <i class="bi bi-dash-circle me-1"></i><span>Tự bố trí</span>
+                                <i data-lucide="minus-circle" class="me-1" aria-hidden="true"></i><span>Tự bố trí</span>
                             }
                         </div>
                     </div>
@@ -223,15 +228,15 @@
                         <div class="fw-semibold mt-1">
                             @if (confirmedRefereeRequest != null)
                             {
-                                <i class="bi bi-check-circle-fill me-1"></i><span>Đã có trọng tài</span>
+                                <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i><span>Đã có trọng tài</span>
                             }
                             else if (refereeRequests.Any())
                             {
-                                <i class="bi bi-hourglass-split me-1"></i><span>Đang yêu cầu</span>
+                                <i data-lucide="hourglass" class="me-1" aria-hidden="true"></i><span>Đang yêu cầu</span>
                             }
                             else
                             {
-                                <i class="bi bi-dash-circle me-1"></i><span>Chưa yêu cầu</span>
+                                <i data-lucide="minus-circle" class="me-1" aria-hidden="true"></i><span>Chưa yêu cầu</span>
                             }
                         </div>
                     </div>
@@ -242,7 +247,7 @@
                     <div class="p-2 rounded border @(attendingCount >= requiredStarters ? "bg-success-subtle border-success text-success" : "bg-warning-subtle border-warning text-dark")">
                         <span class="d-block text-uppercase fw-bold" style="font-size: 0.72rem;">Điểm danh (RSVP)</span>
                         <div class="fw-semibold mt-1">
-                            <i class="bi bi-people-fill me-1"></i><span>@attendingCount có mặt / @unansweredCount chưa báo</span>
+                            <i data-lucide="users" class="me-1" aria-hidden="true"></i><span>@attendingCount có mặt / @unansweredCount chưa báo</span>
                         </div>
                     </div>
                 </div>
@@ -254,11 +259,11 @@
                         <div class="fw-semibold mt-1">
                             @if (isLineupReady)
                             {
-                                <i class="bi bi-shield-check me-1"></i><span>Đã sẵn sàng</span>
+                                <i data-lucide="shield-check" class="me-1" aria-hidden="true"></i><span>Đã sẵn sàng</span>
                             }
                             else
                             {
-                                <i class="bi bi-exclamation-triangle me-1"></i><span>Chưa đủ quân</span>
+                                <i data-lucide="alert-triangle" class="me-1" aria-hidden="true"></i><span>Chưa đủ quân</span>
                             }
                         </div>
                     </div>
@@ -271,7 +276,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 @(matchSettlement != null ? "bg-success-subtle text-success" : "bg-primary-subtle text-primary")" style="width: 44px; height: 44px; font-size: 20px;">
-                        <i class="bi @(matchSettlement != null ? "bi-check2-circle" : "bi-cash-coin")"></i>
+                        <i data-lucide="@(matchSettlement != null ? "check-circle" : "coins")" aria-hidden="true"></i>
                     </div>
                     <div>
                         <div class="d-flex align-items-center gap-2 mb-1">
@@ -279,7 +284,7 @@
                             @if (matchSettlement != null)
                             {
                                 <span class="badge bg-success text-white px-2 py-0" style="font-size: 0.65rem;">
-                                    <i class="bi bi-patch-check-fill me-1"></i>ĐÃ QUYẾT TOÁN
+                                    ĐÃ QUYẾT TOÁN
                                 </span>
                             }
                             else
@@ -302,11 +307,11 @@
                             }
                         </div>
                         <div class="small text-muted mt-1 d-flex gap-3 flex-wrap" style="font-size: 11px;">
-                            <span><i class="bi bi-geo-alt me-1 text-danger"></i>Sân: <strong>@(pitchCost > 0 ? $"{pitchCost:N0} đ (Đã chốt)" : "Tự thỏa thuận")</strong></span>
-                            <span><i class="bi bi-person-badge me-1 text-info"></i>Trọng tài: <strong>@(refCost > 0 ? $"{refCost:N0} đ (Đã chốt)" : "Chưa có")</strong></span>
+                            <span>Sân: <strong>@(pitchCost > 0 ? $"{pitchCost:N0} đ (Đã chốt)" : "Tự thỏa thuận")</strong></span>
+                            <span>Trọng tài: <strong>@(refCost > 0 ? $"{refCost:N0} đ (Đã chốt)" : "Chưa có")</strong></span>
                             @if (customTotal > 0)
                             {
-                                <span><i class="bi bi-plus-circle me-1 text-success"></i>Phụ phí: <strong>+@customTotal.ToString("N0") đ</strong></span>
+                                <span><i data-lucide="plus-circle" class="me-1 text-success" aria-hidden="true"></i>Phụ phí: <strong>+@customTotal.ToString("N0") đ</strong></span>
                             }
                         </div>
                     </div>
@@ -316,25 +321,25 @@
                     @if (canViewSplitBill && splitBillPanel != null)
                     {
                         <a href="#splitBillSection" class="btn btn-success btn-sm px-3 fw-bold shadow-sm d-inline-flex align-items-center">
-                            <i class="bi bi-qr-code-scan me-1"></i>
+                            <i data-lucide="qr-code" class="me-1" aria-hidden="true"></i>
                             @(splitBillPanel.HasExpense ? $"Chia tiền & VietQR ({splitBillPanel.MatchPerPersonShare:N0}đ)" : "Chia tiền sân & VietQR")
                         </a>
                     }
                     @if (matchSettlement != null)
                     {
                         <a asp-controller="Finance" asp-action="SettlementDetail" asp-route-matchId="@Model.Id" asp-route-teamId="@viewerTeamId" class="btn btn-arena-primary btn-sm px-3 shadow-sm">
-                            <i class="bi bi-receipt me-1"></i> Bảng thu chi &amp; nộp tiền
+                            <i data-lucide="receipt" class="me-1" aria-hidden="true"></i> Bảng thu chi &amp; nộp tiền
                         </a>
                     }
                     else
                     {
                         <a asp-controller="Finance" asp-action="MatchFinance" asp-route-matchId="@Model.Id" asp-route-teamId="@viewerTeamId" class="btn btn-arena-outline btn-sm">
-                            <i class="bi bi-calculator me-1"></i> Chi tiết dự toán
+                            <i data-lucide="calculator" class="me-1" aria-hidden="true"></i> Chi tiết dự toán
                         </a>
                         @if (isManager)
                         {
                             <a asp-controller="Finance" asp-action="CreateSettlement" asp-route-matchId="@Model.Id" asp-route-teamId="@viewerTeamId" class="btn btn-arena-primary btn-sm px-3 fw-bold shadow-sm">
-                                <i class="bi bi-wallet2 me-1"></i> Quyết toán trận
+                                <i data-lucide="wallet" class="me-1" aria-hidden="true"></i> Quyết toán trận
                             </a>
                         }
                     }
@@ -348,7 +353,7 @@
             <div class="alert alert-warning border border-warning shadow-sm mb-3" role="alert">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
-                        <h6 class="alert-heading fw-bold mb-1"><i class="bi bi-exclamation-circle-fill me-2 text-warning"></i>Phát hiện lệch giờ / địa điểm giữa lịch trận và đơn đặt sân đã chốt!</h6>
+                        <h6 class="alert-heading fw-bold mb-1">Phát hiện lệch giờ / địa điểm giữa lịch trận và đơn đặt sân đã chốt!</h6>
                         <ul class="mb-0 small text-dark ps-3">
                             <li><strong>Lịch ban đầu:</strong> @Model.PitchName lúc @Model.MatchDateTime.ToString("HH:mm dd/MM/yyyy")</li>
                             <li><strong>Sân đã chốt:</strong> @acceptedPitchOffer.ConfirmedVenueName (@acceptedPitchOffer.ConfirmedAddress) lúc @confirmedPitchDateTime?.ToString("HH:mm dd/MM/yyyy")</li>
@@ -360,7 +365,7 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@Model.Id" />
                             <button type="submit" class="btn btn-warning btn-sm fw-bold shadow-sm">
-                                <i class="bi bi-arrow-repeat me-1"></i> Đồng bộ theo Sân đã chốt
+                                <i data-lucide="repeat" class="me-1" aria-hidden="true"></i> Đồng bộ theo Sân đã chốt
                             </button>
                         </form>
                     }
@@ -372,67 +377,79 @@
         <div class="match-scoreboard mb-4">
             <div class="scoreboard-teams">
                 <div>
-                    <span class="scoreboard-crest"><i class="bi bi-shield-shaded"></i></span>
+                    <span class="scoreboard-crest"><i data-lucide="shield" aria-hidden="true"></i></span>
                     <h2>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên A" : Model.TeamA?.Name ?? "Đội A")</h2>
                     <span class="small">CHỦ NHÀ</span>
                 </div>
                 <div class="scoreboard-result">
-                    <strong>@(Model.ScoreA?.ToString() ?? "–")<span>:</span>@(Model.ScoreB?.ToString() ?? "–")</strong>
-                    <small>TỈ SỐ TRẬN ĐẤU</small>
+                    <strong><span id="liveScoreA">@(Model.ScoreA?.ToString() ?? "–")</span><span>:</span><span id="liveScoreB">@(Model.ScoreB?.ToString() ?? "–")</span></strong>
+                    <small>TỈ SỐ TRẬN ĐẤU · <span id="liveSyncBadge" class="text-success fw-semibold">LIVE</span></small>
+                    <div id="liveScoreMeta" class="small text-muted mt-1" style="font-size: 0.72rem;">
+                        @if (!string.IsNullOrWhiteSpace(lastScoreUpdatedBy))
+                        {
+                            <span>Cập nhật gần nhất bởi <strong>@lastScoreUpdatedBy</strong></span>
+                        }
+                    </div>
                 </div>
                 <div>
-                    <span class="scoreboard-crest away"><i class="bi bi-shield-shaded"></i></span>
+                    <span class="scoreboard-crest away"><i data-lucide="shield" aria-hidden="true"></i></span>
                     <h2>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên B" : Model.TeamB?.Name ?? Model.TeamBExternalName ?? "Đối thủ ngoài")</h2>
                     <span class="small">ĐỘI KHÁCH</span>
                 </div>
             </div>
 
-            <div class="mt-2 d-flex justify-content-center align-items-center gap-2 flex-wrap">
+            <div id="liveScoreStatusRow" class="mt-2 d-flex justify-content-center align-items-center gap-2 flex-wrap">
                 @if (Model.Status == AloBall.Web.Data.Entities.MatchStatus.Completed)
                 {
                     @if (Model.ConfirmedByTeamA && (Model.ConfirmedByTeamB || !Model.TeamBId.HasValue))
                     {
-                        <span class="badge bg-success px-3 py-2 rounded-pill">
-                            <i class="bi bi-patch-check-fill me-1"></i> Kết quả chính thức (Đã xác nhận 2 bên)
+                        <span id="liveScoreStatusBadge" class="badge bg-success px-3 py-2 rounded-pill">
+                            Kết quả chính thức (Đã xác nhận 2 bên)
                         </span>
                         <button type="button" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1 text-dark" style="min-height: 44px;" onclick="openMatchPosterModal('@Model.Id')">
-                            <i class="bi bi-file-earmark-image-fill"></i> Xuất Poster kết quả
+                            <i data-lucide="file-image" aria-hidden="true"></i> Xuất Poster kết quả
                         </button>
                     }
                     else
                     {
-                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
-                            <i class="bi bi-hourglass-split me-1"></i> Đang chờ xác nhận đối chiếu tỉ số
+                        <span id="liveScoreStatusBadge" class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                            Đang chờ xác nhận đối chiếu tỉ số
                         </span>
                     }
+                }
+                else
+                {
+                    <span id="liveScoreStatusBadge" class="badge bg-secondary-subtle text-dark border px-3 py-2 rounded-pill">
+                        Chưa có tỉ số
+                    </span>
                 }
 
                 @if (Model.Category != AloBall.Web.Data.Entities.MatchCategory.Internal && Model.TeamB != null)
                 {
-                    <span class="badge @(Model.ConfirmedByTeamA ? "bg-success-subtle text-success border border-success" : "bg-light text-muted border") px-2 py-1">
-                        <i class="bi @(Model.ConfirmedByTeamA ? "bi-check-circle-fill text-success" : "bi-clock") me-1"></i> @(Model.TeamA?.Name ?? "Đội A"): @(Model.ConfirmedByTeamA ? "Đã xác nhận" : "Chưa xác nhận")
+                    <span id="liveConfirmStatusA" class="badge @(Model.ConfirmedByTeamA ? "bg-success-subtle text-success border border-success" : "bg-light text-muted border") px-2 py-1">
+                        <i data-lucide="@(Model.ConfirmedByTeamA ? "check-circle" : "clock")" class="@(Model.ConfirmedByTeamA ? "text-success " : "")me-1" aria-hidden="true"></i> @(Model.TeamA?.Name ?? "Đội A"): @(Model.ConfirmedByTeamA ? "Đã xác nhận" : "Chưa xác nhận")
                     </span>
-                    <span class="badge @(Model.ConfirmedByTeamB ? "bg-success-subtle text-success border border-success" : "bg-light text-muted border") px-2 py-1">
-                        <i class="bi @(Model.ConfirmedByTeamB ? "bi-check-circle-fill text-success" : "bi-clock") me-1"></i> @Model.TeamB.Name: @(Model.ConfirmedByTeamB ? "Đã xác nhận" : "Chưa xác nhận")
+                    <span id="liveConfirmStatusB" class="badge @(Model.ConfirmedByTeamB ? "bg-success-subtle text-success border border-success" : "bg-light text-muted border") px-2 py-1">
+                        <i data-lucide="@(Model.ConfirmedByTeamB ? "check-circle" : "clock")" class="@(Model.ConfirmedByTeamB ? "text-success " : "")me-1" aria-hidden="true"></i> @Model.TeamB.Name: @(Model.ConfirmedByTeamB ? "Đã xác nhận" : "Chưa xác nhận")
                     </span>
 
                     @if (isManagerB && !Model.ConfirmedByTeamB && Model.Status == AloBall.Web.Data.Entities.MatchStatus.Completed)
                     {
-                        <form asp-action="ConfirmMatchScore" method="post" class="d-inline">
+                        <form asp-action="ConfirmMatchScore" method="post" class="d-inline js-ajax-confirm-score">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@Model.Id" />
                             <button type="submit" class="btn btn-sm btn-success fw-bold px-3 shadow-sm">
-                                <i class="bi bi-check2-circle me-1"></i> @Model.TeamB.Name: Xác nhận tỉ số
+                                <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> @Model.TeamB.Name: Xác nhận tỉ số
                             </button>
                         </form>
                     }
                     else if (isManagerA && !Model.ConfirmedByTeamA && Model.Status == AloBall.Web.Data.Entities.MatchStatus.Completed)
                     {
-                        <form asp-action="ConfirmMatchScore" method="post" class="d-inline">
+                        <form asp-action="ConfirmMatchScore" method="post" class="d-inline js-ajax-confirm-score">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@Model.Id" />
                             <button type="submit" class="btn btn-sm btn-success fw-bold px-3 shadow-sm">
-                                <i class="bi bi-check2-circle me-1"></i> @(Model.TeamA?.Name ?? "Đội A"): Xác nhận tỉ số
+                                <i data-lucide="check-circle" class="me-1" aria-hidden="true"></i> @(Model.TeamA?.Name ?? "Đội A"): Xác nhận tỉ số
                             </button>
                         </form>
                     }
@@ -465,15 +482,15 @@
                             Trạng thái hiện tại: 
                             @if (myRecord.Response == AloBall.Web.Data.Entities.ResponseStatus.Attending)
                             {
-                                <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Đã xác nhận tham gia</span>
+                                <span class="badge bg-success">Đã xác nhận tham gia</span>
                             }
                             else if (myRecord.Response == AloBall.Web.Data.Entities.ResponseStatus.Excused)
                             {
-                                <span class="badge bg-secondary"><i class="bi bi-x-circle-fill me-1"></i>Đã báo vắng</span>
+                                <span class="badge bg-secondary">Đã báo vắng</span>
                             }
                             else
                             {
-                                <span class="badge bg-warning text-dark"><i class="bi bi-question-circle-fill me-1"></i>Chưa phản hồi</span>
+                                <span class="badge bg-warning text-dark">Chưa phản hồi</span>
                             }
                             <span class="ms-2">Hạn phản hồi: <strong>@attendanceSession.ResponseDeadline.ToString("HH:mm dd/MM/yyyy")</strong></span>
                             @if (isSessionPastDeadline)
@@ -486,7 +503,7 @@
                     @if (isPlayerRsvpClosed)
                     {
                         <div class="badge bg-secondary-subtle text-dark border px-3 py-2 text-wrap text-start" id="playerRsvpClosedBadge">
-                            <i class="bi bi-lock-fill me-1 text-secondary"></i> @rsvpClosedReason
+                            <i data-lucide="lock" class="me-1 text-secondary" aria-hidden="true"></i> @rsvpClosedReason
                         </div>
                     }
                     else
@@ -498,7 +515,7 @@
                                 <input type="hidden" name="recordId" value="@myRecord.Id" />
                                 <input type="hidden" name="responseStatus" value="1" />
                                 <button type="submit" class="btn btn-success btn-sm px-3 fw-bold @(myRecord.Response == AloBall.Web.Data.Entities.ResponseStatus.Attending ? "shadow" : "")" style="min-height: 40px;">
-                                    <i class="bi bi-hand-thumbs-up-fill me-1"></i> Tôi sẽ tham gia
+                                    <i data-lucide="thumbs-up" class="me-1" aria-hidden="true"></i> Tôi sẽ tham gia
                                 </button>
                             </form>
 
@@ -508,7 +525,7 @@
                                 <input type="hidden" name="recordId" value="@myRecord.Id" />
                                 <input type="hidden" name="responseStatus" value="2" />
                                 <button type="submit" class="btn btn-outline-danger btn-sm px-3 fw-bold" style="min-height: 40px;">
-                                    <i class="bi bi-hand-thumbs-down-fill me-1"></i> Báo vắng
+                                    <i data-lucide="thumbs-down" class="me-1" aria-hidden="true"></i> Báo vắng
                                 </button>
                             </form>
                         </div>
@@ -524,7 +541,7 @@
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                     <div>
                         <div class="d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded @(isPlayerRsvpClosed ? "bg-secondary-subtle text-secondary" : "bg-success-subtle text-success") small fw-bold mb-1">
-                            <i class="bi @(isPlayerRsvpClosed ? "bi-clock-history" : "bi-lightning-charge-fill text-warning")"></i>
+                            <i data-lucide="@(isPlayerRsvpClosed ? "history" : "zap")" class="@(isPlayerRsvpClosed ? "" : "text-warning")" aria-hidden="true"></i>
                             @(isPlayerRsvpClosed ? "PHẢN HỒI BÁO QUÂN ĐÃ ĐÓNG" : "ĐIỂM DANH NHANH QUA ZALO (1 CHẠM)")
                         </div>
                         <h5 class="fw-bold text-dark mb-1">
@@ -555,9 +572,9 @@
                                     {
                                         string statusLabel = r.Response switch
                                         {
-                                            AloBall.Web.Data.Entities.ResponseStatus.Attending => "✅ Có mặt",
-                                            AloBall.Web.Data.Entities.ResponseStatus.Excused => "❌ Báo vắng",
-                                            _ => "⏳ Chưa báo"
+                                            AloBall.Web.Data.Entities.ResponseStatus.Attending => "Có mặt",
+                                            AloBall.Web.Data.Entities.ResponseStatus.Excused => "Báo vắng",
+                                            _ => "Chưa báo"
                                         };
                                         string claimedNote = string.IsNullOrEmpty(r.Player.LinkedUserId) ? " (Chưa nhận hồ sơ)" : "";
                                         <option value="@r.Id">
@@ -568,10 +585,10 @@
                             </div>
                             <div class="d-flex gap-2">
                                 <button type="submit" name="responseStatus" value="1" class="btn btn-success flex-fill fw-bold d-inline-flex align-items-center justify-content-center shadow-sm" style="min-height: 48px; border-radius: 10px;">
-                                    <i class="bi bi-hand-thumbs-up-fill me-1"></i> Có mặt ⚽
+                                    <i data-lucide="thumbs-up" class="me-1" aria-hidden="true"></i> Có mặt
                                 </button>
                                 <button type="submit" name="responseStatus" value="2" class="btn btn-outline-danger flex-fill fw-bold d-inline-flex align-items-center justify-content-center" style="min-height: 48px; border-radius: 10px;">
-                                    <i class="bi bi-hand-thumbs-down-fill me-1"></i> Xin nghỉ
+                                    <i data-lucide="thumbs-down" class="me-1" aria-hidden="true"></i> Xin nghỉ
                                 </button>
                             </div>
                         </form>
@@ -587,7 +604,7 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
                         <h6 class="fw-bold text-dark mb-0">
-                            <i class="bi bi-clipboard-check-fill text-primary me-2"></i>Tình hình Điểm danh & Quân số (@attendanceSession.Team?.Name ?? "Đội bóng")
+                            Tình hình Điểm danh & Quân số (@attendanceSession.Team?.Name ?? "Đội bóng")
                         </h6>
                         <small class="text-muted">
                             Hạn chót phản hồi: <strong>@attendanceSession.ResponseDeadline.ToString("HH:mm · dd/MM/yyyy")</strong>
@@ -596,21 +613,21 @@
 
                     <div class="d-flex flex-wrap gap-2 align-items-center">
                         <button type="button" class="btn btn-outline-success btn-sm fw-bold d-inline-flex align-items-center shadow-sm" onclick="copyZaloAnnouncement()">
-                            <i class="bi bi-chat-dots-fill me-1 text-success"></i> Copy tin chuẩn Zalo
+                            <i data-lucide="message-circle" class="me-1 text-success" aria-hidden="true"></i> Copy tin chuẩn Zalo
                         </button>
                         <a href="#smartTacticalBoard" class="btn btn-warning btn-sm fw-bold px-3 shadow-sm d-inline-flex align-items-center" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; border: 1.5px solid #34d399; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45); text-transform: uppercase; letter-spacing: 0.5px;">
-                            <i class="bi bi-diagram-3-fill me-1 fs-6"></i> @(isManager ? "Xây dựng đội hình" : "Xem đội hình thi đấu")
+                            <i data-lucide="git-fork" class="me-1 fs-6" aria-hidden="true"></i> @(isManager ? "Xây dựng đội hình" : "Xem đội hình thi đấu")
                         </a>
                         @if (isManager)
                         {
                             <button type="button" class="btn btn-outline-warning btn-sm fw-semibold text-dark" data-bs-toggle="collapse" data-bs-target="#reminderBox" aria-expanded="false">
-                                <i class="bi bi-bell-fill text-warning me-1"></i> Nhắc nhở (@unansweredCount chưa báo)
+                                <i data-lucide="bell" class="text-warning me-1" aria-hidden="true"></i> Nhắc nhở (@unansweredCount chưa báo)
                             </button>
                             <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#deadlineBox" aria-expanded="false">
-                                <i class="bi bi-calendar-event me-1"></i> Đổi hạn chót
+                                <i data-lucide="calendar" class="me-1" aria-hidden="true"></i> Đổi hạn chót
                             </button>
                             <a asp-controller="Attendance" asp-action="Detail" asp-route-id="@attendanceSession.Id" class="btn btn-arena-outline btn-sm">
-                                <i class="bi bi-box-arrow-up-right me-1"></i> Sổ điểm danh
+                                <i data-lucide="external-link" class="me-1" aria-hidden="true"></i> Sổ điểm danh
                             </a>
                         }
                     </div>
@@ -639,7 +656,7 @@
                     <!-- Form gửi nhắc nhở (Collapse) -->
                     <div class="collapse mb-3" id="reminderBox">
                         <div class="p-3 bg-warning-subtle rounded border border-warning">
-                            <h6 class="fw-bold small text-dark mb-1"><i class="bi bi-send-fill me-1"></i> Gửi thông báo & nhắc nhở thành viên chưa điểm danh</h6>
+                            <h6 class="fw-bold small text-dark mb-1">Gửi thông báo & nhắc nhở thành viên chưa điểm danh</h6>
                             <p class="small text-muted mb-2">Hệ thống sẽ gửi thông báo toàn đội và tin nhắn trực tiếp đến <strong>@unansweredCount</strong> cầu thủ chưa phản hồi.</p>
                             <form asp-action="SendMatchReminder" method="post">
                                 @Html.AntiForgeryToken()
@@ -649,7 +666,7 @@
                                     <input type="text" name="customNote" class="form-control form-control-sm" placeholder="Ghi chú thêm từ BHL (vd: mang đủ 2 bộ áo sáng/tối)..." />
                                 </div>
                                 <button type="submit" class="btn btn-warning btn-sm fw-bold">
-                                    <i class="bi bi-bell-fill me-1"></i> Gửi nhắc nhở ngay
+                                    <i data-lucide="bell" class="me-1" aria-hidden="true"></i> Gửi nhắc nhở ngay
                                 </button>
                             </form>
                         </div>
@@ -682,7 +699,7 @@
                 <div class="row g-2">
                     <div class="col-12 col-md-6">
                         <div class="p-2 bg-light rounded border h-100">
-                            <span class="small fw-bold text-success d-block mb-1"><i class="bi bi-check-circle-fill me-1"></i> Danh sách tham gia (@attendingCount):</span>
+                            <span class="small fw-bold text-success d-block mb-1">Danh sách tham gia (@attendingCount):</span>
                             <div class="d-flex flex-wrap gap-1">
                                 @foreach (var r in attendanceSession.Records.Where(r => r.Response == AloBall.Web.Data.Entities.ResponseStatus.Attending))
                                 {
@@ -698,7 +715,7 @@
 
                     <div class="col-12 col-md-6">
                         <div class="p-2 bg-light rounded border h-100">
-                            <span class="small fw-bold text-danger d-block mb-1"><i class="bi bi-bell-fill me-1"></i> Cần phản hồi gấp (@unansweredCount):</span>
+                            <span class="small fw-bold text-danger d-block mb-1"><i data-lucide="bell" class="me-1" aria-hidden="true"></i> Cần phản hồi gấp (@unansweredCount):</span>
                             <div class="d-flex flex-wrap gap-1">
                                 @foreach (var r in attendanceSession.Records.Where(r => r.Response == AloBall.Web.Data.Entities.ResponseStatus.NotRecorded || r.Response == AloBall.Web.Data.Entities.ResponseStatus.NoResponse))
                                 {
@@ -706,7 +723,7 @@
                                 }
                                 @if (unansweredCount == 0)
                                 {
-                                    <span class="small text-success fst-italic"><i class="bi bi-check-all me-1"></i>Tất cả đã phản hồi</span>
+                                    <span class="small text-success fst-italic"><i data-lucide="check-check" class="me-1" aria-hidden="true"></i>Tất cả đã phản hồi</span>
                                 }
                             </div>
                         </div>
@@ -732,7 +749,7 @@
                 <div class="arena-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h6 class="fw-bold text-dark mb-0">
-                            <i class="bi bi-pin-map-fill text-danger me-1"></i> Dịch vụ Sân bóng
+                            Dịch vụ Sân bóng
                         </h6>
                         @if (confirmedPitchRequest != null)
                         {
@@ -752,12 +769,12 @@
                     {
                         <div class="p-2 bg-light rounded border mb-2 small">
                             <div class="fw-bold text-primary">@acceptedPitchOffer.ConfirmedVenueName</div>
-                            <div class="text-muted"><i class="bi bi-geo-alt me-1"></i>@acceptedPitchOffer.ConfirmedAddress</div>
-                            <div><i class="bi bi-clock me-1"></i>@acceptedPitchOffer.ConfirmedStartTime.ToString(@"hh\:mm") – @acceptedPitchOffer.ConfirmedEndTime.ToString(@"hh\:mm") (@acceptedPitchOffer.ConfirmedDate.ToString("dd/MM/yyyy"))</div>
-                            <div><i class="bi bi-cash me-1"></i>Chi phí: <strong>@acceptedPitchOffer.TotalPriceVND.ToString("N0") VNĐ</strong></div>
+                            <div class="text-muted">@acceptedPitchOffer.ConfirmedAddress</div>
+                            <div>@acceptedPitchOffer.ConfirmedStartTime.ToString(@"hh\:mm") – @acceptedPitchOffer.ConfirmedEndTime.ToString(@"hh\:mm") (@acceptedPitchOffer.ConfirmedDate.ToString("dd/MM/yyyy"))</div>
+                            <div>Chi phí: <strong>@acceptedPitchOffer.TotalPriceVND.ToString("N0") VNĐ</strong></div>
                         </div>
                         <a asp-controller="Contact" asp-action="PitchBookingRequestDetails" asp-route-id="@confirmedPitchRequest.Id" class="btn btn-outline-primary btn-sm w-100">
-                            <i class="bi bi-eye me-1"></i> Xem chi tiết đơn đặt sân
+                            <i data-lucide="eye" class="me-1" aria-hidden="true"></i> Xem chi tiết đơn đặt sân
                         </a>
                     }
                     else if (pitchRequests.Any())
@@ -769,7 +786,7 @@
                             <div class="text-muted">Ngày giờ: @latestPitchReq.ServiceDate.ToString("dd/MM/yyyy") @latestPitchReq.StartTime.ToString(@"hh\:mm")</div>
                         </div>
                         <a asp-controller="Contact" asp-action="PitchBookingRequestDetails" asp-route-id="@latestPitchReq.Id" class="btn btn-outline-primary btn-sm w-100">
-                            <i class="bi bi-eye me-1"></i> Theo dõi tiến độ đặt sân
+                            <i data-lucide="eye" class="me-1" aria-hidden="true"></i> Theo dõi tiến độ đặt sân
                         </a>
                     }
                     else
@@ -778,7 +795,7 @@
                         @if (isManager && Model.Status != AloBall.Web.Data.Entities.MatchStatus.Completed)
                         {
                             <a asp-controller="Contact" asp-action="Index" class="btn btn-arena-outline btn-sm w-100">
-                                <i class="bi bi-search me-1"></i> Tìm & Đặt sân bóng
+                                <i data-lucide="search" class="me-1" aria-hidden="true"></i> Tìm & Đặt sân bóng
                             </a>
                         }
                     }
@@ -790,7 +807,7 @@
                 <div class="arena-card p-3 h-100">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h6 class="fw-bold text-dark mb-0">
-                            <i class="bi bi-flag-fill text-warning me-1"></i> Dịch vụ Trọng tài
+                            Dịch vụ Trọng tài
                         </h6>
                         @if (confirmedRefereeRequest != null)
                         {
@@ -809,7 +826,7 @@
                     @if (confirmedRefereeRequest != null && acceptedRefereeProposal != null)
                     {
                         <div class="p-2 bg-light rounded border mb-2 small">
-                            <div class="fw-bold text-success"><i class="bi bi-check-circle me-1"></i>Đã xác nhận tổ trọng tài</div>
+                            <div class="fw-bold text-success">Đã xác nhận tổ trọng tài</div>
                             <div>Chi phí: <strong>@acceptedRefereeProposal.TotalPriceVND.ToString("N0") VNĐ</strong></div>
                             @if (acceptedRefereeProposal.Assignments.Any())
                             {
@@ -831,7 +848,7 @@
                             }
                         </div>
                         <a asp-controller="Contact" asp-action="RefereeRequestDetails" asp-route-id="@confirmedRefereeRequest.Id" class="btn btn-outline-primary btn-sm w-100">
-                            <i class="bi bi-eye me-1"></i> Xem chi tiết điều phối trọng tài
+                            <i data-lucide="eye" class="me-1" aria-hidden="true"></i> Xem chi tiết điều phối trọng tài
                         </a>
                     }
                     else if (refereeRequests.Any())
@@ -843,7 +860,7 @@
                             <div class="text-muted">Ngày: @latestRefReq.ServiceDate.ToString("dd/MM/yyyy") lúc @latestRefReq.StartTime.ToString(@"hh\:mm")</div>
                         </div>
                         <a asp-controller="Contact" asp-action="RefereeRequestDetails" asp-route-id="@latestRefReq.Id" class="btn btn-outline-primary btn-sm w-100">
-                            <i class="bi bi-eye me-1"></i> Xem đề xuất trọng tài
+                            <i data-lucide="eye" class="me-1" aria-hidden="true"></i> Xem đề xuất trọng tài
                         </a>
                     }
                     else
@@ -852,7 +869,7 @@
                         @if (isManager && Model.Status != AloBall.Web.Data.Entities.MatchStatus.Completed)
                         {
                             <a asp-controller="Contact" asp-action="CreateRefereeRequest" asp-route-matchId="@Model.Id" class="btn btn-arena-outline btn-sm w-100">
-                                <i class="bi bi-flag me-1"></i> Yêu cầu trọng tài
+                                <i data-lucide="flag" class="me-1" aria-hidden="true"></i> Yêu cầu trọng tài
                             </a>
                         }
                     }
@@ -866,7 +883,7 @@
             <div class="arena-card p-3 mb-3 bg-light border">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <h6 class="fw-bold text-dark mb-0">
-                        <i class="bi bi-trophy-fill text-warning me-2"></i>Tổng kết & Phong độ chính thức
+                        Tổng kết & Phong độ chính thức
                     </h6>
                     <span class="small text-muted">Chỉ ghi nhận từ các trận đã đối soát hoàn tất</span>
                 </div>
@@ -879,15 +896,15 @@
                                 {
                                     if (Model.ScoreA > Model.ScoreB)
                                     {
-                                        <span class="text-success"><i class="bi bi-award-fill me-1"></i>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên A" : Model.TeamA?.Name ?? "Đội A") thắng (@Model.ScoreA - @Model.ScoreB)</span>
+                                        <span class="text-success">@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên A" : Model.TeamA?.Name ?? "Đội A") thắng (@Model.ScoreA - @Model.ScoreB)</span>
                                     }
                                     else if (Model.ScoreB > Model.ScoreA)
                                     {
-                                        <span class="text-success"><i class="bi bi-award-fill me-1"></i>@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên B" : Model.TeamB?.Name ?? Model.TeamBExternalName ?? "Khách") thắng (@Model.ScoreB - @Model.ScoreA)</span>
+                                        <span class="text-success">@(Model.Category == AloBall.Web.Data.Entities.MatchCategory.Internal ? "Bên B" : Model.TeamB?.Name ?? Model.TeamBExternalName ?? "Khách") thắng (@Model.ScoreB - @Model.ScoreA)</span>
                                     }
                                     else
                                     {
-                                        <span class="text-primary"><i class="bi bi-dash-circle-fill me-1"></i>Hai đội hòa nhau (@Model.ScoreA - @Model.ScoreB)</span>
+                                        <span class="text-primary">Hai đội hòa nhau (@Model.ScoreA - @Model.ScoreB)</span>
                                     }
                                 }
                             </div>
@@ -907,27 +924,45 @@
             </div>
         }
 
-        <!-- SECTION 5: CẬP NHẬT TỈ SỐ (Dành cho Lãnh đạo) -->
-        @if (isManagerA || isManagerB)
+        <!-- SECTION 5: CẬP NHẬT TỈ SỐ REAL-TIME (Mọi thành viên tham gia trận đều cập nhật được, không tải lại trang) -->
+        @if (canUpdateScore)
         {
-            <div class="arena-card p-3 mb-3">
-                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-pencil-square me-2"></i>Cập nhật kết quả trận đấu</h6>
-                <form asp-action="UpdateScore" method="post" class="row g-2 align-items-center">
+            <div class="arena-card p-3 mb-3" id="liveScoreEditorCard">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h6 class="fw-bold text-dark mb-0">Cập nhật tỉ số trực tiếp</h6>
+                        <div class="small text-muted">Bất kỳ ai tham gia trận đấu đều có thể cập nhật tức thì · Tự động đồng bộ &amp; chống trùng khi 2 người lưu cùng lúc.</div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle" id="liveScoreConnectionState">Đồng bộ tức thì</span>
+                </div>
+                <form id="liveScoreForm" asp-action="UpdateScore" method="post" class="row g-2 align-items-end">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="matchId" value="@Model.Id" />
-                    <div class="col-4">
-                        <label class="small text-muted">Bàn thắng @(Model.TeamA?.Name ?? "Đội A")</label>
-                        <input type="number" name="scoreA" class="form-control text-center fw-bold" value="@(Model.ScoreA ?? 0)" min="0" required />
+                    <input type="hidden" name="expectedRevision" id="liveScoreExpectedRevision" value="@matchRevision" />
+                    <input type="hidden" name="clientRequestId" id="liveScoreClientRequestId" value="" />
+                    <div class="col-12 col-sm-4">
+                        <label class="small text-muted fw-semibold d-block mb-1" for="liveScoreInputA">@sideALabel</label>
+                        <div class="input-group">
+                            <button type="button" class="btn btn-arena-outline js-score-step" data-target="liveScoreInputA" data-delta="-1" aria-label="Giảm bàn thắng @sideALabel">−</button>
+                            <input type="number" id="liveScoreInputA" name="scoreA" class="form-control text-center fw-bold fs-5" value="@(Model.ScoreA ?? 0)" min="0" max="99" required />
+                            <button type="button" class="btn btn-arena-outline js-score-step" data-target="liveScoreInputA" data-delta="1" aria-label="Tăng bàn thắng @sideALabel">+</button>
+                        </div>
                     </div>
-                    <div class="col-4">
-                        <label class="small text-muted">Bàn thắng @(Model.TeamB?.Name ?? Model.TeamBExternalName ?? "Khách")</label>
-                        <input type="number" name="scoreB" class="form-control text-center fw-bold" value="@(Model.ScoreB ?? 0)" min="0" required />
+                    <div class="col-12 col-sm-4">
+                        <label class="small text-muted fw-semibold d-block mb-1" for="liveScoreInputB">@sideBLabel</label>
+                        <div class="input-group">
+                            <button type="button" class="btn btn-arena-outline js-score-step" data-target="liveScoreInputB" data-delta="-1" aria-label="Giảm bàn thắng @sideBLabel">−</button>
+                            <input type="number" id="liveScoreInputB" name="scoreB" class="form-control text-center fw-bold fs-5" value="@(Model.ScoreB ?? 0)" min="0" max="99" required />
+                            <button type="button" class="btn btn-arena-outline js-score-step" data-target="liveScoreInputB" data-delta="1" aria-label="Tăng bàn thắng @sideBLabel">+</button>
+                        </div>
                     </div>
-                    <div class="col-4">
-                        <label class="small text-muted d-none d-md-block">&nbsp;</label>
-                        <button type="submit" class="btn btn-arena-primary w-100">Lưu Tỉ Số & Điểm AB</button>
+                    <div class="col-12 col-sm-4">
+                        <button type="submit" id="liveScoreSaveBtn" class="btn btn-arena-primary w-100 fw-bold" style="min-height: 44px;">
+                            Lưu Tỉ Số &amp; Đồng Bộ
+                        </button>
                     </div>
                 </form>
+                <div id="liveScoreFeedback" class="small mt-2 d-none" role="status" aria-live="polite"></div>
             </div>
         }
 
@@ -935,7 +970,7 @@
         <div class="arena-card p-3 mb-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <h6 class="fw-bold text-dark mb-0">
-                    <span class="me-1">🔥</span> Đội hình thi đấu & Bàn thắng (Tính điểm AB)
+                    Đội hình thi đấu & Bàn thắng (Tính điểm AB)
                 </h6>
                 <span class="small text-muted">Có mặt thi đấu: +1 AB nếu thắng • Ghi bàn: +3 AB • Kiến tạo: +1 AB</span>
             </div>
@@ -951,7 +986,7 @@
             {
                 <div class="mt-3 pt-3 border-top">
                     <a class="small text-muted text-decoration-none d-flex align-items-center mb-2" data-bs-toggle="collapse" href="#quickLineupList" role="button" aria-expanded="false">
-                        <i class="bi bi-list-check me-1"></i> Bảng kiểm nhanh danh sách cầu thủ ra sân <i class="bi bi-chevron-down ms-1"></i>
+                        <i data-lucide="list-checks" class="me-1" aria-hidden="true"></i> Bảng kiểm nhanh danh sách cầu thủ ra sân <i data-lucide="chevron-down" class="ms-1" aria-hidden="true"></i>
                     </a>
                     <div class="collapse show" id="quickLineupList">
                 <!-- Trận giao lưu đối ngoại -->
@@ -1079,18 +1114,19 @@
                     <span class="fw-bold small text-dark">Danh sách bàn thắng đã ghi nhận:</span>
                 </div>
 
+                <div id="liveGoalEventsContainer">
                 @if (!Model.GoalEvents.Any())
                 {
-                    <p class="small text-muted mb-2 fst-italic">Chưa có bàn thắng nào được ghi nhận.</p>
+                    <p class="small text-muted mb-2 fst-italic" id="liveGoalEventsEmpty">Chưa có bàn thắng nào được ghi nhận.</p>
                 }
                 else
                 {
-                    <div class="list-group list-group-flush mb-3">
+                    <div class="list-group list-group-flush mb-3" id="liveGoalEventsList">
                         @foreach (var ge in Model.GoalEvents)
                         {
                             <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
                                 <div>
-                                    <span class="badge bg-primary me-1">⚽ @(ge.TeamId == Model.TeamAId ? Model.TeamA?.Name ?? "Đội A" : (Model.TeamB?.Name ?? "Khách"))</span>
+                                    <span class="badge bg-primary me-1">@(ge.TeamId == Model.TeamAId ? Model.TeamA?.Name ?? "Đội A" : (Model.TeamB?.Name ?? "Khách"))</span>
                                     <strong>@ge.Scorer.FullName</strong>
                                     @if (ge.Assist != null)
                                     {
@@ -1103,7 +1139,7 @@
                                 </div>
                                 @if ((isManagerA && ge.TeamId == Model.TeamAId) || (isManagerB && ge.TeamId == Model.TeamBId))
                                 {
-                                    <form asp-action="DeleteGoalEvent" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa bàn thắng này? Điểm AB sẽ được thu hồi tự động.');">
+                                    <form asp-action="DeleteGoalEvent" method="post" class="d-inline js-ajax-delete-goal">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="goalId" value="@ge.Id" />
                                         <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Xóa</button>
@@ -1113,13 +1149,14 @@
                         }
                     </div>
                 }
+                </div>
 
-                <!-- Form thêm bàn thắng cho Đội A hoặc Đội B tùy quyền quản lý -->
-                @if (isManagerA)
+                <!-- Form thêm bàn thắng cho Đội A hoặc Đội B (thành viên tham gia trận đều ghi nhận được, không reload trang) -->
+                @if (isManagerA || memberA)
                 {
                     <div class="p-2 bg-white border rounded-2 mb-2">
                         <span class="small fw-bold text-dark d-block mb-1">Ghi nhận bàn thắng cho @(Model.TeamA?.Name ?? "Đội A"):</span>
-                        <form asp-action="AddGoalEvent" method="post" class="row g-2 align-items-end">
+                        <form asp-action="AddGoalEvent" method="post" class="row g-2 align-items-end js-ajax-add-goal">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@Model.Id" />
                             <input type="hidden" name="teamId" value="@Model.TeamAId" />
@@ -1151,11 +1188,11 @@
                     </div>
                 }
 
-                @if (isManagerB && Model.TeamB != null)
+                @if ((isManagerB || memberB) && Model.TeamB != null)
                 {
                     <div class="p-2 bg-white border rounded-2 mb-2">
                         <span class="small fw-bold text-dark d-block mb-1">Ghi nhận bàn thắng cho @Model.TeamB.Name:</span>
-                        <form asp-action="AddGoalEvent" method="post" class="row g-2 align-items-end">
+                        <form asp-action="AddGoalEvent" method="post" class="row g-2 align-items-end js-ajax-add-goal">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@Model.Id" />
                             <input type="hidden" name="teamId" value="@Model.TeamBId!.Value" />
@@ -1189,7 +1226,7 @@
 
                 <hr class="my-3" />
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fw-bold small text-dark"><i class="bi bi-card-heading text-warning me-1"></i>Thẻ phạt (Vàng / Đỏ):</span>
+                    <span class="fw-bold small text-dark"><i data-lucide="credit-card" class="text-warning me-1" aria-hidden="true"></i>Thẻ phạt (Vàng / Đỏ):</span>
                 </div>
                 @if (!Model.CardEvents.Any())
                 {
@@ -1203,7 +1240,7 @@
                             <div class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
                                 <div>
                                     <span class="badge @(ce.CardType == AloBall.Web.Data.Entities.MatchCardType.Red ? "bg-danger" : "bg-warning text-dark") me-1">
-                                        @(ce.CardType == AloBall.Web.Data.Entities.MatchCardType.Red ? "🟥 Thẻ đỏ" : "🟨 Thẻ vàng")
+                                        <span class="ab-card-mark @(ce.CardType == AloBall.Web.Data.Entities.MatchCardType.Red ? "ab-card-mark--red" : "ab-card-mark--yellow")" aria-hidden="true"></span>@(ce.CardType == AloBall.Web.Data.Entities.MatchCardType.Red ? "Thẻ đỏ" : "Thẻ vàng")
                                     </span>
                                     <strong>@ce.Player.FullName</strong>
                                     @if (ce.Minute.HasValue) { <span class="small text-muted ms-1">(@ce.Minute')</span> }
@@ -1249,8 +1286,8 @@
                         <div class="col-6 col-md-3">
                             <label class="small text-muted fw-semibold">Loại thẻ</label>
                             <select name="cardType" class="form-select form-select-sm" style="min-height: 40px;">
-                                <option value="1">🟨 Thẻ vàng</option>
-                                <option value="2">🟥 Thẻ đỏ</option>
+                                <option value="1">Thẻ vàng</option>
+                                <option value="2">Thẻ đỏ</option>
                             </select>
                         </div>
                         <div class="col-6 col-md-2">
@@ -1272,7 +1309,7 @@
             var opponentName = isManagerA ? (Model.TeamB?.Name ?? "Đối thủ") : Model.TeamA?.Name ?? "Đội A";
 
             <div class="arena-card p-3 mb-3">
-                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-star-half text-warning me-2"></i>Đánh giá đối thủ (@opponentName)</h6>
+                <h6 class="fw-bold text-dark mb-2">Đánh giá đối thủ (@opponentName)</h6>
                 <p class="text-muted small mb-3">
                     Đánh giá fair-play, văn minh sân cỏ sau trận. <strong>Lưu ý:</strong> Đánh giá 1 sao hợp lệ sẽ được chuyển đến Platform Admin để thẩm định vi phạm.
                 </p>
@@ -1284,11 +1321,11 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Số sao đánh giá (1 - 5 sao)</label>
                         <select name="stars" class="form-select" required>
-                            <option value="5">⭐⭐⭐⭐⭐ 5 sao - Rất fair-play, nhiệt tình, giao lưu tuyệt vời</option>
-                            <option value="4">⭐⭐⭐⭐ 4 sao - Thi đấu tốt, đúng giờ</option>
-                            <option value="3">⭐⭐⭐ 3 sao - Bình thường</option>
-                            <option value="2">⭐⭐ 2 sao - Trễ giờ hoặc có va chạm không cần thiết</option>
-                            <option value="1">⭐ 1 sao - Bạo lực, phi thể thao (Bắt buộc ghi rõ lý do)</option>
+                            <option value="5">5 sao - Rất fair-play, nhiệt tình, giao lưu tuyệt vời</option>
+                            <option value="4">4 sao - Thi đấu tốt, đúng giờ</option>
+                            <option value="3">3 sao - Bình thường</option>
+                            <option value="2">2 sao - Trễ giờ hoặc có va chạm không cần thiết</option>
+                            <option value="1">1 sao - Bạo lực, phi thể thao (Bắt buộc ghi rõ lý do)</option>
                         </select>
                     </div>
 
@@ -1305,7 +1342,7 @@
                                 <div>
                                     <input type="checkbox" class="fc27-vibe-check" id="@checkId" name="vibeTags" value="@vibeTag" onchange="onVibeCheckChanged(this)" />
                                     <label class="fc27-vibe-checkbox-label" for="@checkId">
-                                        <i class="bi bi-tag-fill"></i> @vibeTag
+                                        @vibeTag
                                     </label>
                                 </div>
                             }
@@ -1374,14 +1411,14 @@
         @if (Model.Reviews.Any())
         {
             <div class="arena-card p-3 mb-3">
-                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-chat-quote-fill text-primary me-2"></i>Đánh giá sau trận</h6>
+                <h6 class="fw-bold text-dark mb-3">Đánh giá sau trận</h6>
                 <div class="list-group list-group-flush">
                     @foreach (var rev in Model.Reviews)
                     {
                         <div class="list-group-item px-0 py-2">
                             <div class="d-flex justify-content-between align-items-center">
                                 <strong>@rev.ReviewerTeam.Name</strong>
-                                <span class="text-warning">@string.Concat(Enumerable.Repeat("⭐", rev.RatingStars))</span>
+                                <span class="text-warning d-inline-flex gap-1" aria-label="@rev.RatingStars sao">@for (var si = 0; si < rev.RatingStars; si++) { <i data-lucide="star" aria-hidden="true"></i> }</span>
                             </div>
                             @{
                                 var revVibes = AloBall.Web.Models.PlayStyleCatalog.ParseVibeTags(rev.PlayStyleVibeTags);
@@ -1410,7 +1447,7 @@
     <div id="zaloCopyToast" class="toast align-items-center text-bg-success border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
             <div class="toast-body fw-semibold">
-                <i class="bi bi-check2-circle me-2 fs-5"></i> Đã copy tin nhắn chuẩn Zalo! Hãy dán vào nhóm chat của đội.
+                <i data-lucide="check-circle" class="me-2 fs-5" aria-hidden="true"></i> Đã copy tin nhắn chuẩn Zalo! Hãy dán vào nhóm chat của đội.
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
@@ -1455,11 +1492,278 @@
             const toastEl = document.getElementById('zaloCopyToast');
             if (toastEl && window.bootstrap) {
                 const body = toastEl.querySelector('.toast-body');
-                if (body) body.innerHTML = '<i class="bi bi-check2-circle me-2 fs-5"></i> Đã copy tin nhắn chuẩn Zalo! Hãy dán vào nhóm chat của đội.';
+                if (body) body.innerHTML = '<i data-lucide="check-circle" class="me-2 fs-5" aria-hidden="true"></i> Đã copy tin nhắn chuẩn Zalo! Hãy dán vào nhóm chat của đội.';
                 bootstrap.Toast.getOrCreateInstance(toastEl).show();
             } else {
                 alert('Đã copy tin nhắn thông báo chuẩn Zalo vào bộ nhớ tạm! Bạn có thể dán ngay vào nhóm Zalo.');
             }
         }
     }
+
+    // === REAL-TIME SCORE & GOAL SYNC (NO PAGE RELOAD, NO SCROLL JUMP) ===
+    (function () {
+        const matchId = '@Model.Id';
+        const teamAId = '@Model.TeamAId';
+        const teamBId = '@(Model.TeamBId?.ToString() ?? "")';
+        const teamAName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TeamA?.Name ?? "Đội A"));
+        const teamBName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TeamB?.Name ?? Model.TeamBExternalName ?? "Khách"));
+        const canDeleteTeamA = @(isManagerA ? "true" : "false");
+        const canDeleteTeamB = @(isManagerB ? "true" : "false");
+        const csrfToken = document.querySelector('#liveScoreForm input[name="__RequestVerificationToken"]')?.value
+            || document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+        const scoreForm = document.getElementById('liveScoreForm');
+        const inputA = document.getElementById('liveScoreInputA');
+        const inputB = document.getElementById('liveScoreInputB');
+        const revInput = document.getElementById('liveScoreExpectedRevision');
+        const reqIdInput = document.getElementById('liveScoreClientRequestId');
+        const saveBtn = document.getElementById('liveScoreSaveBtn');
+        const feedbackEl = document.getElementById('liveScoreFeedback');
+        const liveScoreA = document.getElementById('liveScoreA');
+        const liveScoreB = document.getElementById('liveScoreB');
+        const liveScoreMeta = document.getElementById('liveScoreMeta');
+        const statusBadge = document.getElementById('liveScoreStatusBadge');
+        const confirmStatusA = document.getElementById('liveConfirmStatusA');
+        const confirmStatusB = document.getElementById('liveConfirmStatusB');
+        let isSavingScore = false;
+        let lastOwnRequestId = null;
+
+        function genRequestId() {
+            if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+            return 'req-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+        }
+
+        function setFeedback(message, type) {
+            if (!feedbackEl) return;
+            feedbackEl.className = `small mt-2 alert py-2 px-3 mb-0 alert-${type || 'success'}`;
+            feedbackEl.textContent = message;
+        }
+
+        function applyScoreToDom(data, isRemote) {
+            if (!data) return;
+            if (liveScoreA) liveScoreA.textContent = data.scoreA;
+            if (liveScoreB) liveScoreB.textContent = data.scoreB;
+            if (inputA && document.activeElement !== inputA) inputA.value = data.scoreA;
+            if (inputB && document.activeElement !== inputB) inputB.value = data.scoreB;
+            if (revInput && typeof data.revision === 'number') revInput.value = data.revision;
+
+            if (liveScoreMeta && data.updatedBy) {
+                const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                liveScoreMeta.innerHTML = `Cập nhật bởi <strong>${escapeHtml(data.updatedBy)}</strong> lúc ${timeStr}`;
+            }
+
+            if (statusBadge) {
+                const bothConfirmed = data.confirmedByTeamA && (data.confirmedByTeamB || !data.hasTeamB);
+                if (bothConfirmed) {
+                    statusBadge.className = 'badge bg-success px-3 py-2 rounded-pill';
+                    statusBadge.textContent = 'Kết quả chính thức (Đã xác nhận 2 bên)';
+                } else {
+                    statusBadge.className = 'badge bg-warning text-dark px-3 py-2 rounded-pill';
+                    statusBadge.textContent = 'Đang chờ xác nhận đối chiếu tỉ số';
+                }
+            }
+
+            if (confirmStatusA) {
+                confirmStatusA.className = `badge ${data.confirmedByTeamA ? 'bg-success-subtle text-success border border-success' : 'bg-light text-muted border'} px-2 py-1`;
+                confirmStatusA.textContent = `${teamAName}: ${data.confirmedByTeamA ? 'Đã xác nhận' : 'Chưa xác nhận'}`;
+            }
+            if (confirmStatusB) {
+                confirmStatusB.className = `badge ${data.confirmedByTeamB ? 'bg-success-subtle text-success border border-success' : 'bg-light text-muted border'} px-2 py-1`;
+                confirmStatusB.textContent = `${teamBName}: ${data.confirmedByTeamB ? 'Đã xác nhận' : 'Chưa xác nhận'}`;
+            }
+
+            if (isRemote && (!data.clientRequestId || data.clientRequestId !== lastOwnRequestId)) {
+                setFeedback(`Tỉ số vừa được ${data.updatedBy || 'đồng đội'} cập nhật trực tiếp thành ${data.scoreA} - ${data.scoreB}.`, 'info');
+                if (window.AloBallRealtime) {
+                    window.AloBallRealtime.showToast('Tỉ số vừa cập nhật', `${data.updatedBy || 'Thành viên'}: ${data.scoreA} - ${data.scoreB}`, { variant: 'success', delay: 4000 });
+                }
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function renderGoalsList(goals) {
+            const container = document.getElementById('liveGoalEventsContainer');
+            if (!container) return;
+            if (!goals || !goals.length) {
+                container.innerHTML = '<p class="small text-muted mb-2 fst-italic" id="liveGoalEventsEmpty">Chưa có bàn thắng nào được ghi nhận.</p>';
+                return;
+            }
+            const items = goals.map((g) => {
+                const canDel = (canDeleteTeamA && g.teamId === teamAId) || (canDeleteTeamB && g.teamId === teamBId);
+                const assistHtml = g.assistName ? `<span class="small text-muted ms-2">(Kiến tạo: <strong>${escapeHtml(g.assistName)}</strong>)</span>` : '';
+                const minHtml = g.minute != null ? `<span class="badge bg-light text-muted border ms-1">Phút ${g.minute}'</span>` : '';
+                const delHtml = canDel ? `
+                    <form action="/Matches/DeleteGoalEvent" method="post" class="d-inline js-ajax-delete-goal">
+                        <input type="hidden" name="__RequestVerificationToken" value="${escapeHtml(csrfToken)}" />
+                        <input type="hidden" name="goalId" value="${escapeHtml(g.id)}" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Xóa</button>
+                    </form>` : '';
+                return `
+                    <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-primary me-1">${escapeHtml(g.teamName || (g.teamId === teamAId ? teamAName : teamBName))}</span>
+                            <strong>${escapeHtml(g.scorerName)}</strong>
+                            ${assistHtml}${minHtml}
+                        </div>
+                        ${delHtml}
+                    </div>`;
+            }).join('');
+            container.innerHTML = `<div class="list-group list-group-flush mb-3" id="liveGoalEventsList">${items}</div>`;
+        }
+
+        document.querySelectorAll('.js-score-step').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                const delta = parseInt(btn.getAttribute('data-delta') || '0', 10);
+                const input = document.getElementById(targetId);
+                if (!input) return;
+                const next = Math.max(0, Math.min(99, (parseInt(input.value || '0', 10) || 0) + delta));
+                input.value = next;
+            });
+        });
+
+        if (scoreForm) {
+            scoreForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (isSavingScore) return;
+                isSavingScore = true;
+                const reqId = genRequestId();
+                lastOwnRequestId = reqId;
+                if (reqIdInput) reqIdInput.value = reqId;
+                const prevText = saveBtn ? saveBtn.textContent : '';
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = 'Đang đồng bộ...';
+                }
+
+                try {
+                    const formData = new FormData(scoreForm);
+                    const resp = await fetch(scoreForm.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                        body: formData
+                    });
+                    const json = await resp.json().catch(() => ({}));
+                    if (resp.ok && json.success) {
+                        if (json.data) {
+                            if (inputA) inputA.value = json.data.scoreA;
+                            if (inputB) inputB.value = json.data.scoreB;
+                            applyScoreToDom(json.data, false);
+                        }
+                        setFeedback(json.message || 'Đã cập nhật tỉ số thành công!', json.deduplicated ? 'info' : 'success');
+                    } else if (resp.status === 409 && json.code === 'SCORE_CONFLICT') {
+                        if (inputA) inputA.value = json.currentScoreA;
+                        if (inputB) inputB.value = json.currentScoreB;
+                        if (revInput && typeof json.revision === 'number') revInput.value = json.revision;
+                        if (liveScoreA) liveScoreA.textContent = json.currentScoreA;
+                        if (liveScoreB) liveScoreB.textContent = json.currentScoreB;
+                        setFeedback(json.message || 'Có người khác vừa cập nhật tỉ số. Vui lòng kiểm tra lại.', 'warning');
+                    } else {
+                        setFeedback(json.message || 'Không thể lưu tỉ số. Vui lòng thử lại.', 'danger');
+                    }
+                } catch (_) {
+                    setFeedback('Lỗi kết nối mạng. Vui lòng thử lại.', 'danger');
+                } finally {
+                    isSavingScore = false;
+                    if (saveBtn) {
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = prevText || 'Lưu Tỉ Số & Đồng Bộ';
+                    }
+                }
+            });
+        }
+
+        // AJAX cho nút Xác nhận tỉ số (không reload trang)
+        document.querySelectorAll('.js-ajax-confirm-score').forEach((form) => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = form.querySelector('button[type="submit"]');
+                if (btn) btn.disabled = true;
+                try {
+                    const resp = await fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                        body: new FormData(form)
+                    });
+                    const json = await resp.json().catch(() => ({}));
+                    if (resp.ok && json.success) {
+                        if (json.data) applyScoreToDom(json.data, false);
+                        form.remove();
+                        setFeedback(json.message || 'Đã xác nhận tỉ số trận đấu!', 'success');
+                    } else {
+                        setFeedback(json.message || 'Không thể xác nhận tỉ số.', 'danger');
+                        if (btn) btn.disabled = false;
+                    }
+                } catch (_) {
+                    if (btn) btn.disabled = false;
+                }
+            });
+        });
+
+        // AJAX cho Thêm & Xóa bàn thắng (không reload trang)
+        document.querySelectorAll('.js-ajax-add-goal').forEach((form) => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = form.querySelector('button[type="submit"]');
+                if (btn) btn.disabled = true;
+                try {
+                    const resp = await fetch(form.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                        body: new FormData(form)
+                    });
+                    const json = await resp.json().catch(() => ({}));
+                    if (resp.ok && json.success) {
+                        form.reset();
+                        if (window.AloBallRealtime) {
+                            window.AloBallRealtime.showToast('Ghi nhận bàn thắng', json.message || 'Đã lưu bàn thắng.', { variant: 'success', delay: 3500 });
+                        }
+                    } else if (window.AloBallRealtime) {
+                        window.AloBallRealtime.showToast('Không thể lưu bàn thắng', json.message || 'Vui lòng kiểm tra lại.', { variant: 'danger', delay: 4500 });
+                    }
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+            });
+        });
+
+        document.addEventListener('submit', async (e) => {
+            const form = e.target;
+            if (!form || !form.classList || !form.classList.contains('js-ajax-delete-goal')) return;
+            e.preventDefault();
+            if (!confirm('Bạn có chắc muốn xóa bàn thắng này? Điểm AB sẽ được thu hồi tự động.')) return;
+            const btn = form.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            try {
+                const resp = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    body: new FormData(form)
+                });
+                const json = await resp.json().catch(() => ({}));
+                if (resp.ok && json.success && window.AloBallRealtime) {
+                    window.AloBallRealtime.showToast('Đã xóa bàn thắng', json.message || 'Đã thu hồi điểm AB.', { variant: 'secondary', delay: 3500 });
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        });
+
+        if (window.AloBallRealtime) {
+            window.AloBallRealtime.on('ScoreUpdated', (payload) => {
+                if (payload && String(payload.matchId).toLowerCase() === matchId.toLowerCase()) {
+                    applyScoreToDom(payload, true);
+                }
+            });
+            window.AloBallRealtime.on('GoalEventsUpdated', (payload) => {
+                if (payload && String(payload.matchId).toLowerCase() === matchId.toLowerCase()) {
+                    renderGoalsList(payload.goals || []);
+                }
+            });
+            window.AloBallRealtime.joinMatch(matchId);
+        }
+    })();
 </script>

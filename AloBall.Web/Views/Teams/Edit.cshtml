@@ -1,4 +1,4 @@
-﻿@model AloBall.Web.Models.TeamProfileInput
+@model AloBall.Web.Models.TeamProfileInput
 @{ ViewData["Title"] = "Hồ sơ đội bóng"; }
 @await Html.PartialAsync("_TeamNavigation", Model.Id)
 <div class="workspace-heading"><div><span class="eyebrow">Bản sắc câu lạc bộ</span><h1>Hồ sơ đội bóng</h1><p>Thông tin để mọi người biết đến đội của bạn.</p></div></div>
@@ -15,7 +15,7 @@
         <!-- TẢI ẢNH LOGO LÊN -->
         <div class="col-12">
             <label class="form-label fw-bold d-block">
-                <i class="bi bi-shield-shaded me-1 text-primary"></i> Logo đội bóng
+                Logo đội bóng
             </label>
             <div class="logo-upload-card border rounded-3 p-3 text-center position-relative" style="border: 2px dashed #cbd5e1; background: #f8fafc;">
                 <input type="file" id="editLogoFileInput" name="LogoFile" accept="image/png,image/jpeg,image/webp,image/jpg" class="d-none" onchange="previewEditLogo(event)" />
@@ -25,7 +25,7 @@
                     </div>
                     <div class="text-start">
                         <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm" onclick="document.getElementById('editLogoFileInput').click()">
-                            <i class="bi bi-cloud-arrow-up-fill me-1"></i> Tải ảnh logo mới
+                            <i data-lucide="upload-cloud" class="me-1" aria-hidden="true"></i> Tải ảnh logo mới
                         </button>
                         <div class="text-muted small mt-1" style="font-size: 0.75rem;">Hỗ trợ PNG, JPG, WEBP (Tối đa 5MB)</div>
                     </div>
@@ -40,7 +40,7 @@
         <div class="col-md-6"><label asp-for="HomePitch" class="form-label">Sân nhà</label><input asp-for="HomePitch" class="form-control" placeholder="Tên sân và địa chỉ" /></div>
     </div></section>
     <section class="editor-section">
-        <h2><i class="bi bi-qr-code-scan text-success me-1"></i> Tài khoản ngân hàng CLB (VietQR)</h2>
+        <h2>Tài khoản ngân hàng CLB (VietQR)</h2>
         <p>Lưu một lần để tự động tạo mã QR VietQR thu tiền sân &amp; Tăng 2 cho từng cầu thủ sau mỗi trận.</p>
         <div class="row g-3">
             <div class="col-md-4">

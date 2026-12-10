@@ -80,18 +80,56 @@
         color: #1e293b;
     }
 
-    /* Notes / Stories Tray */
+    /* Notes / Stories Tray (lướt ngang mượt + nút mũi tên trái/phải + kéo chuột) */
+    .ig-notes-shell {
+        position: relative;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
     .ig-notes-tray {
-        padding: 12px 18px 16px 18px;
+        padding: 12px 38px 16px 38px;
         display: flex;
         gap: 18px;
         overflow-x: auto;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        scroll-behavior: smooth;
         scrollbar-width: none;
         background: #fafafa;
+        cursor: grab;
+        user-select: none;
+    }
+    .ig-notes-tray.is-dragging {
+        cursor: grabbing;
+        scroll-behavior: auto;
     }
     .ig-notes-tray::-webkit-scrollbar {
         display: none;
+    }
+    .ig-tray-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 4;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(15, 23, 42, 0.78);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .ig-tray-nav:hover {
+        background: rgba(15, 23, 42, 0.96);
+        transform: translateY(-50%) scale(1.06);
+    }
+    .ig-tray-nav.prev { left: 8px; }
+    .ig-tray-nav.next { right: 8px; }
+    .ig-tray-nav.is-hidden {
+        opacity: 0;
+        pointer-events: none;
     }
     .ig-note-item {
         display: flex;
@@ -194,10 +232,28 @@
         color: #0f172a;
     }
 
-    /* Player Conversation List */
+    /* Player Conversation List (cuộn nội bộ gọn trong 1 khung màn hình, không phải kéo trang xuống sâu) */
     .ig-conversation-list {
         display: flex;
         flex-direction: column;
+        max-height: clamp(320px, 50vh, 480px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+    }
+    .ig-conversation-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    .ig-conversation-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .ig-conversation-list::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.42);
+        border-radius: 999px;
+    }
+    .ig-conversation-list::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.68);
     }
     .ig-player-row {
         display: flex;
@@ -329,7 +385,7 @@
     <ul class="nav nav-pills gap-2" id="messageTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link @(activeTab == "inbox" ? "active" : "") fw-bold px-3 py-2" id="inbox-tab" data-bs-toggle="pill" data-bs-target="#inbox-pane" type="button" role="tab">
-                <i class="bi bi-chat-dots-fill me-1"></i> Hộp thư & Cầu thủ
+                <i data-lucide="message-circle" class="me-1" aria-hidden="true"></i> Hộp thư & Cầu thủ
                 @if (unreadCount > 0)
                 {
                     <span class="badge bg-danger rounded-pill ms-1">@unreadCount mới</span>
@@ -338,7 +394,7 @@
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link @(activeTab == "announcements" ? "active" : "") fw-bold px-3 py-2" id="announcements-tab" data-bs-toggle="pill" data-bs-target="#announcements-pane" type="button" role="tab">
-                <i class="bi bi-megaphone-fill me-1"></i> Thông báo toàn đội
+                <i data-lucide="megaphone" class="me-1" aria-hidden="true"></i> Thông báo toàn đội
                 <span class="badge bg-secondary-subtle text-secondary rounded-pill ms-1">@announcements.Count</span>
             </button>
         </li>
@@ -348,7 +404,7 @@
     {
         <div>
             <button class="btn btn-sm btn-outline-warning text-dark fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#announcementModal">
-                <i class="bi bi-megaphone-fill me-1 text-warning"></i> Đăng thông báo đội
+                <i data-lucide="megaphone" class="me-1 text-warning" aria-hidden="true"></i> Đăng thông báo đội
             </button>
         </div>
     }
@@ -364,29 +420,33 @@
             <div class="ig-top-bar">
                 <div class="ig-username-dropdown" title="Đội bóng">
                     <span>@team?.Name</span>
-                    <i class="bi bi-chevron-down fs-6 text-muted"></i>
+                    <i data-lucide="chevron-down" class="fs-6 text-muted" aria-hidden="true"></i>
                 </div>
                 <div class="d-flex align-items-center gap-3 text-muted">
                     <span class="badge bg-light text-dark border rounded-pill px-2.5 py-1">
-                        <i class="bi bi-people-fill text-primary me-1"></i> @players.Count cầu thủ
+                        @players.Count cầu thủ
                     </span>
-                    <i class="bi bi-pencil-square fs-5 text-dark" style="cursor: pointer;" title="Nhắn tin nhanh"></i>
+                    <i data-lucide="square-pen" class="fs-5 text-dark" style="cursor: pointer;" title="Nhắn tin nhanh" aria-hidden="true"></i>
                 </div>
             </div>
 
             <!-- 2. Instagram Search Bar (Capsule Pill) -->
             <div class="ig-search-container">
                 <div class="ig-search-box">
-                    <i class="bi bi-search text-muted"></i>
+                    <i data-lucide="search" class="text-muted" aria-hidden="true"></i>
                     <input type="text" id="playerSearchInput" class="ig-search-input" placeholder="Tìm kiếm cầu thủ theo tên, số áo, vị trí..." oninput="onSearchPlayers(this.value)" autocomplete="off" />
                     <button type="button" class="btn btn-sm text-muted p-0 d-none" id="btnClearSearch" onclick="clearPlayerSearch()">
-                        <i class="bi bi-x-circle-fill"></i>
+                        <i data-lucide="x-circle" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- 3. Instagram Notes / Story Bar (Horizontal Scroll) -->
-            <div class="ig-notes-tray">
+            <!-- 3. Instagram Notes / Story Bar (Horizontal Scroll + Arrows + Wheel/Drag) -->
+            <div class="ig-notes-shell">
+                <button type="button" class="ig-tray-nav prev is-hidden" id="igNotesPrev" aria-label="Lướt sang trái" onclick="scrollNotesTray(-240)">
+                    <i data-lucide="chevron-left" aria-hidden="true"></i>
+                </button>
+                <div class="ig-notes-tray" id="igNotesTray">
                 <!-- Cầu thủ của mình (Your Note) -->
                 @{
                     var myPlayer = players.FirstOrDefault(p => p.LinkedUserId == currentUser?.Id);
@@ -414,19 +474,20 @@
                 {
                     if (p.LinkedUserId == currentUser?.Id) continue;
 
-                    string noteStatus = "Sẵn sàng ⚽";
-                    if (p.Position?.Contains("Thủ môn") == true || p.StandardPrimaryPosition == "GK") noteStatus = "GK 🧤";
-                    else if (p.KitNumber == 7 || p.KitNumber == 10) noteStatus = "Đội trưởng ⭐";
-                    else if (p.Position?.Contains("Tiền đạo") == true || p.StandardPrimaryPosition == "ST") noteStatus = "Săn bàn 🔥";
-                    else if (p.Position?.Contains("Tiền vệ") == true) noteStatus = "Kiến tạo 🎯";
-                    else if (p.Position?.Contains("Trung vệ") == true || p.Position?.Contains("Hậu vệ") == true) noteStatus = "Thép 🛡️";
+                    string noteStatus = "Sẵn sàng";
+                    string noteIcon = "check-circle";
+                    if (p.Position?.Contains("Thủ môn") == true || p.StandardPrimaryPosition == "GK") { noteStatus = "GK"; noteIcon = "shield-plus"; }
+                    else if (p.KitNumber == 7 || p.KitNumber == 10) { noteStatus = "Đội trưởng"; noteIcon = "star"; }
+                    else if (p.Position?.Contains("Tiền đạo") == true || p.StandardPrimaryPosition == "ST") { noteStatus = "Săn bàn"; noteIcon = "flame"; }
+                    else if (p.Position?.Contains("Tiền vệ") == true) { noteStatus = "Kiến tạo"; noteIcon = "target"; }
+                    else if (p.Position?.Contains("Trung vệ") == true || p.Position?.Contains("Hậu vệ") == true) { noteStatus = "Hàng thủ"; noteIcon = "shield"; }
 
                     string shortName = p.FullName;
                     var parts = p.FullName.Trim().Split(' ');
                     if (parts.Length >= 2) shortName = parts[^1];
 
                     <a asp-action="Chat" asp-route-teamId="@team?.Id" asp-route-playerId="@p.Id" class="ig-note-item">
-                        <div class="ig-note-bubble text-truncate" title="@noteStatus">@noteStatus</div>
+                        <div class="ig-note-bubble text-truncate" title="@noteStatus"><i data-lucide="@noteIcon" class="me-1" aria-hidden="true"></i>@noteStatus</div>
                         <div class="ig-avatar-ring">
                             <div class="ig-avatar-inner">
                                 @if (!string.IsNullOrEmpty(p.PhotoUrl))
@@ -442,6 +503,10 @@
                         <div class="ig-note-name" title="@p.FullName">@shortName</div>
                     </a>
                 }
+                </div>
+                <button type="button" class="ig-tray-nav next" id="igNotesNext" aria-label="Lướt sang phải" onclick="scrollNotesTray(240)">
+                    <i data-lucide="chevron-right" aria-hidden="true"></i>
+                </button>
             </div>
 
             <!-- 4. Section Title -->
@@ -455,7 +520,7 @@
                 @if (!players.Any())
                 {
                     <div class="text-center py-5 text-muted">
-                        <i class="bi bi-person-x fs-1 d-block mb-2 text-secondary"></i>
+                        <i data-lucide="user-x" class="fs-1 d-block mb-2 text-secondary" aria-hidden="true"></i>
                         <span>Chưa có cầu thủ nào trong danh sách đội bóng.</span>
                     </div>
                 }
@@ -506,7 +571,7 @@
                                     <span class="ig-player-name">@p.FullName</span>
                                     @if (isCaptain)
                                     {
-                                        <i class="bi bi-patch-check-fill text-primary" title="Lãnh đạo đội bóng" style="font-size: 0.85rem;"></i>
+                                        <i data-lucide="badge-check" class="text-primary" title="Lãnh đạo đội bóng" style="font-size: 0.85rem;" aria-hidden="true"></i>
                                     }
                                     @if (p.KitNumber.HasValue)
                                     {
@@ -531,7 +596,7 @@
                                 {
                                     <div class="ig-unread-dot" title="@unread tin mới"></div>
                                 }
-                                <i class="bi bi-camera ig-action-cam" title="Mở hộp chat"></i>
+                                <i data-lucide="camera" class="ig-action-cam" title="Mở hộp chat" aria-hidden="true"></i>
                             </div>
                         </a>
                     }
@@ -547,7 +612,7 @@
         @if (!announcements.Any())
         {
             <div class="arena-card text-center p-5">
-                <div class="display-4 text-warning mb-3"><i class="bi bi-megaphone"></i></div>
+                <div class="display-4 text-warning mb-3"><i data-lucide="megaphone" aria-hidden="true"></i></div>
                 <h5 class="fw-bold text-dark">Chưa có thông báo nào từ Ban cán sự</h5>
                 <p class="text-muted small mb-0">Các thông báo chung về lịch thi đấu, sân bãi và hoạt động của đội sẽ xuất hiện tại đây.</p>
             </div>
@@ -562,7 +627,7 @@
                             <div>
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
-                                        <i class="bi bi-pin-angle-fill me-1"></i> Thông báo toàn đội
+                                        Thông báo toàn đội
                                     </span>
                                     <span class="small text-muted">
                                         Người đăng: <strong>@(string.IsNullOrWhiteSpace(a.SenderUser?.FullName) ? a.SenderUser?.UserName : a.SenderUser.FullName)</strong>
@@ -571,7 +636,7 @@
                                 <h4 class="fw-bold text-dark mb-0">@a.Title</h4>
                             </div>
                             <span class="text-muted small">
-                                <i class="bi bi-clock me-1"></i>@a.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                @a.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
                             </span>
                         </div>
                         <hr class="my-2" />
@@ -591,7 +656,7 @@
             <div class="modal-content border-0 shadow">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold" id="announcementModalLabel">
-                        <i class="bi bi-megaphone text-warning me-2"></i>Đăng thông báo toàn đội
+                        Đăng thông báo toàn đội
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
                 </div>
@@ -615,7 +680,7 @@
                     <div class="modal-footer bg-light">
                         <button type="button" class="btn btn-arena-outline" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-arena-primary">
-                            <i class="bi bi-megaphone-fill me-1"></i> Phát thông báo
+                            <i data-lucide="megaphone" class="me-1" aria-hidden="true"></i> Phát thông báo
                         </button>
                     </div>
                 </form>
@@ -656,4 +721,68 @@
             input.focus();
         }
     }
+
+    // Lướt ngang mượt cho dải avatar cầu thủ (nút mũi tên + con lăn chuột + kéo thả)
+    function scrollNotesTray(delta) {
+        const tray = document.getElementById('igNotesTray');
+        if (tray) tray.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    (function initNotesTrayScroll() {
+        const tray = document.getElementById('igNotesTray');
+        const prevBtn = document.getElementById('igNotesPrev');
+        const nextBtn = document.getElementById('igNotesNext');
+        if (!tray) return;
+
+        function updateNavButtons() {
+            const maxScroll = tray.scrollWidth - tray.clientWidth;
+            if (prevBtn) prevBtn.classList.toggle('is-hidden', tray.scrollLeft <= 4);
+            if (nextBtn) nextBtn.classList.toggle('is-hidden', maxScroll <= 4 || tray.scrollLeft >= maxScroll - 4);
+        }
+
+        tray.addEventListener('scroll', updateNavButtons, { passive: true });
+        window.addEventListener('resize', updateNavButtons);
+
+        // Chuyển cuộn dọc của con lăn chuột thành lướt ngang khi trỏ chuột lên dải avatar
+        tray.addEventListener('wheel', function (e) {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                tray.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+
+        // Kéo thả bằng chuột để lướt ngang tự nhiên
+        let isDown = false, startX = 0, scrollStart = 0, moved = false;
+        tray.addEventListener('mousedown', function (e) {
+            isDown = true;
+            moved = false;
+            startX = e.pageX - tray.offsetLeft;
+            scrollStart = tray.scrollLeft;
+            tray.classList.add('is-dragging');
+        });
+        window.addEventListener('mouseup', function () {
+            if (!isDown) return;
+            isDown = false;
+            tray.classList.remove('is-dragging');
+        });
+        tray.addEventListener('mousemove', function (e) {
+            if (!isDown) return;
+            const x = e.pageX - tray.offsetLeft;
+            const walk = (x - startX) * 1.25;
+            if (Math.abs(walk) > 6) moved = true;
+            if (moved) {
+                e.preventDefault();
+                tray.scrollLeft = scrollStart - walk;
+            }
+        });
+        tray.addEventListener('click', function (e) {
+            if (moved) {
+                e.preventDefault();
+                e.stopPropagation();
+                moved = false;
+            }
+        }, true);
+
+        updateNavButtons();
+    })();
 </script>
