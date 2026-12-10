@@ -103,22 +103,32 @@
                             </button>
                         </form>
 
-                        <!-- 1-Tap SOS Gọi ngoại binh khi thiếu quân -->
+                        <!-- 1-Tap SOS Gọi ngoại binh khi thiếu quân (AB-06) -->
                         var sosTimeSlot = $"{Model.SessionDateTime:HH:mm} - {Model.SessionDateTime.AddMinutes(90):HH:mm}";
                         var sosPitch = !string.IsNullOrWhiteSpace(Model.PitchName) ? Model.PitchName : (Model.Team?.HomePitch ?? "");
-                        <a asp-controller="LoanMarket"
-                           asp-action="Index"
-                           asp-route-tab="teams"
-                           asp-route-openRecruit="1"
-                           asp-route-teamId="@Model.TeamId"
-                           asp-route-matchId="@Model.MatchId"
-                           asp-route-region="@(Model.Team?.ActivityArea ?? "")"
-                           asp-route-pitch="@sosPitch"
-                           asp-route-playDate="@Model.SessionDateTime.ToString("yyyy-MM-dd")"
-                           asp-route-timeSlot="@sosTimeSlot"
-                           class="btn btn-sos-quick btn-sm w-100 mt-1 fw-bold shadow-sm">
-                            <i class="bi bi-lightning-charge-fill me-1"></i> Thiếu quân? Gọi ngoại binh SOS
-                        </a>
+                        bool isSessionPast = Model.SessionDateTime < AloBall.Web.Services.CompetitionRules.LocalNow;
+                        if (!isSessionPast && Model.Status != AloBall.Web.Data.Entities.SessionStatus.Cancelled)
+                        {
+                            <a asp-controller="LoanMarket"
+                               asp-action="Index"
+                               asp-route-tab="teams"
+                               asp-route-openRecruit="true"
+                               asp-route-teamId="@Model.TeamId"
+                               asp-route-matchId="@Model.MatchId"
+                               asp-route-region="@(Model.Team?.ActivityArea ?? "")"
+                               asp-route-pitch="@sosPitch"
+                               asp-route-playDate="@Model.SessionDateTime.ToString("yyyy-MM-dd")"
+                               asp-route-timeSlot="@sosTimeSlot"
+                               class="btn btn-sos-quick btn-sm w-100 mt-1 fw-bold shadow-sm">
+                                <i class="bi bi-lightning-charge-fill me-1"></i> Thiếu quân? Gọi ngoại binh SOS
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary border w-100 mt-1 py-2" id="sosExpiredBadge">
+                                <i class="bi bi-clock-history me-1"></i> Buổi đã qua — đã đóng gọi ngoại binh SOS
+                            </span>
+                        }
                     }
                 </div>
             </div>

@@ -38,7 +38,9 @@ public class MatchmakingController : Controller
         string? level = null,
         string? arrangement = null,
         bool hideHardTackle = false,
-        string? quick = null)
+        string? quick = null,
+        Guid? rivalTeamId = null,
+        string? rivalTeamName = null)
     {
         var cleanQuick = string.IsNullOrWhiteSpace(quick) ? null : quick.Trim().ToLowerInvariant();
         if (cleanQuick == "tonight" && !date.HasValue)
@@ -47,6 +49,18 @@ public class MatchmakingController : Controller
             arrangement = "home";
         if (cleanQuick == "casual" || cleanQuick == "office")
             hideHardTackle = true;
+
+        if (rivalTeamId.HasValue)
+        {
+            var rivalTeam = await _db.Teams.AsNoTracking().FirstOrDefaultAsync(t => t.Id == rivalTeamId.Value);
+            ViewBag.RivalTeamId = rivalTeamId.Value;
+            ViewBag.RivalTeamName = rivalTeam?.Name ?? rivalTeamName;
+            ViewBag.RivalTeamSlug = rivalTeam?.Slug;
+        }
+        else if (!string.IsNullOrWhiteSpace(rivalTeamName))
+        {
+            ViewBag.RivalTeamName = rivalTeamName.Trim();
+        }
 
         var query = _db.MatchmakingPosts
             .AsNoTracking()

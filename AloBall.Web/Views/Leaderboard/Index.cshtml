@@ -679,9 +679,14 @@
                     if (titleEl) titleEl.innerHTML = '<i class="bi bi-shield-shaded text-warning me-2"></i>Đối đầu: ' + escapeHtml(rivalName);
                     if (profileBtn) profileBtn.href = rivalSlug ? ('/doi/' + encodeURIComponent(rivalSlug)) : '/Matchmaking';
                     if (rematchBtn) {
-                        rematchBtn.href = myTeamId && rivalSlug
-                            ? ('/doi/' + encodeURIComponent(rivalSlug) + '#inviteFriendlyModal')
-                            : (myTeamId ? ('/Concierge?teamId=' + encodeURIComponent(myTeamId)) : '/Matchmaking');
+                        // AB-13: Luôn giữ đúng mã đội đối thủ khi chuyển sang Mời tái đấu
+                        if (myTeamId && rivalSlug) {
+                            rematchBtn.href = '/doi/' + encodeURIComponent(rivalSlug) + '?rematch=1#inviteFriendlyModal';
+                        } else if (rivalId) {
+                            rematchBtn.href = '/Matchmaking?rivalTeamId=' + encodeURIComponent(rivalId) + '&rivalTeamName=' + encodeURIComponent(rivalName);
+                        } else {
+                            rematchBtn.href = '/Matchmaking';
+                        }
                     }
 
                     if (!modal) return;

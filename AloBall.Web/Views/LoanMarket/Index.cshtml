@@ -268,7 +268,15 @@
         }
     </div>
 
-    <!-- Two Clean Tabs (min-height: 48px >= 44px) -->
+    @if (!string.IsNullOrWhiteSpace(Model.FocusedListingNotice))
+    {
+        <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" id="focusedListingNotice" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>@Model.FocusedListingNotice</span>
+        </div>
+    }
+
+    <!-- Two Clean Tabs (min-height: 48px >= 44px) — AB-14: giữ quickFilter khi đổi tab -->
     <div class="loan-tabs" role="tablist" aria-label="Chuyển đổi tab Chợ cầu thủ">
         <a class="loan-tab-btn @(!isPlayersTab ? "active" : "")"
            asp-controller="LoanMarket"
@@ -278,6 +286,7 @@
            asp-route-playDate="@(Model.PlayDate?.ToString("yyyy-MM-dd"))"
            asp-route-position="@Model.Position"
            asp-route-feeFilter="@Model.FeeFilter"
+           asp-route-quickFilter="@Model.QuickFilter"
            role="tab"
            aria-selected="@(!isPlayersTab ? "true" : "false")">
             <i class="bi bi-shield-fill-plus"></i>
@@ -291,6 +300,7 @@
            asp-route-playDate="@(Model.PlayDate?.ToString("yyyy-MM-dd"))"
            asp-route-position="@Model.Position"
            asp-route-feeFilter="@Model.FeeFilter"
+           asp-route-quickFilter="@Model.QuickFilter"
            role="tab"
            aria-selected="@(isPlayersTab ? "true" : "false")">
             <i class="bi bi-person-badge-fill"></i>
@@ -659,7 +669,7 @@
                                     }
                                     else if (!isAuth && item.Status == LoanListingStatus.Open)
                                     {
-                                        <a asp-controller="Account" asp-action="OtpLogin" asp-route-returnUrl="/LoanMarket" asp-route-intent="player" class="btn btn-primary btn-sm loan-action-btn px-3">
+                                        <a asp-controller="Account" asp-action="OtpLogin" asp-route-returnUrl="@($"/LoanMarket?tab={Model.ActiveTab}&listingId={item.Id}")" asp-route-intent="player" class="btn btn-primary btn-sm loan-action-btn px-3">
                                             <i class="bi bi-lightning-charge-fill"></i> Vào nhanh 10s để ứng tuyển
                                         </a>
                                     }

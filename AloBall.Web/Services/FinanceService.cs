@@ -673,8 +673,38 @@ public class FinanceService : IFinanceService
         }
 
         await _db.SaveChangesAsync();
+        await SyncSettlementToMatchExpenseAsync(allocation.SettlementId, userId);
 
         return (true, $"Đã ghi nhận thanh toán {input.Amount:N0} đ cho cầu thủ {allocation.Player.FullName} thành công.");
+    }
+
+    private async Task SyncSettlementToMatchExpenseAsync(Guid settlementId, string userId)
+    {
+        var settlement = await _db.MatchSettlements
+            .Include(s => s.Allocations)
+                .ThenInclude(a => a.Payments)
+            .FirstOrDefaultAsync(s => s.Id == settlementId);
+        if (settlement == null) return;
+
+        var expense = await _db.MatchExpenses
+            .Include(e => e.Shares)
+            .FirstOrDefaultAsync(e => e.MatchId == settlement.MatchId && e.TeamId == settlement.TeamId);
+        if (expense == null) return;
+
+        var allocByPlayer = settlement.Allocations.ToDictionary(a => a.PlayerId);
+        foreach (var share in expense.Shares)
+        {
+            if (allocByPlayer.TryGetValue(share.PlayerId, out var alloc))
+            {
+                decimal paid = alloc.Payments.Where(p => !p.IsReversed).Sum(p => p.Amount);
+                share.TotalAmount = alloc.AdjustedAmount;
+                bool isFullyPaid = paid >= alloc.AdjustedAmount && alloc.AdjustedAmount > 0m;
+                share.PaymentStatus = isFullyPaid ? ExpenseSharePaymentStatus.Paid : ExpenseSharePaymentStatus.Unpaid;
+                share.PaidAt = isFullyPaid ? alloc.LastPaymentDate : null;
+                share.MarkedByUserId = userId;
+            }
+        }
+        await _db.SaveChangesAsync();
     }
 
     public async Task<(bool Success, string Message)> ReversePaymentAsync(Guid paymentId, Guid teamId, string reason, string userId)
@@ -725,6 +755,7 @@ public class FinanceService : IFinanceService
         }
 
         await _db.SaveChangesAsync();
+        await SyncSettlementToMatchExpenseAsync(payment.Allocation.SettlementId, userId);
 
         return (true, "Đã đảo/hủy khoản thanh toán thành công và lưu vết kiểm toán.");
     }
@@ -776,6 +807,7 @@ public class FinanceService : IFinanceService
         allocation.Settlement.TotalAmount = allocation.Settlement.Allocations.Sum(a => a.Id == allocation.Id ? input.NewAmount : a.AdjustedAmount);
 
         await _db.SaveChangesAsync();
+        await SyncSettlementToMatchExpenseAsync(allocation.SettlementId, userId);
 
         return (true, $"Đã cập nhật số tiền phải nộp của {allocation.Player.FullName} thành {input.NewAmount:N0} đ.");
     }

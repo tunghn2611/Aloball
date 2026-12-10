@@ -70,15 +70,6 @@ public class PitchBookingService : IPitchBookingService
             .AsNoTracking()
             .Where(v => v.IsActive);
 
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var s = search.Trim().ToLower();
-            query = query.Where(v => v.Name.ToLower().Contains(s)
-                                     || v.FullAddress.ToLower().Contains(s)
-                                     || v.District.ToLower().Contains(s)
-                                     || (v.Description != null && v.Description.ToLower().Contains(s)));
-        }
-
         if (!string.IsNullOrWhiteSpace(city))
         {
             query = query.Where(v => v.City == city);
@@ -104,7 +95,27 @@ public class PitchBookingService : IPitchBookingService
             query = query.Where(v => !v.IndicativePricePerHour.HasValue || v.IndicativePricePerHour <= maxPrice.Value);
         }
 
-        return await query.OrderBy(v => v.City).ThenBy(v => v.District).ThenBy(v => v.Name).ToListAsync();
+        var list = await query.OrderBy(v => v.City).ThenBy(v => v.District).ThenBy(v => v.Name).ToListAsync();
+
+        // AB-17: Tìm kiếm không phân biệt dấu tiếng Việt (giữ nguyên tên có dấu khi hiển thị)
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var normSearch = MatchSplitBillService.StripVietnameseDiacritics(search).ToLowerInvariant();
+            var rawLower = search.Trim().ToLowerInvariant();
+            list = list.Where(v =>
+                v.Name.Contains(rawLower, StringComparison.OrdinalIgnoreCase)
+                || v.FullAddress.Contains(rawLower, StringComparison.OrdinalIgnoreCase)
+                || v.District.Contains(rawLower, StringComparison.OrdinalIgnoreCase)
+                || (v.Description != null && v.Description.Contains(rawLower, StringComparison.OrdinalIgnoreCase))
+                || (!string.IsNullOrEmpty(normSearch) && (
+                    MatchSplitBillService.StripVietnameseDiacritics(v.Name).ToLowerInvariant().Contains(normSearch)
+                    || MatchSplitBillService.StripVietnameseDiacritics(v.FullAddress).ToLowerInvariant().Contains(normSearch)
+                    || MatchSplitBillService.StripVietnameseDiacritics(v.District).ToLowerInvariant().Contains(normSearch)
+                    || (v.Description != null && MatchSplitBillService.StripVietnameseDiacritics(v.Description).ToLowerInvariant().Contains(normSearch))
+                ))).ToList();
+        }
+
+        return list;
     }
 
     public async Task<PitchVenue?> GetVenueDetailsAsync(Guid id)

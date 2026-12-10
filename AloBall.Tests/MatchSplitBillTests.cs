@@ -69,13 +69,13 @@ public class MatchSplitBillTests
     }
 
     [Theory]
-    [InlineData(1000000, 0, 0, "100", 7, 143000)]     // 1.000.000 / 7 = 142.857 -> 143.000
-    [InlineData(800000, 100000, 100000, "50-50", 8, 63000)] // 1.000.000 * 50% = 500.000 / 8 = 62.500 -> 63.000
-    [InlineData(1000000, 0, 0, "60-40", 7, 86000)]    // 600.000 / 7 = 85.714 -> 86.000
-    [InlineData(1000000, 0, 0, "70-30", 10, 70000)]   // 700.000 / 10 = 70.000
-    [InlineData(800000, 0, 0, "100", 7, 114000)]      // 800.000 / 7 = 114.285 -> 114.000
-    public async Task SaveMatchSplitBill_CalculatesRatiosAndRoundsToNearest1000(
-        decimal pitchFee, decimal waterFee, decimal refereeFee, string splitRatio, int playerCount, decimal expectedShare)
+    [InlineData(1000000, 0, 0, "100", 7, 1000000)]
+    [InlineData(800000, 100000, 100000, "50-50", 8, 500000)]
+    [InlineData(1000000, 0, 0, "60-40", 7, 600000)]
+    [InlineData(1000000, 0, 0, "70-30", 10, 700000)]
+    [InlineData(800000, 0, 0, "100", 7, 800000)]
+    public async Task SaveMatchSplitBill_CalculatesRatiosAndConservesExactTotal(
+        decimal pitchFee, decimal waterFee, decimal refereeFee, string splitRatio, int playerCount, decimal expectedTeamTotal)
     {
         using var db = CreateDb();
         var (team, captain, _, _, _, _, _, match) = await SeedSplitBillScenarioAsync(db);
@@ -104,13 +104,13 @@ public class MatchSplitBillTests
 
         Assert.True(result.Success, result.Message);
         Assert.NotNull(result.Expense);
-        Assert.Equal(expectedShare, result.Expense!.MatchPerPersonShare);
+        Assert.Equal(expectedTeamTotal, result.Expense!.MatchTotalPayable);
+        // AB-02: Tổng phân bổ phải khớp 100% tổng chi (bảo toàn số học tuyệt đối)
+        Assert.Equal(expectedTeamTotal, result.Expense.Shares.Sum(s => s.TotalAmount));
         Assert.All(result.Expense.Shares, s =>
         {
-            Assert.Equal(expectedShare, s.MatchAmount);
             Assert.Equal(0m, s.Tang2Amount);
-            Assert.Equal(expectedShare, s.TotalAmount);
-            Assert.Equal(0m, s.TotalAmount % 1000m);
+            Assert.Equal(s.MatchAmount, s.TotalAmount);
         });
     }
 

@@ -233,6 +233,14 @@
 
 @if (Model.ActiveTab == "standings")
 {
+    bool hasStandingsWithoutFixtures = Model.StandingGroups.Any(g => g.Rows.Any(r => r.Played > 0)) && !Model.FixtureRounds.Any();
+    if (hasStandingsWithoutFixtures)
+    {
+        <div class="alert alert-info d-flex align-items-center gap-2 mb-3 small" id="tournamentStandingsSourceNotice" role="alert">
+            <i class="bi bi-info-circle-fill flex-shrink-0"></i>
+            <span><strong>Lưu ý nguồn dữ liệu (dữ liệu mẫu / nhập ngoài):</strong> Giải đấu hiện chưa khởi tạo lịch thi đấu chi tiết (0 trận trong tab Lịch thi đấu). Số trận và điểm trên BXH bên dưới chỉ là dữ liệu mẫu tham khảo cho tới khi Ban tổ chức bấm <strong>Sinh lịch thi đấu 1 chạm</strong>.</span>
+        </div>
+    }
     if (!Model.StandingGroups.Any(g => g.Rows.Any()))
     {
         <div class="empty-state">
@@ -305,10 +313,15 @@ else if (Model.ActiveTab == "fixtures")
 {
     if (!Model.FixtureRounds.Any())
     {
+        bool hasSampleStandings = Model.StandingGroups.Any(g => g.Rows.Any(r => r.Played > 0));
         <div class="empty-state">
             <i class="bi bi-calendar2-week"></i>
             <h3>Lịch thi đấu chưa được khởi tạo</h3>
             <p>Khi giải đủ số đội tối thiểu, Ban tổ chức có thể bấm <strong>Sinh lịch thi đấu 1 chạm</strong> ở phía trên.</p>
+            @if (hasSampleStandings)
+            {
+                <p class="small text-muted mt-2 mb-0"><em>Lưu ý: Số liệu hiện có trên tab Bảng xếp hạng là dữ liệu mẫu/nhập ngoài, chưa được tính từ các trận đấu trong lịch.</em></p>
+            }
         </div>
     }
     else

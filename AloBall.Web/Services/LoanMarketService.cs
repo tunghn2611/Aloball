@@ -1184,6 +1184,9 @@ public class LoanMarketService : ILoanMarketService
             ? $"{card.PitchName} ({card.Region})"
             : card.Region;
 
+        string listingTab = card.ListingType == LoanListingType.PlayerAvailable ? "players" : "teams";
+        string listingUrl = $"{baseMarketUrl}?tab={listingTab}&listingId={card.Id}";
+
         if (card.Status == LoanListingStatus.Matched || card.Status == LoanListingStatus.Completed)
         {
             var ringer = card.MatchedPlayerScout ?? card.PlayerScout;
@@ -1197,7 +1200,7 @@ public class LoanMarketService : ILoanMarketService
                    $"🗓 Khung giờ: {card.TimeSlot} | {card.PlayDate:dd/MM/yyyy} (Giờ VN)\n" +
                    $"📍 Sân bóng: {pitchText}\n" +
                    $"💰 Hình thức: {feeText}{escrowText}\n" +
-                   $"🔗 Xem chi tiết trên AloBall: {baseMarketUrl}";
+                   $"🔗 Xem chi tiết trên AloBall: {listingUrl}";
         }
 
         if (card.ListingType == LoanListingType.TeamRecruiting)
@@ -1207,7 +1210,7 @@ public class LoanMarketService : ILoanMarketService
                    $"📍 Khu vực / Sân: {pitchText}\n" +
                    $"🎯 Vị trí cần tuyển: {string.Join(", ", card.PositionBadges)}\n" +
                    $"💰 Mức phí: {feeText}{escrowText}\n" +
-                   $"👉 Ứng tuyển 1 chạm tại: {baseMarketUrl}";
+                   $"👉 Ứng tuyển 1 chạm tại: {listingUrl}";
         }
 
         var pScout = card.PlayerScout;
@@ -1221,7 +1224,7 @@ public class LoanMarketService : ILoanMarketService
                $"🗓 Rảnh lịch: {card.TimeSlot} | {card.PlayDate:dd/MM/yyyy}\n" +
                $"📍 Khu vực: {pitchText}\n" +
                $"💰 Hình thức: {feeText}{escrowText}\n" +
-               $"👉 Chốt mượn 1 chạm tại: {baseMarketUrl}";
+               $"👉 Chốt mượn 1 chạm tại: {listingUrl}";
     }
 
     private async Task<Dictionary<string, PlayerScoutProfileDto>> BuildScoutProfilesMapAsync(HashSet<string> userIds)

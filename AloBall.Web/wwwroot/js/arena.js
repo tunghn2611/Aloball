@@ -239,6 +239,10 @@
 
         const qrOfflineHint = document.getElementById('abSplitQrOfflineHint');
         const clearAccBtn = document.getElementById('abSplitClearAcc');
+        const elRoundUp = document.getElementById('abSplitRoundUp1000');
+        const outRoundingNote = document.getElementById('abSplitRoundingNote');
+        const outContextNote = document.getElementById('abSplitContextNote');
+        const errPlayersEl = document.getElementById('abSplitPlayersErr');
         const DUMMY_TEST_ACCOUNTS = new Set(['0987654321', '0123456789', '1234567890', '0000000000', '1111111111', '9999999999']);
 
         qrImg?.addEventListener('error', () => {
@@ -278,34 +282,119 @@
         }
 
         function computeState() {
-            const pitch = Math.max(0, Number(elPitch?.value || 0));
-            const water = Math.max(0, Number(elWater?.value || 0));
-            const ref = Math.max(0, Number(elRef?.value || 0));
+            const rawPitch = elPitch ? Number(elPitch.value) : 0;
+            const rawWater = elWater ? Number(elWater.value) : 0;
+            const rawRef = elRef ? Number(elRef.value) : 0;
+            const rawPlayers = elPlayers ? Number(elPlayers.value) : 14;
             const ratio = Math.max(10, Math.min(100, Number(elRatio?.value || 100)));
-            const players = Math.max(1, Math.min(50, Math.round(Number(elPlayers?.value || 14))));
-            const teamTotal = Math.round((pitch + water + ref) * (ratio / 100));
-            const rawPerPerson = teamTotal / players;
-            // Round up cleanly to nearest 1.000đ so treasurer is never short
-            const perPerson = Math.ceil(rawPerPerson / 1000) * 1000;
+            const roundUp1000 = !!(elRoundUp && elRoundUp.checked);
+
+            const errors = [];
+            const pitchInvalid = Number.isNaN(rawPitch) || rawPitch < 0;
+            const waterInvalid = Number.isNaN(rawWater) || rawWater < 0;
+            const refInvalid = Number.isNaN(rawRef) || rawRef < 0;
+            const playersInvalid = Number.isNaN(rawPlayers) || !Number.isInteger(rawPlayers) || rawPlayers < 1 || rawPlayers > 50;
+
+            if (pitchInvalid) errors.push('Tiền sân không được âm.');
+            if (waterInvalid) errors.push('Tiền nước/phụ phí không được âm.');
+            if (refInvalid) errors.push('Tiền trọng tài không được âm.');
+            if (playersInvalid) errors.push('Số cầu thủ phải là số nguyên từ 1 đến 50 (không nhận 0 người).');
+
+            const isValid = errors.length === 0;
+            const pitch = pitchInvalid ? 0 : rawPitch;
+            const water = waterInvalid ? 0 : rawWater;
+            const ref = refInvalid ? 0 : rawRef;
+            const players = playersInvalid ? 0 : rawPlayers;
+            const teamTotal = isValid ? Math.round((pitch + water + ref) * (ratio / 100)) : 0;
+
+            let perPerson = 0;
+            let baseShare = 0;
+            let remainderCount = 0;
+            let allocatedTotal = 0;
+            let surplus = 0;
+
+            if (isValid && players > 0) {
+                if (roundUp1000) {
+                    perPerson = Math.ceil((teamTotal / players) / 1000) * 1000;
+                    allocatedTotal = perPerson * players;
+                    surplus = Math.max(0, allocatedTotal - teamTotal);
+                } else {
+                    baseShare = Math.floor(teamTotal / players);
+                    remainderCount = teamTotal - (baseShare * players);
+                    perPerson = baseShare;
+                    allocatedTotal = teamTotal;
+                    surplus = 0;
+                }
+            }
+
             const bank = (elBank?.value || 'MB').trim();
             const acc = (elAcc?.value || '').replace(/[^0-9A-Za-z]/g, '').trim();
             const holder = (elHolder?.value || '').trim();
             const label = (elLabel?.value || 'Kèo bóng đá').trim();
             let qrUrl = '';
-            if (acc.length >= 6) {
+            if (isValid && perPerson > 0 && acc.length >= 6) {
                 const addInfo = encodeURIComponent(('AloBall ' + label).slice(0, 50));
                 const accName = holder ? '&accountName=' + encodeURIComponent(holder) : '';
                 qrUrl = 'https://img.vietqr.io/image/' + encodeURIComponent(bank) + '-' + encodeURIComponent(acc) + '-compact2.png?amount=' + perPerson + '&addInfo=' + addInfo + accName;
             }
-            return { pitch, water, ref, ratio, players, teamTotal, perPerson, bank, acc, holder, label, qrUrl };
+            return {
+                isValid, errors, pitchInvalid, waterInvalid, refInvalid, playersInvalid,
+                pitch, water, ref, ratio, players, teamTotal, roundUp1000,
+                perPerson, baseShare, remainderCount, allocatedTotal, surplus,
+                bank, acc, holder, label, qrUrl
+            };
         }
 
         function render() {
             const s = computeState();
-            if (outPerPerson) outPerPerson.textContent = fmtVnd(s.perPerson);
+
+            elPitch?.classList.toggle('is-invalid', s.pitchInvalid);
+            elWater?.classList.toggle('is-invalid', s.waterInvalid);
+            elRef?.classList.toggle('is-invalid', s.refInvalid);
+            elPlayers?.classList.toggle('is-invalid', s.playersInvalid);
+            if (errPlayersEl) {
+                errPlayersEl.textContent = s.playersInvalid ? 'Số cầu thủ phải từ 1 đến 50 (không nhận 0 người).' : '';
+                errPlayersEl.classList.toggle('d-none', !s.playersInvalid);
+            }
+
+            if (copyBtn) {
+                copyBtn.disabled = !s.isValid;
+            }
+
+            if (!s.isValid) {
+                if (outPerPerson) outPerPerson.textContent = '--';
+                if (outBreakdown) outBreakdown.textContent = s.errors[0] || 'Dữ liệu nhập chưa hợp lệ.';
+                if (outRoundingNote) outRoundingNote.classList.add('d-none');
+                if (qrBox && qrPlaceholder) {
+                    qrImg?.removeAttribute('src');
+                    qrBox.classList.add('d-none');
+                    qrPlaceholder.classList.remove('d-none');
+                }
+                return;
+            }
+
+            if (outPerPerson) {
+                outPerPerson.textContent = (!s.roundUp1000 && s.remainderCount > 0)
+                    ? fmtVnd(s.baseShare) + ' – ' + fmtVnd(s.baseShare + 1)
+                    : fmtVnd(s.perPerson);
+            }
             if (outBreakdown) {
                 outBreakdown.textContent = 'Tổng đội trả: ' + fmtVnd(s.teamTotal) + ' (' + s.ratio + '%) · Chia ' + s.players + ' người';
             }
+            if (outRoundingNote) {
+                if (s.roundUp1000 && s.surplus > 0) {
+                    outRoundingNote.textContent = 'Làm tròn lên 1.000đ: thu tổng ' + fmtVnd(s.allocatedTotal) + ' (dư +' + fmtVnd(s.surplus) + ' vào quỹ đội).';
+                    outRoundingNote.classList.remove('d-none');
+                } else if (!s.roundUp1000 && s.remainderCount > 0) {
+                    const lowerCount = s.players - s.remainderCount;
+                    outRoundingNote.textContent = 'Khớp 100% tổng chi (' + fmtVnd(s.teamTotal) + '): ' + lowerCount + ' người × ' + fmtVnd(s.baseShare) + ' + ' + s.remainderCount + ' người × ' + fmtVnd(s.baseShare + 1) + '.';
+                    outRoundingNote.classList.remove('d-none');
+                } else {
+                    outRoundingNote.textContent = 'Chia chẵn khớp 100% tổng chi (' + fmtVnd(s.teamTotal) + ').';
+                    outRoundingNote.classList.remove('d-none');
+                }
+            }
+
             if (s.qrUrl && qrBox && qrImg && qrPlaceholder) {
                 if (qrImg.getAttribute('src') !== s.qrUrl) {
                     qrImg.classList.remove('d-none');
@@ -332,7 +421,7 @@
             } catch { }
         }
 
-        [elLabel, elPitch, elWater, elRef, elRatio, elPlayers, elBank, elAcc, elHolder].forEach(el => {
+        [elLabel, elPitch, elWater, elRef, elRatio, elPlayers, elRoundUp, elBank, elAcc, elHolder].forEach(el => {
             el?.addEventListener('input', render);
             el?.addEventListener('change', render);
         });
@@ -352,10 +441,11 @@
         presetBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 if (elPitch) elPitch.value = btn.getAttribute('data-pitch') || '650000';
-                if (elWater) elWater.value = btn.getAttribute('data-water') || '100000';
+                if (elWater) elWater.value = btn.getAttribute('data-water') || '0';
                 if (elRef) elRef.value = '0';
                 if (elPlayers) elPlayers.value = btn.getAttribute('data-players') || '14';
                 if (elRatio) elRatio.value = btn.getAttribute('data-ratio') || '100';
+                if (outContextNote) outContextNote.classList.add('d-none');
                 presetBtns.forEach(b => b.classList.toggle('active', b === btn));
                 render();
             });
@@ -363,11 +453,18 @@
 
         copyBtn?.addEventListener('click', () => {
             const s = computeState();
+            if (!s.isValid) {
+                window.aloballToast(s.errors[0] || 'Vui lòng nhập dữ liệu hợp lệ trước khi copy.', 'warning');
+                return;
+            }
+            const shareText = (!s.roundUp1000 && s.remainderCount > 0)
+                ? fmtVnd(s.baseShare) + ' – ' + fmtVnd(s.baseShare + 1) + ' (khớp tổng ' + fmtVnd(s.teamTotal) + ')'
+                : fmtVnd(s.perPerson) + (s.surplus > 0 ? ' (làm tròn lên 1.000đ, dư +' + fmtVnd(s.surplus) + ' vào quỹ đội)' : '');
             const lines = [
                 '⚽ [ALOBALL] CHIA TIỀN SÂN · ' + s.label.toUpperCase(),
                 '🏟 Tiền sân: ' + fmtVnd(s.pitch) + (s.water > 0 ? ' · Nước/bóng: ' + fmtVnd(s.water) : '') + (s.ref > 0 ? ' · Trọng tài: ' + fmtVnd(s.ref) : ''),
                 '📊 Tổng đội trả (' + s.ratio + '%): ' + fmtVnd(s.teamTotal) + ' / ' + s.players + ' anh em',
-                '💰 MỖI NGƯỜI ĐÓNG: ' + fmtVnd(s.perPerson)
+                '💰 MỖI NGƯỜI ĐÓNG: ' + shareText
             ];
             if (s.acc.length >= 6) {
                 lines.push('🏦 CK: ' + s.bank + ' - ' + s.acc + (s.holder ? ' (' + s.holder + ')' : ''));
@@ -383,8 +480,20 @@
             if (opts) {
                 if (opts.pitchName && elLabel) elLabel.value = opts.pitchName;
                 if (opts.pitchFee != null && elPitch) elPitch.value = String(opts.pitchFee);
+                // AB-15: Khi mở từ thẻ sân, phụ phí mặc định = 0 nếu chưa chọn
+                if (elWater) elWater.value = String(opts.waterFee != null ? opts.waterFee : 0);
+                if (elRef) elRef.value = String(opts.refFee != null ? opts.refFee : 0);
                 if (opts.players != null && elPlayers) elPlayers.value = String(opts.players);
-                if (opts.ratio != null && elRatio) elRatio.value = String(opts.ratio);
+                if (elRatio) elRatio.value = String(opts.ratio != null ? opts.ratio : 100);
+                if (outContextNote) {
+                    if (opts.hourlyPrice) {
+                        const mins = opts.durationMinutes || 90;
+                        outContextNote.textContent = 'Ước tính trận ' + mins + ' phút · Đơn giá ' + fmtVnd(opts.hourlyPrice) + '/giờ · Phụ phí mặc định 0đ.';
+                        outContextNote.classList.remove('d-none');
+                    } else {
+                        outContextNote.classList.add('d-none');
+                    }
+                }
             }
             render();
             if (window.bootstrap && bootstrap.Modal) {
@@ -398,6 +507,9 @@
             window.aloballOpenSplitCalc({
                 pitchName: trigger.getAttribute('data-pitch-name') || undefined,
                 pitchFee: trigger.getAttribute('data-pitch-fee') ? Number(trigger.getAttribute('data-pitch-fee')) : undefined,
+                waterFee: trigger.getAttribute('data-water') !== null ? Number(trigger.getAttribute('data-water')) : 0,
+                hourlyPrice: trigger.getAttribute('data-hourly-price') ? Number(trigger.getAttribute('data-hourly-price')) : undefined,
+                durationMinutes: trigger.getAttribute('data-duration-minutes') ? Number(trigger.getAttribute('data-duration-minutes')) : 90,
                 players: trigger.getAttribute('data-players') ? Number(trigger.getAttribute('data-players')) : undefined
             });
         });

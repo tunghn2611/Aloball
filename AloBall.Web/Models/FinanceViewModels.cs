@@ -361,6 +361,9 @@ public class MatchSplitBillShareRow
     public decimal MatchAmount { get; set; }
     public decimal Tang2Amount { get; set; }
     public decimal TotalAmount { get; set; }
+    public decimal AmountPaid { get; set; }
+    public bool HasCanonicalPaidAmount { get; set; }
+    public decimal RemainingAmount => Math.Max(0m, TotalAmount - (HasCanonicalPaidAmount ? AmountPaid : (PaymentStatus == ExpenseSharePaymentStatus.Paid ? TotalAmount : 0m)));
     public ExpenseSharePaymentStatus PaymentStatus { get; set; }
     public DateTime? PaidAt { get; set; }
     public string? VietQrUrl { get; set; }
@@ -394,7 +397,7 @@ public class MatchSplitBillPanelViewModel
     public decimal MatchTotalPayable { get; set; }
     public decimal MatchPerPersonShare { get; set; }
     public decimal Tang2PerPersonShare { get; set; }
-    public decimal GrandTotalCollected => Shares.Where(s => s.PaymentStatus == ExpenseSharePaymentStatus.Paid).Sum(s => s.TotalAmount);
+    public decimal GrandTotalCollected => Shares.Sum(s => s.HasCanonicalPaidAmount ? s.AmountPaid : (s.PaymentStatus == ExpenseSharePaymentStatus.Paid ? s.TotalAmount : 0m));
     public decimal GrandTotalDue => Shares.Sum(s => s.TotalAmount);
     public string? Notes { get; set; }
     public string? BankCode { get; set; }

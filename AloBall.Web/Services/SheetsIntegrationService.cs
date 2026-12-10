@@ -57,7 +57,8 @@ public class SheetsIntegrationService : ISheetsIntegrationService
         worksheet.Cell(1, 1).Style.Font.Bold = true;
         worksheet.Cell(1, 1).Style.Font.FontSize = 14;
 
-        worksheet.Cell(2, 1).Value = $"Kỳ thống kê: {SpreadsheetSecurityGuard.SanitizeCellText(period)} | Xuất lúc: {DateTime.Now:dd/MM/yyyy HH:mm}";
+        var localNow = CompetitionRules.LocalNow;
+        worksheet.Cell(2, 1).Value = $"Kỳ thống kê: {SpreadsheetSecurityGuard.SanitizeCellText(period)} | Xuất lúc: {localNow:dd/MM/yyyy HH:mm} | Chỉ tính buổi đã chốt sổ & không phải buổi tương lai vào Số trận tham gia";
         worksheet.Cell(2, 1).Style.Font.Italic = true;
 
         // Header bảng
@@ -69,7 +70,10 @@ public class SheetsIntegrationService : ISheetsIntegrationService
         int colIndex = 5;
         foreach (var session in sessions)
         {
-            worksheet.Cell(4, colIndex).Value = SpreadsheetSecurityGuard.SanitizeCellText($"{session.SessionDateTime:dd/MM} ({session.Title})");
+            string statusSuffix = session.SessionDateTime > localNow
+                ? " [Tương lai]"
+                : (session.Status == SessionStatus.Finalized ? " [Đã chốt]" : " [Chưa chốt]");
+            worksheet.Cell(4, colIndex).Value = SpreadsheetSecurityGuard.SanitizeCellText($"{session.SessionDateTime:dd/MM} ({session.Title}){statusSuffix}");
             colIndex++;
         }
 
@@ -96,6 +100,7 @@ public class SheetsIntegrationService : ISheetsIntegrationService
             foreach (var session in sessions)
             {
                 var record = session.Records.FirstOrDefault(r => r.PlayerId == player.Id);
+                bool isOfficialCountedSession = session.Status == SessionStatus.Finalized && session.SessionDateTime <= localNow;
                 if (record != null)
                 {
                     string statusText = record.Actual switch
@@ -106,8 +111,9 @@ public class SheetsIntegrationService : ISheetsIntegrationService
                     };
                     worksheet.Cell(rowIndex, sCol).Value = statusText;
 
-                    if (record.Actual == ActualStatus.Present) attendedCount++;
-                    totalFines += record.FineAmount;
+                    // QĐ-04: Chỉ tính buổi đã chốt sổ và không phải buổi tương lai vào "Số trận tham gia" chính thức
+                    if (isOfficialCountedSession && record.Actual == ActualStatus.Present) attendedCount++;
+                    if (isOfficialCountedSession) totalFines += record.FineAmount;
                 }
                 else
                 {

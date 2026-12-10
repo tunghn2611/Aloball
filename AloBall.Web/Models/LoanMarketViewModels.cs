@@ -129,6 +129,10 @@ public class LoanMarketIndexViewModel
     public DateTime? PrefillPlayDate { get; set; }
     public string? PrefillTimeSlot { get; set; }
 
+    // Deep-link focus for AB-05 (mở đúng kèo khi chia sẻ Zalo hoặc quay lại sau đăng nhập)
+    public Guid? FocusedListingId { get; set; }
+    public string? FocusedListingNotice { get; set; }
+
     public List<LoanListingCardDto> TeamRecruitingListings { get; set; } = new();
     public List<LoanListingCardDto> PlayerAvailableListings { get; set; } = new();
 

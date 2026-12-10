@@ -728,7 +728,6 @@ public class RegisterViewModel
     [Compare("Password", ErrorMessage = "Mật khẩu xác nhận không khớp.")]
     public string ConfirmPassword { get; set; } = string.Empty;
 
-    [Range(typeof(bool), "true", "true", ErrorMessage = "Bạn cần đồng ý Điều khoản sử dụng và Chính sách bảo vệ dữ liệu cá nhân.")]
     public bool AcceptTerms { get; set; }
 }
 

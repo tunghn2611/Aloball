@@ -31,15 +31,18 @@
                             </div>
                             <div class="col-6">
                                 <label for="abSplitPitchFee" class="form-label small fw-bold mb-1">Tiền sân (VNĐ)</label>
-                                <input id="abSplitPitchFee" type="number" class="form-control form-control-sm" value="650000" min="0" step="10000" />
+                                <input id="abSplitPitchFee" type="number" class="form-control form-control-sm" value="650000" min="0" step="1000" />
+                                <div id="abSplitPitchErr" class="invalid-feedback small">Tiền sân không được âm.</div>
                             </div>
                             <div class="col-6">
                                 <label for="abSplitWaterFee" class="form-label small fw-bold mb-1">Nước / Bóng / Áo (VNĐ)</label>
-                                <input id="abSplitWaterFee" type="number" class="form-control form-control-sm" value="100000" min="0" step="10000" />
+                                <input id="abSplitWaterFee" type="number" class="form-control form-control-sm" value="0" min="0" step="1000" />
+                                <div id="abSplitWaterErr" class="invalid-feedback small">Phụ phí không được âm.</div>
                             </div>
                             <div class="col-6">
                                 <label for="abSplitRefFee" class="form-label small fw-bold mb-1">Trọng tài (VNĐ)</label>
-                                <input id="abSplitRefFee" type="number" class="form-control form-control-sm" value="0" min="0" step="50000" />
+                                <input id="abSplitRefFee" type="number" class="form-control form-control-sm" value="0" min="0" step="1000" />
+                                <div id="abSplitRefErr" class="invalid-feedback small">Tiền trọng tài không được âm.</div>
                             </div>
                             <div class="col-6">
                                 <label for="abSplitRatio" class="form-label small fw-bold mb-1">Tỷ lệ đội bạn trả</label>
@@ -58,6 +61,15 @@
                                     <button type="button" class="btn btn-outline-secondary" id="abSplitPlayersDec" aria-label="Giảm 1 người">−</button>
                                     <input id="abSplitPlayers" type="number" class="form-control text-center fw-bold" value="14" min="1" max="50" />
                                     <button type="button" class="btn btn-outline-secondary" id="abSplitPlayersInc" aria-label="Tăng 1 người">+</button>
+                                </div>
+                                <div id="abSplitPlayersErr" class="text-danger small mt-1 d-none"></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch small">
+                                    <input class="form-check-input" type="checkbox" id="abSplitRoundUp1000" />
+                                    <label class="form-check-label text-muted" for="abSplitRoundUp1000">
+                                        Làm tròn lên 1.000đ/người (phần chênh lệch ghi rõ dư vào quỹ đội)
+                                    </label>
                                 </div>
                             </div>
                             <div class="col-12 pt-2 border-top mt-2">
@@ -91,9 +103,11 @@
 
                     <div class="col-12 col-lg-5 d-flex flex-column justify-content-between">
                         <div class="ab-split-summary text-center p-3 rounded-4">
+                            <div id="abSplitContextNote" class="small text-info mb-2 d-none"></div>
                             <div class="small text-uppercase fw-bold text-success" style="letter-spacing:.08em;">MỖI THÀNH VIÊN ĐÓNG</div>
-                            <div class="display-6 fw-bold text-white my-1" id="abSplitPerPerson">54.000đ</div>
-                            <div class="small text-white-50 mb-2" id="abSplitBreakdown">Tổng đội trả: 750.000đ · Chia 14 người</div>
+                            <div class="display-6 fw-bold text-white my-1" id="abSplitPerPerson">46.429đ</div>
+                            <div class="small text-white-50 mb-1" id="abSplitBreakdown">Tổng đội trả: 650.000đ · Chia 14 người</div>
+                            <div class="small text-warning mb-2 d-none" id="abSplitRoundingNote"></div>
                             <div id="abSplitQrBox" class="mt-2 d-none">
                                 <img id="abSplitQrImg" alt="Mã VietQR chuyển khoản chia tiền sân" class="img-fluid rounded-3 bg-white p-1 mb-2" style="max-height:200px;" loading="lazy" />
                                 <div id="abSplitQrOfflineHint" class="small text-warning mb-2 d-none"><i class="bi bi-info-circle me-1"></i>Không tải được ảnh QR lúc này — vẫn copy hóa đơn + STK bên dưới để chuyển nhanh!</div>

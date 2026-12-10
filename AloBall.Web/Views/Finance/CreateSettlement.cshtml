@@ -70,7 +70,7 @@
         </div>
     </div>
 
-    <form asp-action="CreateSettlement" method="post" id="settlementForm">
+    <form asp-action="CreateSettlement" method="post" id="settlementForm" novalidate>
         @Html.AntiForgeryToken()
         <input type="hidden" name="MatchId" value="@Model.MatchId" />
         <input type="hidden" name="TeamId" value="@Model.TeamId" />
@@ -122,7 +122,7 @@
                                 </td>
                                 <td>
                                     <div class="input-group input-group-sm">
-                                        <input type="number" class="form-control form-control-sm text-end expense-amount" name="Expenses[@i].Amount" value="@item.Amount.ToString("0")" min="0" step="1000" oninput="calculateTotalExpenses()" required />
+                                        <input type="number" class="form-control form-control-sm text-end expense-amount" name="Expenses[@i].Amount" value="@item.Amount.ToString("0")" min="0" step="1" oninput="calculateTotalExpenses()" required />
                                         <span class="input-group-text">đ</span>
                                     </div>
                                 </td>
@@ -455,7 +455,7 @@
             </td>
             <td>
                 <div class="input-group input-group-sm">
-                    <input type="number" class="form-control form-control-sm text-end expense-amount" name="Expenses[${count}].Amount" value="50000" min="0" step="1000" oninput="calculateTotalExpenses()" required />
+                    <input type="number" class="form-control form-control-sm text-end expense-amount" name="Expenses[${count}].Amount" value="50000" min="0" step="1" oninput="calculateTotalExpenses()" required />
                     <span class="input-group-text">đ</span>
                 </div>
             </td>
@@ -537,7 +537,7 @@
                 <td class="text-end text-muted small">${fairCalculated.toLocaleString('vi-VN')} đ</td>
                 <td>
                     <div class="input-group input-group-sm">
-                        <input type="number" class="form-control form-control-sm text-end allocation-amount" name="Allocations[${index}].AdjustedAmount" value="${fairAdjusted}" min="0" step="1000" oninput="recalculateAllocationSum()" required />
+                        <input type="number" class="form-control form-control-sm text-end allocation-amount" name="Allocations[${index}].AdjustedAmount" value="${fairAdjusted}" min="0" step="1" oninput="recalculateAllocationSum()" required />
                         <span class="input-group-text">đ</span>
                     </div>
                 </td>
@@ -581,13 +581,48 @@
     }
 
     document.getElementById('settlementForm').addEventListener('submit', function(e) {
-        const totalExpense = getTotalExpenseValue();
-        let sum = 0;
-        document.querySelectorAll('.allocation-amount').forEach(inp => sum += parseFloat(inp.value) || 0);
+        const expInputs = document.querySelectorAll('.expense-amount');
+        for (const inp of expInputs) {
+            const val = parseFloat(inp.value);
+            if (isNaN(val) || val < 0) {
+                e.preventDefault();
+                goToStep(1);
+                inp.classList.add('is-invalid');
+                inp.focus();
+                alert('Khoản chi phí ở Bước 1 không hợp lệ (không được âm hoặc bỏ trống).');
+                return;
+            }
+            inp.classList.remove('is-invalid');
+        }
 
-        if (sum !== totalExpense) {
+        const totalExpense = getTotalExpenseValue();
+        const allocInputs = document.querySelectorAll('.allocation-amount');
+        if (allocInputs.length === 0) {
             e.preventDefault();
-            alert(`Tổng số tiền phân bổ (${sum.toLocaleString('vi-VN')} đ) không khớp với tổng chi phí (${totalExpense.toLocaleString('vi-VN')} đ). Vui lòng điều chỉnh lại.`);
+            goToStep(2);
+            alert('Vui lòng chọn thành viên và tạo bảng phân bổ ở Bước 3 trước khi chốt.');
+            return;
+        }
+
+        let sum = 0;
+        for (const inp of allocInputs) {
+            const val = parseFloat(inp.value);
+            if (isNaN(val) || val < 0) {
+                e.preventDefault();
+                goToStep(3);
+                inp.classList.add('is-invalid');
+                inp.focus();
+                alert('Số tiền phân bổ ở Bước 3 không hợp lệ (không được âm hoặc bỏ trống).');
+                return;
+            }
+            inp.classList.remove('is-invalid');
+            sum += val;
+        }
+
+        if (Math.round(sum) !== Math.round(totalExpense)) {
+            e.preventDefault();
+            goToStep(3);
+            alert(`Tổng số tiền phân bổ (${sum.toLocaleString('vi-VN')} đ) không khớp với tổng chi phí (${totalExpense.toLocaleString('vi-VN')} đ). Vui lòng điều chỉnh lại ở Bước 3.`);
         }
     });
 

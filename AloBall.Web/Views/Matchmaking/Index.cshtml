@@ -47,39 +47,59 @@
     </div>
 </header>
 
-<!-- 1-Tap Quick-Filter Chips (Plab Football / Playtomic style) -->
+@if (ViewBag.RivalTeamName is string rivalName && !string.IsNullOrWhiteSpace(rivalName))
+{
+    string? rivalSlug = ViewBag.RivalTeamSlug as string;
+    <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" id="rematchContextBanner">
+        <div class="small">
+            <i class="bi bi-lightning-charge-fill text-warning me-1"></i>
+            <strong>Mời tái đấu đối thủ:</strong> <span class="fw-bold">@rivalName</span>
+        </div>
+        <div class="d-flex gap-2">
+            @if (!string.IsNullOrWhiteSpace(rivalSlug))
+            {
+                <a href="/doi/@rivalSlug#inviteFriendlyModal" class="btn btn-success btn-sm fw-bold">
+                    <i class="bi bi-send-fill me-1"></i> Gửi lời mời trực tiếp tới @rivalName
+                </a>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Bỏ chọn đối thủ</a>
+        </div>
+    </div>
+}
+
+<!-- 1-Tap Quick-Filter Chips (AB-09: giữ nguyên bộ lọc khu vực/ngày/sân hiện có khi bật tiêu chí nhanh) -->
 <div class="quick-filter-bar mb-3" role="group" aria-label="Bộ lọc nhanh tìm đối">
     <a asp-action="Index" class="qf-chip @(string.IsNullOrEmpty(selectedQuick) && activeFilterCount == 0 ? "active" : "")">
         <i class="bi bi-grid-fill"></i> Tất cả
     </a>
-    <a asp-action="Index" asp-route-quick="tonight" class="qf-chip qf-chip-sos @(selectedQuick == "tonight" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="tonight" asp-route-area="@ViewBag.SelectedArea" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip qf-chip-sos @(selectedQuick == "tonight" ? "active" : "")">
         <i class="bi bi-lightning-charge-fill"></i> Đá tối nay
     </a>
-    <a asp-action="Index" asp-route-quick="afternoon" class="qf-chip @(selectedQuick == "afternoon" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="afternoon" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "afternoon" ? "active" : "")">
         🌇 Chiều tan học (16h–18h30)
     </a>
-    <a asp-action="Index" asp-route-quick="school" class="qf-chip @(selectedQuick == "school" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="school" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "school" ? "active" : "")">
         🎒 Học đường (U18/SV)
     </a>
-    <a asp-action="Index" asp-route-quick="women" class="qf-chip @(selectedQuick == "women" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="women" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "women" ? "active" : "")">
         ⚽ Bóng đá nữ
     </a>
-    <a asp-action="Index" asp-route-quick="evening" class="qf-chip @(selectedQuick == "evening" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="evening" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "evening" ? "active" : "")">
         🌙 Sau giờ làm (18h30–22h)
     </a>
-    <a asp-action="Index" asp-route-quick="office" class="qf-chip @(selectedQuick == "office" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="office" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "office" ? "active" : "")">
         🏢 Văn phòng · Fair-play
     </a>
-    <a asp-action="Index" asp-route-quick="weekend" class="qf-chip @(selectedQuick == "weekend" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="weekend" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "weekend" ? "active" : "")">
         <i class="bi bi-calendar2-week"></i> Cuối tuần
     </a>
-    <a asp-action="Index" asp-route-quick="casual" class="qf-chip @(selectedQuick == "casual" || hideHardTackle ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="@(selectedQuick == "casual" || hideHardTackle ? "" : "casual")" asp-route-hideHardTackle="@(selectedQuick == "casual" || hideHardTackle ? "false" : "true")" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "casual" || hideHardTackle ? "active" : "")">
         🌿 Dưỡng sinh · Ẩn đá rát
     </a>
-    <a asp-action="Index" asp-route-quick="home" class="qf-chip @(selectedQuick == "home" || selectedArrangement == "home" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="home" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "home" || selectedArrangement == "home" ? "active" : "")">
         <i class="bi bi-house-check"></i> Có sẵn sân nhà
     </a>
-    <a asp-action="Index" asp-route-quick="split50" class="qf-chip @(selectedQuick == "split50" ? "active" : "")">
+    <a asp-action="Index" asp-route-quick="split50" asp-route-area="@ViewBag.SelectedArea" asp-route-date="@ViewBag.SelectedDate" asp-route-pitchType="@ViewBag.SelectedPitchType" asp-route-level="@ViewBag.SelectedLevel" asp-route-arrangement="@ViewBag.SelectedArrangement" class="qf-chip @(selectedQuick == "split50" ? "active" : "")">
         <i class="bi bi-cash-coin"></i> Chia 50/50
     </a>
     <button type="button" class="qf-chip d-lg-none ms-auto" data-bs-toggle="collapse" data-bs-target="#matchmakingFilterCollapse" aria-expanded="@(activeFilterCount > 0 ? "true" : "false")">

@@ -303,20 +303,20 @@
                 <input type="hidden" name="TeamId" value="@Model.TeamId" />
                 <input type="hidden" name="RsvpToken" value="@rsvpToken" />
 
-                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-calculator me-1 text-success"></i>Thiết lập chia tiền sân &amp; Tăng 2 (làm tròn 1.000đ)</h6>
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-calculator me-1 text-success"></i>Thiết lập chia tiền sân &amp; Tăng 2 (bảo toàn chính xác tổng chi)</h6>
 
                 <div class="row g-3 mb-3">
                     <div class="col-6 col-md-3">
                         <label class="form-label small fw-bold">Tiền sân (VNĐ)</label>
-                        <input type="number" min="0" step="1000" name="PitchFee" id="sbPitchFee" value="@((long)Model.PitchFee)" class="form-control js-sb-input" required />
+                        <input type="number" min="0" step="1" name="PitchFee" id="sbPitchFee" value="@((long)Model.PitchFee)" class="form-control js-sb-input" required />
                     </div>
                     <div class="col-6 col-md-3">
                         <label class="form-label small fw-bold">Tiền nước / phụ phí</label>
-                        <input type="number" min="0" step="1000" name="WaterFee" id="sbWaterFee" value="@((long)Model.WaterFee)" class="form-control js-sb-input" required />
+                        <input type="number" min="0" step="1" name="WaterFee" id="sbWaterFee" value="@((long)Model.WaterFee)" class="form-control js-sb-input" required />
                     </div>
                     <div class="col-6 col-md-3">
                         <label class="form-label small fw-bold">Tiền trọng tài</label>
-                        <input type="number" min="0" step="1000" name="RefereeFee" id="sbRefereeFee" value="@((long)Model.RefereeFee)" class="form-control js-sb-input" required />
+                        <input type="number" min="0" step="1" name="RefereeFee" id="sbRefereeFee" value="@((long)Model.RefereeFee)" class="form-control js-sb-input" required />
                     </div>
                     <div class="col-6 col-md-3">
                         <label class="form-label small fw-bold">Tỷ lệ chia kèo</label>
@@ -338,7 +338,7 @@
                             <label class="form-label small fw-bold text-dark mb-1">
                                 🍻 Kèo Tăng 2 (Ăn uống hậu trận - Tùy chọn)
                             </label>
-                            <input type="number" min="0" step="1000" name="Tang2Fee" id="sbTang2Fee" value="@((long)Model.Tang2Fee)" class="form-control js-sb-input" placeholder="0" />
+                            <input type="number" min="0" step="1" name="Tang2Fee" id="sbTang2Fee" value="@((long)Model.Tang2Fee)" class="form-control js-sb-input" placeholder="0" />
                         </div>
                         <div class="col-12 col-md-7 small text-dark">
                             <strong>Tách bạch người về sớm:</strong> Nhập tổng hóa đơn Tăng 2 và chỉ tích cột <strong>"Tăng 2"</strong> cho những anh em ở lại. Người về sớm không bị cộng khoản này.

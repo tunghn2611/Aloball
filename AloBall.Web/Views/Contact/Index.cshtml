@@ -323,11 +323,23 @@
            class="qf-chip @(selectedSurface == "Cỏ nhân tạo" ? "active" : "")">
             <i class="bi bi-layers"></i> Cỏ nhân tạo
         </a>
-        <a asp-action="Index" asp-route-tab="stadium" asp-route-maxPrice="600000"
+        <a asp-action="Index" asp-route-tab="stadium"
+           asp-route-city="@ViewBag.SelectedCity"
+           asp-route-district="@ViewBag.SelectedDistrict"
+           asp-route-search="@ViewBag.SelectedSearch"
+           asp-route-format="@ViewBag.SelectedFormat"
+           asp-route-surface="@ViewBag.SelectedSurface"
+           asp-route-maxPrice="@(selectedMaxPrice.HasValue && selectedMaxPrice.Value <= 600000 ? (decimal?)null : 600000m)"
            class="qf-chip @(selectedMaxPrice.HasValue && selectedMaxPrice.Value <= 600000 ? "active" : "")">
             <i class="bi bi-tag-fill"></i> Giá ≤ 600k/h
         </a>
-        <a asp-action="Index" asp-route-tab="stadium" asp-route-search="Phòng thay đồ"
+        <a asp-action="Index" asp-route-tab="stadium"
+           asp-route-city="@ViewBag.SelectedCity"
+           asp-route-district="@ViewBag.SelectedDistrict"
+           asp-route-format="@ViewBag.SelectedFormat"
+           asp-route-surface="@ViewBag.SelectedSurface"
+           asp-route-maxPrice="@ViewBag.SelectedMaxPrice"
+           asp-route-search="@(string.Equals(ViewBag.SelectedSearch as string, "Phòng thay đồ", StringComparison.OrdinalIgnoreCase) ? "" : "Phòng thay đồ")"
            class="qf-chip @(string.Equals(ViewBag.SelectedSearch as string, "Phòng thay đồ", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
             💡 Đèn sáng · Thân thiện đội nữ
         </a>
@@ -502,22 +514,13 @@
                                         }
                                     </div>
 
-                                    <!-- Playtomic-Style Quick Time-Slot Pills -->
+                                    <!-- Playtomic-Style Quick Time-Slot Pills (AB-12: luôn giữ đúng sân/ngày/khung giờ qua bước đăng nhập) -->
                                     <div class="venue-timeslots my-2">
                                         <div class="small text-muted fw-semibold mb-1"><i class="bi bi-clock-history me-1 text-success"></i>Chọn nhanh khung giờ vàng:</div>
                                         <div class="d-flex flex-wrap gap-1">
-                                            @if (managedTeams.Any())
-                                            {
-                                                <a asp-action="CreatePitchBookingRequest" asp-route-venueId="@v.Id" asp-route-date="@tomorrowDateStr" asp-route-start="17:30" asp-route-end="19:00" class="timeslot-pill">17:30 – 19:00</a>
-                                                <a asp-action="CreatePitchBookingRequest" asp-route-venueId="@v.Id" asp-route-date="@tomorrowDateStr" asp-route-start="19:00" asp-route-end="20:30" class="timeslot-pill timeslot-hot">19:00 – 20:30</a>
-                                                <a asp-action="CreatePitchBookingRequest" asp-route-venueId="@v.Id" asp-route-date="@tomorrowDateStr" asp-route-start="20:30" asp-route-end="22:00" class="timeslot-pill">20:30 – 22:00</a>
-                                            }
-                                            else
-                                            {
-                                                <a asp-action="PitchVenueDetails" asp-route-id="@v.Id" class="timeslot-pill">17:30 – 19:00</a>
-                                                <a asp-action="PitchVenueDetails" asp-route-id="@v.Id" class="timeslot-pill timeslot-hot">19:00 – 20:30</a>
-                                                <a asp-action="PitchVenueDetails" asp-route-id="@v.Id" class="timeslot-pill">20:30 – 22:00</a>
-                                            }
+                                            <a asp-action="CreatePitchBookingRequest" asp-route-venueId="@v.Id" asp-route-date="@tomorrowDateStr" asp-route-start="17:30" asp-route-end="19:00" class="timeslot-pill">17:30 – 19:00</a>
+                                            <a asp-action="CreatePitchBookingRequest" asp-route-venueId="@v.Id" asp-route-date="@tomorrowDateStr" asp-route-start="19:00" asp-route-end="20:30" class="timeslot-pill timeslot-hot">19:00 – 20:30</a>
+                                            <a asp-action="CreatePitchBookingRequest" asp-route-venueId="@v.Id" asp-route-date="@tomorrowDateStr" asp-route-start="20:30" asp-route-end="22:00" class="timeslot-pill">20:30 – 22:00</a>
                                         </div>
                                     </div>
 
@@ -570,6 +573,9 @@
                                                         class="btn btn-sm btn-outline-info js-open-split-calc"
                                                         data-pitch-name="@v.Name"
                                                         data-pitch-fee="@estMatch90m.Value.ToString("0", CultureInfo.InvariantCulture)"
+                                                        data-water="0"
+                                                        data-hourly-price="@(v.IndicativePricePerHour.HasValue ? v.IndicativePricePerHour.Value.ToString("0", CultureInfo.InvariantCulture) : "")"
+                                                        data-duration-minutes="90"
                                                         data-players="@estPlayers"
                                                         title="Mở máy tính chia tiền sân &amp; tạo VietQR cho sân này">
                                                     <i class="bi bi-qr-code"></i> Chia

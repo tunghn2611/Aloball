@@ -78,6 +78,32 @@ public class MatchSplitBillService : IMatchSplitBillService
         return Math.Round(amount / 1000m, 0, MidpointRounding.AwayFromZero) * 1000m;
     }
 
+    /// <summary>
+    /// Chia tổng tiền chính xác cho danh sách cầu thủ sao cho Tổng phân bổ == Tổng chi (AB-02).
+    /// Nếu chia hết ở đơn vị đồng (VD: 101.000đ / 2 = 50.500đ), mỗi người nhận đúng số chia;
+    /// nếu còn số dư lẻ 1đ (VD: 1.000đ / 3), phân bổ +1đ cho các suất đầu tiên để tổng khớp 100%.
+    /// </summary>
+    public static Dictionary<Guid, decimal> DistributeExact(decimal totalAmount, IReadOnlyList<Guid> playerIds)
+    {
+        var result = new Dictionary<Guid, decimal>();
+        if (playerIds.Count == 0 || totalAmount <= 0m)
+        {
+            foreach (var id in playerIds) result[id] = 0m;
+            return result;
+        }
+
+        long totalInt = (long)Math.Round(totalAmount, 0, MidpointRounding.AwayFromZero);
+        long baseShare = totalInt / playerIds.Count;
+        long remainder = totalInt - (baseShare * playerIds.Count);
+
+        for (int i = 0; i < playerIds.Count; i++)
+        {
+            result[playerIds[i]] = baseShare + (i < remainder ? 1m : 0m);
+        }
+
+        return result;
+    }
+
     public static string StripVietnameseDiacritics(string? input)
     {
         if (string.IsNullOrWhiteSpace(input)) return string.Empty;
@@ -188,8 +214,14 @@ public class MatchSplitBillService : IMatchSplitBillService
         if (input.Tang2Fee > 0 && tang2Set.Count == 0)
             return (false, "Đã nhập tiền Tăng 2, vui lòng chọn ít nhất 1 người tham gia Tăng 2.", null);
 
-        var matchPerPerson = matchSet.Count > 0 ? RoundToNearest1000(matchTotalPayable / matchSet.Count) : 0m;
-        var tang2PerPerson = (input.Tang2Fee > 0 && tang2Set.Count > 0) ? RoundToNearest1000(input.Tang2Fee / tang2Set.Count) : 0m;
+        var orderedMatchIds = matchSet.OrderBy(id => teamPlayers[id].KitNumber ?? 999).ThenBy(id => teamPlayers[id].FullName).ToList();
+        var orderedTang2Ids = tang2Set.OrderBy(id => teamPlayers[id].KitNumber ?? 999).ThenBy(id => teamPlayers[id].FullName).ToList();
+
+        var matchDistribution = DistributeExact(matchTotalPayable, orderedMatchIds);
+        var tang2Distribution = DistributeExact(input.Tang2Fee, orderedTang2Ids);
+
+        var matchPerPerson = orderedMatchIds.Count > 0 ? Math.Round(matchTotalPayable / orderedMatchIds.Count, 0, MidpointRounding.AwayFromZero) : 0m;
+        var tang2PerPerson = (input.Tang2Fee > 0 && orderedTang2Ids.Count > 0) ? Math.Round(input.Tang2Fee / orderedTang2Ids.Count, 0, MidpointRounding.AwayFromZero) : 0m;
 
         var expense = await _db.MatchExpenses
             .Include(e => e.Shares)
@@ -232,8 +264,8 @@ public class MatchSplitBillService : IMatchSplitBillService
             var player = teamPlayers[playerId];
             bool inMatch = matchSet.Contains(playerId);
             bool inTang2 = tang2Set.Contains(playerId);
-            decimal matchAmt = inMatch ? matchPerPerson : 0m;
-            decimal tang2Amt = inTang2 ? tang2PerPerson : 0m;
+            decimal matchAmt = inMatch && matchDistribution.TryGetValue(playerId, out var ma) ? ma : 0m;
+            decimal tang2Amt = inTang2 && tang2Distribution.TryGetValue(playerId, out var ta) ? ta : 0m;
             decimal totalAmt = matchAmt + tang2Amt;
 
             if (previousSharesByPlayer.TryGetValue(playerId, out var existing))
@@ -274,7 +306,104 @@ public class MatchSplitBillService : IMatchSplitBillService
         }
 
         await _db.SaveChangesAsync();
+
+        // Đồng bộ sổ thu thống nhất sang MatchSettlement (AB-01)
+        await SyncExpenseToCanonicalSettlementAsync(match, expense, managerUserId);
+
         return (true, $"Đã chia tiền thành công ({matchPerPerson:N0}đ/người đá sân{(tang2PerPerson > 0 ? $", +{tang2PerPerson:N0}đ Tăng 2" : "")}).", expense);
+    }
+
+    private async Task SyncExpenseToCanonicalSettlementAsync(MatchGame match, MatchExpense expense, string managerUserId)
+    {
+        var settlement = await _db.MatchSettlements
+            .Include(s => s.Items)
+            .Include(s => s.Allocations)
+                .ThenInclude(a => a.Payments)
+            .FirstOrDefaultAsync(s => s.MatchId == match.Id && s.TeamId == expense.TeamId);
+
+        var activeShares = expense.Shares.ToList();
+        decimal grandTotal = activeShares.Sum(s => s.TotalAmount);
+        int participantCount = activeShares.Count;
+
+        if (settlement == null)
+        {
+            settlement = new MatchSettlement
+            {
+                MatchId = match.Id,
+                TeamId = expense.TeamId,
+                SettlementDate = match.MatchDateTime,
+                Status = SettlementStatus.Confirmed,
+                ConfirmedAt = DateTime.UtcNow,
+                ConfirmedByUserId = managerUserId
+            };
+            _db.MatchSettlements.Add(settlement);
+        }
+
+        settlement.TotalPitchCost = expense.PitchFee;
+        settlement.TotalRefereeCost = expense.RefereeFee;
+        settlement.TotalOtherExpenses = expense.WaterFee + expense.Tang2Fee;
+        settlement.TotalAmount = grandTotal;
+        settlement.ParticipantCount = participantCount;
+        settlement.PerPersonShare = participantCount > 0 ? Math.Round(grandTotal / participantCount, 0, MidpointRounding.AwayFromZero) : 0m;
+        settlement.Notes = expense.Notes;
+
+        // Cập nhật danh mục chi phí
+        var oldItems = settlement.Items.ToList();
+        if (oldItems.Count > 0) _db.MatchSettlementItems.RemoveRange(oldItems);
+        if (expense.PitchFee > 0)
+            _db.MatchSettlementItems.Add(new MatchSettlementItem { SettlementId = settlement.Id, Category = SettlementExpenseCategory.Pitch, Description = $"Tiền sân ({GetSplitRatioLabel(expense.SplitRatio)})", Amount = expense.MatchTotalPayable - expense.WaterFee - expense.RefereeFee > 0 ? expense.MatchTotalPayable - Math.Round((expense.WaterFee + expense.RefereeFee) * GetTeamShareMultiplier(expense.SplitRatio), 0) : expense.MatchTotalPayable });
+        if (expense.WaterFee > 0)
+            _db.MatchSettlementItems.Add(new MatchSettlementItem { SettlementId = settlement.Id, Category = SettlementExpenseCategory.Refreshment, Description = "Nước uống / Bóng / Phụ phí", Amount = Math.Round(expense.WaterFee * GetTeamShareMultiplier(expense.SplitRatio), 0) });
+        if (expense.RefereeFee > 0)
+            _db.MatchSettlementItems.Add(new MatchSettlementItem { SettlementId = settlement.Id, Category = SettlementExpenseCategory.Referee, Description = "Trọng tài", Amount = Math.Round(expense.RefereeFee * GetTeamShareMultiplier(expense.SplitRatio), 0) });
+        if (expense.Tang2Fee > 0)
+            _db.MatchSettlementItems.Add(new MatchSettlementItem { SettlementId = settlement.Id, Category = SettlementExpenseCategory.Other, Description = "Tăng 2 hậu trận", Amount = expense.Tang2Fee });
+
+        var existingAllocByPlayer = settlement.Allocations.ToDictionary(a => a.PlayerId);
+        var activePlayerIds = activeShares.Select(s => s.PlayerId).ToHashSet();
+
+        foreach (var removed in settlement.Allocations.Where(a => !activePlayerIds.Contains(a.PlayerId)).ToList())
+        {
+            if (!removed.Payments.Any(p => !p.IsReversed))
+            {
+                _db.MatchSettlementMemberAllocations.Remove(removed);
+            }
+        }
+
+        foreach (var share in activeShares)
+        {
+            if (existingAllocByPlayer.TryGetValue(share.PlayerId, out var alloc))
+            {
+                alloc.CalculatedAmount = share.TotalAmount;
+                alloc.AdjustedAmount = share.TotalAmount;
+                decimal paid = alloc.Payments.Where(p => !p.IsReversed).Sum(p => p.Amount);
+                alloc.AmountPaid = paid;
+                alloc.PaymentStatus = paid >= alloc.AdjustedAmount && alloc.AdjustedAmount > 0
+                    ? PaymentStatus.Paid
+                    : (paid > 0 ? PaymentStatus.PartiallyPaid : PaymentStatus.Unpaid);
+
+                // Giữ đồng bộ trạng thái ngược lại về MatchExpenseShare
+                share.PaymentStatus = alloc.PaymentStatus == PaymentStatus.Paid
+                    ? ExpenseSharePaymentStatus.Paid
+                    : ExpenseSharePaymentStatus.Unpaid;
+            }
+            else
+            {
+                var allocNew = new MatchSettlementMemberAllocation
+                {
+                    SettlementId = settlement.Id,
+                    PlayerId = share.PlayerId,
+                    CalculatedAmount = share.TotalAmount,
+                    AdjustedAmount = share.TotalAmount,
+                    AmountPaid = share.PaymentStatus == ExpenseSharePaymentStatus.Paid ? share.TotalAmount : 0m,
+                    PaymentStatus = share.PaymentStatus == ExpenseSharePaymentStatus.Paid ? PaymentStatus.Paid : PaymentStatus.Unpaid
+                };
+                settlement.Allocations.Add(allocNew);
+                _db.MatchSettlementMemberAllocations.Add(allocNew);
+            }
+        }
+
+        await _db.SaveChangesAsync();
     }
 
     public async Task<(bool Success, string Message, ExpenseSharePaymentStatus? NewStatus, DateTime? PaidAt)> ToggleSharePaymentAsync(
@@ -291,17 +420,73 @@ public class MatchSplitBillService : IMatchSplitBillService
         if (!await _auth.HasManagerAccessAsync(share.MatchExpense.TeamId, managerUserId))
             return (false, "Chỉ Đội trưởng / Quản lý mới được xác nhận Đã thu tiền.", null, null);
 
+        var settlement = await _db.MatchSettlements
+            .Include(s => s.Allocations)
+                .ThenInclude(a => a.Payments)
+            .FirstOrDefaultAsync(s => s.MatchId == matchId && s.TeamId == share.MatchExpense.TeamId);
+
+        if (settlement == null)
+        {
+            var matchObj = await _db.Matches.FindAsync(matchId);
+            var fullExpense = await _db.MatchExpenses.Include(e => e.Shares).FirstOrDefaultAsync(e => e.Id == share.MatchExpenseId);
+            if (matchObj != null && fullExpense != null)
+            {
+                await SyncExpenseToCanonicalSettlementAsync(matchObj, fullExpense, managerUserId);
+                settlement = await _db.MatchSettlements
+                    .Include(s => s.Allocations)
+                        .ThenInclude(a => a.Payments)
+                    .FirstOrDefaultAsync(s => s.MatchId == matchId && s.TeamId == share.MatchExpense.TeamId);
+            }
+        }
+
+        var alloc = settlement?.Allocations.FirstOrDefault(a => a.PlayerId == share.PlayerId);
+
         if (share.PaymentStatus == ExpenseSharePaymentStatus.Unpaid)
         {
             share.PaymentStatus = ExpenseSharePaymentStatus.Paid;
             share.PaidAt = DateTime.UtcNow;
             share.MarkedByUserId = managerUserId;
+
+            if (alloc != null)
+            {
+                decimal currentPaid = alloc.Payments.Where(p => !p.IsReversed).Sum(p => p.Amount);
+                decimal delta = alloc.AdjustedAmount - currentPaid;
+                if (delta > 0m)
+                {
+                    _db.MatchSettlementPayments.Add(new MatchSettlementPayment
+                    {
+                        AllocationId = alloc.Id,
+                        Amount = delta,
+                        PaymentDate = DateTime.UtcNow,
+                        PaymentMethod = PaymentMethod.BankTransfer,
+                        Note = "Xác nhận thu tiền từ Matchday",
+                        RecordedByUserId = managerUserId,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+                alloc.AmountPaid = alloc.AdjustedAmount;
+                alloc.LastPaymentDate = DateTime.UtcNow;
+                alloc.PaymentStatus = PaymentStatus.Paid;
+            }
         }
         else
         {
             share.PaymentStatus = ExpenseSharePaymentStatus.Unpaid;
             share.PaidAt = null;
             share.MarkedByUserId = managerUserId;
+
+            if (alloc != null)
+            {
+                foreach (var p in alloc.Payments.Where(p => !p.IsReversed))
+                {
+                    p.IsReversed = true;
+                    p.ReversalReason = "Chuyển về Chưa đóng từ Matchday";
+                    p.ReversedAt = DateTime.UtcNow;
+                    p.ReversedByUserId = managerUserId;
+                }
+                alloc.AmountPaid = 0m;
+                alloc.PaymentStatus = PaymentStatus.Unpaid;
+            }
         }
 
         await _db.SaveChangesAsync();
@@ -403,12 +588,32 @@ public class MatchSplitBillService : IMatchSplitBillService
             });
         }
 
+        // Đọc sổ thu thống nhất từ MatchSettlement nếu đã có (AB-01)
+        var canonicalSettlement = await _db.MatchSettlements
+            .Include(s => s.Allocations)
+                .ThenInclude(a => a.Payments)
+            .Include(s => s.Allocations)
+                .ThenInclude(a => a.Player)
+            .FirstOrDefaultAsync(s => s.MatchId == match.Id && s.TeamId == teamId);
+
+        var canonicalByPlayer = canonicalSettlement?.Allocations.ToDictionary(a => a.PlayerId)
+            ?? new Dictionary<Guid, MatchSettlementMemberAllocation>();
+
         var shareRows = new List<MatchSplitBillShareRow>();
         if (expense != null)
         {
             foreach (var s in expense.Shares.OrderBy(x => x.PaymentStatus).ThenBy(x => x.Player.KitNumber ?? 999).ThenBy(x => x.Player.FullName))
             {
                 var pName = s.Player?.FullName ?? "Cầu thủ";
+                bool hasCanonical = canonicalByPlayer.TryGetValue(s.PlayerId, out var canonicalAlloc);
+                decimal canonicalDue = hasCanonical ? canonicalAlloc!.AdjustedAmount : s.TotalAmount;
+                decimal canonicalPaid = hasCanonical
+                    ? canonicalAlloc!.Payments.Where(p => !p.IsReversed).Sum(p => p.Amount)
+                    : (s.PaymentStatus == ExpenseSharePaymentStatus.Paid ? s.TotalAmount : 0m);
+                var effectiveStatus = hasCanonical
+                    ? (canonicalPaid >= canonicalDue && canonicalDue > 0 ? ExpenseSharePaymentStatus.Paid : ExpenseSharePaymentStatus.Unpaid)
+                    : s.PaymentStatus;
+
                 shareRows.Add(new MatchSplitBillShareRow
                 {
                     ShareId = s.Id,
@@ -422,10 +627,42 @@ public class MatchSplitBillService : IMatchSplitBillService
                     ParticipatesInTang2 = s.ParticipatesInTang2,
                     MatchAmount = s.MatchAmount,
                     Tang2Amount = s.Tang2Amount,
-                    TotalAmount = s.TotalAmount,
-                    PaymentStatus = s.PaymentStatus,
-                    PaidAt = s.PaidAt,
-                    VietQrUrl = BuildVietQrUrl(team.BankCode, team.AccountNumber, team.AccountHolderName, s.TotalAmount, match.Id, pName),
+                    TotalAmount = canonicalDue,
+                    AmountPaid = canonicalPaid,
+                    HasCanonicalPaidAmount = true,
+                    PaymentStatus = effectiveStatus,
+                    PaidAt = hasCanonical ? canonicalAlloc!.LastPaymentDate : s.PaidAt,
+                    VietQrUrl = BuildVietQrUrl(team.BankCode, team.AccountNumber, team.AccountHolderName, Math.Max(0m, canonicalDue - canonicalPaid) > 0 ? canonicalDue - canonicalPaid : canonicalDue, match.Id, pName),
+                    TransferNote = BuildTransferNote(match.Id, pName)
+                });
+            }
+        }
+        else if (canonicalSettlement != null && canonicalSettlement.Allocations.Any())
+        {
+            foreach (var a in canonicalSettlement.Allocations.OrderBy(x => x.PaymentStatus).ThenBy(x => x.Player?.KitNumber ?? 999).ThenBy(x => x.Player?.FullName))
+            {
+                var pName = a.Player?.FullName ?? "Cầu thủ";
+                decimal paid = a.Payments.Where(p => !p.IsReversed).Sum(p => p.Amount);
+                var status = paid >= a.AdjustedAmount && a.AdjustedAmount > 0 ? ExpenseSharePaymentStatus.Paid : ExpenseSharePaymentStatus.Unpaid;
+                shareRows.Add(new MatchSplitBillShareRow
+                {
+                    ShareId = a.Id,
+                    PlayerId = a.PlayerId,
+                    FullName = pName,
+                    KitNumber = a.Player?.KitNumber,
+                    Position = a.Player?.Position,
+                    IsClaimed = !string.IsNullOrEmpty(a.Player?.LinkedUserId),
+                    LinkedUserId = a.Player?.LinkedUserId,
+                    ParticipatesInMatch = true,
+                    ParticipatesInTang2 = false,
+                    MatchAmount = a.AdjustedAmount,
+                    Tang2Amount = 0m,
+                    TotalAmount = a.AdjustedAmount,
+                    AmountPaid = paid,
+                    HasCanonicalPaidAmount = true,
+                    PaymentStatus = status,
+                    PaidAt = a.LastPaymentDate,
+                    VietQrUrl = BuildVietQrUrl(team.BankCode, team.AccountNumber, team.AccountHolderName, Math.Max(0m, a.AdjustedAmount - paid) > 0 ? a.AdjustedAmount - paid : a.AdjustedAmount, match.Id, pName),
                     TransferNote = BuildTransferNote(match.Id, pName)
                 });
             }
@@ -436,16 +673,16 @@ public class MatchSplitBillService : IMatchSplitBillService
             MatchId = match.Id,
             TeamId = teamId,
             TeamName = team.Name,
-            ExpenseId = expense?.Id,
-            PitchFee = expense?.PitchFee ?? defaultPitchFee,
+            ExpenseId = expense?.Id ?? canonicalSettlement?.Id,
+            PitchFee = expense?.PitchFee ?? canonicalSettlement?.TotalPitchCost ?? defaultPitchFee,
             WaterFee = expense?.WaterFee ?? 0m,
-            RefereeFee = expense?.RefereeFee ?? defaultRefFee,
+            RefereeFee = expense?.RefereeFee ?? canonicalSettlement?.TotalRefereeCost ?? defaultRefFee,
             SplitRatio = expense?.SplitRatio ?? "100",
             Tang2Fee = expense?.Tang2Fee ?? 0m,
-            MatchTotalPayable = expense?.MatchTotalPayable ?? 0m,
-            MatchPerPersonShare = expense?.MatchPerPersonShare ?? 0m,
+            MatchTotalPayable = expense?.MatchTotalPayable ?? canonicalSettlement?.TotalAmount ?? 0m,
+            MatchPerPersonShare = expense?.MatchPerPersonShare ?? canonicalSettlement?.PerPersonShare ?? 0m,
             Tang2PerPersonShare = expense?.Tang2PerPersonShare ?? 0m,
-            Notes = expense?.Notes,
+            Notes = expense?.Notes ?? canonicalSettlement?.Notes,
             BankCode = team.BankCode,
             AccountNumber = team.AccountNumber,
             AccountHolderName = team.AccountHolderName,

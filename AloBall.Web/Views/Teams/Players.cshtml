@@ -255,15 +255,17 @@
                 </div>
             </div>
         }
-    <!-- Empty state khi lọc không khớp cầu thủ nào (AB-11) -->
-    <div id="memberEmptyState" class="arena-card p-4 text-center d-none mt-2">
-        <i class="bi bi-search text-muted" style="font-size: 2rem;"></i>
-        <h6 class="fw-bold text-dark mt-2 mb-1">Không tìm thấy cầu thủ</h6>
-        <p class="small text-muted mb-3" id="memberEmptyStateDetail">Không có hồ sơ nào khớp với từ khóa hoặc bộ lọc hiện tại.</p>
-        <button type="button" class="btn btn-arena-outline btn-sm" onclick="clearMemberFilters()">
-            <i class="bi bi-x-circle me-1"></i> Xóa bộ lọc
-        </button>
     </div>
+</div>
+
+<!-- Empty state khi lọc không khớp cầu thủ nào (AB-11: đặt ngoài #rosterViewContainer để luôn hiển thị ở cả 7 chế độ xem) -->
+<div id="memberEmptyState" class="arena-card p-4 text-center d-none mt-2">
+    <i class="bi bi-search text-muted" style="font-size: 2rem;"></i>
+    <h6 class="fw-bold text-dark mt-2 mb-1">Không tìm thấy cầu thủ</h6>
+    <p class="small text-muted mb-3" id="memberEmptyStateDetail">Không có hồ sơ nào khớp với từ khóa hoặc bộ lọc hiện tại.</p>
+    <button type="button" class="btn btn-arena-outline btn-sm" onclick="clearMemberFilters()">
+        <i class="bi bi-x-circle me-1"></i> Xóa bộ lọc
+    </button>
 </div>
 
 <!-- Modal Thêm Cầu Thủ -->
@@ -469,9 +471,13 @@
         });
 
         const totalRows = document.querySelectorAll('.member-row').length;
+        const detailsTable = document.querySelector('.roster-details-table');
+        const gridContainer = document.getElementById('rosterGridContainer');
         if (emptyState) {
             const showEmpty = totalRows > 0 && matchedRows === 0;
             emptyState.classList.toggle('d-none', !showEmpty);
+            if (detailsTable) detailsTable.classList.toggle('d-none', showEmpty);
+            if (gridContainer) gridContainer.classList.toggle('d-none', showEmpty);
             if (showEmpty && emptyDetail) {
                 emptyDetail.textContent = rawQuery
                     ? `Không tìm thấy cầu thủ nào khớp với "${rawQuery}".`
